@@ -41,7 +41,7 @@ export function HojaTurnos({ w, niveles, progreso, inicial, nombres, onEmpezar, 
         role="dialog"
         aria-label={t.titulo}
         onClick={(ev) => ev.stopPropagation()}
-        onKeyDown={(ev) => { if (ev.key === 'Enter' && (ev.target as HTMLElement).tagName === 'INPUT') { ev.preventDefault(); empezar() } }}
+        onKeyDown={(ev) => { if (ev.key === 'Enter' && (ev.target as HTMLElement).tagName === 'INPUT' && !ev.nativeEvent.isComposing) { ev.preventDefault(); empezar() } }}
       >
         <button type="button" className="kb-cerrar" onClick={onCerrar} aria-label={w.cerrar}>×</button>
         <h2>{t.titulo}</h2>

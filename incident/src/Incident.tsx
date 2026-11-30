@@ -602,7 +602,7 @@ function AddEntry({ w, author, setAuthor, focus, onAdd }: { w: any; author: stri
     setSource('')
   }
   return (
-    <div className="inc-add" role="form" onKeyDown={(e) => { if (e.key === 'Enter' && (e.target as HTMLElement).tagName === 'INPUT') { e.preventDefault(); submit() } }}>
+    <div className="inc-add" role="form" onKeyDown={(e) => { if (e.key === 'Enter' && (e.target as HTMLElement).tagName === 'INPUT' && !e.nativeEvent.isComposing) { e.preventDefault(); submit() } }}>
       <div className="inc-add-row">
         <select value={kind} onChange={(e) => setKind(e.target.value as Kind)} aria-label={w.addKind}>
           {KINDS.map((k) => <option key={k} value={k}>{w.kinds[k]}</option>)}
@@ -691,7 +691,7 @@ function FollowUps({ rows, w, canEdit, send }: { rows: Store['followups']; w: an
       {canEdit ? (
         <div className="inc-add inc-add-follow" role="form">
           <div className="inc-add-row">
-            <input value={text} onChange={(e) => setText(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); addFollowup() } }} placeholder={w.followPh} aria-label={w.followPh} />
+            <input value={text} onChange={(e) => setText(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter' && !e.nativeEvent.isComposing) { e.preventDefault(); addFollowup() } }} placeholder={w.followPh} aria-label={w.followPh} />
             <button type="button" disabled={!text.trim()} onClick={addFollowup}>{w.add}</button>
           </div>
         </div>

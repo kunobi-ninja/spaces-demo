@@ -192,18 +192,22 @@ export function MealPlan({ localizeShopping, recipes, aisles: recipeAisles, word
   const buyStatus = useStoreStatus(BUY) ?? {}
   // A link's visitor changes only their own row of `meals-buyers`; the week and the house's list are the owner's.
   const visitor = buyStatus.actor?.kind === 'visitor'
-  const me: string = buyStatus.actor?.id ?? 'me'
   const canBuy = isOpen(buyStatus) && buyStatus.canEdit === true && !!buyStore
   const canWeek = !visitor && weekOpen && weekStatus.canEdit === true && !!weekStore
   const canShop = !visitor && shopOpen && shopStatus.canEdit === true && !!shopStore
+  const [name, setName] = React.useState('')
+  // A visitor writes their own row, under the id the link gives them. The Space's own people have
+  // no such id: each writes a row of their own, by the name they typed.
+  const me: string = buyStatus.actor?.id ?? `member-${slug(name.trim()) || 'me'}`
   const people = Object.entries(buyStore?.people ?? {})
   const mine = buyStore?.people?.[me]
-  const [name, setName] = React.useState('')
   React.useEffect(() => {
     if (mine?.name) setName(mine.name)
   }, [mine?.name])
   const named = name.trim().length > 0
-  const canTick = canBuy && named
+  // A visitor says who they are first, so the list says who bought what. The owner ticks at once:
+  // under their name when they typed one, else on the house's list as before.
+  const canTick = canBuy ? named || !visitor : canShop
   // The newest click on each item, from anyone.
   const latest = React.useMemo(() => {
     const out: Record<string, { on: boolean; at: number; by: string }> = Object.create(null)
@@ -212,6 +216,8 @@ export function MealPlan({ localizeShopping, recipes, aisles: recipeAisles, word
         if (!out[key] || at > out[key].at) out[key] = { on, at, by: (p.name ?? '').slice(0, 40) }
     return out
   }, [buyStore])
+  // A click is newer than the one shown, whatever this device's clock says.
+  const newer = (key: string) => Math.max(Date.now(), (latest[key]?.at ?? 0) + 1)
   const writeMine = (update: (marks: Marks, added: Added) => void) =>
     edit(BUY, (d: BuyersData) => {
       const row = d.people[me] ?? { name: '', marks: '{}', added: '[]' }
@@ -271,7 +277,19 @@ export function MealPlan({ localizeShopping, recipes, aisles: recipeAisles, word
   // Every tick goes to the clicker's own row, with their name, so the list says who bought it.
   const toggle = (item: Item) => {
     if (!canTick) return
-    writeMine((marks) => void (marks[item.key] = [!item.got, Date.now()]))
+    if (!canBuy || (!visitor && !named)) {
+      edit(SHOP, (d: ShoppingData) => {
+        if (item.extra) {
+          const x = d.extras.find((e) => e.id === item.extra)
+          if (x) x.got = item.got ? 'no' : 'yes'
+        } else if (item.got) delete d.ticks[item.key]
+        else d.ticks[item.key] = { got: 'yes' }
+      })
+      // A click shown over the list's own tick still wins: say it again, newer.
+      if (canBuy && latest[item.key]) writeMine((marks) => void (marks[item.key] = [!item.got, newer(item.key)]))
+      return
+    }
+    writeMine((marks) => void (marks[item.key] = [!item.got, newer(item.key)]))
   }
   const remove = (item: Item) => {
     if (item.extra) edit(SHOP, (d: ShoppingData) => { d.extras = d.extras.filter((e) => e.id !== item.extra) })
@@ -286,7 +304,8 @@ export function MealPlan({ localizeShopping, recipes, aisles: recipeAisles, word
   const add = () => {
     const text = draft.trim()
     if (!text || !canTick) return
-    const key = `${slug(text) || 'item'}-${Date.now().toString(36).slice(-5)}`
+    // Unique whoever adds it: a short name, the time and a few random letters.
+    const key = `${(slug(text) || 'item').slice(0, 20)}-${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`
     if (canShop) edit(SHOP, (d: ShoppingData) => { d.extras.push({ id: key, name: text, qty: '', aisle: draftAisle, got: 'no' }) })
     else writeMine((_, added) => void added.push({ key, name: text, aisle: draftAisle }))
     setDraft('')
@@ -307,7 +326,7 @@ export function MealPlan({ localizeShopping, recipes, aisles: recipeAisles, word
 
   const row = (item: Item, showDays: boolean) => (
     <li key={item.key}>
-      <button className={`item${item.got ? ' got' : ''}`} onClick={() => toggle(item)} aria-pressed={item.got} disabled={!canTick} title={canBuy && !named ? w.nameFirst : undefined}>
+      <button className={`item${item.got ? ' got' : ''}`} onClick={() => toggle(item)} aria-pressed={item.got} disabled={!canTick} title={canBuy && visitor && !named ? w.nameFirst : undefined}>
         <Tick on={item.got} />
         <span className="name">{item.name}</span>
         {item.got && item.by && <span className="by">✓ {item.by}</span>}
@@ -405,12 +424,12 @@ export function MealPlan({ localizeShopping, recipes, aisles: recipeAisles, word
         .item:focus-visible { outline: 2px solid ${C.horizon}; }
         .tick { flex: none; width: 20px; height: 20px; border-radius: 99px; border: 2px solid hsl(var(--border)); display: grid; place-items: center; transition: background .2s, border-color .2s; }
         .tick svg { opacity: 0; transition: opacity .2s; }
-        .tick.on { background: #3fa66b; border-color: #3fa66b; }
+        .tick.on { background: ${AISLE_COLOR.Produce}; border-color: ${AISLE_COLOR.Produce}; }
         .tick.on svg { opacity: 1; }
         .item .name { flex: 1; }
         .item.got .name { text-decoration: line-through; color: hsl(var(--muted-foreground)); }
         .days { font: 600 11px Figtree, sans-serif; color: hsl(var(--muted-foreground)); background: hsl(var(--muted)); padding: 3px 7px; border-radius: 99px; }
-        .by { font: 600 12px Figtree, sans-serif; color: #3fa66b; white-space: nowrap; }
+        .by { font: 600 12px Figtree, sans-serif; color: ${AISLE_COLOR.Produce}; white-space: nowrap; }
         .add.me input { flex: 0 1 260px; font-weight: 600; }
         .hint { align-self: center; font: 600 13px Figtree, sans-serif; color: hsl(var(--muted-foreground)); }
         .qty { font-variant-numeric: tabular-nums; font-weight: 600; color: hsl(var(--muted-foreground)); white-space: nowrap; }
@@ -495,12 +514,12 @@ export function MealPlan({ localizeShopping, recipes, aisles: recipeAisles, word
       {canBuy && (
         <div className="add me">
           <input value={name} onChange={(e) => setName(e.target.value)} onBlur={saveName} placeholder={w.yourName} aria-label={w.yourName} maxLength={40} />
-          {!named && <span className="hint">{w.nameFirst}</span>}
+          {!named && visitor && <span className="hint">{w.nameFirst}</span>}
         </div>
       )}
       {canTick && !day && (
         <div className="add">
-          <input value={draft} onChange={(e) => setDraft(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && add()} placeholder={w.addPh} aria-label={w.addPh} maxLength={60} />
+          <input value={draft} onChange={(e) => setDraft(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && !e.nativeEvent.isComposing && add()} placeholder={w.addPh} aria-label={w.addPh} maxLength={60} />
           <select value={draftAisle} onChange={(e) => setDraftAisle(e.target.value)} aria-label={w.aisle}>
             {aisles.map((a) => <option key={a} value={a}>{w[a] ?? a}</option>)}
           </select>

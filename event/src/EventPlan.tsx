@@ -182,7 +182,8 @@ export function EventPlan({ event, localize, locale, w }: { event: EventData; lo
   const pending = open || paused ? null : status.status === 'refused' || status.status === 'closed' ? w.unavailable : w.loading
   // Starting guests in the reader's language; display only, edits go to the store as typed.
   const rows = React.useMemo(() => localize(raw).guests, [raw, localize])
-  const actor = open ? status.actor : undefined
+  // Paused, a visitor still holds only their own row: they stay a visitor.
+  const actor = open || paused ? status.actor : undefined
   const isVisitor = actor?.kind === 'visitor'
   const host = open && !!status.canEdit && !isVisitor
   const answerOwn = open && !!status.canEdit && isVisitor && !!actor?.id
@@ -318,7 +319,7 @@ export function EventPlan({ event, localize, locale, w }: { event: EventData; lo
         {isVisitor ? (
           <section className="ev-section ev-visitor">
             {answerOwn && <MyReply key={actor?.id} row={mine} onSend={answerMine} w={w} />}
-            <p className="ev-muted">{w.replyPrivate}</p>
+            {answerOwn && <p className="ev-muted">{w.replyPrivate}</p>}
             {saving && <span className="ev-saving">{w.saving}</span>}
             {refused && !saving && <span className="ev-saving err">{w.refused}</span>}
           </section>
@@ -565,7 +566,8 @@ export function EventPlan({ event, localize, locale, w }: { event: EventData; lo
               ))}
             </ol>
           </div>
-          <Budget budget={event.budget} money={money} coming={isVisitor ? (totals?.coming ?? 0) : coming} w={w} />
+          {/* Without totals a visitor knows no head count: no cost per guest to show. */}
+          {(!isVisitor || totals?.coming !== undefined) && <Budget budget={event.budget} money={money} coming={isVisitor ? totals!.coming : coming} w={w} />}
         </section>
 
         <footer className="ev-change">

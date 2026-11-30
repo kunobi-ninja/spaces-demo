@@ -589,7 +589,7 @@ function Notes({ id, w, review, canEdit, saving, pending, locale }: { id: string
       {canEdit ? (
         // No <form>: Kunobi and web links run the page in a frame that blocks form submits.
         <div className="br-noteform" role="form">
-          <input value={text} onChange={(e) => setText(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); add() } }} placeholder={w.notePlaceholder} aria-label={w.notes} />
+          <input value={text} onChange={(e) => setText(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter' && !e.nativeEvent.isComposing) { e.preventDefault(); add() } }} placeholder={w.notePlaceholder} aria-label={w.notes} />
           <button className="br-btn" type="button" disabled={!text.trim()} onClick={add}>{w.add}</button>
         </div>
       ) : null}

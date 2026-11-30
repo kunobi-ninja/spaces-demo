@@ -185,7 +185,7 @@ function AddTask({ status, team, w, act }: { status: string; team: Team; w: Word
   return (
     <div className="pj-form" role="form" onKeyDown={(e) => {
       if (e.key === 'Escape') setOpen(false)
-      else if (e.key === 'Enter' && (e.target as HTMLElement).tagName === 'INPUT') { e.preventDefault(); submit() }
+      else if (e.key === 'Enter' && (e.target as HTMLElement).tagName === 'INPUT' && !e.nativeEvent.isComposing) { e.preventDefault(); submit() }
     }}>
       <input autoFocus value={title} onChange={(e) => setTitle(e.target.value)} placeholder={w.newTask} aria-label={w.task} />
       <div className="pj-form-row">

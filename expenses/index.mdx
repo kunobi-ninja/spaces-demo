@@ -124,7 +124,7 @@ export const ExpenseForm = ({ initial, title, w, onSave, onCancel }) => {
     onSave({ date: date || today(), what: what.trim(), category, paid_by: paidBy, amount: cents, split: formatSplit(split, PEOPLE) })
   }
   return (
-    <div className="form" role="form" onKeyDown={(e) => { if (e.key === 'Enter' && e.target.tagName === 'INPUT') { e.preventDefault(); submit() } }}>
+    <div className="form" role="form" onKeyDown={(e) => { if (e.key === 'Enter' && e.target.tagName === 'INPUT' && !e.nativeEvent.isComposing) { e.preventDefault(); submit() } }}>
       <div className="form-title">{title}</div>
       <label className="f-what"><span>{w.fWhat}</span><input value={what} placeholder={w.whatHint} onChange={(e) => setWhat(e.target.value)} autoFocus /></label>
       <label className="f-amount"><span>{w.fAmount}</span><input inputMode="decimal" value={amount} placeholder="0.00" onChange={(e) => setAmount(e.target.value)} /></label>
