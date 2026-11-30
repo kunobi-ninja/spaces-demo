@@ -34,6 +34,8 @@
   "words.remove": { "text": "移除", "from": "05cf1c0e" },
   "words.clear": { "text": "清除已勾选", "from": "1c904bca" },
   "words.saving": { "text": "正在保存…", "from": "53ca6040" },
+  "words.yourName": { "text": "你的名字", "from": "d4cfeee6" },
+  "words.nameFirst": { "text": "先写下你的名字，再勾选你买了的东西。", "from": "fc294a1f" },
   "words.loading": { "text": "加载中…", "from": "0f7a1eab" },
   "words.unavailable": { "text": "现在无法打开。", "from": "d6285d4d" },
   "words.howTitle": { "text": "改成你自己的。", "from": "6cb85fbc" },

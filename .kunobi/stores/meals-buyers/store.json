@@ -1,0 +1,36 @@
+{
+  "fields": {
+    "people": {
+      "fields": {
+        "added": {
+          "kind": "text"
+        },
+        "marks": {
+          "kind": "text"
+        },
+        "name": {
+          "kind": "text"
+        }
+      },
+      "kind": "rows"
+    }
+  },
+  "rules": {
+    "own": [
+      "people"
+    ],
+    "read": {
+      "people": {
+        "others": [
+          "name",
+          "marks",
+          "added"
+        ]
+      }
+    }
+  },
+  "types": "meals/types/meals-buyers.store.d.ts",
+  "view": "meals/buyers.json",
+  "data": "meals/data/buyers.json",
+  "version": 1
+}

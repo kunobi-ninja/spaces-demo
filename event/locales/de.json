@@ -7,6 +7,7 @@
   "words.seatsLeft": { "text": "Plätze frei", "from": "601fba9f" },
   "words.of": { "text": "von", "from": "b4b2c2dc" },
   "words.seats": { "text": "Plätzen", "from": "62e9950c" },
+  "words.replyPrivate": { "text": "Nur die Gastgeber sehen, wer kommt. Deine Antwort geht direkt an sie.", "from": "3edf0971" },
   "words.seating": { "text": "Sitzplan", "from": "840bbd64" },
   "words.seatingLine": { "text": "Klick auf jemanden, um die Details zu sehen. Der Haushalt leuchtet mit auf.", "from": "865c69c8" },
   "words.seatingLineHost": { "text": "Klick auf jemanden, um Antwort, Gruppe oder Tisch zu ändern.", "from": "c41f8baa" },

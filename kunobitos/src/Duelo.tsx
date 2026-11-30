@@ -31,15 +31,17 @@ export function HojaTurnos({ w, niveles, progreso, inicial, nombres, onEmpezar, 
   const [b, setB] = useState(nombres[1])
   const pos = abiertos.indexOf(nivel)
   const mover = (d: number) => setNivel(abiertos[Math.max(0, Math.min(abiertos.length - 1, pos + d))])
+  const empezar = () => onEmpezar(nivel, [a.trim() || t.jugador1, b.trim() || t.jugador2])
   return (
     <div className="kb-hoja-fondo" onClick={onCerrar}>
       <style>{ESTILO}</style>
-      <form
+      {/* Sin <form>: Kunobi y los enlaces web abren la página en un marco que bloquea el envío de formularios. */}
+      <div
         className="kb-hoja kd"
         role="dialog"
         aria-label={t.titulo}
         onClick={(ev) => ev.stopPropagation()}
-        onSubmit={(ev) => { ev.preventDefault(); onEmpezar(nivel, [a.trim() || t.jugador1, b.trim() || t.jugador2]) }}
+        onKeyDown={(ev) => { if (ev.key === 'Enter' && (ev.target as HTMLElement).tagName === 'INPUT') { ev.preventDefault(); empezar() } }}
       >
         <button type="button" className="kb-cerrar" onClick={onCerrar} aria-label={w.cerrar}>×</button>
         <h2>{t.titulo}</h2>
@@ -58,8 +60,8 @@ export function HojaTurnos({ w, niveles, progreso, inicial, nombres, onEmpezar, 
           <b>{nivel + 1} · {niveles[nivel]?.nombre}</b>
           <button type="button" className="kd-flecha" onClick={() => mover(1)} disabled={pos >= abiertos.length - 1} aria-label={t.posterior}>›</button>
         </div>
-        <button type="submit" className="kb-btn kd-empezar">{t.empezar}</button>
-      </form>
+        <button type="button" className="kb-btn kd-empezar" onClick={empezar}>{t.empezar}</button>
+      </div>
     </div>
   )
 }

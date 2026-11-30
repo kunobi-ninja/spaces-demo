@@ -23,6 +23,23 @@ export interface ShoppingData { ticks: Record<string, { got: 'yes' | 'no' | null
 
 const WEEK = 'meals-week'
 const SHOP = 'meals-shopping'
+/**
+ * Who bought what. A link's visitor may change only their own row, so each person's clicks are
+ * kept there: `marks` holds, by item, whether they last ticked or unticked it and when, `added` the
+ * things they added. An item shows the newest click of anyone, so anyone ticks or unticks anything.
+ */
+const BUY = 'meals-buyers'
+export interface Buyer { name: string | null; marks: string | null; added: string | null }
+export interface BuyersData { people: Record<string, Buyer> }
+type Marks = Record<string, [boolean, number]>
+type Added = { key: string; name: string; aisle: string }[]
+const parse = <T,>(text: string | null | undefined, empty: T): T => {
+  try {
+    return text ? (JSON.parse(text) as T) : empty
+  } catch {
+    return empty
+  }
+}
 
 /** A store is open when Kunobi says so; elsewhere (previews, builds without live editing) it is refused. */
 const isOpen = (s: { status?: string }) => s.status === 'open'
@@ -32,7 +49,7 @@ const pending = (s: { status?: string }, w: Words) => (s.status === 'refused' ||
 const EMPTY_WEEK: WeekData = { nights: {} }
 const EMPTY_SHOPPING: ShoppingData = { ticks: {}, extras: [] }
 
-interface Item { key: string; name: string; qty: string; aisle: string; days: string[]; got: boolean; extra?: string }
+interface Item { key: string; name: string; qty: string; aisle: string; days: string[]; got: boolean; by?: string; extra?: string; guest?: string }
 
 /** Simple drawn dishes, so the week reads at a glance without photos. */
 export function Dish({ kind, size = 64 }: { kind: string; size?: number }) {
@@ -153,8 +170,41 @@ export function MealPlan({ localizeShopping, recipes, aisles: recipeAisles, word
   const shopStatus = useStoreStatus(SHOP) ?? {}
   const weekOpen = isOpen(weekStatus)
   const shopOpen = isOpen(shopStatus)
-  const canWeek = weekOpen && weekStatus.canEdit === true && !!weekStore
-  const canShop = shopOpen && shopStatus.canEdit === true && !!shopStore
+  const buyStore = useStore(BUY) as BuyersData | undefined
+  const buyStatus = useStoreStatus(BUY) ?? {}
+  // A link's visitor changes only their own row of `meals-buyers`; the week and the house's list are the owner's.
+  const visitor = buyStatus.actor?.kind === 'visitor'
+  const me: string = buyStatus.actor?.id ?? 'me'
+  const canBuy = isOpen(buyStatus) && buyStatus.canEdit === true && !!buyStore
+  const canWeek = !visitor && weekOpen && weekStatus.canEdit === true && !!weekStore
+  const canShop = !visitor && shopOpen && shopStatus.canEdit === true && !!shopStore
+  const people = Object.entries(buyStore?.people ?? {})
+  const mine = buyStore?.people?.[me]
+  const [name, setName] = React.useState('')
+  React.useEffect(() => {
+    if (mine?.name) setName(mine.name)
+  }, [mine?.name])
+  const named = name.trim().length > 0
+  const canTick = canBuy && named
+  // The newest click on each item, from anyone.
+  const latest = React.useMemo(() => {
+    const out: Record<string, { on: boolean; at: number; by: string }> = {}
+    for (const [, p] of Object.entries(buyStore?.people ?? {}))
+      for (const [key, [on, at]] of Object.entries(parse<Marks>(p.marks, {})))
+        if (!out[key] || at > out[key].at) out[key] = { on, at, by: p.name ?? '' }
+    return out
+  }, [buyStore])
+  const writeMine = (update: (marks: Marks, added: Added) => void) =>
+    edit(BUY, (d: BuyersData) => {
+      const row = d.people[me] ?? { name: '', marks: '{}', added: '[]' }
+      const marks = parse<Marks>(row.marks, {})
+      const added = parse<Added>(row.added, [])
+      update(marks, added)
+      d.people[me] = { name: name.trim(), marks: JSON.stringify(marks), added: JSON.stringify(added) }
+    })
+  const saveName = () => {
+    if (named && mine && mine.name !== name.trim()) writeMine(() => {})
+  }
   const savingWeek = weekOpen && weekStatus.saved === false
   const savingShop = shopOpen && shopStatus.saved === false
 
@@ -178,9 +228,18 @@ export function MealPlan({ localizeShopping, recipes, aisles: recipeAisles, word
   const minutes = week.reduce((sum, n) => sum + n.recipe.minutes, 0)
   const perCook = cooks.map((c) => `${c} ${week.filter((n) => n.cook === c).length}`).join(' · ')
 
-  const fromLine = (l: Line): Item => ({ key: l.key, name: l.name, qty: amount(l.qty, l.unit, (u) => w[u] ?? u), aisle: l.aisle, days: l.days, got: ticks[l.key]?.got === 'yes' })
-  const fromExtra = (x: Extra): Item => ({ key: `extra-${x.id}`, name: x.name ?? '', qty: x.qty ?? '', aisle: x.aisle ?? 'Other', days: [], got: x.got === 'yes', extra: x.id })
-  const extraItems = day ? [] : extras.filter((x) => x.name).map(fromExtra)
+  // An item is ticked as its newest click says; with no click yet, as the house's list says.
+  const mark = (key: string, base: boolean) => {
+    const last = latest[key]
+    return last ? { got: last.on, by: last.on ? last.by : undefined } : { got: base }
+  }
+  const fromLine = (l: Line): Item => ({ key: l.key, name: l.name, qty: amount(l.qty, l.unit, (u) => w[u] ?? u), aisle: l.aisle, days: l.days, ...mark(l.key, ticks[l.key]?.got === 'yes') })
+  const fromExtra = (x: Extra): Item => ({ key: `extra-${x.id}`, name: x.name ?? '', qty: x.qty ?? '', aisle: x.aisle ?? 'Other', days: [], ...mark(`extra-${x.id}`, x.got === 'yes'), extra: x.id })
+  // What people added from a link, with whose row holds it.
+  const guestItems = people.flatMap(([id, p]) =>
+    parse<Added>(p.added, []).map((a): Item => ({ key: `guest-${a.key}`, name: a.name, qty: '', aisle: a.aisle || 'Other', days: [], ...mark(`guest-${a.key}`, false), guest: id }))
+  )
+  const extraItems = day ? [] : [...extras.filter((x) => x.name).map(fromExtra), ...guestItems]
   const shown = [...(day ? list.filter((l) => l.days.includes(day)) : list).map(fromLine), ...extraItems]
   const done = shown.filter((i) => i.got).length
 
@@ -191,41 +250,55 @@ export function MealPlan({ localizeShopping, recipes, aisles: recipeAisles, word
       d.nights[dayKey] = { ...row, recipe: recipe ? recipe.id : '', servings: row.servings ?? recipe?.serves ?? 4 }
     })
   }
+  // Every tick goes to the clicker's own row, with their name, so the list says who bought it.
   const toggle = (item: Item) => {
-    if (!canShop) return
-    edit(SHOP, (d: ShoppingData) => {
-      if (item.extra) {
-        const x = d.extras.find((e) => e.id === item.extra)
-        if (x) x.got = x.got === 'yes' ? 'no' : 'yes'
-      } else if (d.ticks[item.key]?.got === 'yes') delete d.ticks[item.key]
-      else d.ticks[item.key] = { got: 'yes' }
-    })
+    if (!canTick) return
+    writeMine((marks) => void (marks[item.key] = [!item.got, Date.now()]))
   }
-  const remove = (id: string) => edit(SHOP, (d: ShoppingData) => { d.extras = d.extras.filter((e) => e.id !== id) })
-  const add = (e: React.FormEvent) => {
-    e.preventDefault()
-    const name = draft.trim()
-    if (!name || !canShop) return
-    const id = `${slug(name) || 'item'}-${Date.now().toString(36).slice(-5)}`
-    edit(SHOP, (d: ShoppingData) => { d.extras.push({ id, name, qty: '', aisle: draftAisle, got: 'no' }) })
+  const remove = (item: Item) => {
+    if (item.extra) edit(SHOP, (d: ShoppingData) => { d.extras = d.extras.filter((e) => e.id !== item.extra) })
+    else if (item.guest)
+      edit(BUY, (d: BuyersData) => {
+        const row = d.people[item.guest!]
+        if (row) row.added = JSON.stringify(parse<Added>(row.added, []).filter((a) => `guest-${a.key}` !== item.key))
+      })
+  }
+  const canRemove = (item: Item) => (item.extra ? canShop : !!item.guest && canBuy && (!visitor || item.guest === me))
+  // A page runs in a frame that blocks forms on a link: Add is a plain button.
+  const add = () => {
+    const text = draft.trim()
+    if (!text || !canTick) return
+    const key = `${slug(text) || 'item'}-${Date.now().toString(36).slice(-5)}`
+    if (canShop) edit(SHOP, (d: ShoppingData) => { d.extras.push({ id: key, name: text, qty: '', aisle: draftAisle, got: 'no' }) })
+    else writeMine((_, added) => void added.push({ key, name: text, aisle: draftAisle }))
     setDraft('')
   }
-  const clearTicked = () => edit(SHOP, (d: ShoppingData) => {
-    for (const key of Object.keys(d.ticks)) delete d.ticks[key]
-    d.extras = d.extras.filter((x) => x.got !== 'yes')
-  })
+  // The owner clears for everyone: every click, and the extras already bought.
+  const clearTicked = () => {
+    edit(SHOP, (d: ShoppingData) => {
+      for (const key of Object.keys(d.ticks)) delete d.ticks[key]
+      d.extras = d.extras.filter((x) => !mark(`extra-${x.id}`, x.got === 'yes').got)
+    })
+    edit(BUY, (d: BuyersData) => {
+      for (const row of Object.values(d.people)) {
+        row.added = JSON.stringify(parse<Added>(row.added, []).filter((a) => !latest[`guest-${a.key}`]?.on))
+        row.marks = '{}'
+      }
+    })
+  }
 
   const row = (item: Item, showDays: boolean) => (
     <li key={item.key}>
-      <button className={`item${item.got ? ' got' : ''}`} onClick={() => toggle(item)} aria-pressed={item.got} disabled={!canShop}>
+      <button className={`item${item.got ? ' got' : ''}`} onClick={() => toggle(item)} aria-pressed={item.got} disabled={!canTick} title={canBuy && !named ? w.nameFirst : undefined}>
         <Tick on={item.got} />
         <span className="name">{item.name}</span>
-        {item.extra && <span className="days added">{w.added}</span>}
+        {item.got && item.by && <span className="by">✓ {item.by}</span>}
+        {(item.extra || item.guest) && <span className="days added">{w.added}</span>}
         {showDays && item.days.length > 1 && <span className="days">{item.days.map((d) => w[d] ?? d).join(' ')}</span>}
         {item.qty && <span className="qty">{item.qty}</span>}
       </button>
-      {item.extra && canShop && (
-        <button className="remove" onClick={() => remove(item.extra!)} aria-label={`${w.remove} ${item.name}`} title={w.remove}>✕</button>
+      {canRemove(item) && (
+        <button className="remove" onClick={() => remove(item)} aria-label={`${w.remove} ${item.name}`} title={w.remove}>✕</button>
       )}
     </li>
   )
@@ -319,6 +392,9 @@ export function MealPlan({ localizeShopping, recipes, aisles: recipeAisles, word
         .item .name { flex: 1; }
         .item.got .name { text-decoration: line-through; color: hsl(var(--muted-foreground)); }
         .days { font: 600 11px Figtree, sans-serif; color: hsl(var(--muted-foreground)); background: hsl(var(--muted)); padding: 3px 7px; border-radius: 99px; }
+        .by { font: 600 12px Figtree, sans-serif; color: #3fa66b; white-space: nowrap; }
+        .add.me input { flex: 0 1 260px; font-weight: 600; }
+        .hint { align-self: center; font: 600 13px Figtree, sans-serif; color: hsl(var(--muted-foreground)); }
         .qty { font-variant-numeric: tabular-nums; font-weight: 600; color: hsl(var(--muted-foreground)); white-space: nowrap; }
                 .how { margin-top: 26px; padding: 18px 20px; border-radius: 20px; background: hsl(var(--muted)); display: grid; gap: 10px; font-size: 15px; }
         .how b { font-family: Parkinsans, sans-serif; }
@@ -396,16 +472,22 @@ export function MealPlan({ localizeShopping, recipes, aisles: recipeAisles, word
       <div className="progress">
         <span>{done} / {shown.length} {w.basket}</span>
         <span className="bar"><span style={{ width: `${shown.length ? (done / shown.length) * 100 : 0}%` }} /></span>
-        {!shopStore ? <span className="saving" role="status">{pending(shopStatus, w)}</span> : savingShop ? <span className="saving" role="status">{w.saving}</span> : canShop && done > 0 && !day && <button className="clear" onClick={clearTicked}>{w.clear}</button>}
+        {!shopStore ? <span className="saving" role="status">{pending(shopStatus, w)}</span> : savingShop || (isOpen(buyStatus) && buyStatus.saved === false) ? <span className="saving" role="status">{w.saving}</span> : canShop && done > 0 && !day && <button className="clear" onClick={clearTicked}>{w.clear}</button>}
       </div>
-      {canShop && !day && (
-        <form className="add" onSubmit={add}>
-          <input value={draft} onChange={(e) => setDraft(e.target.value)} placeholder={w.addPh} aria-label={w.addPh} maxLength={60} />
+      {canBuy && (
+        <div className="add me">
+          <input value={name} onChange={(e) => setName(e.target.value)} onBlur={saveName} placeholder={w.yourName} aria-label={w.yourName} maxLength={40} />
+          {!named && <span className="hint">{w.nameFirst}</span>}
+        </div>
+      )}
+      {canTick && !day && (
+        <div className="add">
+          <input value={draft} onChange={(e) => setDraft(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && add()} placeholder={w.addPh} aria-label={w.addPh} maxLength={60} />
           <select value={draftAisle} onChange={(e) => setDraftAisle(e.target.value)} aria-label={w.aisle}>
             {aisles.map((a) => <option key={a} value={a}>{w[a] ?? a}</option>)}
           </select>
-          <button type="submit" disabled={!draft.trim()}>{w.add}</button>
-        </form>
+          <button type="button" onClick={add} disabled={!draft.trim()}>{w.add}</button>
+        </div>
       )}
 
       <div className="groups">

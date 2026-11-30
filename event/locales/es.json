@@ -7,6 +7,7 @@
   "words.seatsLeft": { "text": "sitios libres", "from": "601fba9f" },
   "words.of": { "text": "de", "from": "b4b2c2dc" },
   "words.seats": { "text": "asientos", "from": "62e9950c" },
+  "words.replyPrivate": { "text": "Solo los anfitriones ven quién viene. Tu respuesta les llega directamente.", "from": "3edf0971" },
   "words.seating": { "text": "Plano de mesas", "from": "840bbd64" },
   "words.seatingLine": { "text": "Haz clic en alguien para ver sus datos. Su familia se ilumina con él.", "from": "865c69c8" },
   "words.seatingLineHost": { "text": "Haz clic en alguien para cambiar su respuesta, cuántos vienen o su mesa.", "from": "c41f8baa" },

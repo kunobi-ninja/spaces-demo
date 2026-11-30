@@ -34,6 +34,8 @@
   "words.remove": { "text": "Entfernen", "from": "05cf1c0e" },
   "words.clear": { "text": "Abgehakte löschen", "from": "1c904bca" },
   "words.saving": { "text": "Speichern…", "from": "53ca6040" },
+  "words.yourName": { "text": "Dein Name", "from": "d4cfeee6" },
+  "words.nameFirst": { "text": "Schreib deinen Namen und hake dann ab, was du gekauft hast.", "from": "fc294a1f" },
   "words.loading": { "text": "Wird geladen…", "from": "0f7a1eab" },
   "words.unavailable": { "text": "Lässt sich gerade nicht öffnen.", "from": "d6285d4d" },
   "words.howTitle": { "text": "Mach es zu deinem.", "from": "6cb85fbc" },

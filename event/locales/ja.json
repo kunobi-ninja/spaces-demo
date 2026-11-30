@@ -7,6 +7,7 @@
   "words.seatsLeft": { "text": "残りの席", "from": "601fba9f" },
   "words.of": { "text": "/", "from": "b4b2c2dc" },
   "words.seats": { "text": "席", "from": "62e9950c" },
+  "words.replyPrivate": { "text": "誰が来るかは主催者だけが見られます。あなたの返事は主催者に直接届きます。", "from": "3edf0971" },
   "words.seating": { "text": "席順", "from": "840bbd64" },
   "words.seatingLine": { "text": "名前をクリックすると詳細が見られます。同じ世帯の人も一緒に光ります。", "from": "865c69c8" },
   "words.seatingLineHost": { "text": "名前をクリックすると、返事・人数・テーブルを変えられます。", "from": "c41f8baa" },

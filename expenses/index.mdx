@@ -116,15 +116,15 @@ export const ExpenseForm = ({ initial, title, w, onSave, onCancel }) => {
     else next[name] = 1
     return next
   })
-  const submit = (ev) => {
-    ev.preventDefault()
+  // No <form>: Kunobi and web links run the page in a frame that blocks form submits.
+  const submit = () => {
     const cents = Math.round(Number(String(amount).replace(',', '.')) * 100)
     const split = PEOPLE.filter((p) => weights[p]).map((p) => [p, weights[p]])
     if (!what.trim() || !(cents > 0) || split.length === 0) return setProblem(w.incomplete)
     onSave({ date: date || today(), what: what.trim(), category, paid_by: paidBy, amount: cents, split: formatSplit(split, PEOPLE) })
   }
   return (
-    <form className="form" onSubmit={submit}>
+    <div className="form" role="form" onKeyDown={(e) => { if (e.key === 'Enter' && e.target.tagName === 'INPUT') { e.preventDefault(); submit() } }}>
       <div className="form-title">{title}</div>
       <label className="f-what"><span>{w.fWhat}</span><input value={what} placeholder={w.whatHint} onChange={(e) => setWhat(e.target.value)} autoFocus /></label>
       <label className="f-amount"><span>{w.fAmount}</span><input inputMode="decimal" value={amount} placeholder="0.00" onChange={(e) => setAmount(e.target.value)} /></label>
@@ -146,9 +146,9 @@ export const ExpenseForm = ({ initial, title, w, onSave, onCancel }) => {
       {problem && <div className="form-problem">{problem}</div>}
       <div className="form-actions">
         <button type="button" className="btn" onClick={onCancel}>{w.cancel}</button>
-        <button type="submit" className="btn primary">{w.save}</button>
+        <button type="button" className="btn primary" onClick={submit}>{w.save}</button>
       </div>
-    </form>
+    </div>
   )
 }
 

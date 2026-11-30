@@ -34,6 +34,8 @@
   "words.remove": { "text": "Rimuovi", "from": "05cf1c0e" },
   "words.clear": { "text": "Togli le spunte", "from": "1c904bca" },
   "words.saving": { "text": "Salvataggio…", "from": "53ca6040" },
+  "words.yourName": { "text": "Il tuo nome", "from": "d4cfeee6" },
+  "words.nameFirst": { "text": "Scrivi il tuo nome, poi spunta quello che hai comprato.", "from": "fc294a1f" },
   "words.loading": { "text": "Caricamento…", "from": "0f7a1eab" },
   "words.unavailable": { "text": "Non si può aprire adesso.", "from": "d6285d4d" },
   "words.howTitle": { "text": "Rendilo tuo.", "from": "6cb85fbc" },

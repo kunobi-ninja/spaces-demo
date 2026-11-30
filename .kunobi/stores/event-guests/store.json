@@ -44,7 +44,19 @@
   "rules": {
     "own": [
       "guests"
-    ]
+    ],
+    "read": {},
+    "totals": {
+      "coming": {
+        "sum": "guests.party",
+        "where": {
+          "rsvp": "yes"
+        }
+      },
+      "invited": {
+        "sum": "guests.party"
+      }
+    }
   },
   "types": "event/types/event-guests.store.d.ts",
   "version": 5,

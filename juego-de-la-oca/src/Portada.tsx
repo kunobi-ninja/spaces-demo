@@ -44,10 +44,8 @@ export function PasoAjustes({ inicial, alEmpezar, alVolver }: { inicial: Ajustes
   const [automated, setAutomated] = React.useState(inicial.automated)
   return (
     <div className="oca-portada">
-      <form className="oca-ajustes oca-entra" onSubmit={event => {
-        event.preventDefault()
-        alEmpezar({ count, automated })
-      }}>
+      {/* Sin <form>: Kunobi y los enlaces web abren la página en un marco que bloquea el envío de formularios. */}
+      <div className="oca-ajustes oca-entra" role="form" aria-label={a.title}>
         <h2>{a.title}</h2>
         <div className="oca-cuantos" role="radiogroup" aria-label={a.count}>
           {[2, 3, 4].map(value => (
@@ -74,9 +72,9 @@ export function PasoAjustes({ inicial, alEmpezar, alVolver }: { inicial: Ajustes
             </li>
           ))}
         </ul>
-        <button type="submit" className="oca-boton oca-primario oca-grande oca-ancho" autoFocus>{a.go}</button>
+        <button type="button" className="oca-boton oca-primario oca-grande oca-ancho" autoFocus onClick={() => alEmpezar({ count, automated })}>{a.go}</button>
         <button type="button" className="oca-enlace" onClick={alVolver}>{a.back}</button>
-      </form>
+      </div>
     </div>
   )
 }

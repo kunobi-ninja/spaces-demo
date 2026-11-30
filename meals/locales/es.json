@@ -34,6 +34,8 @@
   "words.remove": { "text": "Quitar", "from": "05cf1c0e" },
   "words.clear": { "text": "Quitar marcados", "from": "1c904bca" },
   "words.saving": { "text": "Guardando…", "from": "53ca6040" },
+  "words.yourName": { "text": "Tu nombre", "from": "d4cfeee6" },
+  "words.nameFirst": { "text": "Escribe tu nombre y luego marca lo que compraste.", "from": "fc294a1f" },
   "words.loading": { "text": "Cargando…", "from": "0f7a1eab" },
   "words.unavailable": { "text": "No se puede abrir ahora.", "from": "d6285d4d" },
   "words.howTitle": { "text": "Hazlo tuyo.", "from": "6cb85fbc" },

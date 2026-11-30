@@ -7,6 +7,7 @@
   "words.seatsLeft": { "text": "posti liberi", "from": "601fba9f" },
   "words.of": { "text": "su", "from": "b4b2c2dc" },
   "words.seats": { "text": "posti", "from": "62e9950c" },
+  "words.replyPrivate": { "text": "Solo chi organizza vede chi viene. La tua risposta arriva direttamente a loro.", "from": "3edf0971" },
   "words.seating": { "text": "Disposizione dei tavoli", "from": "840bbd64" },
   "words.seatingLine": { "text": "Clicca su qualcuno per vedere i dettagli. Il suo nucleo familiare si illumina insieme a lui.", "from": "865c69c8" },
   "words.seatingLineHost": { "text": "Clicca su qualcuno per cambiare la risposta, il gruppo o il tavolo.", "from": "c41f8baa" },
