@@ -37,3 +37,17 @@ jobs:
             out/catalog.json out/objects/*
       - name: Point the dev channel at it
         run: scripts/publish-channel.sh "$TAG" dev
+      - name: Tell the hosted demos to rebuild
+        env:
+          DISPATCH_TOKEN: ${{ secrets.HOSTED_DEMOS_DISPATCH_TOKEN }}
+          DEMO_TAG: ${{ github.ref_name }}
+        run: |
+          if [ -z "$DISPATCH_TOKEN" ]; then
+            echo "::notice::HOSTED_DEMOS_DISPATCH_TOKEN is not set; the hosted demos rebuild at the next schedule."
+            exit 0
+          fi
+          curl --fail-with-body -sS -X POST \
+            -H "Accept: application/vnd.github+json" \
+            -H "Authorization: Bearer $DISPATCH_TOKEN" \
+            https://api.github.com/repos/Zondax/kunobi-frontend/dispatches \
+            -d "{\"event_type\":\"hosted-demos-sync\",\"client_payload\":{\"tag\":\"$DEMO_TAG\"}}"

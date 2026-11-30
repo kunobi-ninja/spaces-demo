@@ -26,6 +26,16 @@ Thanks for making something for Kunobi spaces. Every demo here is a page people 
 5. **A cover** at `assets/covers/<folder>.jpg`, 16:9, under 200 KB.
 6. **Add it to the gallery** in the root `index.mdx` (`EXAMPLES`), with its title and description in its `WORDS.items` (and any new tag in `WORDS.tags`).
 
+## Try on the web
+
+A maintainer can list a demo in `hosted.json` (a list of demo ids, like `gallery.json`). Kunobi then offers **Try on the web** for it: a 30-minute session in a browser, where nothing is kept. `npm test` refuses a hosted demo unless:
+
+- it is in the catalog, and is not a timeline or a `ninja` (Kubernetes) page;
+- it does not use `useCamera` or `useSource`, which need the desktop;
+- it declares `kunobi.webEdits`: `write` when it has a store or room, `try` otherwise;
+- every store (`rules` in its `store.json`) and room (`rules` in its front matter) has rules, as a visitor can only write what the rules allow. Do not name the session host in them: Kunobi adds it;
+- it imports no store's `view` or `data` file, nor anything under `.kunobi`. Read the store with `useStore`.
+
 ## Rules
 
 - **Made-up content only**: no real people, addresses, companies or data, and nothing private.

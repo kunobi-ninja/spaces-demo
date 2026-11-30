@@ -22,6 +22,11 @@
       "kind": "counters"
     }
   },
+  "rules": {
+    "own": [
+      "nights"
+    ]
+  },
   "types": "quiz-night/types/quiz-night-scores.store.d.ts",
   "view": "quiz-night/data/scores.json",
   "data": "quiz-night/data/scores.start.json",

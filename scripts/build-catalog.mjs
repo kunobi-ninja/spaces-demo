@@ -235,6 +235,7 @@ function recorder(objects) {
 async function listDemos(repo) {
   const picks = JSON.parse(await readFile(join(repo, 'gallery.json'), 'utf8'))
   if (!Array.isArray(picks) || picks.length === 0) throw new Error('gallery.json must list at least one demo id')
+  const hosted = await readHosted(repo)
   const demos = picks.map((id) => ({ id, entry: `${id}/index.mdx`, gallery: true }))
   const index = await readFile(join(repo, 'index.mdx'), 'utf8')
   for (const [, id, href, rest] of index.matchAll(EXAMPLE)) {
@@ -244,7 +245,69 @@ async function listDemos(repo) {
     if (known || href.endsWith('.mdx/')) continue
     demos.push({ id, entry: href.endsWith('/') ? `${href}index.mdx` : href, gallery: false, kind })
   }
+  for (const id of hosted) {
+    if (!demos.some((demo) => demo.id === id)) throw new Error(`hosted.json: ${id} is not a demo in the catalog`)
+  }
+  for (const demo of demos) demo.hosted = hosted.includes(demo.id)
   return demos
+}
+
+/** The demo ids in `hosted.json`: the ones that also have a hosted web version. */
+async function readHosted(repo) {
+  const ids = JSON.parse(await readFile(join(repo, 'hosted.json'), 'utf8').catch(() => '[]'))
+  if (!Array.isArray(ids) || ids.some((id) => typeof id !== 'string') || new Set(ids).size !== ids.length) {
+    throw new Error('hosted.json must be a list of distinct demo ids')
+  }
+  return ids
+}
+
+/** The paths every store keeps its rows in (`view` and `data`), for every store in the repo. */
+async function storeFiles(repo) {
+  const files = new Set()
+  for (const name of await readdir(join(repo, '.kunobi/stores')).catch(() => [])) {
+    const definition = JSON.parse(await readFile(join(repo, '.kunobi/stores', name, 'store.json'), 'utf8'))
+    for (const key of ['view', 'data']) if (typeof definition[key] === 'string') files.add(definition[key])
+  }
+  return files
+}
+
+const DESKTOP_ONLY = /\b(useCamera|useSource)\b/
+const hasRules = (rules) => rules && typeof rules === 'object' && Object.keys(rules).length > 0
+
+/**
+ * Why a demo cannot be played as a hosted web session, or nothing. A visitor has no desktop: no
+ * camera, cluster or local files, no timeline, and every store or room the page writes has rules
+ * (a store or room without rules refuses every visitor edit).
+ */
+async function checkHosted(repo, id, meta, contents) {
+  const fail = (why) => {
+    throw new Error(`${id}: a hosted demo ${why}`)
+  }
+  if (meta.presentation === 'timeline') fail('cannot be a timeline')
+  if (meta.category === 'ninja') fail('cannot read a cluster (category ninja)')
+  const kunobi = meta.kunobi ?? {}
+  const stores = kunobi.stores ?? []
+  const rooms = Object.entries(kunobi.rooms ?? {})
+  const writes = stores.length > 0 || rooms.length > 0
+  if (writes && kunobi.webEdits !== 'write') fail('that saves to a store or room needs kunobi.webEdits: write')
+  if (!writes && !['try', 'write'].includes(kunobi.webEdits)) fail('needs kunobi.webEdits: try (or write)')
+  for (const [name, room] of rooms) if (!hasRules(room?.rules)) fail(`has room ${name} without rules`)
+  for (const store of stores) {
+    if (!hasRules(JSON.parse(contents.get(`.kunobi/stores/${store}/store.json`).toString('utf8')).rules)) fail(`has store ${store} without rules`)
+  }
+  const protectedFiles = await storeFiles(repo)
+  for (const [path, bytes] of contents) {
+    if (!/\.(tsx?|jsx?|mdx)$/.test(path)) continue
+    const text = bytes.toString('utf8')
+    const code = importingCode(path, text)
+    if (DESKTOP_ONLY.test(stripComments(text))) fail(`uses a desktop-only API (useCamera or useSource) in ${path}`)
+    for (const [, specifier] of code.matchAll(RELATIVE_IMPORT)) {
+      const target = await resolveImport(repo, path, specifier.replace(/\?raw$/, ''))
+      if (target && (protectedFiles.has(target) || target.split('/').includes('.kunobi'))) {
+        fail(`imports ${target}, a store file Kunobi refuses to open in a page; read it with useStore`)
+      }
+    }
+  }
 }
 
 /** A demo's `players` from its front matter: `{ min, max? }` with 2 ≤ min ≤ max, or undefined. */
@@ -258,7 +321,7 @@ export function readPlayers(players, id) {
   return max === undefined ? { min } : { min, max }
 }
 
-async function buildDemo(repo, { id, entry, gallery, kind }, objects) {
+async function buildDemo(repo, { id, entry, gallery, kind, hosted }, objects) {
   const folder = join(repo, dirname(entry))
   const entryPath = join(repo, entry)
   if (!entry.endsWith('.mdx') || dirname(entry).endsWith('.mdx') || !(await stat(entryPath).catch(() => null))?.isFile()) {
@@ -299,6 +362,7 @@ async function buildDemo(repo, { id, entry, gallery, kind }, objects) {
 
   const own = new Set(contents.keys())
   await addImports(repo, contents)
+  if (hosted) await checkHosted(repo, id, meta, contents)
   await placeShared(repo, id, posix(relative(repo, folder)), contents, [...contents.keys()].filter((path) => !own.has(path)))
   await addFonts(repo, contents)
 
@@ -332,6 +396,7 @@ async function buildDemo(repo, { id, entry, gallery, kind }, objects) {
     ...(translations && { translations }),
     entry,
     gallery,
+    ...(hosted && { hosted: true }),
     cover: coverFile,
     files,
     minAppVersion: MIN_APP_VERSION,

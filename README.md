@@ -6,6 +6,10 @@ Examples of what you can make in a Kunobi space: plans, tools and games for ever
 
 In a Kunobi build with Git import (local, dev or unstable), add a space with **From a Git URL…** and paste this repository's URL. Kunobi clones it into your spaces folder and opens the gallery.
 
+## Try on the web
+
+Some demos can be tried in a browser, with no Kunobi installed: Cat chase, the birthday party and Quiz Night. Open one from the gallery in Kunobi and choose **Try on the web**. A session lasts 30 minutes, and nothing is kept when it ends. The list is `hosted.json`.
+
 ## Make one yours
 
 Each example keeps its data in its own folder. Change it on the page, or ask your AI to, and everyone with the space sees the change. Each page shows two prompts to start with.

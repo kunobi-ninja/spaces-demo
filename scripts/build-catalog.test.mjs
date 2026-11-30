@@ -296,3 +296,60 @@ test('rejects a demo whose category is missing or differs from the index', async
     await assert.rejects(buildCatalog({ repo: copy, out: join(copy, 'out'), release: 'x' }), /trip: category work is not its kind life/)
   })
 })
+
+const HOSTED = ['cat-chase', 'event', 'quiz-night']
+
+test('hosted demos carry hosted: true and the others leave it out', () => {
+  assert.deepEqual(JSON.parse(readFileSync(join(repo, 'hosted.json'), 'utf8')), HOSTED)
+  for (const d of catalog.demos) assert.equal(d.hosted, HOSTED.includes(d.id) ? true : undefined, d.id)
+})
+
+/** Builds a copy of the repo after `change(copy)`, with `hosted` as its hosted.json. */
+async function buildHosted(hosted, change = async () => {}) {
+  const copy = await mkdtemp(join(tmpdir(), 'demo-repo-'))
+  try {
+    await cp(repo, copy, { recursive: true, filter: (src) => !src.includes(`${repo}/out`) })
+    await writeFile(join(copy, 'hosted.json'), JSON.stringify(hosted))
+    await change(copy)
+    return await buildCatalog({ repo: copy, out: join(copy, 'out'), release: 'x' })
+  } finally {
+    await rm(copy, { recursive: true, force: true })
+  }
+}
+
+const edit = (path, change) => async (copy) => {
+  const file = join(copy, path)
+  await writeFile(file, change(await readFile(file, 'utf8')))
+}
+
+test('rejects a hosted id that is not in the catalog', async () => {
+  await assert.rejects(buildHosted(['nope']), /hosted\.json: nope is not a demo in the catalog/)
+})
+
+test('rejects a hosted demo that saves without webEdits: write', async () => {
+  await assert.rejects(buildHosted(['cat-chase'], edit('cat-chase/index.mdx', (s) => s.replace('  webEdits: write\n', ''))), /cat-chase: a hosted demo that saves .*webEdits: write/)
+})
+
+test('rejects a hosted demo with a room or store without rules', async () => {
+  await assert.rejects(
+    buildHosted(['cat-chase'], edit('cat-chase/index.mdx', (s) => s.replace(/      rules:\n        own: \[cat, meow, kick\]\n        once: \[catch\]\n/, ''))),
+    /cat-chase: a hosted demo has room cat-chase-room without rules/
+  )
+  await assert.rejects(
+    buildHosted(['quiz-night'], edit('.kunobi/stores/quiz-night-scores/store.json', (s) => s.replace(/"rules": \{[^}]*\},\s*/, ''))),
+    /quiz-night: a hosted demo has store quiz-night-scores without rules/
+  )
+})
+
+test('rejects a hosted demo that imports a store file', async () => {
+  await assert.rejects(
+    buildHosted(['quiz-night'], edit('quiz-night/index.mdx', (s) => s.replace("import quiz from", "import scores from './data/scores.json'\nimport quiz from"))),
+    /quiz-night: a hosted demo imports quiz-night\/data\/scores\.json/
+  )
+})
+
+test('rejects a hosted timeline, ninja page or desktop-only API', async () => {
+  await assert.rejects(buildHosted(['event'], edit('event/index.mdx', (s) => s.replace('category: life', 'presentation: timeline\ncategory: life'))), /event: a hosted demo cannot be a timeline/)
+  await assert.rejects(buildHosted(['cluster-dashboard']), /cluster-dashboard: a hosted demo cannot read a cluster/)
+  await assert.rejects(buildHosted(['event'], edit('event/index.mdx', (s) => `${s}\n{/* */}\nexport const cam = () => useCamera({ facing: 'user' })\n`)), /event: a hosted demo uses a desktop-only API/)
+})
