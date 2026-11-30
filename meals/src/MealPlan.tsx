@@ -33,12 +33,30 @@ export interface Buyer { name: string | null; marks: string | null; added: strin
 export interface BuyersData { people: Record<string, Buyer> }
 type Marks = Record<string, [boolean, number]>
 type Added = { key: string; name: string; aisle: string }[]
-const parse = <T,>(text: string | null | undefined, empty: T): T => {
+const parse = (text: string | null | undefined): unknown => {
   try {
-    return text ? (JSON.parse(text) as T) : empty
+    return text ? JSON.parse(text) : undefined
   } catch {
-    return empty
+    return undefined
   }
+}
+/** A person's clicks, keeping only well-formed ones: another visitor wrote them, so nothing in them is trusted. */
+const marksOf = (text: string | null | undefined): Marks => {
+  const raw = parse(text)
+  const out: Marks = {}
+  if (raw && typeof raw === 'object' && !Array.isArray(raw))
+    for (const [key, value] of Object.entries(raw))
+      if (Array.isArray(value) && typeof value[0] === 'boolean' && Number.isFinite(value[1]) && key.length <= 120) out[key] = [value[0], value[1]]
+  return out
+}
+/** What a person added, keeping only well-formed items, at most 50. */
+const addedOf = (text: string | null | undefined): Added => {
+  const raw = parse(text)
+  if (!Array.isArray(raw)) return []
+  return raw
+    .filter((a) => a && typeof a.key === 'string' && typeof a.name === 'string' && typeof a.aisle === 'string')
+    .slice(0, 50)
+    .map((a) => ({ key: a.key.slice(0, 40), name: a.name.slice(0, 60), aisle: a.aisle.slice(0, 30) }))
 }
 
 /** A store is open when Kunobi says so; elsewhere (previews, builds without live editing) it is refused. */
@@ -188,17 +206,17 @@ export function MealPlan({ localizeShopping, recipes, aisles: recipeAisles, word
   const canTick = canBuy && named
   // The newest click on each item, from anyone.
   const latest = React.useMemo(() => {
-    const out: Record<string, { on: boolean; at: number; by: string }> = {}
+    const out: Record<string, { on: boolean; at: number; by: string }> = Object.create(null)
     for (const [, p] of Object.entries(buyStore?.people ?? {}))
-      for (const [key, [on, at]] of Object.entries(parse<Marks>(p.marks, {})))
-        if (!out[key] || at > out[key].at) out[key] = { on, at, by: p.name ?? '' }
+      for (const [key, [on, at]] of Object.entries(marksOf(p.marks)))
+        if (!out[key] || at > out[key].at) out[key] = { on, at, by: (p.name ?? '').slice(0, 40) }
     return out
   }, [buyStore])
   const writeMine = (update: (marks: Marks, added: Added) => void) =>
     edit(BUY, (d: BuyersData) => {
       const row = d.people[me] ?? { name: '', marks: '{}', added: '[]' }
-      const marks = parse<Marks>(row.marks, {})
-      const added = parse<Added>(row.added, [])
+      const marks = marksOf(row.marks)
+      const added = addedOf(row.added)
       update(marks, added)
       d.people[me] = { name: name.trim(), marks: JSON.stringify(marks), added: JSON.stringify(added) }
     })
@@ -237,7 +255,7 @@ export function MealPlan({ localizeShopping, recipes, aisles: recipeAisles, word
   const fromExtra = (x: Extra): Item => ({ key: `extra-${x.id}`, name: x.name ?? '', qty: x.qty ?? '', aisle: x.aisle ?? 'Other', days: [], ...mark(`extra-${x.id}`, x.got === 'yes'), extra: x.id })
   // What people added from a link, with whose row holds it.
   const guestItems = people.flatMap(([id, p]) =>
-    parse<Added>(p.added, []).map((a): Item => ({ key: `guest-${a.key}`, name: a.name, qty: '', aisle: a.aisle || 'Other', days: [], ...mark(`guest-${a.key}`, false), guest: id }))
+    addedOf(p.added).map((a): Item => ({ key: `guest-${a.key}`, name: a.name, qty: '', aisle: a.aisle || 'Other', days: [], ...mark(`guest-${a.key}`, false), guest: id }))
   )
   const extraItems = day ? [] : [...extras.filter((x) => x.name).map(fromExtra), ...guestItems]
   const shown = [...(day ? list.filter((l) => l.days.includes(day)) : list).map(fromLine), ...extraItems]
@@ -260,7 +278,7 @@ export function MealPlan({ localizeShopping, recipes, aisles: recipeAisles, word
     else if (item.guest)
       edit(BUY, (d: BuyersData) => {
         const row = d.people[item.guest!]
-        if (row) row.added = JSON.stringify(parse<Added>(row.added, []).filter((a) => `guest-${a.key}` !== item.key))
+        if (row) row.added = JSON.stringify(addedOf(row.added).filter((a) => `guest-${a.key}` !== item.key))
       })
   }
   const canRemove = (item: Item) => (item.extra ? canShop : !!item.guest && canBuy && (!visitor || item.guest === me))
@@ -281,7 +299,7 @@ export function MealPlan({ localizeShopping, recipes, aisles: recipeAisles, word
     })
     edit(BUY, (d: BuyersData) => {
       for (const row of Object.values(d.people)) {
-        row.added = JSON.stringify(parse<Added>(row.added, []).filter((a) => !latest[`guest-${a.key}`]?.on))
+        row.added = JSON.stringify(addedOf(row.added).filter((a) => !latest[`guest-${a.key}`]?.on))
         row.marks = '{}'
       }
     })
