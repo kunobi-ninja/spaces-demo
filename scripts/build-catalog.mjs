@@ -254,7 +254,13 @@ async function listDemos(repo) {
 
 /** The demo ids in `hosted.json`: the ones that also have a hosted web version. */
 async function readHosted(repo) {
-  const ids = JSON.parse(await readFile(join(repo, 'hosted.json'), 'utf8').catch(() => '[]'))
+  const text = await readFile(join(repo, 'hosted.json'), 'utf8').catch(() => '[]')
+  let ids
+  try {
+    ids = JSON.parse(text)
+  } catch (error) {
+    throw new Error(`hosted.json is not valid JSON: ${error.message}`)
+  }
   if (!Array.isArray(ids) || ids.some((id) => typeof id !== 'string') || new Set(ids).size !== ids.length) {
     throw new Error('hosted.json must be a list of distinct demo ids')
   }

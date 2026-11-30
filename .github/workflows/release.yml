@@ -46,8 +46,9 @@ jobs:
             echo "::notice::HOSTED_DEMOS_DISPATCH_TOKEN is not set; the hosted demos rebuild at the next schedule."
             exit 0
           fi
+          payload=$(jq -n --arg tag "$DEMO_TAG" '{event_type:"hosted-demos-sync",client_payload:{tag:$tag}}')
           curl --fail-with-body -sS -X POST \
             -H "Accept: application/vnd.github+json" \
             -H "Authorization: Bearer $DISPATCH_TOKEN" \
             https://api.github.com/repos/Zondax/kunobi-frontend/dispatches \
-            -d "{\"event_type\":\"hosted-demos-sync\",\"client_payload\":{\"tag\":\"$DEMO_TAG\"}}"
+            -d "$payload" || echo "::warning::Could not tell the hosted demos to rebuild; they rebuild at the next schedule."
