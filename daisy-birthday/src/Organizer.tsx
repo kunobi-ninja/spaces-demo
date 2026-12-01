@@ -31,7 +31,7 @@ function Ring({ left, span, label, sub }: { left: number; span: number; label: s
   return (
     <div className="oz-ring">
       <svg viewBox="0 0 80 80" aria-hidden="true">
-        <circle cx="40" cy="40" r="34" fill="none" stroke="var(--inv-meadow-far)" strokeWidth="8" />
+        <circle cx="40" cy="40" r="34" fill="none" stroke="var(--inv-wash)" strokeWidth="8" />
         <circle cx="40" cy="40" r="34" fill="none" stroke="var(--inv-stem)" strokeWidth="8" strokeLinecap="round" strokeDasharray={`${c * k} ${c}`} transform="rotate(-90 40 40)" />
         <text x="40" y="47" textAnchor="middle" fontFamily="var(--inv-display)" fontWeight="400" fontSize="22" fill="var(--inv-ink)">{Math.max(0, left)}</text>
       </svg>
@@ -146,12 +146,12 @@ export function Organizer({ party, w, locale }: { party: Party; w: W; locale: st
             <div className="oz-bar" role="img" aria-label={`${w.grownUps({ count: adults })}, ${w.littleOnes({ count: kids })}`}>
               <i style={{ flexGrow: adults || 0.0001, background: 'var(--inv-stem)' }} />
               <i style={{ flexGrow: kids || 0.0001, background: 'var(--inv-pollen)' }} />
-              <i style={{ flexGrow: maybePeople || 0.0001, background: 'var(--inv-meadow-far)' }} />
+              <i style={{ flexGrow: maybePeople || 0.0001, background: 'var(--inv-wash)' }} />
             </div>
             <ul className="oz-legend">
               <li><i style={{ background: 'var(--inv-stem)' }} />{w.grownUpsShort}</li>
               <li><i style={{ background: 'var(--inv-pollen)' }} />{w.littleOnesShort}</li>
-              <li><i style={{ background: 'var(--inv-meadow-far)' }} />{w.ifMaybes({ count: maybePeople })}</li>
+              <li><i style={{ background: 'var(--inv-wash)' }} />{w.ifMaybes({ count: maybePeople })}</li>
             </ul>
           </section>
 
@@ -268,7 +268,7 @@ const CSS = `
 .oz h2 { margin: 0; font-size: 22px; }
 .oz button, .oz a, .oz textarea { font-family: var(--inv-text); }
 .oz :focus-visible { outline: 3px solid var(--inv-leaf); outline-offset: 2px; }
-.oz-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 20px; padding: 28px; border-radius: 28px; background: linear-gradient(135deg, var(--inv-butter), var(--inv-meadow-far)); }
+.oz-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 20px; padding: 28px; border-radius: 28px; background: linear-gradient(135deg, var(--inv-butter), var(--inv-wash)); }
 .oz-kicker { display: inline-flex; align-items: center; gap: 6px; margin: 0; padding: 4px 12px 4px 6px; border-radius: 999px; background: var(--inv-paper); font-size: 12px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--inv-leaf); }
 .oz-kicker svg { overflow: visible; }
 .oz-head h1 { margin: 10px 0 4px; font-size: clamp(32px, 5vw, 48px); line-height: 1.05; }
@@ -303,7 +303,7 @@ const CSS = `
 .oz-garden-art { margin: 14px -22px 0; }
 .oz-garden-art svg { display: block; width: 100%; height: auto; }
 .oz-people, .oz-food { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 14px; }
-.oz-people div, .oz-food div { display: grid; padding: 12px 14px; border-radius: 16px; background: var(--inv-meadow-far); }
+.oz-people div, .oz-food div { display: grid; padding: 12px 14px; border-radius: 16px; background: var(--inv-wash); }
 .oz-people .total { background: var(--inv-butter); }
 .oz-people b, .oz-food b { font-family: var(--inv-display); font-size: 30px; line-height: 1.1; color: var(--inv-leaf); }
 .oz-people span, .oz-food span { font-size: 13px; font-weight: 600; color: var(--inv-soft); }
@@ -315,7 +315,7 @@ const CSS = `
 .oz-allergies { display: grid; gap: 8px; margin: 14px 0 0; padding: 0; list-style: none; }
 .oz-allergies li { display: grid; padding: 10px 14px; border-radius: 12px; background: var(--inv-butter); box-shadow: inset 3px 0 0 var(--inv-pollen-deep); }
 .oz-allergies b { font-size: 13px; color: var(--inv-soft); }
-.oz-message { width: 100%; margin-top: 14px; padding: 14px; border: 0; border-radius: 16px; background: var(--inv-meadow-far); color: var(--inv-ink); font-size: 14px; line-height: 1.5; resize: vertical; }
+.oz-message { width: 100%; margin-top: 14px; padding: 14px; border: 0; border-radius: 16px; background: var(--inv-wash); color: var(--inv-ink); font-size: 14px; line-height: 1.5; resize: vertical; }
 .oz-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
 .oz-btn { display: inline-flex; align-items: center; padding: 10px 18px; border: 1.5px solid var(--inv-leaf); border-radius: 999px; background: var(--inv-leaf); color: var(--inv-on-leaf); font-size: 14px; font-weight: 600; text-decoration: none; cursor: pointer; }
 .oz-btn.ghost { background: transparent; color: var(--inv-leaf); }
@@ -326,7 +326,7 @@ const CSS = `
 .oz-list { margin-top: 16px; }
 .oz-list-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
 .oz-tabs { display: flex; flex-wrap: wrap; gap: 6px; }
-.oz-tabs button { padding: 6px 12px; border: 0; border-radius: 999px; background: var(--inv-meadow-far); color: var(--inv-ink); font-size: 13px; font-weight: 600; cursor: pointer; }
+.oz-tabs button { padding: 6px 12px; border: 0; border-radius: 999px; background: var(--inv-wash); color: var(--inv-ink); font-size: 13px; font-weight: 600; cursor: pointer; }
 .oz-tabs button[aria-selected='true'] { background: var(--inv-leaf); color: var(--inv-on-leaf); }
 .oz-tabs small { opacity: .7; }
 .oz-table { margin-top: 14px; }
@@ -342,7 +342,7 @@ const CSS = `
 .oz-chip { display: inline-block; padding: 3px 10px; border-radius: 999px; font-style: normal; font-size: 13px; font-weight: 600; text-decoration: none; }
 .oz-chip.is-yes { background: var(--inv-leaf); color: var(--inv-on-leaf); }
 .oz-chip.is-maybe { background: var(--inv-butter); color: var(--inv-pollen-deep); box-shadow: inset 0 0 0 1px var(--inv-pollen); }
-.oz-chip.is-no { background: var(--inv-meadow-far); color: var(--inv-soft); }
+.oz-chip.is-no { background: var(--inv-wash); color: var(--inv-soft); }
 .oz-chip.is-none { box-shadow: inset 0 0 0 1.5px var(--inv-leaf); color: var(--inv-leaf); }
 .oz-num, .oz-food-cell { font-size: 14px; }
 .oz-msg { font-size: 14px; color: var(--inv-soft); font-style: italic; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }

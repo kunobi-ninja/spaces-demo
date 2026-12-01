@@ -13,12 +13,14 @@ export const hueVar = (hue?: string | null) => `var(--inv-hue-${HUES.includes(hu
 
 export const ART_CSS = `
 /* The look of a daisy garden: white petals, butter and pollen yellows, a deep stem green on a pale
-   leaf green, Young Serif for display and Jost for text. Each colour is built from theme tokens. */
+   blossom pink, Young Serif for display and Jost for text. Each colour is built from theme tokens. */
 .dz {
   --inv-ink: color-mix(in oklab, hsl(var(--foreground)) 86%, hsl(var(--success)));
   --inv-soft: color-mix(in oklab, hsl(var(--muted-foreground)) 85%, hsl(var(--success)));
   --inv-paper: hsl(var(--card));
   --inv-page: hsl(var(--background));
+  /* The pale pink behind the card, the reply section and the family's panels. */
+  --inv-wash: color-mix(in oklab, hsl(var(--chart-7)) 13%, hsl(var(--card)));
   --inv-line: color-mix(in oklab, hsl(var(--success)) 10%, hsl(var(--card)));
   --inv-stem: color-mix(in oklab, color-mix(in oklab, hsl(var(--success)) 62%, hsl(var(--foreground))) 78%, hsl(var(--muted-foreground)));
   --inv-leaf: var(--inv-stem);
@@ -62,6 +64,7 @@ export const ART_CSS = `
   --inv-leaf-dark: color-mix(in oklab, hsl(var(--success)) 45%, hsl(var(--foreground)));
   --inv-on-leaf: hsl(var(--background));
   --inv-line: color-mix(in oklab, hsl(var(--success)) 14%, hsl(var(--card)));
+  --inv-wash: color-mix(in oklab, hsl(var(--chart-7)) 16%, hsl(var(--card)));
   --inv-meadow-far: color-mix(in oklab, hsl(var(--success)) 14%, hsl(var(--card)));
   --inv-meadow: color-mix(in oklab, hsl(var(--success)) 22%, hsl(var(--card)));
   --inv-meadow-near: color-mix(in oklab, hsl(var(--success)) 32%, hsl(var(--card)));
@@ -78,6 +81,18 @@ export const ART_CSS = `
   --inv-hue-blush: color-mix(in oklab, hsl(var(--chart-7)) 55%, hsl(var(--foreground)));
   --inv-hue-lilac: color-mix(in oklab, hsl(var(--chart-6)) 55%, hsl(var(--foreground)));
   --inv-hue-sky: color-mix(in oklab, hsl(var(--chart-2)) 50%, hsl(var(--foreground)));
+}
+/* Pastel yellow. Themes have no yellow token: --warning is amber, and amber lightened reads as peach.
+   Where the browser can derive colours, turn the theme's light amber a little towards yellow. */
+@supports (color: oklch(from red l c h)) {
+  .dz {
+    --inv-butter: oklch(from color-mix(in oklab, hsl(var(--warning)) 36%, hsl(var(--card))) calc(l + 0.02) calc(c * 1.7) calc(h + 24));
+    --inv-hue-butter: oklch(from color-mix(in oklab, hsl(var(--warning)) 48%, hsl(var(--card))) calc(l + 0.01) calc(c * 1.5) calc(h + 24));
+  }
+  .dark .dz {
+    --inv-butter: oklch(from color-mix(in oklab, hsl(var(--warning)) 16%, hsl(var(--card))) l calc(c * 1.4) calc(h + 24));
+    --inv-hue-butter: oklch(from color-mix(in oklab, hsl(var(--warning)) 80%, hsl(var(--foreground))) l c calc(h + 24));
+  }
 }
 .dz-flap { transform-box: fill-box; transform-origin: 100% 50%; animation: dz-flap .32s ease-in-out infinite alternate; }
 .dz-flap.r { transform-origin: 0% 50%; }

@@ -406,12 +406,12 @@ export function Invitation({ party, w, locale, onUnlock }: { party: Party; w: W;
 }
 
 const CSS = `
-.dz-inv { --d-pad: clamp(0px, 4vh, 32px); --d-screen: min(720px, calc(100vh - 2 * var(--d-pad))); position: relative; display: grid; justify-items: center; padding: var(--d-pad) 12px calc(var(--d-pad) + 40px); border-radius: 28px; background: var(--inv-meadow-far); color: var(--inv-ink); font-family: var(--inv-text); font-size: 17px; line-height: 1.5; }
+.dz-inv { --d-pad: clamp(0px, 4vh, 32px); --d-screen: min(720px, calc(100vh - 2 * var(--d-pad))); position: relative; display: grid; justify-items: center; padding: var(--d-pad) 12px calc(var(--d-pad) + 40px); border-radius: 28px; background: var(--inv-wash); color: var(--inv-ink); font-family: var(--inv-text); font-size: 17px; line-height: 1.5; }
 .dz-inv * { box-sizing: border-box; }
 .dz-inv button, .dz-inv a, .dz-inv input, .dz-inv textarea { font-family: var(--inv-text); }
 .dz-inv :focus-visible { outline: 3px solid var(--inv-stem); outline-offset: 3px; }
 .dz-card { position: relative; width: min(430px, 100%); min-height: var(--d-screen); overflow: hidden; border-radius: 28px; background: var(--inv-petal); box-shadow: 0 40px 80px -48px color-mix(in oklab, var(--inv-stem) 60%, transparent); }
-.dz-sound { position: fixed; right: 16px; bottom: 16px; z-index: 40; display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px; border: 0; border-radius: 999px; background: var(--inv-petal); color: var(--inv-soft); font-size: 13px; font-weight: 500; cursor: pointer; box-shadow: 0 10px 24px -12px color-mix(in oklab, var(--inv-stem) 70%, transparent), 0 0 0 1px var(--inv-meadow-far); }
+.dz-sound { position: fixed; right: 16px; bottom: 16px; z-index: 40; display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px; border: 0; border-radius: 999px; background: var(--inv-petal); color: var(--inv-soft); font-size: 13px; font-weight: 500; cursor: pointer; box-shadow: 0 10px 24px -12px color-mix(in oklab, var(--inv-stem) 70%, transparent), 0 0 0 1px var(--inv-wash); }
 .dz-sound.is-on { background: var(--inv-stem); color: var(--inv-petal); }
 
 /* Cover: pull the petals */
@@ -451,7 +451,7 @@ const CSS = `
 .dz-faltan { margin: 0 0 32px; font-family: var(--inv-display); font-size: 30px; line-height: 1.2; color: var(--inv-stem); }
 .dz-faltan b { font-weight: 400; }
 .dz-item { padding: 0 0 26px; }
-.dz-item + .dz-item { padding-top: 24px; border-top: 1px solid var(--inv-meadow-far); }
+.dz-item + .dz-item { padding-top: 24px; border-top: 1px solid var(--inv-wash); }
 .dz-item:last-child { padding-bottom: 0; }
 .dz-item h3 { margin: 0 0 4px; font-size: 15px; font-weight: 600; color: var(--inv-stem); }
 .dz-item p { margin: 0; }
@@ -463,7 +463,7 @@ const CSS = `
 
 /* RSVP */
 .dz-section { padding: 44px 28px 40px; }
-.dz-rsvp { background: var(--inv-meadow-far); }
+.dz-rsvp { background: var(--inv-wash); }
 .dz-h2 { margin: 0; font-family: var(--inv-display); font-weight: 400; font-size: 52px; line-height: 1; color: var(--inv-stem); }
 .dz-section-line { margin: 10px 0 0; color: var(--inv-soft); }
 .dz-form { display: grid; gap: 20px; margin-top: 26px; }
@@ -485,7 +485,7 @@ textarea.dz-input { min-height: 96px; resize: vertical; }
 .dz-group .dz-label:first-child { margin-top: 0; }
 .dz-counter { display: flex; align-items: center; justify-content: space-between; padding: 8px 8px 8px 16px; border-radius: 14px; background: var(--inv-petal); }
 .dz-counter-ctrl { display: flex; align-items: center; gap: 6px; }
-.dz-counter-ctrl button { width: 38px; height: 38px; border: 0; border-radius: 10px; background: var(--inv-meadow-far); color: var(--inv-stem); font-size: 20px; cursor: pointer; }
+.dz-counter-ctrl button { width: 38px; height: 38px; border: 0; border-radius: 10px; background: var(--inv-wash); color: var(--inv-stem); font-size: 20px; cursor: pointer; }
 .dz-counter-ctrl button:disabled { opacity: .35; cursor: default; }
 .dz-counter-ctrl output { min-width: 28px; text-align: center; font-weight: 600; }
 .dz-hues { display: flex; gap: 10px; flex-wrap: wrap; }
@@ -520,7 +520,7 @@ textarea.dz-input { min-height: 96px; resize: vertical; }
 .dz-garden { display: block; width: 100%; height: auto; }
 .dz-garden-empty { position: absolute; left: 50%; top: 34%; transform: translate(-50%, -50%); margin: 0; padding: 8px 14px; border-radius: 999px; background: var(--inv-petal); font-size: 14px; font-weight: 500; color: var(--inv-stem); white-space: nowrap; }
 .dz-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 20px; }
-.dz-stats div { display: grid; gap: 2px; padding: 14px 12px; border-radius: 14px; background: var(--inv-meadow-far); }
+.dz-stats div { display: grid; gap: 2px; padding: 14px 12px; border-radius: 14px; background: var(--inv-wash); }
 .dz-stats b { font-family: var(--inv-display); font-weight: 400; font-size: 30px; line-height: 1.1; color: var(--inv-stem); }
 .dz-stats span { font-size: 13px; color: var(--inv-soft); line-height: 1.25; }
 .dz-foot { margin: 0; padding: 28px; text-align: center; font-size: 15px; color: var(--inv-soft); }
