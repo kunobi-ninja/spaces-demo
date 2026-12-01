@@ -208,6 +208,20 @@ export function MealPlan({ localizeShopping, recipes, aisles: recipeAisles, word
   // A visitor says who they are first, so the list says who bought what. The owner ticks at once:
   // under their name when they typed one, else on the house's list as before.
   const canTick = canBuy ? named || !visitor : canShop
+  // A visitor who ticks before writing a name is sent to the name field, not left with a dead list.
+  const needName = canBuy && visitor && !named
+  const nameField = React.useRef<HTMLInputElement>(null)
+  const [askName, setAskName] = React.useState(0)
+  React.useEffect(() => {
+    if (!askName) return
+    const done = setTimeout(() => setAskName(0), 1600)
+    return () => clearTimeout(done)
+  }, [askName])
+  const asksName = () => {
+    nameField.current?.focus({ preventScroll: true })
+    nameField.current?.scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })
+    setAskName(Date.now())
+  }
   // The newest click on each item, from anyone.
   const latest = React.useMemo(() => {
     const out: Record<string, { on: boolean; at: number; by: string }> = Object.create(null)
@@ -276,6 +290,7 @@ export function MealPlan({ localizeShopping, recipes, aisles: recipeAisles, word
   }
   // Every tick goes to the clicker's own row, with their name, so the list says who bought it.
   const toggle = (item: Item) => {
+    if (needName) return asksName()
     if (!canTick) return
     if (!canBuy || (!visitor && !named)) {
       edit(SHOP, (d: ShoppingData) => {
@@ -326,7 +341,7 @@ export function MealPlan({ localizeShopping, recipes, aisles: recipeAisles, word
 
   const row = (item: Item, showDays: boolean) => (
     <li key={item.key}>
-      <button className={`item${item.got ? ' got' : ''}`} onClick={() => toggle(item)} aria-pressed={item.got} disabled={!canTick} title={canBuy && visitor && !named ? w.nameFirst : undefined}>
+      <button className={`item${item.got ? ' got' : ''}`} onClick={() => toggle(item)} aria-pressed={item.got} disabled={!canTick && !needName} title={needName ? w.nameFirst : undefined}>
         <Tick on={item.got} />
         <span className="name">{item.name}</span>
         {item.got && item.by && <span className="by">✓ {item.by}</span>}
@@ -431,7 +446,10 @@ export function MealPlan({ localizeShopping, recipes, aisles: recipeAisles, word
         .days { font: 600 11px Figtree, sans-serif; color: hsl(var(--muted-foreground)); background: hsl(var(--muted)); padding: 3px 7px; border-radius: 99px; }
         .by { font: 600 12px Figtree, sans-serif; color: ${AISLE_COLOR.Produce}; white-space: nowrap; }
         .add.me input { flex: 0 1 260px; font-weight: 600; }
-        .hint { align-self: center; font: 600 13px Figtree, sans-serif; color: hsl(var(--muted-foreground)); }
+        .hint { align-self: center; font: 600 13px Figtree, sans-serif; color: hsl(var(--muted-foreground)); transition: color .2s; }
+        .hint.ask { color: hsl(var(--foreground)); }
+        .add.me input.ask { border-color: ${C.sun}; box-shadow: 0 0 0 3px rgba(243,170,8,0.35); animation: ask-name .4s ease-in-out 2; }
+        @keyframes ask-name { 25% { transform: translateX(-4px); } 75% { transform: translateX(4px); } }
         .qty { font-variant-numeric: tabular-nums; font-weight: 600; color: hsl(var(--muted-foreground)); white-space: nowrap; }
                 .how { margin-top: 26px; padding: 18px 20px; border-radius: 20px; background: hsl(var(--muted)); display: grid; gap: 10px; font-size: 15px; }
         .how b { font-family: Parkinsans, sans-serif; }
@@ -442,7 +460,7 @@ export function MealPlan({ localizeShopping, recipes, aisles: recipeAisles, word
           .week { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 6px; }
           .day { flex: 0 0 176px; scroll-snap-align: start; }
         }
-        @media (prefers-reduced-motion: reduce) { .day, .bar span, .tick, .tick svg { transition: none; } }
+        @media (prefers-reduced-motion: reduce) { .day, .bar span, .tick, .tick svg, .hint { transition: none; } .add.me input.ask { animation: none; } }
       `}</style>
 
       <header className="top">
@@ -513,8 +531,8 @@ export function MealPlan({ localizeShopping, recipes, aisles: recipeAisles, word
       </div>
       {canBuy && (
         <div className="add me">
-          <input value={name} onChange={(e) => setName(e.target.value)} onBlur={saveName} placeholder={w.yourName} aria-label={w.yourName} maxLength={40} />
-          {!named && visitor && <span className="hint">{w.nameFirst}</span>}
+          <input ref={nameField} className={askName ? 'ask' : undefined} value={name} onChange={(e) => setName(e.target.value)} onBlur={saveName} placeholder={w.yourName} aria-label={w.yourName} maxLength={40} />
+          {needName && <span className={`hint${askName ? ' ask' : ''}`} role="status">{w.nameFirst}</span>}
         </div>
       )}
       {canTick && !day && (
