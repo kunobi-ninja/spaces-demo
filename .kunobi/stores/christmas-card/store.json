@@ -1,0 +1,21 @@
+{
+  "fields": {
+    "family": { "kind": "text" },
+    "greeting": { "kind": "text" },
+    "wish": { "kind": "text" },
+    "style": { "kind": "enum", "values": ["snow-globe", "fireplace", "gold-night"] },
+    "mood": { "kind": "enum", "values": ["bells", "cozy", "quiet"] },
+    "photos": {
+      "kind": "ordered",
+      "fields": {
+        "scene": { "kind": "enum", "values": ["sledding", "baking", "tree", "snowman", "gifts", "carols"] },
+        "image": { "kind": "text" },
+        "caption": { "kind": "text" }
+      }
+    }
+  },
+  "types": "christmas-card/types/christmas-card.store.d.ts",
+  "view": "christmas-card/data/card.json",
+  "data": "christmas-card/data/card.start.json",
+  "version": 3
+}

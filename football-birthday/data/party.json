@@ -1,0 +1,24 @@
+{
+  "name": "Bruno",
+  "age": 8,
+  "team": "Bruno's Birthday XI",
+  "opponent": "Boring birthdays",
+  "captain": { "position": "striker", "number": 8 },
+  "start": "2027-01-16T16:00:00+01:00",
+  "end": "2027-01-16T19:00:00+01:00",
+  "timeZone": "Europe/Madrid",
+  "rsvpBy": "2027-01-09",
+  "invited": 18,
+  "stadium": "Pinewood Mini-Pitch",
+  "address": "12 Orchard Lane, Riverside",
+  "gate": "Gate B, by the blue fence",
+  "kit": "Trainers, comfy clothes and your loudest cheer. Bibs are on us.",
+  "program": [
+    { "time": "16:00", "what": "Warm-up and team photo" },
+    { "time": "16:20", "what": "The big match: kids vs. grown-ups" },
+    { "time": "17:15", "what": "Half-time snacks and juice" },
+    { "time": "17:45", "what": "Penalty shoot-out and cake" },
+    { "time": "18:30", "what": "Medals for every player" }
+  ],
+  "hostPhone": ""
+}

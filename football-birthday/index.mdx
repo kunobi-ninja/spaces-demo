@@ -1,0 +1,165 @@
+---
+title: Bruno's football birthday
+description: "A football birthday invitation guests open from a link: the stadium lights up, a match ticket tears off, and every guest joins the squad with a position and a shirt number."
+prompts:
+  - "Change the party to Saturday 14 March at 4 pm at Riverside Sports Hall, 8 Mill Road."
+  - "It's for Lucía, who turns 7: call the team Lucía's Lightning and make the opponent 'Rainy Sundays'."
+  - "Move the RSVP deadline to 1 March and invite 25 guests."
+  - "Who hasn't replied yet? Write me a friendly WhatsApp reminder for them."
+i18n:
+  data:
+    party: [team, opponent, gate, kit, 'program[*].what']
+category: life
+kunobi:
+  page-layout: full
+  stores: [football-birthday-squad]
+  webEdits: write
+---
+
+import * as React from 'react'
+import '@fontsource/parkinsans/600.css'
+import '@fontsource/parkinsans/800.css'
+import '@fontsource/figtree/400.css'
+import '@fontsource/figtree/600.css'
+import '@fontsource/figtree/700.css'
+import '@fontsource/press-start-2p/400.css'
+import party from './data/party.json'
+import { PartyPage } from './src/PartyPage'
+import { useI18n } from '../lib/i18n'
+import translations from './locales/index'
+
+{/* One page, two views: guests on the web link get the invitation; whoever unlocks the link's Editor role (and the Space's owner in Kunobi) gets the Coach's board. Everything personal (name, age, date, stadium, gate, deadline) is in data/party.json. Replies are each guest's own row of the football-birthday-squad LiveStore. */}
+
+export const WORDS = {
+  from: 'An invitation from {{name}}',
+  roar: ['OLÉ!', 'GOAL!', 'OOOH!'],
+  ticketKicker: 'Match ticket',
+  ticketTitle: "{{name}}'s birthday match · Age {{age}}",
+  kickoff: 'Kick-off', stadium: 'Stadium', gate: 'Gate', kit: 'Kit',
+  admitOne: 'Admit one', tearHere: 'Tear here', tearAria: 'Tear off the ticket stub to open the invitation',
+  tearHint: 'Tap the stub to tear your ticket',
+  finalWhistle: 'And the season starts with a party!',
+  enter: 'Enter the stadium',
+  soundOn: 'Turn the crowd sound on', soundOff: 'Turn the crowd sound off', soundIsOn: 'Sound on', soundIsOff: 'Sound off',
+  youreCalledUp: "You're called up!",
+  heroTitle: '{{name}} turns {{age}}',
+  heroLead: "Join {{name}}'s team for an afternoon of football, cake and medals. Pick your position and your shirt number below.",
+  kickoffIn: 'Kick-off in', days: 'days', hours: 'h', minutes: 'min',
+  matchDetails: 'Match details',
+  addCalendar: 'Add to calendar', directions: 'How to get there',
+  gamePlan: 'Game plan',
+  callUp: 'Your call-up', callUpAgain: 'Your call-up (change it any time)',
+  callUpLine: 'Tell us by {{date}}. It takes a minute.',
+  deadlinePassed: 'The reply date has passed, but you can still answer.',
+  yourName: 'Your name', namePlaceholder: 'First name is fine',
+  areYouIn: 'Are you playing?',
+  rsvp: { yes: "I'm in!", maybe: 'Maybe', no: "Can't make it" },
+  rsvpHint: { yes: 'Count me in', maybe: 'On the bench for now', no: 'Sending a cheer' },
+  pickPosition: 'Pick your position',
+  pos: { goalkeeper: 'Goalkeeper', defender: 'Defender', midfielder: 'Midfielder', striker: 'Striker' },
+  posHint: { goalkeeper: 'Safe hands', defender: 'The wall', midfielder: 'Runs the game', striker: 'Scores goals' },
+  pickNumber: 'Pick your shirt number',
+  takenBy: 'Already taken',
+  numberHint: 'Crossed-out numbers are already taken.',
+  whoComes: 'Who is coming',
+  kids: 'Kids', adults: 'Grown-ups',
+  food: 'Food',
+  veggie: 'Vegetarian', glutenFree: 'Gluten-free',
+  howMany_one: 'how many of the {{count}} coming',
+  howMany_other: 'how many of the {{count}} coming',
+  allergy: 'Allergies or anything we should know', allergyPlaceholder: 'e.g. Leo is allergic to nuts',
+  optional: '(optional)',
+  message: 'A message for {{name}}', messagePlaceholder: 'Happy birthday! Score a hat-trick!',
+  sign: 'Sign the call-up', saving: 'Sending…',
+  previewNote: "You're seeing this in Kunobi: replies sent here aren't saved. Guests reply from the link you share.",
+  previewSaved: 'Preview only: this reply was not saved.',
+  errName: 'Write your name so the coach knows who is playing.',
+  errRsvp: 'Pick whether you are playing.',
+  errPosition: 'Pick a position.',
+  errNumber: 'Pick a shirt number.',
+  errHeads: 'Add at least one person coming.',
+  errFood: 'The food numbers are more than the {{count}} people coming.',
+  errConnecting: 'Still connecting to the team sheet. Try again in a few seconds.',
+  errReadOnly: "This link can't take replies. Ask the host for the invitation link.",
+  errSave: "Your call-up didn't go through. Check your connection and try again.",
+  doneYes: "You're in the squad, {{name}}!",
+  doneMaybe: "You're on the bench, {{name}}",
+  doneNo: 'Thanks for telling us, {{name}}',
+  doneLine: 'See you on {{day}} at {{time}}. {{position}}, number {{number}}.',
+  doneNoLine: '{{name}} will miss you. Your message reaches the birthday boy.',
+  changeReply: 'Change my reply',
+  lineup: 'The line-up',
+  comingCount_one: '{{count}} player coming',
+  comingCount_other: '{{count}} players coming',
+  lineupLine: 'Maybe: {{maybe}} · Kids playing: {{kids}}',
+  openSpot: 'Open spot',
+  bench: 'Bench (maybe)',
+  benchEmpty: 'Nobody on the bench',
+  connecting: 'Connecting to the team sheet…',
+  calendarTitle: "{{name}}'s football birthday",
+  calendarDetails: '{{gate}}. Bring trainers. Happy birthday {{name}}!',
+  foot: 'Made with Kunobi',
+  views: 'Views',
+  guestView: 'Invitation', coachView: "Coach's board",
+  ownerNote: 'Only you and your co-hosts see this switch.',
+  editorNote: 'Unlocked as organizer on this link.',
+  unlock: 'Organizer? Unlock',
+  coach: {
+    kicker: 'For the host only',
+    title: "Coach's board",
+    unavailable: 'The team sheet is not available here: {{reason}}',
+    replies: 'Replies',
+    toKickoff: 'to kick-off', toDeadline: 'to reply (by {{date}})',
+    matchDay: 'Match day!', deadlineDone: 'Closed',
+    d: 'd', h: 'h',
+    coming: 'Coming', maybe: 'Maybe', cantCome: "Can't come", noReply: 'No reply yet',
+    invitedLine_one: '{{count}} family invited. "No reply yet" is everyone invited who has not answered.',
+    invitedLine_other: '{{count}} families invited. "No reply yet" is everyone invited who has not answered.',
+    players_one: '{{count}} player',
+    players_other: '{{count}} players',
+    clashTitle: 'Shirt clash',
+    clash: 'Number {{number}}: {{names}}',
+    headcount: 'Headcount',
+    total: 'In total',
+    maybeHeads_one: '+{{count}} more if the maybes come',
+    maybeHeads_other: '+{{count}} more if the maybes come',
+    catering: 'For the caterer',
+    standard: 'Standard plates',
+    allergies: 'Allergies and notes', noAllergies: 'No allergies so far.',
+    squad: 'The squad',
+    squadLine_one: '{{count}} reply',
+    squadLine_other: '{{count}} replies',
+    nobodyYet: 'No replies yet. Share the invitation to start the call-up.',
+    colPlayer: 'Player', colAnswer: 'Answer', colPeople: 'People', colFood: 'Food', colMessage: 'Message',
+    answer: { yes: 'Coming', maybe: 'Maybe', no: "Can't come" },
+    people: 'Kids: {{kids}} · Grown-ups: {{adults}}',
+    wall: 'Messages for {{name}}',
+    noMessages: 'No messages yet.',
+    shareTitle: 'Share your invitation',
+    shareMessage: 'Message for WhatsApp',
+    linkSlot: '[paste your link here]',
+    whatsapp: "⚽ You're called up! ⚽\n{{name}} turns {{age}} and we're playing a birthday match.\n\n📅 {{day}}, {{time}}\n🏟️ {{stadium}}, {{address}}\n\nOpen your ticket, pick your position and your shirt number here:\n{{link}}\n\nPlease reply by {{date}}. See you on the pitch!",
+    copy: 'Copy message', copied: 'Copied!', openWhatsapp: 'Open in WhatsApp',
+    howTitle: 'How to get the link',
+    howSteps: [
+      'In Kunobi, on this invitation, choose Share, then Get link, and let guests reply.',
+      'In Get link, set a password for Editor and give it to your co-host: with it, the same link opens this board.',
+      'Copy the link and paste it in the message where it says [paste your link here].',
+      'Send it. Replies appear here as guests answer.',
+    ],
+    privateTitle: 'What guests see',
+    privateLines: [
+      'Guests see only the invitation. This board opens on the link only for someone who unlocks Editor with your password, and they can also change replies.',
+      'Each guest sees the line-up: names, positions, shirt numbers and who said yes or maybe, plus how many kids and grown-ups are coming in total.',
+      "Each family's headcount, food, allergies and messages are seen only by you, co-hosts with the Editor password and people you share this Space with.",
+    ],
+  },
+}
+
+export const Page = () => {
+  const t = useI18n(WORDS, translations)
+  const shown = React.useMemo(() => t.data('party', party), [t])
+  return <PartyPage party={shown} w={t.w} locale={t.locale} />
+}
+
+<Page />

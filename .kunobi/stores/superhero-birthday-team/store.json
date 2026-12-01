@@ -1,0 +1,132 @@
+{
+  "fields": {
+    "team": {
+      "kind": "rows",
+      "fields": {
+        "name": {
+          "kind": "text"
+        },
+        "first": {
+          "kind": "text"
+        },
+        "coming": {
+          "kind": "enum",
+          "values": [
+            "yes",
+            "maybe",
+            "no"
+          ]
+        },
+        "adults": {
+          "kind": "int",
+          "min": 0,
+          "max": 20
+        },
+        "kids": {
+          "kind": "int",
+          "min": 0,
+          "max": 20
+        },
+        "veg": {
+          "kind": "int",
+          "min": 0,
+          "max": 40
+        },
+        "glutenFree": {
+          "kind": "int",
+          "min": 0,
+          "max": 40
+        },
+        "allergy": {
+          "kind": "text"
+        },
+        "heroName": {
+          "kind": "text"
+        },
+        "power": {
+          "kind": "enum",
+          "values": [
+            "flight",
+            "speed",
+            "strength",
+            "invisible",
+            "shield",
+            "freeze",
+            "stretch",
+            "kindness"
+          ]
+        },
+        "suit": {
+          "kind": "enum",
+          "values": [
+            "ruby",
+            "ocean",
+            "lime",
+            "gold",
+            "violet",
+            "sunset"
+          ]
+        },
+        "message": {
+          "kind": "text"
+        },
+        "at": {
+          "kind": "text"
+        }
+      }
+    }
+  },
+  "rules": {
+    "own": [
+      "team"
+    ],
+    "read": {
+      "team": {
+        "others": [
+          "coming",
+          "power",
+          "suit"
+        ]
+      }
+    },
+    "totals": {
+      "yes": {
+        "count": "team",
+        "where": {
+          "coming": "yes"
+        }
+      },
+      "maybe": {
+        "count": "team",
+        "where": {
+          "coming": "maybe"
+        }
+      },
+      "no": {
+        "count": "team",
+        "where": {
+          "coming": "no"
+        }
+      },
+      "adults": {
+        "sum": "team.adults",
+        "where": {
+          "coming": "yes"
+        }
+      },
+      "kids": {
+        "sum": "team.kids",
+        "where": {
+          "coming": "yes"
+        }
+      }
+    },
+    "roles": {
+      "editor": true
+    }
+  },
+  "types": "superhero-birthday/types/superhero-birthday-team.store.d.ts",
+  "view": "superhero-birthday/data/team.json",
+  "data": "superhero-birthday/data/team.start.json",
+  "version": 1
+}

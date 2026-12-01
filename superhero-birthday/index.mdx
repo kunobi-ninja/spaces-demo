@@ -1,0 +1,202 @@
+---
+title: Captain Mateo turns 6
+description: "A superhero birthday invitation: a comic page that builds itself, the mission briefing, an RSVP where every guest picks a hero name and power, and Mission control for the hosts."
+prompts:
+  - "Change the party to Saturday 14 March at 4 pm at Sunny Park Pavilion, 5 Oak Road."
+  - "Make it Captain Lucía turning 7, and her catchphrase “Be brave, be kind!”."
+  - "Move the reply deadline to 1 March and say we invited 20 families."
+i18n:
+  data:
+    party: [heroTitle, hosts, city, emblem, catchphrase, dressCode, mission, bring]
+category: life
+kunobi:
+  page-layout: full
+  stores: [superhero-birthday-team]
+  webEdits: write
+---
+
+import * as React from 'react'
+import '@fontsource/fredoka/400.css'
+import '@fontsource/fredoka/600.css'
+import '@fontsource/fredoka/700.css'
+import party from './data/party.json'
+import { HeroParty } from './src/HeroParty'
+import { useI18n } from '../lib/i18n'
+import translations from './locales/index'
+
+{/* The invitation guests open from the web link, and the hosts' Mission control on the same page: in Kunobi as a tab, on the link for whoever unlocks the Editor password. Everything personal (name, age, date, place, deadline, theme words) is in data/party.json. Replies live in the superhero-birthday-team LiveStore. */}
+
+export const WORDS = {
+  from: 'An invitation from {{hosts}}',
+  soundOn: 'Sound on', soundOff: 'Sound off',
+  comicLabel: 'A comic page: Captain Mateo is revealed',
+  panel1: '{{city}}. Night falls…',
+  panel2: 'What is that glow?!',
+  kapow: 'KAPOW!',
+  panel3: 'A new hero is born…',
+  revealKicker: 'It’s really…',
+  turns: 'turns {{age}}!',
+  skip: 'Skip',
+  openBriefing: 'Open your mission',
+  topSecret: 'Top secret',
+  briefingTitle: 'Hero mission briefing',
+  briefingFor: 'For your eyes only (and your grown-ups’).',
+  missionLabel: 'Mission',
+  missionTitle: '{{name}}’s birthday: turning {{age}}',
+  whenLabel: 'When',
+  hqLabel: 'HQ',
+  dressLabel: 'Hero dress code',
+  bringLabel: 'What to bring',
+  days: 'days', hours: 'hours', minutes: 'min',
+  countdownLabel: '{{days}} days, {{hours}} hours and {{minutes}} minutes to go',
+  today: 'The party is today!',
+  addCalendar: 'Add to calendar',
+  googleCalendar: 'Google Calendar',
+  directions: 'How to get there',
+  calendarTitle: '{{name}}’s hero birthday party',
+  calendarDetails: 'Mission: celebrate {{hero}} at {{venue}}. Capes welcome!',
+  joinBurst: 'JOIN!',
+  joinTitle: 'Join the hero team',
+  joinLine: 'Tell us by {{date}}. It takes a minute.',
+  yourName: 'Your name',
+  namePlaceholder: 'e.g. Laura Pérez',
+  comingQ: 'Coming to {{name}}’s party?',
+  coming: { yes: 'Yes!', maybe: 'Maybe', no: 'Can’t come' },
+  howMany: 'How many heroes are coming?',
+  adults: 'Grown-ups', kids: 'Kids',
+  foodTitle: 'Food needs',
+  foodHint_one: '(of the {{count}} person coming)',
+  foodHint_other: '(of the {{count}} people coming)',
+  vegetarian: 'Vegetarian', glutenFree: 'Gluten-free',
+  allergy: 'Any allergy we should know?',
+  allergyPlaceholder: 'e.g. Sofi is allergic to peanuts',
+  optional: '(optional)',
+  heroMaker: 'Your hero for the party',
+  heroNameQ: 'Hero name',
+  heroPlaceholder: 'Mystery Hero',
+  suggest: 'Surprise me',
+  heroPattern: '{{a}} {{b}}',
+  heroFirst: ['Mighty', 'Turbo', 'Cosmic', 'Thunder', 'Atomic', 'Rocket', 'Super', 'Galaxy'],
+  heroSecond: ['Comet', 'Falcon', 'Pancake', 'Tiger', 'Spark', 'Panda', 'Nova', 'Dynamo'],
+  powerQ: 'Pick a superpower',
+  powers: { flight: 'Flying', speed: 'Super speed', strength: 'Mega strength', invisible: 'Invisibility', shield: 'Force shield', freeze: 'Freeze ray', stretch: 'Stretchy', kindness: 'Super kindness' },
+  suitQ: 'Suit colour',
+  suits: { ruby: 'Ruby', ocean: 'Ocean', lime: 'Lime', gold: 'Gold', violet: 'Violet', sunset: 'Sunset' },
+  messageQ: 'A message for {{name}}',
+  messagePlaceholder: 'We’ll read it out on the big day',
+  privateNote: 'Other guests see only your first name and your hero. Your message and food needs go only to the hosts.',
+  send: 'Join the team',
+  saving: 'Sending…',
+  reconnecting: 'Reconnecting… your answer will be sent as soon as we’re back.',
+  errName: 'Write your name so the hosts know who is answering.',
+  errComing: 'Choose Yes, Maybe or Can’t come.',
+  errPeople: 'Add at least one person.',
+  errConnecting: 'The guest list is still connecting. Try again in a few seconds.',
+  errClosedWhy: 'The guest list is not available right now: {{reason}}',
+  errReadOnly: 'This copy can’t save answers. Open the invitation from the link the hosts sent you.',
+  errSave: 'We couldn’t save your answer. Check your connection and try again.',
+  errSaveWhy: 'We couldn’t save your answer: {{reason}}',
+  doneBurstYes: 'MISSION ACCEPTED!', doneBurstMaybe: 'STAND BY!', doneBurstNo: 'OVER & OUT',
+  thanksYes: 'Welcome to the team, {{name}}!',
+  thanksMaybe: 'Thanks, {{name}}!',
+  thanksNo: 'Thanks for telling us, {{name}}',
+  seeYou: 'See you on {{day}}, {{time}}, at {{venue}}. Capes ready!',
+  maybeLine: 'Change your answer here whenever you know. {{hero}} is saving you a spot.',
+  noLine: 'We’ll miss you! {{hero}} sends a super hug.',
+  reply: 'Your answer', party: 'Coming', partySize: '{{adults}}, {{kids}}',
+  adultsN_one: '{{count}} grown-up', adultsN_other: '{{count}} grown-ups',
+  kidsN_one: '{{count}} kid', kidsN_other: '{{count}} kids',
+  yourMessage: 'Your message',
+  changeAnswer: 'Change my answer',
+  teamTitle: 'The hero team so far',
+  familiesComing_one: 'family coming', familiesComing_other: 'families coming',
+  kidsLabel_one: 'kid', kidsLabel_other: 'kids',
+  adultsLabel_one: 'grown-up', adultsLabel_other: 'grown-ups',
+  maybeLabel: 'maybe',
+  you: 'You',
+  teamEmpty: 'Nobody has joined yet. Be the first hero!',
+  tabInvite: 'Invitation',
+  tabControl: 'Mission control',
+  peekGuest: 'See what guests see',
+  backToControl: 'Back to Mission control',
+  unlock: 'Organizer? Unlock',
+  mc: {
+    kicker: 'Hosts only',
+    title: 'Mission control',
+    subtitle: '{{hero}} · {{day}}, {{time}} · {{venue}}',
+    toParty: 'Until the party',
+    toDeadline: 'Until replies close ({{date}})',
+    d: 'd', h: 'h', m: 'm',
+    partyNow: 'It’s party time!',
+    rsvpClosed: 'Replies are closed',
+    connecting: 'Connecting to the guest list…',
+    unavailable: 'The guest list is not available: {{reason}}',
+    repliesTitle: 'Replies',
+    coming: { yes: 'Coming', maybe: 'Maybe', no: 'Can’t come' },
+    noReply: 'No reply yet',
+    ofInvited_one: 'of {{count}} family invited',
+    ofInvited_other: 'of {{count}} families invited',
+    families_one: '{{count}} family',
+    families_other: '{{count}} families',
+    peopleTitle: 'Heroes at the party',
+    kids: 'kids', adults: 'grown-ups', totalPeople: 'in total',
+    maybePeople_one: '+{{count}} more if the maybes come',
+    maybePeople_other: '+{{count}} more if the maybes come',
+    foodTitle: 'For the caterer',
+    foodLine: 'Plates for everyone who said yes.',
+    noNeeds: 'No special needs', vegetarian: 'Vegetarian', glutenFree: 'Gluten-free',
+    allergies: 'Allergies and notes',
+    powersTitle: 'Most wanted powers',
+    topPower: 'Favourite so far: {{power}}',
+    powers: { flight: 'Flying', speed: 'Super speed', strength: 'Mega strength', invisible: 'Invisibility', shield: 'Force shield', freeze: 'Freeze ray', stretch: 'Stretchy', kindness: 'Super kindness' },
+    rosterTitle: 'The hero team',
+    filter: 'Show',
+    all: 'All · {{count}}',
+    partySize: '{{adults}}, {{kids}}',
+    adultsN_one: '{{count}} grown-up', adultsN_other: '{{count}} grown-ups',
+    kidsN_one: '{{count}} kid', kidsN_other: '{{count}} kids',
+    noRepliesYet: 'No replies yet. Share the invitation to get the team together.',
+    wallTitle: 'Messages for {{name}}',
+    wallLine: 'Only you see these. Read them out at the party, or save them for later.',
+    noMessages: 'No messages yet.',
+    shareTitle: 'Share your invitation',
+    shareSteps: [
+      'In Kunobi, on this invitation, choose Share, then “Send a link”.',
+      'Turn on “Let people respond”, so guests can join the hero team from their phone.',
+      'Under “Roles on this link”, set a password for Editors. Give it only to your co-host: with it, the same link opens this Mission control.',
+      'Choose “Create link”, then “Copy link”. Paste it below and your WhatsApp message is ready.',
+      'Changed the party details later? Open “Send a link” again and choose “Update link”: the address stays the same.',
+    ],
+    pasteLink: 'Your invitation link',
+    linkInputPlaceholder: 'Paste the link you copied',
+    linkPlaceholder: '[your invitation link]',
+    linkMissing: 'Paste your link above to put it in the message. Kunobi doesn’t show a page its own link.',
+    whatsappTitle: 'Message for WhatsApp',
+    whatsappText: '⚡ Calling all heroes! ⚡\n{{hero}} is turning {{age}} and needs a hero team.\n\n🗓 {{day}}, {{time}}\n📍 {{venue}}\n\nOpen your mission briefing and pick your hero name and power: {{link}}\n\nPlease answer by {{deadline}}. Capes welcome! 🦸',
+    copyMessage: 'Copy message',
+    copied: '✓ Copied',
+    copyFailed: 'Couldn’t copy. Select the text and copy it.',
+    openWhatsapp: 'Open WhatsApp',
+    privacyTitle: 'Who sees what',
+    privacy: [
+      'Guests see each other’s first name and hero, and the totals. Full names, food needs and messages reach only you.',
+      'Whoever unlocks the Editor password on the link sees and can change every reply, like you. Share that password only with your co-host.',
+      'People you share this Space with in Kunobi see everything here.',
+    ],
+    changeTitle: 'Make it yours',
+    changeLine: 'Names, date, place, deadline and theme words are in data/party.json. Or ask your AI:',
+    changePrompts: [
+      '“Change the party to Saturday 14 March at 4 pm at Sunny Park Pavilion, 5 Oak Road.”',
+      '“Make it Captain Lucía turning 7, and her catchphrase ‘Be brave, be kind!’.”',
+      '“Move the reply deadline to 1 March and say we invited 20 families.”',
+    ],
+  },
+}
+
+export const Page = () => {
+  const t = useI18n(WORDS, translations)
+  const data = React.useMemo(() => t.data('party', party), [t])
+  return <HeroParty party={data} w={t.w} locale={t.locale} />
+}
+
+<Page />

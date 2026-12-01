@@ -1,0 +1,60 @@
+{
+  "fields": {
+    "family": {
+      "kind": "text"
+    },
+    "doors": {
+      "fields": {
+        "day": {
+          "kind": "int",
+          "max": 24,
+          "min": 1
+        },
+        "extra": {
+          "kind": "text"
+        },
+        "from": {
+          "kind": "text"
+        },
+        "kind": {
+          "kind": "enum",
+          "values": [
+            "message",
+            "challenge",
+            "joke",
+            "song"
+          ]
+        },
+        "text": {
+          "kind": "text"
+        },
+        "to": {
+          "kind": "text"
+        }
+      },
+      "kind": "rows"
+    }
+  },
+  "rules": {
+    "own": [
+      "doors"
+    ],
+    "read": {
+      "doors": {
+        "others": [
+          "id",
+          "day",
+          "kind",
+          "text",
+          "extra",
+          "from",
+          "to"
+        ]
+      }
+    }
+  },
+  "types": "advent-calendar/types/advent-calendar-doors.store.d.ts",
+  "view": "advent-calendar/data/doors.json",
+  "data": "advent-calendar/data/doors.start.json",
+  "version": 1
+}

@@ -1,0 +1,62 @@
+---
+presentation: timeline
+title: Santa's reply
+description: "A 20-second film of Santa's reply to a child's letter: the envelope arrives on a snowy night, the letter writes itself and a gold Nice List stamp lands on the child's name."
+size: 1080x1920
+fps: 30
+targets:
+  vertical: { width: 1080, height: 1920, safeArea: { top: 120, bottom: 240 } }
+  square: square
+  landscape: landscape
+---
+
+export { createCut } from "./src/index"
+import { Night, Letter, Finale, letterPlan } from "./src/index"
+import film from "./data/film.json"
+import { filmWords } from "./src/words"
+import translations from "./locales/index"
+
+{/* The film's own words. Santa's letter itself is data/film.json, made by the Santa writes back page ("Make it a video" copies it): it is a personal letter, so it is shown as written, and these words follow its `lang`. */}
+
+export const WORDS = {
+  eyebrow: "A letter from the North Pole",
+  forName: "for {{name}}",
+  from: "A letter from Santa",
+  stamp: "Nice list",
+  merry: "Merry Christmas, {{name}}!",
+  cta: "Your turn: write your own letter to Santa ✉",
+}
+
+export const w = filmWords(WORDS, translations, film.lang)
+export const plan = letterPlan(film)
+
+Santa's reply to a child's letter, as a vertical film for the family chat. The
+envelope lands on a snowy night, the letter writes itself line by line with
+each wish, a gold Nice List stamp lands on the child's name, and the P.S.
+closes it. Change `data/film.json` (or copy a new reply from the Santa writes
+back page) and the whole film follows.
+
+{/* The night: the sleigh crosses the moon, the envelope drops in and its seal pops. */}
+<Scene id="night" duration="3.4s" energy={1}>
+<Night eyebrow={w.eyebrow} title={w.forName({ name: film.name })} drop="0.9s" offset={0} fallbackTokens={film.fallbackTokens} />
+<Sound at="0.2s" name="whoosh.soft" gain={0.35} />
+<Sound at="1.7s" name="paper.place" gain={0.5} />
+<Sound at="1.95s" name="pop" gain={0.5} />
+<Sound at="2.2s" name="sparkle" gain={0.4} />
+</Scene>
+
+{/* The letter: it rises out of the envelope and writes itself; the stamp lands at stampAt. */}
+<Scene id="letter" duration="@done" energy={2}>
+<Letter {...film} from={w.from} stampWord={w.stamp} stampAt={plan.stamp} done={plan.end} offset={3.4} />
+<Sound at="0.05s" name="paper.flip" gain={0.5} />
+<Sound at="0.5s" name="paper.slide" gain={0.45} />
+<Sound at="@stampAt" name="impact.bell" gain={0.45} />
+<Sound at="@stampAt+0.3s" name="sparkle" gain={0.5} />
+</Scene>
+
+{/* The P.S., Merry Christmas, and the invitation to write back. */}
+<Scene id="finale" duration="4s" energy={3}>
+<Finale ps={film.ps} merry={w.merry({ name: film.name })} cta={w.cta} name={film.name} offset={3.4 + plan.end} fallbackTokens={film.fallbackTokens} />
+<Sound at="0.05s" name="paper.swish" gain={0.4} />
+<Sound at="1.9s" name="sparkle" gain={0.5} />
+</Scene>

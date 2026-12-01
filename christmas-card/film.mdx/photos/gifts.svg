@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 500" width="400" height="500">
+<rect width="400" height="500" fill="hsl(150 30% 85%)"/>
+<rect x="0" y="360" width="400" height="140" fill="hsl(25 40% 55%)"/>
+<path d="M0 60 q100 40 200 0 q100 40 200 0" stroke="hsl(45 90% 55%)" stroke-width="5" fill="none"/>
+<g fill="hsl(355 75% 55%)"><circle cx="50" cy="78" r="8"/><circle cx="150" cy="78" r="8"/><circle cx="250" cy="78" r="8"/><circle cx="350" cy="78" r="8"/></g>
+<g fill="hsl(200 80% 60%)"><circle cx="100" cy="82" r="8"/><circle cx="300" cy="82" r="8"/></g>
+<g transform="translate(200 300)">
+<rect x="-90" y="-60" width="180" height="140" rx="8" fill="hsl(355 70% 50%)"/>
+<rect x="-14" y="-60" width="28" height="140" fill="hsl(45 90% 60%)"/><rect x="-100" y="-76" width="200" height="30" rx="6" fill="hsl(355 70% 44%)"/>
+<rect x="-14" y="-76" width="28" height="30" fill="hsl(45 90% 55%)"/>
+<path d="M0 -76 q-60 -60 -50 -10 z M0 -76 q60 -60 50 -10 z" fill="hsl(45 90% 60%)"/>
+</g>
+<g transform="translate(110 250)">
+<circle cx="0" cy="-60" r="26" fill="hsl(28 50% 70%)"/>
+<path d="M-27 -62 q27 -44 54 0 q-10 -14 -27 -14 q-17 0 -27 14z" fill="hsl(20 50% 25%)"/>
+<rect x="-24" y="-34" width="48" height="60" rx="14" fill="hsl(150 45% 34%)"/>
+<path d="M22 -20 l40 30" stroke="hsl(150 45% 34%)" stroke-width="12" stroke-linecap="round"/>
+<g fill="hsl(220 30% 18%)"><circle cx="-8" cy="-64" r="3"/><circle cx="8" cy="-64" r="3"/></g>
+<ellipse cx="0" cy="-48" rx="7" ry="8" fill="hsl(355 60% 35%)"/>
+</g>
+<g transform="translate(300 250)">
+<circle cx="0" cy="-50" r="22" fill="hsl(25 45% 50%)"/>
+<path d="M-22 -50 q0 -36 22 -34 q22 -2 22 34 q-6 -24 -22 -24 q-16 0 -22 24z" fill="hsl(20 50% 18%)"/>
+<rect x="-20" y="-28" width="40" height="52" rx="12" fill="hsl(45 90% 55%)"/>
+<path d="M-18 -16 l-34 28" stroke="hsl(45 90% 55%)" stroke-width="10" stroke-linecap="round"/>
+<g fill="hsl(220 30% 18%)"><circle cx="-7" cy="-52" r="2.6"/><circle cx="7" cy="-52" r="2.6"/></g>
+<ellipse cx="0" cy="-40" rx="6" ry="7" fill="hsl(355 60% 35%)"/>
+</g>
+<g transform="translate(70 430)"><rect x="-30" y="-30" width="60" height="50" rx="5" fill="hsl(200 60% 50%)"/><rect x="-6" y="-30" width="12" height="50" fill="hsl(0 0% 97%)"/></g>
+<g transform="translate(340 440)"><rect x="-26" y="-26" width="52" height="40" rx="5" fill="hsl(150 45% 40%)"/><rect x="-5" y="-26" width="10" height="40" fill="hsl(355 70% 55%)"/></g>
+<g fill="hsl(45 95% 60%)"><path d="M60 160 l4 10 l10 4 l-10 4 l-4 10 l-4 -10 l-10 -4 l10 -4z"/><path d="M350 170 l3 8 l8 3 l-8 3 l-3 8 l-3 -8 l-8 -3 l8 -3z"/><path d="M200 140 l3 8 l8 3 l-8 3 l-3 8 l-3 -8 l-8 -3 l8 -3z"/></g>
+</svg>

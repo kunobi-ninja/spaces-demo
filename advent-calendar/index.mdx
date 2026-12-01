@@ -1,0 +1,95 @@
+---
+title: Our family Advent calendar
+description: "A snowy village with 24 windows: the family hides a message, a challenge, a joke or a song behind each one, and every day of December one more opens."
+prompts:
+  - "Change the family name to Smith and hide a challenge from Grandma behind door 9: call your cousins."
+  - "Add a joke from Mateo behind door 15, with its punchline."
+i18n:
+  data:
+    doors: [doors.*.text, doors.*.extra, doors.*.to]
+category: life
+kunobi:
+  page-layout: wide
+  stores: [advent-calendar-doors]
+  webEdits: write
+---
+
+import * as React from 'react'
+import '@fontsource/fraunces/500.css'
+import '@fontsource/fraunces/600.css'
+import '@fontsource/figtree/400.css'
+import '@fontsource/figtree/600.css'
+import '@fontsource/figtree/700.css'
+import { AdventCalendar } from './src/AdventCalendar'
+import { useI18n } from '../lib/i18n'
+import translations from './locales/index'
+
+{/* The doors live in the advent-calendar-doors LiveStore, started from data/doors.start.json (data/doors.json is its readable copy). Each row is one surprise behind a door: family members add as many as they like; a visitor of a shared link can hide one, their own row. Which doors you opened, your streak and your ornaments stay in this browser. The page's words are below; their translations, and those of the starting doors (by id), are in locales/<lang>.json. */}
+
+export const WORDS = {
+  eyebrow: 'Our Advent calendar',
+  family: 'The {{family}} family',
+  untitled: 'Our family',
+  sceneLabel: 'A snowy village. Each window is a door of the calendar.',
+  familyLabel: 'Family name', familyPlaceholder: 'e.g. Navarro', rename: 'Change the family name', save: 'Save', cancel: 'Cancel', close: 'Close',
+  toChristmas_one: '{{count}} day to Christmas', toChristmas_other: '{{count}} days to Christmas',
+  christmas: 'Merry Christmas!',
+  notYet_one: 'the first door opens tomorrow', notYet_other: 'the first door opens in {{count}} days',
+  tryPreview: 'Try it now in preview mode',
+  preview: 'Preview mode',
+  previewOn: 'Preview: pretending it’s {{date}}',
+  previewHint: 'Only on this screen, to try the doors early. Nothing changes for the family.',
+  previewDay: 'Pretend it’s this day of December',
+  soundOn: 'Sound on', soundOff: 'Sound off',
+  today: 'Today',
+  door: 'Door {{day}}',
+  locked: 'Door {{day}} opens on {{date}}.',
+  sleeps_one: 'Just {{count}} more sleep!', sleeps_other: '{{count}} more sleeps!',
+  kinds: { message: 'Message', challenge: 'Challenge', joke: 'Joke', song: 'Song pick' },
+  from: 'From {{name}}', forWhom: 'for {{name}}', everyone: 'for everyone',
+  revealPunchline: 'Tell me!',
+  accept: 'I accept the challenge',
+  accepted: 'Challenge accepted! Tell the family when it’s done.',
+  surprises_one: '{{count}} surprise behind this door', surprises_other: '{{count}} surprises behind this door',
+  emptyDoor: 'This door is still empty.',
+  emptyDoorHint: 'Nobody has hidden anything here yet. Be the one who does.',
+  fillThis: 'Hide something here', addAnother: 'Hide another surprise here', editMine: 'Change my surprise',
+  found: 'You found a {{name}}!', ornamentAdded: 'It’s on your ornament shelf now.',
+  ornamentNames: ['star', 'bell', 'gingerbread cookie', 'stocking', 'snowman', 'reindeer', 'candle', 'present', 'sweet', 'mitten', 'little tree', 'snowflake'],
+  streakTitle: 'Your streak',
+  streak_one: 'day in a row', streak_other: 'days in a row',
+  noStreak: 'Open a door to start your streak',
+  openedToday: 'You opened today’s door',
+  todayWaiting: 'Door {{day}} is waiting for you today',
+  openedCount_one: '{{count}} of 24 doors opened', openedCount_other: '{{count}} of 24 doors opened',
+  fillTitle: 'Fill a door for someone',
+  empty_one: '{{count}} door is still empty. Tap a number to fill it.', empty_other: '{{count}} doors are still empty. Tap a number to fill one.',
+  allFilled: 'Every door has a surprise. You can still add one more.',
+  fillDoor: 'Fill door {{day}}',
+  fillCta: 'Fill a door',
+  readOnly: 'You can open the doors here. To fill one, ask the family for a link that lets you take part.',
+  shelfTitle: 'Your ornaments', shelfHint: 'Every door you open adds one to your shelf.',
+  formTitle: 'Hide a surprise', formDay: 'Behind door', formKind: 'What is it?',
+  textLabel: { message: 'Your message', challenge: 'The challenge', joke: 'The joke', song: 'The song' },
+  textPlaceholder: { message: 'Something kind for the family', challenge: 'e.g. Call grandma and sing her a carol', joke: 'e.g. What do you call a snowman in July?', song: 'e.g. Silent Night' },
+  extraLabel: { joke: 'Punchline', song: 'Why this song?' },
+  extraPlaceholder: { joke: 'e.g. A puddle.', song: 'e.g. We sang it every year at Grandma’s' },
+  toLabel: 'For (optional)', toPlaceholder: 'Everyone',
+  fromLabel: 'From', fromPlaceholder: 'Your name',
+  taken: 'Already has a surprise', emptyMark: 'Empty',
+  oneVisitor: 'You can hide one surprise. Saving again moves or changes it.',
+  submit: 'Hide it behind door {{day}}',
+  saved: 'Hidden behind door {{day}}. It opens on {{date}}.',
+  saving: 'Saving…', refused: 'Not saved. Try again.', remove: 'Remove',
+  loading: 'Loading the calendar…', unavailable: 'The calendar can’t be opened right now.',
+  how: 'Ask your AI to make it yours:',
+  prompts: ['Change the family name to Smith and hide a challenge from Grandma behind door 9: call your cousins.', 'Add a joke from Mateo behind door 15, with its punchline.'],
+}
+
+export const Advent = () => {
+  const t = useI18n(WORDS, translations)
+  const localize = React.useCallback((live) => t.data('doors', live), [t])
+  return <AdventCalendar words={t.w} localize={localize} locale={t.locale} />
+}
+
+<Advent />

@@ -1,0 +1,51 @@
+{
+  "title": "Christmas Eve Quiz",
+  "host": "Grandma Rosa",
+  "seconds": 20,
+  "points": 10,
+  "bonus": 5,
+  "family": ["Grandma Rosa", "Uncle Tito", "Aunt Clara", "Cousin Mateo", "Lucía", "Grandpa Luis"],
+  "rounds": [
+    {
+      "kind": "trivia",
+      "theme": "Christmas around the world",
+      "questions": [
+        { "q": "In Spain, how many grapes do people eat at the stroke of midnight on New Year's Eve?", "options": ["7", "10", "12", "24"], "answer": 2, "fact": "One grape for each chime of the clock. Millions follow the bells of the Puerta del Sol in Madrid on TV." },
+        { "q": "Krampus, the horned creature who frightens naughty children, comes from the folklore of…", "options": ["Scandinavia", "The Alps", "Ireland", "Portugal"], "answer": 1, "fact": "In Austria and Bavaria he roams on Krampusnacht, 5 December, the eve of Saint Nicholas Day." },
+        { "q": "In Puerto Rico, what is a parranda?", "options": ["A sweet bread", "Friends who turn up at your door singing", "A nativity scene", "A fireworks show"], "answer": 1, "fact": "Parranderos arrive late at night with guitars and cuatros, then take the hosts along to the next house." },
+        { "q": "In Mexico, the nine nights of processions before Christmas are called…", "options": ["Las Posadas", "Las Piñatas", "Los Reyes", "Las Mañanitas"], "answer": 0, "fact": "From 16 to 24 December, neighbours act out Mary and Joseph's search for a place to stay, then break a piñata." },
+        { "q": "In Spain, children get their presents from the Three Kings on the morning of…", "options": ["25 December", "1 January", "6 January", "2 February"], "answer": 2, "fact": "The Kings come on the night of 5 January. On the 6th the family shares a roscón de reyes." }
+      ]
+    },
+    {
+      "kind": "who",
+      "theme": "Who in the family…",
+      "questions": [
+        { "q": "Who will fall asleep first after dinner?", "seconds": 15 },
+        { "q": "Who will shake their presents before they are allowed to open them?", "seconds": 15 },
+        { "q": "Who will be the first to dance?", "seconds": 15 },
+        { "q": "Who will tell the same story as last Christmas?", "seconds": 15 }
+      ]
+    },
+    {
+      "kind": "trivia",
+      "theme": "The sweet table",
+      "questions": [
+        { "q": "Panettone, the tall sweet bread with raisins and candied fruit, comes from which Italian city?", "options": ["Naples", "Rome", "Milan", "Venice"], "answer": 2, "fact": "Milan has baked it for centuries. Italian families who moved to Argentina and Uruguay brought it along: there it is pan dulce." },
+        { "q": "The classic Spanish turrón is made mostly of…", "options": ["Chocolate and rice", "Almonds and honey", "Coconut and milk", "Walnuts and figs"], "answer": 1, "fact": "Almonds, honey, sugar and egg white. Jijona and Alicante, both near Spain's east coast, give their names to the soft and the hard kind." },
+        { "q": "Venezuelan hallacas are wrapped in…", "options": ["Corn husks", "Paper", "Plantain leaves", "Cabbage leaves"], "answer": 2, "fact": "The whole family makes them together, often dozens at a time, before Christmas Eve." },
+        { "q": "The French bûche de Noël is a cake shaped like…", "options": ["A star", "A log", "A bell", "A sleigh"], "answer": 1, "fact": "It recalls the Yule log, a big log once burned in the fireplace over the Christmas nights." },
+        { "q": "What does whoever finds the dry bean in the roscón de reyes do?", "options": ["Wins a present", "Makes a wish", "Pays for next year's roscón", "Gets crowned king"], "answer": 2, "fact": "The roscón hides a little figure too: whoever finds it is crowned with the paper crown." }
+      ]
+    },
+    {
+      "kind": "who",
+      "theme": "Who in the family… (the sequel)",
+      "questions": [
+        { "q": "Who will eat the most dessert tonight?", "seconds": 15 },
+        { "q": "Who will still be up at three in the morning?", "seconds": 15 },
+        { "q": "Who gives the best presents?", "seconds": 15 }
+      ]
+    }
+  ]
+}

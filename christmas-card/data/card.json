@@ -1,0 +1,14 @@
+{
+  "family": "the Pérez family",
+  "greeting": "Merry Christmas from",
+  "wish": "Merry Christmas & Happy New Year 2027",
+  "style": "snow-globe",
+  "mood": "bells",
+  "photos": [
+    { "id": "p1", "scene": "sledding", "image": "", "caption": "First snow" },
+    { "id": "p2", "scene": "baking", "image": "", "caption": "Grandma's cookies" },
+    { "id": "p3", "scene": "tree", "image": "", "caption": "Our tree" },
+    { "id": "p4", "scene": "snowman", "image": "", "caption": "Meet Carrot" },
+    { "id": "p5", "scene": "gifts", "image": "", "caption": "Too early to open" }
+  ]
+}

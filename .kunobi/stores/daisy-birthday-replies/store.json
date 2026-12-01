@@ -1,0 +1,117 @@
+{
+  "fields": {
+    "guests": {
+      "kind": "rows",
+      "fields": {
+        "name": {
+          "kind": "text"
+        },
+        "first": {
+          "kind": "text"
+        },
+        "rsvp": {
+          "kind": "enum",
+          "values": [
+            "yes",
+            "maybe",
+            "no"
+          ]
+        },
+        "adults": {
+          "kind": "int",
+          "min": 0,
+          "max": 20
+        },
+        "kids": {
+          "kind": "int",
+          "min": 0,
+          "max": 20
+        },
+        "veg": {
+          "kind": "int",
+          "min": 0,
+          "max": 40
+        },
+        "gf": {
+          "kind": "int",
+          "min": 0,
+          "max": 40
+        },
+        "allergy": {
+          "kind": "text"
+        },
+        "message": {
+          "kind": "text"
+        },
+        "hue": {
+          "kind": "enum",
+          "values": [
+            "white",
+            "butter",
+            "blush",
+            "lilac",
+            "sky"
+          ]
+        },
+        "at": {
+          "kind": "text"
+        }
+      }
+    },
+    "invited": {
+      "kind": "rows",
+      "fields": {
+        "name": {
+          "kind": "text"
+        }
+      }
+    }
+  },
+  "rules": {
+    "own": [
+      "guests"
+    ],
+    "read": {
+      "guests": {
+        "others": [
+          "rsvp",
+          "hue"
+        ]
+      },
+      "invited": {}
+    },
+    "totals": {
+      "coming": {
+        "count": "guests",
+        "where": {
+          "rsvp": "yes"
+        }
+      },
+      "maybe": {
+        "count": "guests",
+        "where": {
+          "rsvp": "maybe"
+        }
+      },
+      "adults": {
+        "sum": "guests.adults",
+        "where": {
+          "rsvp": "yes"
+        }
+      },
+      "kids": {
+        "sum": "guests.kids",
+        "where": {
+          "rsvp": "yes"
+        }
+      }
+    },
+    "roles": {
+      "editor": true
+    }
+  },
+  "types": "daisy-birthday/types/daisy-birthday-replies.store.d.ts",
+  "view": "daisy-birthday/data/replies.json",
+  "data": "daisy-birthday/data/replies.start.json",
+  "version": 2
+}

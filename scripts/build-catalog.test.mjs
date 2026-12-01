@@ -32,6 +32,8 @@ test('catalog lists the gallery picks first, then every other page in the index 
       'home-hunt', 'team', 'expenses', 'meals', 'flat-tour', 'this-week', 'monthly-report', 'hiring', 'content-calendar',
       'projects', 'launch-room', 'quarter-goals', 'cluster-dashboard', 'runbook', 'incident', 'blast-radius', 'on-call-handover',
       'quiz-night', 'music-jam', 'scan-viewer', 'study-group', 'castillos', 'kunobitos', 'juego-de-la-oca', 'pasalacabra',
+      'advent-calendar', 'christmas-card', 'santa-letter', 'family-quiz', 'catch-the-presents', 'daisy-birthday',
+      'superhero-birthday', 'cat-dollhouse-birthday', 'dino-birthday', 'football-birthday',
     ]
   )
   for (const d of catalog.demos) assert.equal(d.gallery, GALLERY.includes(d.id), d.id)
@@ -41,6 +43,10 @@ test('a page that is not its folder index keeps its own entry', () => {
   assert.equal(demo('projects').entry, 'team/projects.mdx')
   assert.ok(paths('projects').includes('team/projects.mdx'))
   assert.equal(demo('projects').cover.path, 'assets/covers/projects.jpg')
+})
+
+test('an import with a query (an SVG drawn as a picture) still finds its file', () => {
+  assert.ok(paths('christmas-card').includes('christmas-card/film.mdx/photos/sledding.svg'))
 })
 
 test('a page without prompts is listed with none; a large page stays out of the gallery', () => {
@@ -277,6 +283,7 @@ test('only demos made for several people at once carry players', () => {
     castillos: { min: 2, max: 4 },
     'juego-de-la-oca': { min: 2, max: 4 },
     pasalacabra: { min: 2, max: 2 },
+    'family-quiz': { min: 2 },
   })
 })
 

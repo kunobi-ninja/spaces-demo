@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 500" width="400" height="500">
+<defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="hsl(205 70% 72%)"/><stop offset="1" stop-color="hsl(200 60% 90%)"/></linearGradient></defs>
+<rect width="400" height="500" fill="url(#sky)"/>
+<circle cx="320" cy="90" r="38" fill="hsl(45 95% 88%)"/>
+<path d="M0 260 L90 150 L170 250 L250 130 L400 280 V500 H0Z" fill="hsl(210 30% 82%)"/>
+<path d="M60 180 L90 150 L120 186 L104 180 L90 192 L76 180Z" fill="hsl(0 0% 99%)"/>
+<path d="M215 175 L250 130 L290 180 L270 172 L252 186 L236 174Z" fill="hsl(0 0% 99%)"/>
+<path d="M0 330 C120 280 260 300 400 250 V500 H0Z" fill="hsl(0 0% 99%)"/>
+<g fill="hsl(150 45% 28%)"><path d="M40 330 l22 -70 l22 70z"/><path d="M335 280 l18 -60 l18 60z"/><path d="M362 292 l14 -46 l14 46z"/></g>
+<g transform="translate(150 360) rotate(-14)">
+<rect x="-10" y="58" width="180" height="12" rx="6" fill="hsl(25 55% 35%)"/>
+<path d="M170 64 q26 0 24 -26" stroke="hsl(25 55% 35%)" stroke-width="10" fill="none" stroke-linecap="round"/>
+<rect x="10" y="40" width="150" height="20" rx="6" fill="hsl(355 70% 48%)"/>
+<circle cx="50" cy="-8" r="22" fill="hsl(28 55% 70%)"/>
+<path d="M28 -14 q22 -34 44 0z" fill="hsl(150 45% 32%)"/><circle cx="50" cy="-36" r="8" fill="hsl(0 0% 99%)"/>
+<rect x="30" y="10" width="44" height="40" rx="14" fill="hsl(150 45% 32%)"/>
+<circle cx="115" cy="-2" r="20" fill="hsl(25 45% 52%)"/>
+<path d="M95 -8 q20 -30 40 0z" fill="hsl(355 70% 48%)"/><circle cx="115" cy="-32" r="7" fill="hsl(0 0% 99%)"/>
+<rect x="97" y="16" width="40" height="34" rx="12" fill="hsl(42 90% 55%)"/>
+<path d="M68 26 l24 -14" stroke="hsl(150 45% 32%)" stroke-width="9" stroke-linecap="round"/>
+<g fill="hsl(220 30% 20%)"><circle cx="45" cy="-10" r="2.6"/><circle cx="57" cy="-10" r="2.6"/><circle cx="110" cy="-4" r="2.4"/><circle cx="121" cy="-4" r="2.4"/></g>
+<path d="M44 0 q6 6 12 0" stroke="hsl(220 30% 20%)" stroke-width="2.4" fill="none"/><path d="M109 6 q6 6 12 0" stroke="hsl(220 30% 20%)" stroke-width="2.4" fill="none"/>
+</g>
+<g fill="hsl(0 0% 100%)" opacity="0.9"><circle cx="40" cy="60" r="4"/><circle cx="120" cy="110" r="3"/><circle cx="200" cy="50" r="5"/><circle cx="260" cy="220" r="3"/><circle cx="90" cy="230" r="4"/><circle cx="370" cy="170" r="3"/><circle cx="310" cy="420" r="4"/><circle cx="60" cy="440" r="3"/></g>
+</svg>

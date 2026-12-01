@@ -1,0 +1,28 @@
+{
+  "lang": "en",
+  "name": "Sofia",
+  "year": 2026,
+  "greeting": "Dear Sofia,",
+  "opening": "Of all the letters on my desk today, yours made me smile the most.",
+  "age": "7 is a wonderful age. I remember it well, even with this long beard.",
+  "goodness": "Mrs. Claus has been watching, and she says you were one of the kindest children all year.",
+  "wishIntro": "I read every one of your wishes:",
+  "wishes": [
+    "A red bicycle with a bell: the reindeer approved this one.",
+    "A puppy (a small one): I will see what my workshop can do.",
+    "Snow on Christmas Day: the elves are already on it."
+  ],
+  "ps": "P.S. You wrote: “I helped Grandma bake cookies and I shared my crayons with my little brother.” That made my beard curl with joy.",
+  "closing": "Keep being kind, and Christmas will always find you.",
+  "signoff": "With love from the North Pole,",
+  "signature": "Santa",
+  "place": "North Pole · December",
+  "fallbackTokens": {
+    "background": "212 20% 98%",
+    "foreground": "222 47% 11%",
+    "destructive": "0 72% 51%",
+    "success": "142 64% 36%",
+    "warning": "41 94% 49%",
+    "chart-1": "217 91% 60%"
+  }
+}

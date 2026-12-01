@@ -144,7 +144,7 @@ async function addImports(repo, contents) {
   while (pending.length) {
     const path = pending.pop()
     for (const [, specifier] of importingCode(path, contents.get(path).toString('utf8')).matchAll(RELATIVE_IMPORT)) {
-      const target = await resolveImport(repo, path, specifier.replace(/\?raw$/, ''))
+      const target = await resolveImport(repo, path, specifier.replace(/\?.*$/, ''))
       if (!target) throw new Error(`${path}: ${specifier} is imported but missing`)
       if (contents.has(target)) continue
       contents.set(target, await readFile(join(repo, target)))
@@ -165,7 +165,7 @@ async function placeShared(repo, id, own, contents, imported) {
   for (const [path, target] of moved) {
     if (contents.has(target)) throw new Error(`${id}: ${target} would hide the shared ${path}; rename one of them`)
     for (const [, specifier] of importingCode(path, contents.get(path).toString('utf8')).matchAll(RELATIVE_IMPORT)) {
-      const resolved = await resolveImport(repo, path, specifier.replace(/\?raw$/, ''))
+      const resolved = await resolveImport(repo, path, specifier.replace(/\?.*$/, ''))
       if (resolved && !moved.has(resolved)) throw new Error(`${id}: the shared ${path} imports ${resolved}, which it cannot reach once inside the demo`)
     }
   }
