@@ -40,7 +40,8 @@ const MIN_APP_VERSION = '2.0.0'
 const SKIPPED = [/\.DS_Store$/, /\.status\.json$/]
 const SCRIPT = /\.(tsx?|jsx?)$/
 const FONT_IMPORT = /['"](@fontsource\/[a-z0-9-]+\/[a-z0-9-]+\.css)['"]/g
-const RELATIVE_IMPORT = /(?:from|import)\s+['"](\.{1,2}\/[^'"]+)['"]/g
+// `from './x'`, `from"./x"`, `import './x'` and `import('./x')`: a relative import a page loads.
+const RELATIVE_IMPORT = /(?:\bfrom\s*|\bimport\s*\(?\s*)['"](\.{1,2}\/[^'"]+)['"]/g
 /** How an import without an extension resolves, in order. */
 const IMPORT_SUFFIXES = ['', '.ts', '.tsx', '.d.ts', '.js', '.jsx', '.mdx', '.json', '/index.ts', '/index.tsx', '/index.js']
 const EXAMPLE = /\{\s*id:\s*'([^']+)',\s*href:\s*'([^']+)'([^}]*)/g
@@ -277,8 +278,22 @@ async function storeFiles(repo) {
   return files
 }
 
-const DESKTOP_ONLY = /\b(useCamera|useSource)\b/
-const hasRules = (rules) => rules && typeof rules === 'object' && Object.keys(rules).length > 0
+// A call or an import of a desktop-only hook in code: prose that merely names one is fine.
+const DESKTOP_ONLY = /\b(useCamera|useSource)\s*\(|\bimport\s*\{[^}]*\b(useCamera|useSource)\b[^}]*\}/
+const nonEmpty = (value) => Array.isArray(value) && value.length > 0 && value.every((v) => typeof v === 'string')
+const plain = (rules) => rules !== null && typeof rules === 'object' && !Array.isArray(rules)
+/** A room's rules as the hosted core reads them (`own`, `host`, `once`, `turns`, `roles`), granting a write. */
+function roomRulesGrant(rules) {
+  if (!plain(rules) || Object.keys(rules).some((k) => !['own', 'host', 'once', 'turns', 'roles'].includes(k))) return false
+  const turns = rules.turns
+  const turnsOk = plain(turns) && Number.isInteger(turns.seats) && turns.seats > 0 && nonEmpty(turns.moves)
+  return nonEmpty(rules.own) || nonEmpty(rules.host) || nonEmpty(rules.once) || turnsOk
+}
+/** A store's rules as a LiveStore reads them (`own`, `read`, `totals`, `roles`), letting visitors write their rows. */
+function storeRulesGrant(rules) {
+  if (!plain(rules) || Object.keys(rules).some((k) => !['own', 'read', 'totals', 'roles'].includes(k))) return false
+  return nonEmpty(rules.own)
+}
 
 /**
  * Why a demo cannot be played as a hosted web session, or nothing. A visitor has no desktop: no
@@ -297,16 +312,16 @@ async function checkHosted(repo, id, meta, contents) {
   const writes = stores.length > 0 || rooms.length > 0
   if (writes && kunobi.webEdits !== 'write') fail('that saves to a store or room needs kunobi.webEdits: write')
   if (!writes && !['try', 'write'].includes(kunobi.webEdits)) fail('needs kunobi.webEdits: try (or write)')
-  for (const [name, room] of rooms) if (!hasRules(room?.rules)) fail(`has room ${name} without rules`)
+  for (const [name, room] of rooms) if (!roomRulesGrant(room?.rules)) fail(`has room ${name} without rules that let anyone write (own, host, once or turns)`)
   for (const store of stores) {
-    if (!hasRules(JSON.parse(contents.get(`.kunobi/stores/${store}/store.json`).toString('utf8')).rules)) fail(`has store ${store} without rules`)
+    if (!storeRulesGrant(JSON.parse(contents.get(`.kunobi/stores/${store}/store.json`).toString('utf8')).rules)) fail(`has store ${store} without rules that let a visitor write (own)`)
   }
   const protectedFiles = await storeFiles(repo)
   for (const [path, bytes] of contents) {
     if (!/\.(tsx?|jsx?|mdx)$/.test(path)) continue
     const text = bytes.toString('utf8')
     const code = importingCode(path, text)
-    if (DESKTOP_ONLY.test(stripComments(text))) fail(`uses a desktop-only API (useCamera or useSource) in ${path}`)
+    if (DESKTOP_ONLY.test(code)) fail(`uses a desktop-only API (useCamera or useSource) in ${path}`)
     for (const [, specifier] of code.matchAll(RELATIVE_IMPORT)) {
       const target = await resolveImport(repo, path, specifier.replace(/\?raw$/, ''))
       if (target && (protectedFiles.has(target) || target.split('/').includes('.kunobi'))) {

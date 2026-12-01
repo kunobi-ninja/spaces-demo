@@ -353,3 +353,34 @@ test('rejects a hosted timeline, ninja page or desktop-only API', async () => {
   await assert.rejects(buildHosted(['cluster-dashboard']), /cluster-dashboard: a hosted demo cannot read a cluster/)
   await assert.rejects(buildHosted(['event'], edit('event/index.mdx', (s) => `${s}\n{/* */}\nexport const cam = () => useCamera({ facing: 'user' })\n`)), /event: a hosted demo uses a desktop-only API/)
 })
+
+test('a hosted demo may name a desktop-only hook in prose', async () => {
+  const catalog = await buildHosted(['event'], edit('event/index.mdx', (s) => `${s}\nThis page needs no useCamera or useSource at all.\n`))
+  assert.equal(catalog.demos.find((d) => d.id === 'event').hosted, true)
+})
+
+test('rejects compact and dynamic imports of a store file', async () => {
+  await assert.rejects(
+    buildHosted(['quiz-night'], edit('quiz-night/index.mdx', (s) => s.replace('import quiz from', 'import scores from"./data/scores.json"\nimport quiz from'))),
+    /quiz-night: a hosted demo imports quiz-night\/data\/scores\.json/
+  )
+  await assert.rejects(
+    buildHosted(['quiz-night'], edit('quiz-night/src/QuizNight.tsx', (s) => `${s}\nexport const scores = () => import('../data/scores.json')\n`)),
+    /quiz-night: a hosted demo imports quiz-night\/data\/scores\.json/
+  )
+})
+
+test('rejects rules that let nobody write', async () => {
+  await assert.rejects(
+    buildHosted(['cat-chase'], edit('cat-chase/index.mdx', (s) => s.replace(/        own: \[cat, meow, kick\]\n        once: \[catch\]\n/, '        own: []\n'))),
+    /cat-chase: a hosted demo has room cat-chase-room without rules/
+  )
+  await assert.rejects(
+    buildHosted(['quiz-night'], edit('.kunobi/stores/quiz-night-scores/store.json', (s) => s.replace('"own"', '"owner"'))),
+    /quiz-night: a hosted demo has store quiz-night-scores without rules/
+  )
+  await assert.rejects(
+    buildHosted(['quiz-night'], edit('.kunobi/stores/quiz-night-scores/store.json', (s) => s.replace(/"rules": \{[^}]*\}/, '"rules": ["nights"]'))),
+    /quiz-night: a hosted demo has store quiz-night-scores without rules/
+  )
+})

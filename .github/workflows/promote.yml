@@ -36,6 +36,8 @@ jobs:
       - uses: actions/checkout@v4
       - run: scripts/publish-channel.sh "$TAG" "$CHANNEL"
       - name: Tell the hosted demos to rebuild
+        # Optional: a failure here (jq, curl, the API) never fails the release or promotion.
+        continue-on-error: true
         env:
           DISPATCH_TOKEN: ${{ secrets.HOSTED_DEMOS_DISPATCH_TOKEN }}
           DEMO_TAG: ${{ inputs.tag }}
@@ -45,7 +47,7 @@ jobs:
             exit 0
           fi
           payload=$(jq -n --arg tag "$DEMO_TAG" '{event_type:"hosted-demos-sync",client_payload:{tag:$tag}}')
-          curl --fail-with-body -sS -X POST \
+          curl --fail-with-body -sS --max-time 30 -X POST \
             -H "Accept: application/vnd.github+json" \
             -H "Authorization: Bearer $DISPATCH_TOKEN" \
             https://api.github.com/repos/Zondax/kunobi-frontend/dispatches \
