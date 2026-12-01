@@ -62,7 +62,7 @@ export const WORDS = {
   eyebrow: 'Kunobi Spaces',
   title: ['Made in', 'a space.'],
   lede: 'Plans, tools and games for life and work. Open one, then ask your AI to make it yours.',
-  all: 'All', life: 'Everyday', work: 'Work', ninja: 'Ninja', play: 'Play', film: 'Films', study: 'Studies',
+  all: 'All', life: 'Everyday', work: 'Work', ninja: 'Ninja', play: 'Play', film: 'Films', study: 'Studies', christmas: 'Christmas', invitations: 'Invitations',
   sizes: { large: 'Large tiles', medium: 'Medium tiles', compact: 'Compact tiles' },
   previews: 'Previews',
   needs: { experiment: 'Experiment', 'shared-state': 'Needs shared state' },
@@ -223,22 +223,22 @@ export const EXAMPLES = [
   { id: 'kunobitos', href: 'kunobitos/', cover: kunobitosCover, kind: 'play', size: 'half', tags: ['Pixel art', '28 levels', 'Sound'] },
   { id: 'juego-de-la-oca', href: 'juego-de-la-oca/', cover: ocaCover, kind: 'play', size: 'half', tags: ['3D', 'vs AI', 'Multiplayer'] },
   { id: 'pasalacabra', href: 'pasalacabra/', cover: pasalacabraCover, kind: 'play', size: 'half', tags: ['Word game', 'Two players', 'Multiplayer'] },
-  { id: 'advent-calendar', href: 'advent-calendar/', cover: adventCover, kind: 'life', size: 'half', tags: ['Christmas', 'Daily surprise', 'Sound'] },
-  { id: 'christmas-card', href: 'christmas-card/', cover: xmasCardCover, kind: 'life', size: 'half', tags: ['Christmas', 'Photos', 'Video'] },
-  { id: 'santa-letter', href: 'santa-letter/', cover: santaCover, kind: 'life', size: 'half', tags: ['Christmas', 'Video', 'Sound'] },
-  { id: 'family-quiz', href: 'family-quiz/', cover: xmasQuizCover, kind: 'play', size: 'half', tags: ['Christmas', 'Live round', 'Multiplayer'] },
-  { id: 'catch-the-presents', href: 'catch-the-presents/', cover: presentsCover, kind: 'play', size: 'half', tags: ['Christmas', 'Touch', 'Leaderboard'] },
-  { id: 'daisy-birthday', href: 'daisy-birthday/', cover: daisyCover, kind: 'life', size: 'half', tags: ['Invitation', 'RSVP', 'Host view'] },
-  { id: 'superhero-birthday', href: 'superhero-birthday/', cover: heroCover, kind: 'life', size: 'half', tags: ['Invitation', 'RSVP', 'Animated'] },
-  { id: 'cat-dollhouse-birthday', href: 'cat-dollhouse-birthday/', cover: dollhouseCover, kind: 'life', size: 'half', tags: ['Invitation', 'RSVP', 'Animated'] },
-  { id: 'dino-birthday', href: 'dino-birthday/', cover: dinoPartyCover, kind: 'life', size: 'half', tags: ['Invitation', 'RSVP', 'Sound'] },
-  { id: 'football-birthday', href: 'football-birthday/', cover: footballCover, kind: 'life', size: 'half', tags: ['Invitation', 'RSVP', 'Animated'] },
+  { id: 'advent-calendar', href: 'advent-calendar/', cover: adventCover, kind: 'christmas', size: 'half', tags: ['Christmas', 'Daily surprise', 'Sound'] },
+  { id: 'christmas-card', href: 'christmas-card/', cover: xmasCardCover, kind: 'christmas', size: 'half', tags: ['Christmas', 'Photos', 'Video'] },
+  { id: 'santa-letter', href: 'santa-letter/', cover: santaCover, kind: 'christmas', size: 'half', tags: ['Christmas', 'Video', 'Sound'] },
+  { id: 'family-quiz', href: 'family-quiz/', cover: xmasQuizCover, kind: 'christmas', size: 'half', tags: ['Christmas', 'Live round', 'Multiplayer'] },
+  { id: 'catch-the-presents', href: 'catch-the-presents/', cover: presentsCover, kind: 'christmas', size: 'half', tags: ['Christmas', 'Touch', 'Leaderboard'] },
+  { id: 'daisy-birthday', href: 'daisy-birthday/', cover: daisyCover, kind: 'invitations', size: 'half', tags: ['Invitation', 'RSVP', 'Host view'] },
+  { id: 'superhero-birthday', href: 'superhero-birthday/', cover: heroCover, kind: 'invitations', size: 'half', tags: ['Invitation', 'RSVP', 'Animated'] },
+  { id: 'cat-dollhouse-birthday', href: 'cat-dollhouse-birthday/', cover: dollhouseCover, kind: 'invitations', size: 'half', tags: ['Invitation', 'RSVP', 'Animated'] },
+  { id: 'dino-birthday', href: 'dino-birthday/', cover: dinoPartyCover, kind: 'invitations', size: 'half', tags: ['Invitation', 'RSVP', 'Sound'] },
+  { id: 'football-birthday', href: 'football-birthday/', cover: footballCover, kind: 'invitations', size: 'half', tags: ['Invitation', 'RSVP', 'Animated'] },
   { id: 'spectral-core', href: 'spectral-core.mdx/', cover: glassCover, kind: 'study', size: 'base', status: 'preview', needs: 'experiment', tags: ['GLSL', '3 formats'] },
   { id: 'paper-explainer', href: 'paper-explainer.mdx/', cover: paperCover, kind: 'study', size: 'base', status: 'preview', needs: 'experiment', tags: ['Motion', '3 formats'] },
 ]
 
 export const COLORS = { midnight: '#06213f', deep: '#0b2d52', sun: '#f3aa08', ocean: '#5bcbf9', tide: '#30ccd5', horizon: '#0984c8' }
-export const KIND_COLOR = { life: COLORS.tide, work: COLORS.ocean, ninja: '#a78bfa', play: COLORS.sun, film: COLORS.horizon, study: '#9aa9bb' }
+export const KIND_COLOR = { life: COLORS.tide, work: COLORS.ocean, ninja: '#a78bfa', play: COLORS.sun, film: COLORS.horizon, study: '#9aa9bb', christmas: '#f87171', invitations: '#f9a8d4' }
 
 export const Waves = () => {
   const ref = React.useRef(null)
@@ -337,7 +337,7 @@ export const Gallery = () => {
   const listed = EXAMPLES.filter((e) => e.status !== 'hidden')
   const visible = listed.filter((e) => previews || e.status !== 'preview')
   const previewCount = listed.filter((e) => e.status === 'preview').length
-  const kinds = ['all', 'life', 'work', 'ninja', 'play', 'film', 'study']
+  const kinds = ['all', 'life', 'work', 'ninja', 'play', 'film', 'study', 'christmas', 'invitations']
   const count = (k) => (k === 'all' ? visible.length : visible.filter((e) => e.kind === k).length)
   const shown = visible.filter((e) => filter === 'all' || e.kind === filter)
   return (

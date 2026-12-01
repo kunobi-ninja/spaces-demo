@@ -270,6 +270,8 @@ test('every demo has a category, the same as its kind in the index', async () =>
   }
   assert.equal(demo('week-quest').category, 'play')
   assert.equal(demo('cluster-dashboard').category, 'ninja')
+  assert.equal(demo('advent-calendar').category, 'christmas')
+  assert.equal(demo('daisy-birthday').category, 'invitations')
 })
 
 test('only demos made for several people at once carry players', () => {

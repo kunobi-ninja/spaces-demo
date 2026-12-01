@@ -11,6 +11,8 @@
   "words.play": { "text": "Jugar", "from": "5e725108" },
   "words.film": { "text": "Películas", "from": "1a828df9" },
   "words.study": { "text": "Estudios", "from": "40abb21e" },
+  "words.christmas": { "text": "Navidad", "from": "302f4abb" },
+  "words.invitations": { "text": "Invitaciones", "from": "7650b104" },
   "words.sizes.large": { "text": "Mosaicos grandes", "from": "c4f23923" },
   "words.sizes.medium": { "text": "Mosaicos medianos", "from": "b9bbf13c" },
   "words.sizes.compact": { "text": "Mosaicos compactos", "from": "823c54c3" },

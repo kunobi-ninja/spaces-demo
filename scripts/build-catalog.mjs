@@ -46,7 +46,7 @@ const RELATIVE_IMPORT = /(?:\bfrom\s*|\bimport(?:\s*\(\s*|\s*))['"](\.{1,2}\/[^'
 const IMPORT_SUFFIXES = ['', '.ts', '.tsx', '.d.ts', '.js', '.jsx', '.mdx', '.json', '/index.ts', '/index.tsx', '/index.js']
 const EXAMPLE = /\{\s*id:\s*'([^']+)',\s*href:\s*'([^']+)'([^}]*)/g
 /** The gallery shelves a demo belongs to, front matter `category`; the index's `EXAMPLES` `kind`. */
-export const CATEGORIES = ['life', 'work', 'ninja', 'play', 'film', 'study']
+export const CATEGORIES = ['life', 'work', 'ninja', 'play', 'film', 'study', 'christmas', 'invitations']
 
 const sha256 = (bytes) => createHash('sha256').update(bytes).digest('hex')
 const posix = (path) => path.split(sep).join('/')
