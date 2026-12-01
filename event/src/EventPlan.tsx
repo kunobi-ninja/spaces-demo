@@ -12,7 +12,7 @@ import type { EventGuestsStore } from '../types/event-guests.store'
 const STORE = 'event-guests'
 type Rsvp = 'yes' | 'maybe' | 'no' | 'none'
 type Row = EventGuestsStore['guests'][string]
-type Status = { status?: string; canEdit?: boolean; saved?: boolean; reason?: string; actor?: { kind: string; id: string } }
+type Status = { status?: string; canEdit?: boolean; saved?: boolean; reason?: string; actor?: { kind: string; id: string }; totals?: Record<string, number> }
 
 export interface Guest {
   id: string
@@ -182,10 +182,14 @@ export function EventPlan({ event, localize, locale, w }: { event: EventData; lo
   const pending = open || paused ? null : status.status === 'refused' || status.status === 'closed' ? w.unavailable : w.loading
   // Starting guests in the reader's language; display only, edits go to the store as typed.
   const rows = React.useMemo(() => localize(raw).guests, [raw, localize])
-  const actor = open ? status.actor : undefined
+  // Paused, a visitor still holds only their own row: they stay a visitor.
+  const actor = open || paused ? status.actor : undefined
   const isVisitor = actor?.kind === 'visitor'
   const host = open && !!status.canEdit && !isVisitor
   const answerOwn = open && !!status.canEdit && isVisitor && !!actor?.id
+  // A link's visitor receives only their own row: the room, the replies and the caterer's list are
+  // the hosts'. What everyone may know comes as the store's totals.
+  const totals = isVisitor ? status.totals : undefined
   const saving = open && status.saved === false
 
   const guests = React.useMemo(
@@ -295,21 +299,32 @@ export function EventPlan({ event, localize, locale, w }: { event: EventData; lo
             </div>
             <div className="ev-stat">
               <b>
-                {coming}
-                <small>/{people(guests)}</small>
+                {isVisitor ? (totals?.coming ?? '–') : coming}
+                <small>/{isVisitor ? (totals?.invited ?? '–') : people(guests)}</small>
               </b>
               <span>{w.coming}</span>
             </div>
-            <div className="ev-stat">
-              <b>
-                {seatsLeft}
-                <small>/{seatTotal}</small>
-              </b>
-              <span>{w.seatsLeft}</span>
-            </div>
+            {!isVisitor && (
+              <div className="ev-stat">
+                <b>
+                  {seatsLeft}
+                  <small>/{seatTotal}</small>
+                </b>
+                <span>{w.seatsLeft}</span>
+              </div>
+            )}
           </div>
         </header>
 
+        {isVisitor ? (
+          <section className="ev-section ev-visitor">
+            {answerOwn && <MyReply key={actor?.id} row={mine} onSend={answerMine} w={w} />}
+            {answerOwn && <p className="ev-muted">{w.replyPrivate}</p>}
+            {saving && <span className="ev-saving">{w.saving}</span>}
+            {refused && !saving && <span className="ev-saving err">{w.refused}</span>}
+          </section>
+        ) : (
+        <>
         <section className="ev-section">
           <div className="ev-head">
             <div>
@@ -532,6 +547,8 @@ export function EventPlan({ event, localize, locale, w }: { event: EventData; lo
           <Replies guests={guests} w={w} host={host} pending={pending} onAnswer={(id, rsvp) => update(id, { rsvp })} onPick={select} />
           <Caterer guests={yes} w={w} />
         </section>
+        </>
+        )}
 
         <section className="ev-grid2">
           <div className="ev-card big">
@@ -549,7 +566,8 @@ export function EventPlan({ event, localize, locale, w }: { event: EventData; lo
               ))}
             </ol>
           </div>
-          <Budget budget={event.budget} money={money} coming={coming} w={w} />
+          {/* Without totals a visitor knows no head count: no cost per guest to show. */}
+          {(!isVisitor || totals?.coming !== undefined) && <Budget budget={event.budget} money={money} coming={isVisitor ? totals!.coming : coming} w={w} />}
         </section>
 
         <footer className="ev-change">
@@ -1067,6 +1085,7 @@ const STYLE = `
 .ev-input { box-sizing: border-box; width: 100%; padding: 9px 12px; border-radius: 12px; border: 1px solid hsl(var(--border)); background: hsl(var(--background, var(--card))); color: hsl(var(--foreground)); font: 400 14px Figtree, sans-serif; }
 .ev-input:focus { outline: 2px solid ${C.horizon}; outline-offset: 0; }
 .ev-mine { border-color: ${C.tide}; }
+.ev-visitor { display: grid; gap: 12px; max-width: 520px; margin-top: 24px; }
 .ev-name { all: unset; cursor: pointer; font-weight: 600; }
 .ev-list.host li { grid-template-columns: 92px 130px 1fr auto; }
 .ev-quick { display: inline-flex; gap: 4px; }

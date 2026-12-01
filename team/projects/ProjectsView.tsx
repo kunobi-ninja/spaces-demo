@@ -176,14 +176,17 @@ function AddTask({ status, team, w, act }: { status: string; team: Team; w: Word
   const [project, setProject] = React.useState(team.projects[0]?.id ?? '')
   const [due, setDue] = React.useState('')
   if (!open) return <button type="button" className="pj-add" onClick={() => setOpen(true)}>+ {w.addTask}</button>
-  const submit = (e: React.FormEvent) => {
-    e.preventDefault()
+  // No <form>: Kunobi and web links run the page in a frame that blocks form submits.
+  const submit = () => {
     if (!title.trim()) return
     act.add({ title: title.trim(), project, owner, status, start: '', due, priority: 'Medium', ai: '', page: '' })
     setTitle(''); setDue(''); setOpen(false)
   }
   return (
-    <form className="pj-form" onSubmit={submit} onKeyDown={(e) => { if (e.key === 'Escape') setOpen(false) }}>
+    <div className="pj-form" role="form" onKeyDown={(e) => {
+      if (e.key === 'Escape') setOpen(false)
+      else if (e.key === 'Enter' && (e.target as HTMLElement).tagName === 'INPUT' && !e.nativeEvent.isComposing) { e.preventDefault(); submit() }
+    }}>
       <input autoFocus value={title} onChange={(e) => setTitle(e.target.value)} placeholder={w.newTask} aria-label={w.task} />
       <div className="pj-form-row">
         <select value={owner} onChange={(e) => setOwner(e.target.value)} aria-label={w.owner}>
@@ -195,10 +198,10 @@ function AddTask({ status, team, w, act }: { status: string; team: Team; w: Word
         <input type="date" value={due} onChange={(e) => setDue(e.target.value)} aria-label={w.due} />
       </div>
       <div className="pj-form-row">
-        <button type="submit" className="pj-btn" disabled={!title.trim()}>{w.add}</button>
+        <button type="button" className="pj-btn" disabled={!title.trim()} onClick={submit}>{w.add}</button>
         <button type="button" className="pj-btn ghost" onClick={() => setOpen(false)}>{w.cancel}</button>
       </div>
-    </form>
+    </div>
   )
 }
 

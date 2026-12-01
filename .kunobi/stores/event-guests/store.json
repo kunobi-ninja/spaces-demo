@@ -44,10 +44,22 @@
   "rules": {
     "own": [
       "guests"
-    ]
+    ],
+    "read": {},
+    "totals": {
+      "coming": {
+        "sum": "guests.party",
+        "where": {
+          "rsvp": "yes"
+        }
+      },
+      "invited": {
+        "sum": "guests.party"
+      }
+    }
   },
   "types": "event/types/event-guests.store.d.ts",
-  "version": 5,
+  "version": 6,
   "view": "event/data/guests.json",
   "data": "event/data/guests.start.json"
 }

@@ -587,10 +587,11 @@ function Notes({ id, w, review, canEdit, saving, pending, locale }: { id: string
       <div className="br-card-head"><h3>{w.notes}</h3><span className="br-muted">{canEdit && saving ? <span className="br-saving">{w.saving} · </span> : null}{notes.length || ''}</span></div>
       {problem ? <p className="br-problem" role="alert">{w.notSaved({ reason: problem })}</p> : null}
       {canEdit ? (
-        <form className="br-noteform" onSubmit={(e) => { e.preventDefault(); add() }}>
-          <input value={text} onChange={(e) => setText(e.target.value)} placeholder={w.notePlaceholder} aria-label={w.notes} />
-          <button className="br-btn" type="submit" disabled={!text.trim()}>{w.add}</button>
-        </form>
+        // No <form>: Kunobi and web links run the page in a frame that blocks form submits.
+        <div className="br-noteform" role="form">
+          <input value={text} onChange={(e) => setText(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter' && !e.nativeEvent.isComposing) { e.preventDefault(); add() } }} placeholder={w.notePlaceholder} aria-label={w.notes} />
+          <button className="br-btn" type="button" disabled={!text.trim()} onClick={add}>{w.add}</button>
+        </div>
       ) : null}
       {notes.length ? (
         <ul className="br-notes">

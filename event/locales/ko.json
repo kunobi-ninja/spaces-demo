@@ -7,6 +7,7 @@
   "words.seatsLeft": { "text": "남은 자리", "from": "601fba9f" },
   "words.of": { "text": "/", "from": "b4b2c2dc" },
   "words.seats": { "text": "자리", "from": "62e9950c" },
+  "words.replyPrivate": { "text": "누가 오는지는 주최자만 볼 수 있어요. 내 답장은 주최자에게 바로 전달돼요.", "from": "3edf0971" },
   "words.seating": { "text": "자리 배치도", "from": "840bbd64" },
   "words.seatingLine": { "text": "누구든 클릭하면 자세한 정보가 보여요. 같은 가족도 함께 강조돼요.", "from": "865c69c8" },
   "words.seatingLineHost": { "text": "누구든 클릭해서 답장, 일행, 테이블을 바꾸세요.", "from": "c41f8baa" },

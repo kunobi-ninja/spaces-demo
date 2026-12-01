@@ -594,15 +594,15 @@ function AddEntry({ w, author, setAuthor, focus, onAdd }: { w: any; author: stri
   const [kind, setKind] = React.useState<Kind>('finding')
   const [text, setText] = React.useState('')
   const [source, setSource] = React.useState('')
-  const submit = (e: React.FormEvent) => {
-    e.preventDefault()
+  // No <form>: Kunobi and web links run the page in a frame that blocks form submits.
+  const submit = () => {
     if (!text.trim()) return
     onAdd({ kind, text: text.trim(), source: source.trim() || focus?.match || '', author: author.trim() || w.someone })
     setText('')
     setSource('')
   }
   return (
-    <form className="inc-add" onSubmit={submit}>
+    <div className="inc-add" role="form" onKeyDown={(e) => { if (e.key === 'Enter' && (e.target as HTMLElement).tagName === 'INPUT' && !e.nativeEvent.isComposing) { e.preventDefault(); submit() } }}>
       <div className="inc-add-row">
         <select value={kind} onChange={(e) => setKind(e.target.value as Kind)} aria-label={w.addKind}>
           {KINDS.map((k) => <option key={k} value={k}>{w.kinds[k]}</option>)}
@@ -612,9 +612,9 @@ function AddEntry({ w, author, setAuthor, focus, onAdd }: { w: any; author: stri
       <div className="inc-add-row">
         <input className="inc-mono-in" value={source} onChange={(e) => setSource(e.target.value)} placeholder={focus ? focus.match : w.addSource} aria-label={w.addSource} />
         <input className="inc-author-in" value={author} onChange={(e) => setAuthor(e.target.value)} placeholder={w.addAuthor} aria-label={w.addAuthor} />
-        <button type="submit" disabled={!text.trim()}>{w.add}</button>
+        <button type="button" disabled={!text.trim()} onClick={submit}>{w.add}</button>
       </div>
-    </form>
+    </div>
   )
 }
 
@@ -670,6 +670,11 @@ function FollowUps({ rows, w, canEdit, send }: { rows: Store['followups']; w: an
     const r = d.followups.find((x) => x.id === id)
     if (r) r.done = r.done === 'done' ? 'open' : 'done'
   })
+  const addFollowup = () => {
+    if (!text.trim()) return
+    send((d) => void d.followups.push({ id: `f-${uid()}`, text: text.trim(), owner: '', done: 'open' }))
+    setText('')
+  }
   return (
     <>
       <ul className="inc-follow">
@@ -684,17 +689,12 @@ function FollowUps({ rows, w, canEdit, send }: { rows: Store['followups']; w: an
         ))}
       </ul>
       {canEdit ? (
-        <form className="inc-add inc-add-follow" onSubmit={(e) => {
-          e.preventDefault()
-          if (!text.trim()) return
-          send((d) => void d.followups.push({ id: `f-${uid()}`, text: text.trim(), owner: '', done: 'open' }))
-          setText('')
-        }}>
+        <div className="inc-add inc-add-follow" role="form">
           <div className="inc-add-row">
-            <input value={text} onChange={(e) => setText(e.target.value)} placeholder={w.followPh} aria-label={w.followPh} />
-            <button type="submit" disabled={!text.trim()}>{w.add}</button>
+            <input value={text} onChange={(e) => setText(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter' && !e.nativeEvent.isComposing) { e.preventDefault(); addFollowup() } }} placeholder={w.followPh} aria-label={w.followPh} />
+            <button type="button" disabled={!text.trim()} onClick={addFollowup}>{w.add}</button>
           </div>
-        </form>
+        </div>
       ) : null}
     </>
   )

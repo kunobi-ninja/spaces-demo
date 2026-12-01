@@ -8,7 +8,8 @@ i18n:
     shopping: ['extras[*].name']
 kunobi:
   page-layout: wide
-  stores: [meals-week, meals-shopping]
+  stores: [meals-week, meals-shopping, meals-buyers]
+  webEdits: write
 ---
 
 import * as React from 'react'
@@ -35,7 +36,7 @@ export const WORDS = {
   list: 'Shopping list', things: 'things to buy', only: 'Only what this needs:', all: 'Whole week',
   byAisle: 'By aisle', byRecipe: 'By recipe', basket: 'in the basket', people: 'people',
   swap: 'Swap dinner', nothing: 'Nothing planned', extras: 'Extras', added: 'extra', Other: 'Other',
-  addPh: 'Add to the list…', aisle: 'Aisle', add: 'Add', remove: 'Remove', clear: 'Clear ticked', saving: 'Saving…', loading: 'Loading…', unavailable: "This can't be opened right now.",
+  addPh: 'Add to the list…', aisle: 'Aisle', add: 'Add', remove: 'Remove', clear: 'Clear ticked', saving: 'Saving…', yourName: 'Your name', nameFirst: 'Write your name, then tick what you bought.', loading: 'Loading…', unavailable: "This can't be opened right now.",
   howTitle: 'Make it yours.', howBody: 'The week and the list are saved for the whole house. Change them here, or ask your AI:',
   prompt1: 'Put lentil soup on Thursday',
   prompt2: 'Add oat milk to the list',

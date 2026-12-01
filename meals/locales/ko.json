@@ -34,6 +34,8 @@
   "words.remove": { "text": "삭제", "from": "05cf1c0e" },
   "words.clear": { "text": "체크한 항목 지우기", "from": "1c904bca" },
   "words.saving": { "text": "저장 중…", "from": "53ca6040" },
+  "words.yourName": { "text": "이름", "from": "d4cfeee6" },
+  "words.nameFirst": { "text": "이름을 쓴 다음 산 것을 체크하세요.", "from": "fc294a1f" },
   "words.loading": { "text": "불러오는 중…", "from": "0f7a1eab" },
   "words.unavailable": { "text": "지금은 열 수 없습니다.", "from": "d6285d4d" },
   "words.howTitle": { "text": "나만의 것으로 만들어요.", "from": "6cb85fbc" },

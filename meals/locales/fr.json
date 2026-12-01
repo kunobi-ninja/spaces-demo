@@ -34,6 +34,8 @@
   "words.remove": { "text": "Retirer", "from": "05cf1c0e" },
   "words.clear": { "text": "Effacer les cochés", "from": "1c904bca" },
   "words.saving": { "text": "Enregistrement…", "from": "53ca6040" },
+  "words.yourName": { "text": "Ton prénom", "from": "d4cfeee6" },
+  "words.nameFirst": { "text": "Écris ton prénom, puis coche ce que tu as acheté.", "from": "fc294a1f" },
   "words.loading": { "text": "Chargement…", "from": "0f7a1eab" },
   "words.unavailable": { "text": "Impossible de l’ouvrir pour le moment.", "from": "d6285d4d" },
   "words.howTitle": { "text": "Adapte-le à toi.", "from": "6cb85fbc" },
