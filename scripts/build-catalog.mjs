@@ -41,7 +41,7 @@ const SKIPPED = [/\.DS_Store$/, /\.status\.json$/]
 const SCRIPT = /\.(tsx?|jsx?)$/
 const FONT_IMPORT = /['"](@fontsource\/[a-z0-9-]+\/[a-z0-9-]+\.css)['"]/g
 // `from './x'`, `from"./x"`, `import './x'` and `import('./x')`: a relative import a page loads.
-const RELATIVE_IMPORT = /(?:\bfrom\s*|\bimport\s*\(?\s*)['"](\.{1,2}\/[^'"]+)['"]/g
+const RELATIVE_IMPORT = /(?:\bfrom\s*|\bimport(?:\s*\(\s*|\s*))['"](\.{1,2}\/[^'"]+)['"]/g
 /** How an import without an extension resolves, in order. */
 const IMPORT_SUFFIXES = ['', '.ts', '.tsx', '.d.ts', '.js', '.jsx', '.mdx', '.json', '/index.ts', '/index.tsx', '/index.js']
 const EXAMPLE = /\{\s*id:\s*'([^']+)',\s*href:\s*'([^']+)'([^}]*)/g
@@ -182,7 +182,7 @@ async function placeShared(repo, id, own, contents, imported) {
       if (!next.startsWith('.')) next = `./${next}`
       for (const quote of ["'", '"']) {
         rewritten = rewritten.replace(
-          new RegExp(`((?:from|import)\\s+)${quote}${specifier.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}${quote}`, 'g'),
+          new RegExp(`(\\b(?:from\\s*|import(?:\\s*\\(\\s*|\\s*)))${quote}${specifier.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}${quote}`, 'g'),
           `$1${quote}${next}${query}${quote}`
         )
       }
@@ -278,7 +278,9 @@ async function storeFiles(repo) {
   return files
 }
 
-// A call or an import of a desktop-only hook in code: prose that merely names one is fine.
+// A call or an import of a desktop-only hook in code: prose that merely names one is fine. A text
+// check, so an early warning rather than a gate: on the web these hooks do not exist, and a demo
+// that slips past fails visibly when played.
 const DESKTOP_ONLY = /\b(useCamera|useSource)\s*\(|\bimport\s*\{[^}]*\b(useCamera|useSource)\b[^}]*\}/
 const nonEmpty = (value) => Array.isArray(value) && value.length > 0 && value.every((v) => typeof v === 'string')
 const plain = (rules) => rules !== null && typeof rules === 'object' && !Array.isArray(rules)

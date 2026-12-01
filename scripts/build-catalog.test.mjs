@@ -384,3 +384,17 @@ test('rejects rules that let nobody write', async () => {
     /quiz-night: a hosted demo has store quiz-night-scores without rules/
   )
 })
+
+test('a compact shared import is rewritten to the copy inside the demo', async () => {
+  const copy = await mkdtemp(join(tmpdir(), 'demo-repo-'))
+  try {
+    await cp(repo, copy, { recursive: true, filter: (src) => !src.includes(`${repo}/out`) })
+    const page = join(copy, 'event/index.mdx')
+    await writeFile(page, (await readFile(page, 'utf8')).replace("from '../lib/i18n'", 'from"../lib/i18n"'))
+    const built = await buildCatalog({ repo: copy, out: join(copy, 'out'), release: 'x' })
+    const file = built.demos.find((d) => d.id === 'event').files.find((f) => f.path === 'event/index.mdx')
+    assert.match(await readFile(join(copy, 'out', 'objects', file.sha256), 'utf8'), /from"\.\/lib\/i18n"/)
+  } finally {
+    await rm(copy, { recursive: true, force: true })
+  }
+})
