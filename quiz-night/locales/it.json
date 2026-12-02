@@ -52,7 +52,7 @@
   "words.shareBody": { "text": "Condividi un link a questa pagina. Ogni giocatore sceglie una squadra e risponde dal proprio schermo.", "from": "1d50e16e" },
   "words.changeTitle": { "text": "Rendilo tuo.", "from": "6cb85fbc" },
   "words.changeBody": { "text": "Domande, round e squadre sono in", "from": "59be7a56" },
-  "words.dataFile": { "text": "quiz-night/data/quiz.json", "from": "caaa517d" },
+  "words.dataFile": { "text": "data/quiz.json", "from": "07216697" },
   "words.askYourAi": { "text": "Modificalo, oppure chiedi alla tua IA:", "from": "f52d10ad" },
   "words.prompts": { "text": ["Dai 2 punti ai Gufi", "Sostituisci il round 3 con quattro domande sugli anni '90", "Aggiungi una squadra chiamata Tassi, in verde"], "from": "74f178ee" },
   "data.quiz.title": { "text": "Quiz Night del venerdì", "from": "a059bcdd" },

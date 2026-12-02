@@ -52,7 +52,7 @@
   "words.shareBody": { "text": "Partage un lien vers cette page. Chaque joueur choisit une équipe et répond sur son propre écran.", "from": "1d50e16e" },
   "words.changeTitle": { "text": "Adapte-le à toi.", "from": "6cb85fbc" },
   "words.changeBody": { "text": "Les questions, les manches et les équipes sont dans", "from": "59be7a56" },
-  "words.dataFile": { "text": "quiz-night/data/quiz.json", "from": "caaa517d" },
+  "words.dataFile": { "text": "data/quiz.json", "from": "07216697" },
   "words.askYourAi": { "text": "Modifie-le, ou demande à ton IA :", "from": "f52d10ad" },
   "words.prompts": { "text": ["Donne 2 points aux Hiboux", "Remplace la manche 3 par quatre questions sur les années 90", "Ajoute une équipe appelée les Blaireaux en vert"], "from": "74f178ee" },
   "data.quiz.title": { "text": "Soirée quiz du vendredi", "from": "a059bcdd" },

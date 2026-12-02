@@ -52,7 +52,7 @@
   "words.shareBody": { "text": "分享这个页面的链接。每位玩家选一个队，在自己的屏幕上作答。", "from": "1d50e16e" },
   "words.changeTitle": { "text": "改成你自己的。", "from": "6cb85fbc" },
   "words.changeBody": { "text": "题目、轮次和队伍都在", "from": "59be7a56" },
-  "words.dataFile": { "text": "quiz-night/data/quiz.json", "from": "caaa517d" },
+  "words.dataFile": { "text": "data/quiz.json", "from": "07216697" },
   "words.askYourAi": { "text": "修改它，或者问问你的 AI：", "from": "f52d10ad" },
   "words.prompts": { "text": ["给猫头鹰队加 2 分", "把第 3 轮换成四道关于 90 年代的题", "添加一个叫獾队的绿色队伍"], "from": "74f178ee" },
   "data.quiz.title": { "text": "周五问答之夜", "from": "a059bcdd" },

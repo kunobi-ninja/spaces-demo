@@ -52,7 +52,7 @@
   "words.shareBody": { "text": "Teile einen Link zu dieser Seite. Alle wählen ein Team und antworten auf dem eigenen Bildschirm.", "from": "1d50e16e" },
   "words.changeTitle": { "text": "Mach es zu deinem.", "from": "6cb85fbc" },
   "words.changeBody": { "text": "Die Fragen, Runden und Teams stehen in", "from": "59be7a56" },
-  "words.dataFile": { "text": "quiz-night/data/quiz.json", "from": "caaa517d" },
+  "words.dataFile": { "text": "data/quiz.json", "from": "07216697" },
   "words.askYourAi": { "text": "Bearbeite sie oder frag deine KI:", "from": "f52d10ad" },
   "words.prompts": { "text": ["Gib den Eulen 2 Punkte", "Ersetz Runde 3 durch vier Fragen über die 90er", "Füg ein Team namens Dachse in Grün hinzu"], "from": "74f178ee" },
   "data.quiz.title": { "text": "Freitags-Quizabend", "from": "a059bcdd" },
