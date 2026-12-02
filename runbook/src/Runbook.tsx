@@ -289,7 +289,7 @@ export function Runbook({ snapshot, localize, w }: { snapshot: Cluster; localize
                   {answer ? <span className="rb-muted rb-answer" role="status">{answer}</span> : null}
                 </div>
               ) : null}
-              {runs.length === 0 ? <p className="rb-muted">{pending ?? w.noRuns}</p> : null}
+              {open && runs.length === 0 ? <p className="rb-muted">{w.noRuns}</p> : null}
               <ul className="rb-runs">
                 {runs.slice(0, 10).map((r) => {
                   const tally = (x: Result) => r.checks.filter((c) => c.result === x).length

@@ -584,8 +584,9 @@ export const Expenses = () => {
         <ExpenseForm title={w.newTitle} w={w} onCancel={() => setAdding(false)} onSave={(values) => { setAdding(false); saveExpense(newId('e'), values) }} />
       )}
 
-      <Settle ledger={ledger} w={w} f={f} canEdit={canEdit} onPaid={markPaid} onUndo={undoPayment} />
-      <Balances ledger={ledger} w={w} f={f} />
+      {/* Without the ledger yet there is nothing to settle: the hero says why, and these wait instead of claiming everyone is square. */}
+      {!pending && <Settle ledger={ledger} w={w} f={f} canEdit={canEdit} onPaid={markPaid} onUndo={undoPayment} />}
+      {!pending && <Balances ledger={ledger} w={w} f={f} />}
       <div className="charts">
         <ByCategory ledger={ledger} w={w} f={f} />
         <ByDay ledger={ledger} span={span} w={w} f={f} />

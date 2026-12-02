@@ -6,6 +6,7 @@
   "words.city": { "text": "リスボン", "from": "5c2885b5" },
   "words.dates": { "text": "11月13日（金）〜15日（日）", "from": "a0823ea3" },
   "words.days": { "text": ["13日（金）", "14日（土）", "15日（日）"], "from": "94f4a1a3" },
+  "words.daysNav": { "text": "日程", "from": "3ad5af0e" },
   "words.all": { "text": "全日程", "from": "f5eccfd4" },
   "words.map": { "text": "旅の地図", "from": "4352112d" },
   "words.places": { "text": "か所", "from": "9dada4e0" },

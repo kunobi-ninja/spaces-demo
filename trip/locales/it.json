@@ -6,6 +6,7 @@
   "words.city": { "text": "Lisbona", "from": "5c2885b5" },
   "words.dates": { "text": "Da venerdì 13 a domenica 15 novembre", "from": "a0823ea3" },
   "words.days": { "text": ["Ven 13", "Sab 14", "Dom 15"], "from": "94f4a1a3" },
+  "words.daysNav": { "text": "Giorni", "from": "3ad5af0e" },
   "words.all": { "text": "Tutti i giorni", "from": "f5eccfd4" },
   "words.map": { "text": "Mappa del viaggio", "from": "4352112d" },
   "words.places": { "text": "luoghi", "from": "9dada4e0" },

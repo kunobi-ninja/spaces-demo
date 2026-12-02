@@ -6,6 +6,7 @@
   "words.city": { "text": "Lissabon", "from": "5c2885b5" },
   "words.dates": { "text": "Freitag, 13., bis Sonntag, 15. November", "from": "a0823ea3" },
   "words.days": { "text": ["Fr 13.", "Sa 14.", "So 15."], "from": "94f4a1a3" },
+  "words.daysNav": { "text": "Tage", "from": "3ad5af0e" },
   "words.all": { "text": "Alle Tage", "from": "f5eccfd4" },
   "words.map": { "text": "Karte der Reise", "from": "4352112d" },
   "words.places": { "text": "Orte", "from": "9dada4e0" },

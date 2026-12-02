@@ -15,6 +15,7 @@ import translations from './locales/index'
 {/* Week Quest: Sam's week as a turn-based pixel battle. The three bosses are what gave Sam trouble this week: a bug, the inbox, Monday. The bosses' and moves' numbers are below; their names and every line the game shows are in WORDS, in English; their translations are in locales/<lang>.json. The page follows Kunobi's language and falls back to English. */}
 
 export const HERO = 'Sam'
+export const HERO_HP = 60
 
 export const C = { night: '#120f2a', deep: '#1f1a45', ink: '#f6f1ff', dim: '#a59fd6', gold: '#ffd23f', red: '#ff4d6d', green: '#3ddc97', blue: '#4cc9f0', pink: '#f72585' }
 
@@ -98,7 +99,7 @@ export const WeekQuest = () => {
   const moves = MOVES.map((m) => ({ ...m, ...w.moves[m.id] }))
   const audio = useRef(null)
   const [stage, setStage] = useState(0)
-  const [hero, setHero] = useState(60)
+  const [hero, setHero] = useState(HERO_HP)
   const [boss, setBoss] = useState(bosses[0].hp)
   const [log, setLog] = useState(w.appears({ foe: bosses[0].name }))
   const [busy, setBusy] = useState(false)
@@ -118,7 +119,7 @@ export const WeekQuest = () => {
     setBusy(true)
     let left = boss
     if (move.heal) {
-      setHero((h) => Math.min(60, h + move.heal))
+      setHero((h) => Math.min(HERO_HP, h + move.heal))
       setLog(w.heal({ hero: HERO, move: move.text, n: move.heal }))
       setPop({ who: 'hero', text: `+${move.heal}`, color: C.green })
       sfx(660, 0.15, 'triangle')
@@ -169,7 +170,7 @@ export const WeekQuest = () => {
 
   const restart = () => {
     setStage(0)
-    setHero(60)
+    setHero(HERO_HP)
     setBoss(bosses[0].hp)
     setWon(false)
     setLog(w.appears({ foe: bosses[0].name }))
@@ -204,15 +205,15 @@ export const WeekQuest = () => {
       <h1>{w.title({ hero: HERO.toUpperCase() })}</h1>
       <div className="field">
         <div className={`slot foe ${hit === 'boss' ? 'shake' : 'bob'}`}>
-          <span>{foe.name} · {stage + 1}/3</span>
+          <span>{foe.name} · {stage + 1}/{bosses.length}</span>
           <Bar value={boss} max={foe.hp} color={C.red} />
           <Sprite map={SPRITES[foe.id]} size={10} flash={hit === 'boss'} />
           {pop?.who === 'boss' ? <span className="pop" style={{ color: pop.color, right: 40, top: 40 }}>{pop.text}</span> : null}
         </div>
         <div className={`slot me ${hit === 'hero' ? 'shake' : ''}`}>
           <Sprite map={SPRITES.hero} size={8} flash={hit === 'hero'} />
-          <span>{HERO} · {w.hp} {hero}/60</span>
-          <Bar value={hero} max={60} color={C.green} />
+          <span>{HERO} · {w.hp} {hero}/{HERO_HP}</span>
+          <Bar value={hero} max={HERO_HP} color={C.green} />
           {pop?.who === 'hero' ? <span className="pop" style={{ color: pop.color, left: 110, top: 0 }}>{pop.text}</span> : null}
         </div>
       </div>

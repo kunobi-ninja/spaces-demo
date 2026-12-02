@@ -216,6 +216,7 @@ export const TeamHome = () => {
         .wikihead a { font: 600 14px Figtree, sans-serif; color: var(--soft); }
         .ask { margin-top: 26px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font-size: 14px; color: var(--soft); }
         .ask q { quotes: none; padding: 6px 12px; border-radius: 99px; border: 1px dashed var(--line); color: var(--ink); }
+        .ask q::before, .ask q::after { content: none; }
         @container (max-width: 860px) {
           .grid { grid-template-columns: 1fr; }
           .pages { grid-template-columns: repeat(2, 1fr); }

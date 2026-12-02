@@ -146,7 +146,7 @@
   },
   {
    "month": "2025-07",
-   "revenue": 7443,
+   "revenue": 7718,
    "orders": 146,
    "newCustomers": 103,
    "returningCustomers": 43,
@@ -213,7 +213,7 @@
   },
   {
    "month": "2025-08",
-   "revenue": 8830,
+   "revenue": 9287,
    "orders": 170,
    "newCustomers": 117,
    "returningCustomers": 53,
@@ -413,7 +413,7 @@
   },
   {
    "month": "2025-11",
-   "revenue": 15558,
+   "revenue": 16208,
    "orders": 270,
    "newCustomers": 170,
    "returningCustomers": 100,
@@ -747,7 +747,7 @@
   },
   {
    "month": "2026-04",
-   "revenue": 12522,
+   "revenue": 12945,
    "orders": 199,
    "newCustomers": 116,
    "returningCustomers": 83,
@@ -879,7 +879,7 @@
   },
   {
    "month": "2026-06",
-   "revenue": 12867,
+   "revenue": 13292,
    "orders": 203,
    "newCustomers": 112,
    "returningCustomers": 91,
@@ -943,7 +943,7 @@
   },
   {
    "month": "2026-07",
-   "revenue": 12052,
+   "revenue": 12572,
    "orders": 198,
    "newCustomers": 110,
    "returningCustomers": 88,
@@ -1069,7 +1069,7 @@
   },
   {
    "month": "2026-09",
-   "revenue": 14127,
+   "revenue": 14772,
    "orders": 222,
    "newCustomers": 114,
    "returningCustomers": 108,
@@ -1131,7 +1131,7 @@
   },
   {
    "month": "2026-10",
-   "revenue": 16750,
+   "revenue": 17586,
    "orders": 252,
    "newCustomers": 132,
    "returningCustomers": 120,
