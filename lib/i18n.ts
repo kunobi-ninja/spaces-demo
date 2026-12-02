@@ -206,10 +206,16 @@ export interface I18n<W> {
  */
 export function i18n<W extends Record<string, unknown>>(words: W, translations: Translations, tag = readerTag(translations.source)): I18n<W> {
   const chain = localeChain(tag, translations)
-  const lookup = (key: string): Entry['text'] | undefined => {
+  /**
+   * The first translation of `key` in the chain. Given the `source` text it translates, only one made
+   * from that text: once the source changes (the person or their AI edited it), the stale translation
+   * gives way to the new text instead of hiding the edit from readers in other languages.
+   */
+  const lookup = (key: string, source?: unknown): Entry['text'] | undefined => {
+    const from = source === undefined ? undefined : hashOf(source)
     for (const lang of chain) {
       const entry = translations.locales[lang][key]
-      if (entry && typeof entry === 'object') return entry.text
+      if (entry && typeof entry === 'object' && (from === undefined || entry.from === from)) return entry.text
     }
     return undefined
   }
@@ -240,7 +246,7 @@ export function i18n<W extends Record<string, unknown>>(words: W, translations: 
         continue
       }
       if (value && typeof value === 'object' && !Array.isArray(value)) out[key] = translateWords(value as Record<string, unknown>, `${prefix}${key}.`)
-      else out[key] = word(value, (lookup(`${prefix}${key}`) ?? value) as string | string[])
+      else out[key] = word(value, (lookup(`${prefix}${key}`, value) ?? value) as string | string[])
     }
     return out
   }
@@ -270,7 +276,7 @@ export function i18n<W extends Record<string, unknown>>(words: W, translations: 
       return out as typeof value
     },
     doc: (path, source) => {
-      const text = lookup(`doc.${path}`)
+      const text = lookup(`doc.${path}`, source)
       return typeof text === 'string' ? text : source
     },
   }
