@@ -171,13 +171,30 @@ export function crearReino(canvas: HTMLCanvasElement, op: OpcionesReino): { para
     }
   }
 
-  /** Juega `turnos` turnos de golpe, ya asentados: el reino aparece abundante, con ciudades y estandartes. */
+  /** Turnos que faltan por jugar de golpe (ver `adelantar`). */
+  let porAdelantar = 0
+  /**
+   * Cuánto puede tardar un tramo de turnos adelantados. Kunobi detiene una página que no cede el hilo
+   * en 250 ms, y 40 turnos de la IA pueden pasar de eso en una máquina ocupada: se juegan por tramos.
+   */
+  const TRAMO_MS = 60
+
+  /** Juega `turnos` turnos ya asentados: el reino aparece abundante, con ciudades y estandartes. */
   function adelantar(turnos: number) {
-    for (let i = 0; i < turnos && partida.fase !== 'fin'; i++) {
+    porAdelantar += turnos
+    seguirAdelantando()
+  }
+
+  /** Un tramo de los turnos adelantados; `avanzar` sigue con el resto en los fotogramas siguientes. */
+  function seguirAdelantando() {
+    const hasta = performance.now() + TRAMO_MS
+    while (porAdelantar > 0 && partida.fase !== 'fin' && performance.now() < hasta) {
       const [x, y] = accionesIA(partida, azar)
       jugar(x, -1e6)
       jugar(y, -1e6)
+      porAdelantar--
     }
+    if (partida.fase === 'fin') porAdelantar = 0
     brillos = []
     flotantes = []
     for (const p of piezas.values()) p.nace = -1e6
@@ -185,6 +202,11 @@ export function crearReino(canvas: HTMLCanvasElement, op: OpcionesReino): { para
   }
 
   function avanzar(ahora: number) {
+    if (porAdelantar > 0) {
+      seguirAdelantando()
+      if (opacidad < 1) opacidad = Math.min(1, opacidad + 0.04)
+      return
+    }
     if (partida.fase === 'fin') {
       if (finDesde < 0) finDesde = ahora
       const t = ahora - finDesde
