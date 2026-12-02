@@ -1,0 +1,187 @@
+{
+  "title": "The Steep Box launch",
+  "blocks": [
+    {
+      "id": "b01",
+      "kind": "text",
+      "text": "Halden Tea sells loose-leaf tea to about four thousand regulars. On 3 March we start selling the Steep Box: three teas a month, by subscription, for 24 euros.",
+      "done": "no"
+    },
+    {
+      "id": "b02",
+      "kind": "callout",
+      "text": "Mira owns what we promise customers. Tomas owns how we deliver it. Each of them drafts with their own AI, on their own computer, and shares one page here.",
+      "done": "no"
+    },
+    {
+      "id": "b03",
+      "kind": "h2",
+      "text": "This week",
+      "done": "no"
+    },
+    {
+      "id": "b04",
+      "kind": "todo",
+      "text": "Agree the box price",
+      "done": "yes"
+    },
+    {
+      "id": "b05",
+      "kind": "todo",
+      "text": "Tomas: send the courier quote round on Thursday",
+      "done": "no"
+    },
+    {
+      "id": "b06",
+      "kind": "todo",
+      "text": "Mira: bring three subject lines for the first email",
+      "done": "no"
+    },
+    {
+      "id": "b07",
+      "kind": "h2",
+      "text": "Launch checklist",
+      "done": "no"
+    },
+    {
+      "id": "b08",
+      "kind": "checklist",
+      "text": "",
+      "done": "no"
+    },
+    {
+      "id": "b09",
+      "kind": "h2",
+      "text": "To decide together",
+      "done": "no"
+    },
+    {
+      "id": "b10",
+      "kind": "text",
+      "text": "The promise and Operations do not agree in two places. Each card quotes both. Pick an outcome and it joins the decisions below.",
+      "done": "no"
+    },
+    {
+      "id": "b11",
+      "kind": "decide",
+      "text": "",
+      "done": "no"
+    },
+    {
+      "id": "b12",
+      "kind": "h2",
+      "text": "Decisions",
+      "done": "no"
+    },
+    {
+      "id": "b13",
+      "kind": "decisions",
+      "text": "",
+      "done": "no"
+    },
+    {
+      "id": "b14",
+      "kind": "h2",
+      "text": "Pages",
+      "done": "no"
+    },
+    {
+      "id": "b15",
+      "kind": "pages",
+      "text": "",
+      "done": "no"
+    },
+    {
+      "id": "b16",
+      "kind": "h2",
+      "text": "Open questions",
+      "done": "no"
+    },
+    {
+      "id": "b17",
+      "kind": "bullet",
+      "text": "Do we tell the regulars the price in the first email?",
+      "done": "no"
+    },
+    {
+      "id": "b18",
+      "kind": "bullet",
+      "text": "Who answers the inbox on the launch weekend?",
+      "done": "no"
+    },
+    {
+      "id": "b19",
+      "kind": "text",
+      "text": "",
+      "done": "no"
+    }
+  ],
+  "checklist": [
+    {
+      "id": "c1",
+      "title": "Confirm the three teas for box one",
+      "owner": "mira",
+      "status": "done",
+      "due": "2026-12-11"
+    },
+    {
+      "id": "c2",
+      "title": "Sign the courier contract",
+      "owner": "tomas",
+      "status": "doing",
+      "due": "2026-12-18"
+    },
+    {
+      "id": "c3",
+      "title": "Order 500 boxes and inserts",
+      "owner": "tomas",
+      "status": "todo",
+      "due": "2027-01-08"
+    },
+    {
+      "id": "c4",
+      "title": "Photograph the box",
+      "owner": "mira",
+      "status": "doing",
+      "due": "2027-01-15"
+    },
+    {
+      "id": "c5",
+      "title": "Set up subscription billing",
+      "owner": "tomas",
+      "status": "todo",
+      "due": "2027-01-22"
+    },
+    {
+      "id": "c6",
+      "title": "Write the refund page",
+      "owner": "mira",
+      "status": "todo",
+      "due": "2027-02-05"
+    },
+    {
+      "id": "c7",
+      "title": "Write the launch email",
+      "owner": "mira",
+      "status": "todo",
+      "due": "2027-02-12"
+    },
+    {
+      "id": "c8",
+      "title": "Staff the support inbox for launch week",
+      "owner": "tomas",
+      "status": "todo",
+      "due": "2027-02-19"
+    }
+  ],
+  "decisions": [
+    {
+      "id": "d1",
+      "topic": "Box price",
+      "outcome": "24 euros a month, shipping included inside the EU.",
+      "by": "Mira and Tomas",
+      "date": "2026-11-24",
+      "clash": ""
+    }
+  ]
+}

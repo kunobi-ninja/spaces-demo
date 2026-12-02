@@ -1,0 +1,47 @@
+{
+  "company": "Halden Tea",
+  "title": "The Steep Box launch",
+  "icon": "🍵",
+  "launch": "2027-03-03",
+  "today": "2026-12-02",
+  "people": [
+    { "id": "mira", "name": "Mira", "role": "Brand", "ai": "Claude", "color": "#c97a00" },
+    { "id": "tomas", "name": "Tomas", "role": "Operations", "ai": "ChatGPT", "color": "#0984c8" }
+  ],
+  "clashes": [
+    {
+      "id": "refund",
+      "title": "How long can someone ask for their money back?",
+      "sides": {
+        "mira": "The promise says: \"Not your cup of tea? Money back within 60 days.\"",
+        "tomas": "Operations says: our payment agreement lets us refund a charge for 30 days, not longer."
+      },
+      "options": [
+        "30 days, as the payment agreement allows",
+        "30 days as a refund, days 31 to 60 as store credit",
+        "60 days, and renegotiate the payment agreement before launch"
+      ]
+    },
+    {
+      "id": "support",
+      "title": "When can someone reach a person for help?",
+      "sides": {
+        "mira": "The promise says: \"A real person, any hour, any day.\"",
+        "tomas": "Operations says: two part-time people cover Monday to Friday, 9:00 to 18:00."
+      },
+      "options": [
+        "Business hours, with a reply within one working day",
+        "Business hours, plus a weekend inbox during launch month",
+        "Any hour, through an outside phone service"
+      ]
+    }
+  ],
+  "pages": [
+    { "href": "promise.md", "title": "The promise", "note": "Mira's page: what we tell customers" },
+    { "href": "operations.md", "title": "Operations", "note": "Tomas's page: how we deliver it" },
+    { "href": "notes.md", "title": "Meeting notes", "note": "What was said, and who does what next" },
+    { "href": "brief.md", "title": "The brief", "note": "The goal, the customer and what counts as a good launch" },
+    { "href": "pricing.md", "title": "Pricing", "note": "How we got to 24 euros" },
+    { "href": "faq.md", "title": "Questions customers will ask", "note": "Two answers wait on the open decisions" }
+  ]
+}

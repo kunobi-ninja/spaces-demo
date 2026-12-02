@@ -1,0 +1,89 @@
+{
+  "fields": {
+    "blocks": {
+      "fields": {
+        "done": {
+          "kind": "enum",
+          "values": [
+            "no",
+            "yes"
+          ]
+        },
+        "kind": {
+          "kind": "enum",
+          "values": [
+            "text",
+            "h1",
+            "h2",
+            "todo",
+            "bullet",
+            "quote",
+            "callout",
+            "divider",
+            "checklist",
+            "decide",
+            "decisions",
+            "pages"
+          ]
+        },
+        "text": {
+          "kind": "text"
+        }
+      },
+      "kind": "ordered"
+    },
+    "checklist": {
+      "fields": {
+        "due": {
+          "kind": "text"
+        },
+        "owner": {
+          "kind": "enum",
+          "values": [
+            "mira",
+            "tomas"
+          ]
+        },
+        "status": {
+          "kind": "enum",
+          "values": [
+            "todo",
+            "doing",
+            "done"
+          ]
+        },
+        "title": {
+          "kind": "text"
+        }
+      },
+      "kind": "ordered"
+    },
+    "decisions": {
+      "fields": {
+        "by": {
+          "kind": "text"
+        },
+        "clash": {
+          "kind": "text"
+        },
+        "date": {
+          "kind": "text"
+        },
+        "outcome": {
+          "kind": "text"
+        },
+        "topic": {
+          "kind": "text"
+        }
+      },
+      "kind": "ordered"
+    },
+    "title": {
+      "kind": "text"
+    }
+  },
+  "types": "launch-room/types/launch-room-page.store.d.ts",
+  "version": 1,
+  "view": "launch-room/data/page.json",
+  "data": "launch-room/data/page.start.json"
+}

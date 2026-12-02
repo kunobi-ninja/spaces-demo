@@ -25,6 +25,7 @@ Each example keeps its data in its own folder. Change it on the page, or ask you
 | Monthly report | `monthly-report/` | | `data/report.json` |
 | Hiring, side by side | `hiring/` | Stages and quick verdicts | `data/hiring.json` |
 | Content calendar | `content-calendar/` | Post dates and status | `data/calendar.json` |
+| Launch room | `launch-room/` | The page's blocks, the checklist and the decisions | `data/room.json`, the `.md` pages |
 | Dino Snack | `dino-snack/` | | `KID` at the top of `index.mdx` |
 | Quiz Night | `quiz-night/` | Team scores | `data/quiz.json` |
 | A birthday film | `birthday-film.mdx/` | | `data/film.json` |
