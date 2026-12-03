@@ -26,6 +26,13 @@ Thanks for making something for Kunobi spaces. Every demo here is a page people 
 5. **A cover** at `assets/covers/<folder>.jpg`, 16:9, under 200 KB.
 6. **Add it to the gallery** in the root `index.mdx` (`EXAMPLES`), with its title and description in its `WORDS.items` (and any new tag in `WORDS.tags`).
 
+### A page people write in
+
+`lib/page.tsx` is a shared page shaped like a document: a title, properties under it, and blocks people type in (text, headings, to-dos, lists, a `/` menu, handles to move them). What your demo adds is its own live parts, which are blocks too. Launch room, This week, Study group and Goals for the quarter are built on it; `this-week/` is the smallest one to copy.
+
+- The store holds `title` (text) and `blocks` (ordered: `kind`, `text`, `done`), beside whatever your live parts keep. `blocks.kind` lists the eight block kinds and one kind per live part.
+- The page passes `DocPage` its store, its room, its words and its parts. The words the shared page needs (`saved`, `kinds`, `placeholders`, ...) are in the demo's own `WORDS`, so they are translated with the rest: copy them from `this-week/index.mdx`.
+
 ## Try on the web
 
 A maintainer can list a demo in `hosted.json` (a list of demo ids, like `gallery.json`). Kunobi then offers **Try on the web** for it: a 30-minute session in a browser, where nothing is kept. `npm test` refuses a hosted demo unless:
