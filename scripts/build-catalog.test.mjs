@@ -116,6 +116,8 @@ async function withGallery(ids, run) {
   try {
     await cp(repo, copy, { recursive: true, filter: (src) => !src.includes(`${repo}/out`) })
     await writeFile(join(copy, 'gallery.json'), JSON.stringify(ids))
+    // A smaller gallery drops gallery picks from the catalog, and hosted.json may name them.
+    await writeFile(join(copy, 'hosted.json'), '[]')
     await run(copy)
   } finally {
     await rm(copy, { recursive: true, force: true })
@@ -297,7 +299,7 @@ test('rejects a demo whose category is missing or differs from the index', async
   })
 })
 
-const HOSTED = ['cat-chase', 'event', 'quiz-night']
+const HOSTED = ['cat-chase', 'event', 'quiz-night', 'castillos', 'pasalacabra', 'juego-de-la-oca', 'dino-snack', 'week-quest', 'kunobitos', 'monthly-report']
 
 test('hosted demos carry hosted: true and the others leave it out', () => {
   assert.deepEqual(JSON.parse(readFileSync(join(repo, 'hosted.json'), 'utf8')), HOSTED)
