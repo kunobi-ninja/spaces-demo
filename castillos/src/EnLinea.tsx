@@ -160,6 +160,7 @@ function Mesa({ n, onSalir, onReintentar }: { n: number; onSalir: () => void; on
     state?: Record<string, unknown>
     actor?: { id: string; kind: string }
     canEdit?: boolean
+    roles?: readonly string[]
     participants?: { id: string; self?: boolean; name?: string; role?: string }[]
     apply: (op: unknown, opciones?: unknown) => Promise<Respuesta> | Respuesta
   }
@@ -167,7 +168,8 @@ function Mesa({ n, onSalir, onReintentar }: { n: number; onSalir: () => void; on
   const estado = (legible && sesion.state) || {}
   const yo = legible ? sesion.actor?.id : undefined
   const puedoEscribir = sesion.status === 'open' && !!yo && sesion.canEdit !== false
-  const anfitrion = yo === 'Me'
+  // El anfitrión es el dueño del Space («Me») o, en una sesión de prueba en la web, quien la empezó.
+  const anfitrion = yo === 'Me' || !!sesion.roles?.includes('session-starter')
   const sala = useMemo(() => leerSala(estado, n), [estado, n])
   const rehecha = useMemo(() => partidaDeSala(sala, nombres), [sala, nombres])
   const asiento = miAsiento(sala, yo)
