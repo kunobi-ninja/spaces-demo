@@ -36,8 +36,9 @@ function SalaEnLinea({ reintentar, w, idioma: idiomaPagina, onSalir }: Props & {
   const soy = sala.actor?.id
   const revision = sala.revision ?? 0
   const aplicarEnSala = sala.apply
-  // En una sala de un Space propio, Kunobi identifica al dueño con «Me».
-  const anfitrion = soy === 'Me'
+  // En una sala de un Space propio, Kunobi identifica al dueño con «Me»; en una sesión de prueba en
+  // la web, anfitrión es quien la empezó (el rol `session-starter`).
+  const anfitrion = soy === 'Me' || !!sala.roles?.includes('session-starter')
   const puedeEscribir = abierta && !!soy && sala.canEdit !== false
   const participantes = sala.participants ?? SIN_PARTICIPANTES
   const mesa = estado.mesa as Mesa | null | undefined
