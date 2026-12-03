@@ -1,0 +1,13 @@
+{
+  "home": "Tandem Bike Repair",
+  "title": "Goals, January to March",
+  "icon": "🎯",
+  "quarter": "January to March 2027",
+  "week": 6,
+  "weeks": 13,
+  "people": [
+    { "id": "aiko", "name": "Aiko", "color": "#c97a00" },
+    { "id": "dario", "name": "Dario", "color": "#0984c8" },
+    { "id": "sam", "name": "Sam", "color": "#8e5bd0" }
+  ]
+}

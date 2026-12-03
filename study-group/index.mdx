@@ -1,0 +1,110 @@
+---
+title: Study group
+description: "Three students' assignments on a page they all write in: the same rows by due date, as a month or by course, with what is late and what is due this week worked out for them."
+category: study
+prompts:
+  - "Add a problem set for Statistics, due 17 December, for Kofi."
+  - "List what is late and what is due this week, by person."
+  - "Add a course called Econometrics to data/group.json, with a reading due on 19 December."
+i18n:
+  data:
+    group: [home, title, 'courses[*].name', 'types[*].name']
+    page: [title, 'blocks[*].text', 'work[*].title']
+kunobi:
+  stores: [study-group-page]
+  rooms:
+    study-group-here: {}
+---
+
+import GROUP from './data/group.json'
+import { Study } from './src/Study'
+import { useI18n } from '../lib/i18n'
+import translations from './locales/index'
+
+{/*
+  The page is a document people write in together (lib/page.tsx). Its blocks and the assignments are in the
+  study-group-page store (it starts from data/page.start.json); the people, the courses and the kinds of work are in
+  data/group.json. The words below are the page's interface; their translations, and those of the data, are in
+  locales/<lang>.json. A line that still reads as it started shows translated.
+*/}
+
+export const WORDS = {
+  crumb: 'Study group',
+  loading: 'Loading…',
+  unavailable: 'Open this page in a space of your own to write in it.',
+  saved: 'Saved',
+  saving: 'Saving…',
+  notSaved: 'That was not saved: {{problem}}',
+  connecting: 'Connecting…',
+  you: 'You',
+  guest: 'Guest',
+  someone: 'Someone',
+  onlyYou: 'Only you here',
+  here: '{{count}} here',
+  watching: '{{count}} watching',
+  pageTitle: 'Page title',
+  untitled: 'Untitled',
+  kinds: {
+    text: ['Text', 'Plain writing'],
+    h1: ['Heading 1', 'A big section heading'],
+    h2: ['Heading 2', 'A smaller heading'],
+    todo: ['To-do', 'A box to tick'],
+    bullet: ['Bulleted list', 'A simple list'],
+    quote: ['Quote', 'Words from someone'],
+    callout: ['Callout', 'Make a line stand out'],
+    divider: ['Divider', 'A line across the page'],
+    assignments: ['Assignments', 'By due date, as a month or by course'],
+  },
+  placeholders: {
+    text: 'Write, or press / for blocks',
+    h1: 'Heading 1',
+    h2: 'Heading 2',
+    todo: 'To-do',
+    bullet: 'List',
+    quote: 'Quote',
+    callout: 'Write something to notice',
+  },
+  blocks: 'Blocks',
+  liveParts: 'Live parts of this group',
+  noMatch: 'Nothing by that name',
+  turnInto: 'Turn into',
+  moveUp: 'Move up',
+  moveDown: 'Move down',
+  del: 'Delete',
+  addBelow: 'Add a block below',
+  grip: 'Drag to move, or click for more',
+  doneBox: 'Done',
+  start: 'Click here to start writing.',
+  props: { group: 'Group', due: 'Due', exam: 'Next exam' },
+  lateCount: '{{count}} late',
+  weekCount: '{{count}} this week',
+  openCount: '{{count}} open in all',
+  noExam: 'None planned',
+  examLine: '{{title}}, {{day}} ({{when}})',
+  late_one: '{{count}} day late',
+  late_other: '{{count}} days late',
+  today: 'today',
+  tomorrow: 'tomorrow',
+  inDays_one: 'in {{count}} day',
+  inDays_other: 'in {{count}} days',
+  groups: { late: 'Late', week: 'This week', next: 'Next week', later: 'Later', undated: 'No date yet', done: 'Handed in' },
+  statuses: { todo: 'Not started', doing: 'In progress', done: 'Handed in' },
+  views: { list: 'By due date', month: 'Month', course: 'By course' },
+  showAs: 'Show the assignments as',
+  cols: { due: 'Due', status: 'Status', course: 'Course', type: 'Kind of work', who: 'Who' },
+  everyone: 'Everyone',
+  assignment: 'Assignment',
+  handedIn: '{{done}} of {{total}} handed in',
+  nothingYet: 'nothing yet',
+  next: 'Next:',
+  nothingDue: 'Nothing due.',
+  add: 'New assignment',
+  remove: 'Remove {{what}}',
+}
+
+export const Page = () => {
+  const t = useI18n(WORDS, translations)
+  return <Study group={t.data('group', GROUP)} words={t.w} locale={t.locale} show={t.data} />
+}
+
+<Page />

@@ -29,9 +29,9 @@ test('catalog lists the gallery picks first, then every other page in the index 
     catalog.demos.map((d) => d.id),
     [
       ...GALLERY,
-      'home-hunt', 'team', 'expenses', 'meals', 'flat-tour', 'monthly-report', 'hiring', 'content-calendar',
-      'projects', 'cluster-dashboard', 'runbook', 'incident', 'blast-radius', 'on-call-handover', 'quiz-night',
-      'music-jam', 'scan-viewer', 'castillos', 'kunobitos', 'juego-de-la-oca', 'pasalacabra',
+      'home-hunt', 'team', 'expenses', 'meals', 'flat-tour', 'this-week', 'monthly-report', 'hiring', 'content-calendar',
+      'projects', 'launch-room', 'quarter-goals', 'cluster-dashboard', 'runbook', 'incident', 'blast-radius', 'on-call-handover',
+      'quiz-night', 'music-jam', 'scan-viewer', 'study-group', 'castillos', 'kunobitos', 'juego-de-la-oca', 'pasalacabra',
     ]
   )
   for (const d of catalog.demos) assert.equal(d.gallery, GALLERY.includes(d.id), d.id)

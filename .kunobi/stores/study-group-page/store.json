@@ -1,0 +1,68 @@
+{
+  "fields": {
+    "blocks": {
+      "fields": {
+        "done": {
+          "kind": "enum",
+          "values": [
+            "no",
+            "yes"
+          ]
+        },
+        "kind": {
+          "kind": "enum",
+          "values": [
+            "text",
+            "h1",
+            "h2",
+            "todo",
+            "bullet",
+            "quote",
+            "callout",
+            "divider",
+            "assignments"
+          ]
+        },
+        "text": {
+          "kind": "text"
+        }
+      },
+      "kind": "ordered"
+    },
+    "title": {
+      "kind": "text"
+    },
+    "work": {
+      "fields": {
+        "course": {
+          "kind": "text"
+        },
+        "due": {
+          "kind": "text"
+        },
+        "status": {
+          "kind": "enum",
+          "values": [
+            "todo",
+            "doing",
+            "done"
+          ]
+        },
+        "title": {
+          "kind": "text"
+        },
+        "type": {
+          "kind": "text"
+        },
+        "who": {
+          "kind": "text"
+        }
+      },
+      "kind": "ordered"
+    }
+  },
+  "types": "study-group/types/study-group-page.store.d.ts",
+  "version": 1,
+  "view": "study-group/data/page.json",
+  "data": "study-group/data/page.start.json"
+}

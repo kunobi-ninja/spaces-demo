@@ -1,0 +1,191 @@
+{
+  "title": "This week at Flat 3B",
+  "blocks": [
+    {
+      "id": "b01",
+      "kind": "text",
+      "text": "One list for the two of us. Tick things off as you do them, and push what slips to the next day with the arrow.",
+      "done": "no"
+    },
+    {
+      "id": "b02",
+      "kind": "callout",
+      "text": "Ask your AI: “Move everything Noor did not finish today to tomorrow.”",
+      "done": "no"
+    },
+    {
+      "id": "b03",
+      "kind": "week",
+      "text": "",
+      "done": "no"
+    },
+    {
+      "id": "b04",
+      "kind": "h2",
+      "text": "Who has what",
+      "done": "no"
+    },
+    {
+      "id": "b05",
+      "kind": "tally",
+      "text": "",
+      "done": "no"
+    },
+    {
+      "id": "b06",
+      "kind": "h2",
+      "text": "Shopping",
+      "done": "no"
+    },
+    {
+      "id": "b07",
+      "kind": "todo",
+      "text": "Oat milk",
+      "done": "yes"
+    },
+    {
+      "id": "b08",
+      "kind": "todo",
+      "text": "Bin bags",
+      "done": "no"
+    },
+    {
+      "id": "b09",
+      "kind": "todo",
+      "text": "A birthday card for Elias's mum",
+      "done": "no"
+    },
+    {
+      "id": "b10",
+      "kind": "h2",
+      "text": "Notes",
+      "done": "no"
+    },
+    {
+      "id": "b11",
+      "kind": "bullet",
+      "text": "The boiler service is on Tuesday 15 December, between 9 and 12. One of us has to be home.",
+      "done": "no"
+    },
+    {
+      "id": "b12",
+      "kind": "bullet",
+      "text": "Rent goes out on the 1st.",
+      "done": "no"
+    }
+  ],
+  "tasks": [
+    {
+      "id": "t01",
+      "text": "Take the bins out",
+      "day": "mon",
+      "done": "yes",
+      "who": "elias"
+    },
+    {
+      "id": "t02",
+      "text": "Book the boiler service",
+      "day": "mon",
+      "done": "yes",
+      "who": "noor"
+    },
+    {
+      "id": "t03",
+      "text": "Pay the electricity bill",
+      "day": "tue",
+      "done": "yes",
+      "who": "noor"
+    },
+    {
+      "id": "t04",
+      "text": "Water the plants",
+      "day": "tue",
+      "done": "yes",
+      "who": "elias"
+    },
+    {
+      "id": "t05",
+      "text": "Call the landlord about the window",
+      "day": "wed",
+      "done": "no",
+      "who": "noor"
+    },
+    {
+      "id": "t06",
+      "text": "Cook dinner: lentil soup",
+      "day": "wed",
+      "done": "no",
+      "who": "elias"
+    },
+    {
+      "id": "t07",
+      "text": "Laundry",
+      "day": "wed",
+      "done": "yes",
+      "who": ""
+    },
+    {
+      "id": "t08",
+      "text": "Return the parcel",
+      "day": "thu",
+      "done": "no",
+      "who": "elias"
+    },
+    {
+      "id": "t09",
+      "text": "Vacuum the hallway",
+      "day": "thu",
+      "done": "no",
+      "who": ""
+    },
+    {
+      "id": "t10",
+      "text": "Groceries for the weekend",
+      "day": "fri",
+      "done": "no",
+      "who": "noor"
+    },
+    {
+      "id": "t11",
+      "text": "Pick up the dry cleaning",
+      "day": "fri",
+      "done": "no",
+      "who": "elias"
+    },
+    {
+      "id": "t12",
+      "text": "Clean the bathroom",
+      "day": "sat",
+      "done": "no",
+      "who": "noor"
+    },
+    {
+      "id": "t13",
+      "text": "Fix the bike light",
+      "day": "sat",
+      "done": "no",
+      "who": "elias"
+    },
+    {
+      "id": "t14",
+      "text": "Plan next week",
+      "day": "sun",
+      "done": "no",
+      "who": ""
+    },
+    {
+      "id": "t15",
+      "text": "Sort the storage cupboard",
+      "day": "later",
+      "done": "no",
+      "who": ""
+    },
+    {
+      "id": "t16",
+      "text": "Renew the home insurance",
+      "day": "later",
+      "done": "no",
+      "who": "noor"
+    }
+  ]
+}

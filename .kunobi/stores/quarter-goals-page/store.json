@@ -1,0 +1,75 @@
+{
+  "fields": {
+    "blocks": {
+      "fields": {
+        "done": {
+          "kind": "enum",
+          "values": [
+            "no",
+            "yes"
+          ]
+        },
+        "kind": {
+          "kind": "enum",
+          "values": [
+            "text",
+            "h1",
+            "h2",
+            "todo",
+            "bullet",
+            "quote",
+            "callout",
+            "divider",
+            "goals",
+            "people"
+          ]
+        },
+        "text": {
+          "kind": "text"
+        }
+      },
+      "kind": "ordered"
+    },
+    "goals": {
+      "fields": {
+        "owner": {
+          "kind": "text"
+        },
+        "title": {
+          "kind": "text"
+        }
+      },
+      "kind": "ordered"
+    },
+    "results": {
+      "fields": {
+        "goal": {
+          "kind": "text"
+        },
+        "now": {
+          "kind": "int"
+        },
+        "start": {
+          "kind": "int"
+        },
+        "target": {
+          "kind": "int"
+        },
+        "title": {
+          "kind": "text"
+        },
+        "unit": {
+          "kind": "text"
+        }
+      },
+      "kind": "ordered"
+    },
+    "title": {
+      "kind": "text"
+    }
+  },
+  "types": "quarter-goals/types/quarter-goals-page.store.d.ts",
+  "version": 1,
+  "view": "quarter-goals/data/page.json",
+  "data": "quarter-goals/data/page.start.json"
+}

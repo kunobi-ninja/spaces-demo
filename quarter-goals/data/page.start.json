@@ -1,0 +1,183 @@
+{
+  "title": "Goals, January to March",
+  "blocks": [
+    {
+      "id": "b01",
+      "kind": "text",
+      "text": "Three goals for the quarter. Each one has results we can count. Update the numbers on Monday and the bars follow.",
+      "done": "no"
+    },
+    {
+      "id": "b02",
+      "kind": "callout",
+      "text": "Ask your AI: “Which results are behind, and what would get each one back on pace?”",
+      "done": "no"
+    },
+    {
+      "id": "b03",
+      "kind": "h2",
+      "text": "Goals",
+      "done": "no"
+    },
+    {
+      "id": "b04",
+      "kind": "goals",
+      "text": "",
+      "done": "no"
+    },
+    {
+      "id": "b05",
+      "kind": "h2",
+      "text": "By owner",
+      "done": "no"
+    },
+    {
+      "id": "b06",
+      "kind": "people",
+      "text": "",
+      "done": "no"
+    },
+    {
+      "id": "b07",
+      "kind": "h2",
+      "text": "Monday check-in",
+      "done": "no"
+    },
+    {
+      "id": "b08",
+      "kind": "todo",
+      "text": "Aiko: update the members count from the till",
+      "done": "yes"
+    },
+    {
+      "id": "b09",
+      "kind": "todo",
+      "text": "Dario: call the second parts supplier about next-day delivery",
+      "done": "no"
+    },
+    {
+      "id": "b10",
+      "kind": "todo",
+      "text": "Sam: decide whether the February workshops move to Sunday",
+      "done": "no"
+    },
+    {
+      "id": "b11",
+      "kind": "h2",
+      "text": "Not this quarter",
+      "done": "no"
+    },
+    {
+      "id": "b12",
+      "kind": "bullet",
+      "text": "A second shop.",
+      "done": "no"
+    },
+    {
+      "id": "b13",
+      "kind": "bullet",
+      "text": "Selling new bikes.",
+      "done": "no"
+    }
+  ],
+  "goals": [
+    {
+      "id": "g1",
+      "title": "Regulars keep coming back",
+      "owner": "aiko"
+    },
+    {
+      "id": "g2",
+      "title": "A repair takes two days, not five",
+      "owner": "dario"
+    },
+    {
+      "id": "g3",
+      "title": "The Saturday workshop pays for itself",
+      "owner": "sam"
+    }
+  ],
+  "results": [
+    {
+      "id": "r1",
+      "goal": "g1",
+      "title": "Service plan members",
+      "start": 40,
+      "target": 100,
+      "now": 71,
+      "unit": "members"
+    },
+    {
+      "id": "r2",
+      "goal": "g1",
+      "title": "Bikes back with the same fault",
+      "start": 12,
+      "target": 4,
+      "now": 7,
+      "unit": "a month"
+    },
+    {
+      "id": "r3",
+      "goal": "g1",
+      "title": "Reviews online",
+      "start": 180,
+      "target": 260,
+      "now": 204,
+      "unit": "reviews"
+    },
+    {
+      "id": "r4",
+      "goal": "g2",
+      "title": "Average time for a repair",
+      "start": 5,
+      "target": 2,
+      "now": 3,
+      "unit": "days"
+    },
+    {
+      "id": "r5",
+      "goal": "g2",
+      "title": "Repairs waiting on parts",
+      "start": 14,
+      "target": 5,
+      "now": 11,
+      "unit": "repairs"
+    },
+    {
+      "id": "r6",
+      "goal": "g2",
+      "title": "Suppliers who deliver next day",
+      "start": 1,
+      "target": 4,
+      "now": 2,
+      "unit": "suppliers"
+    },
+    {
+      "id": "r7",
+      "goal": "g3",
+      "title": "Workshops run",
+      "start": 0,
+      "target": 8,
+      "now": 2,
+      "unit": "workshops"
+    },
+    {
+      "id": "r8",
+      "goal": "g3",
+      "title": "Seats sold",
+      "start": 0,
+      "target": 64,
+      "now": 14,
+      "unit": "seats"
+    },
+    {
+      "id": "r9",
+      "goal": "g3",
+      "title": "People who came a second time",
+      "start": 0,
+      "target": 15,
+      "now": 0,
+      "unit": "people"
+    }
+  ]
+}
