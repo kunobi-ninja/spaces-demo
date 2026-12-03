@@ -1,0 +1,128 @@
+---
+title: Christmas Eve family quiz
+description: "A Christmas quiz for the dinner table: the TV shows the questions, everyone answers from their phone, and the family votes on who will fall asleep first."
+prompts:
+  - "Put our family in the Who rounds: Grandma Elena, Uncle Pablo, Sofi and Leo."
+  - "Add a round of five questions about Christmas songs."
+  - "Make every question 30 seconds and the quickest answer worth 10 more points."
+i18n:
+  data:
+    quiz: [title, "rounds[*].theme", "rounds[*].questions[*].q", "rounds[*].questions[*].options", "rounds[*].questions[*].fact"]
+category: christmas
+players: { min: 2 }
+kunobi:
+  page-layout: wide
+  stores: [family-quiz-hall]
+  rooms:
+    family-quiz-table:
+      model: map
+      rules:
+        host: [quizmaster, stage, family]
+        own: [player]
+        once: [answer]
+        roles: { editor: host }
+  webEdits: write
+---
+
+import '@fontsource/fraunces/700-italic.css'
+import '@fontsource/fraunces/800-italic.css'
+import '@fontsource/fraunces/700.css'
+import '@fontsource/figtree/400.css'
+import '@fontsource/figtree/600.css'
+import '@fontsource/figtree/700.css'
+import quiz from './data/quiz.json'
+import { FamilyQuiz } from './src/FamilyQuiz'
+import { useI18n } from '../lib/i18n'
+import translations from './locales/index'
+
+{/*
+  The questions, the rounds and the stand-in family names are in data/quiz.json; their translations,
+  and those of the words below, are in locales/<lang>.json. Every Christmas's champion lives in the
+  family-quiz-hall store (data/hall.json is its readable copy); a page reads it only through the store.
+  The game itself runs in the family-quiz-table room: only the host moves it on (stage) and edits
+  the family's names, each player writes their own name, and each answer is set once. On a web
+  link, whoever unlocks the editor role hosts.
+*/}
+
+export const WORDS = {
+  christmasEve: 'Christmas Eve',
+  kicker: 'Christmas Eve at the table',
+  summary: '{{rounds}} rounds · {{questions}} questions',
+  hostedBy: 'hosted by {{host}}',
+  howTitle: 'How it works',
+  how: [
+    'Put this page on the TV or a laptop everyone can see.',
+    'Share the link: everyone joins from their own phone, no app needed.',
+    'Trivia rounds: answer before the clock runs out. Family rounds: vote for who in the family fits best.',
+  ],
+  start: 'Start the quiz',
+  joined_one: '{{count}} playing',
+  joined_other: '{{count}} playing',
+  waitingHost: 'Waiting for the host to start. Grab a seat!',
+  noHost: 'The host starts the quiz from Kunobi, or from the link with the host password.',
+  iAmHost: 'I am the host',
+  offline: 'Open this page in Kunobi, or from its link, to play.',
+  joinTitle: 'Join from your phone',
+  youreIn: 'You are in!',
+  yourName: 'Your name',
+  namePlaceholder: 'Your name',
+  join: 'Join',
+  rename: 'Rename',
+  noPlayers: 'Nobody has joined yet.',
+  familyTitle: 'Who is at the table?',
+  familyBody: 'The family rounds vote on these names. Type your family’s own, or leave them empty to use the players’ names.',
+  addName: 'Add a name',
+  add: 'Add',
+  removeName: 'Remove {{name}}',
+  hallTitle: 'Christmas champions',
+  starWas: 'Star of the night: {{name}}',
+  roundOf: 'Round {{n}} of {{total}}',
+  questionOf: 'Question {{n}} of {{total}}',
+  kindTrivia: 'Christmas trivia',
+  kindWho: 'Family vote',
+  triviaRule: 'A right answer is {{points}} points. The quickest right answer gets {{bonus}} more.',
+  whoRule: 'Vote with your phone. Everyone who votes with the family scores.',
+  locked: 'Locked in. Fingers crossed!',
+  timeUp: 'Time is up',
+  watching: 'Watching',
+  joinFirst: 'Join to play:',
+  quickest: 'Quickest',
+  correct: 'Correct answer',
+  didYouKnow: 'Did you know?',
+  familySays: 'The family has spoken',
+  noVotes: 'Nobody voted this time',
+  whoPoints: 'Everyone who voted with the family gets {{points}} points.',
+  revealNow: 'Reveal now',
+  hostMovesOn: 'The host moves on.',
+  nextQuestion: 'Next question',
+  seeScores: 'Light up the tree',
+  finalResults: 'Who wins Christmas?',
+  afterRound: 'After round {{n}}',
+  nextRound: 'Round {{n}}: {{theme}}',
+  championIs: 'The Christmas Eve champion is',
+  nobody: 'Nobody, this year',
+  starOfNight: 'Star of the night: {{name}}, the family’s favourite answer',
+  endTitle: 'Play again next year!',
+  endSaved: 'The champion is saved with the other Christmases, ready for next year’s rematch.',
+  endBody: 'Open this page in Kunobi to save the champion for next year’s rematch.',
+  playAgain: 'Play again',
+  mute: 'Sound off',
+  unmute: 'Sound on',
+  saving: 'Saving…',
+  shareTitle: 'Everyone plays from their phone.',
+  shareBody: 'Share a link to this page: each guest opens it in their browser, types their name and answers on their own screen.',
+  hallSavedTitle: 'Champions are saved.',
+  hallSavedBody: 'Each Christmas’s winner and star stay in the hall, so next year starts with a score to beat.',
+  changeTitle: 'Make your own quiz.',
+  changeBody: 'The questions, rounds and family names are in',
+  dataFile: 'family-quiz/data/quiz.json',
+  askYourAi: 'Edit it, or ask your AI:',
+  prompts: ['Add three questions about our family’s Christmas traditions', 'Add a Who round: who will cry at the presents?', 'Add a round about Christmas in Mexico'],
+}
+
+export const Page = () => {
+  const t = useI18n(WORDS, translations)
+  return <FamilyQuiz quiz={t.data('quiz', quiz)} words={t.w} />
+}
+
+<Page />

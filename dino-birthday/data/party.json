@@ -1,0 +1,19 @@
+{
+  "child": "Joaquín",
+  "age": 5,
+  "hosts": "Lucía & Tomás",
+  "start": "2027-01-23T16:00:00-03:00",
+  "end": "2027-01-23T19:00:00-03:00",
+  "timeZone": "America/Argentina/Buenos_Aires",
+  "rsvpBy": "2027-01-16T23:59:00-03:00",
+  "place": {
+    "name": "Fern Hollow Play Park",
+    "address": "Calle de los Helechos 742, Villa Verde",
+    "hint": "Look for the big green egg balloons at the gate."
+  },
+  "invitedFamilies": 18,
+  "dress": "Come dressed as an explorer or as your favorite dinosaur.",
+  "bring": "A sun hat and plenty of roar.",
+  "activities": ["Fossil dig in the sandpit", "Dino egg hunt", "Erupting volcano cake"],
+  "babyName": "Pip"
+}

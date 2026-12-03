@@ -1,0 +1,51 @@
+{
+  "greeting": "Dear {{name}},",
+  "openings": [
+    "Your letter arrived this morning, with a little snow still on it.",
+    "Rudolph spotted your letter first and carried it straight to my desk.",
+    "The elves cheered when your letter landed in the North Pole mailroom.",
+    "I read your letter twice, by the fire, with a big mug of hot cocoa.",
+    "Of all the letters on my desk today, yours made me smile the most."
+  ],
+  "ages": [
+    "{{age}} is a wonderful age. I remember it well, even with this long beard.",
+    "Being {{age}} must be very exciting. You are growing so fast!",
+    "At {{age}} years old you write a very fine letter indeed."
+  ],
+  "goodness": [
+    { "min": 0, "line": "This year had a few bumpy days. Everybody has them, even elves. What matters is that you keep trying, and I can tell you do." },
+    { "min": 30, "line": "You had good days and harder days this year, and you kept going. That counts for a lot up here." },
+    { "min": 55, "line": "My elves tell me you were good this year: kind, brave and helpful. Well done!" },
+    { "min": 80, "line": "Mrs. Claus has been watching, and she says you were one of the kindest children all year." },
+    { "min": 95, "line": "My reindeer could not stop talking about how good you were this year. Dasher even did a little dance." }
+  ],
+  "wishIntro": "I read every one of your wishes:",
+  "wishLines": [
+    "{{wish}}: the elves are already on it.",
+    "{{wish}}: an excellent choice.",
+    "{{wish}}: written in my big golden book.",
+    "{{wish}}: the reindeer approved this one.",
+    "{{wish}}: I will see what my workshop can do."
+  ],
+  "psDrawing": [
+    "P.S. I loved your drawing. It is pinned above my workbench now.",
+    "P.S. Your drawing is hanging in the elves' dining hall. They all want one."
+  ],
+  "psMessage": [
+    "P.S. You wrote: “{{message}}” That made my beard curl with joy.",
+    "P.S. I read this part out loud to the elves: “{{message}}”",
+    "P.S. I kept this line for my scrapbook: “{{message}}”"
+  ],
+  "psWish": [
+    "P.S. Leave a carrot by the window for the reindeer. They never forget a kind gesture.",
+    "P.S. Go to bed early on Christmas Eve. I can only visit sleeping houses!"
+  ],
+  "closings": [
+    "Keep being kind, and Christmas will always find you.",
+    "Sleep well on Christmas Eve. I'll be very busy!",
+    "Keep your heart warm and your socks dry."
+  ],
+  "signoff": "With love from the North Pole,",
+  "signature": "Santa",
+  "place": "North Pole · December"
+}

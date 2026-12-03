@@ -1,0 +1,9 @@
+{
+  "_note": "The Kunobi theme tokens the film is coloured from, as HSL triplets. A video draws off the page, where the app's theme cannot be read, so these are the default light theme's values; the film maps them exactly as the page maps hsl(var(--token)).",
+  "background": "0 0% 100%",
+  "foreground": "222 47% 11%",
+  "destructive": "0 72% 51%",
+  "success": "142 71% 36%",
+  "warning": "38 92% 50%",
+  "info": "217 91% 60%"
+}

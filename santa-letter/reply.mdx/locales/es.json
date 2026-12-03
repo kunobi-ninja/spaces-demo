@@ -1,0 +1,10 @@
+{
+  "meta.title": { "text": "La respuesta de Papá Noel", "from": "b84e2897" },
+  "meta.description": { "text": "Una película de 20 segundos con la respuesta de Papá Noel a la carta de un niño: el sobre llega en una noche de nieve, la carta se escribe sola y un sello dorado de la Lista de los Buenos cae sobre su nombre.", "from": "0dc0547e" },
+  "words.eyebrow": { "text": "Una carta desde el Polo Norte", "from": "08327fc7" },
+  "words.forName": { "text": "para {{name}}", "from": "d1128907" },
+  "words.from": { "text": "Una carta de Papá Noel", "from": "8f050d79" },
+  "words.stamp": { "text": "Lista de buenos", "from": "1d7dbcd0" },
+  "words.merry": { "text": "¡Feliz Navidad, {{name}}!", "from": "bc483aaf" },
+  "words.cta": { "text": "Ahora te toca: escribe tu propia carta a Papá Noel ✉", "from": "afe33bd4" }
+}

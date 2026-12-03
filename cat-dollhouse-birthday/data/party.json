@@ -1,0 +1,28 @@
+{
+  "child": "Valentina",
+  "age": 4,
+  "from": "Valentina's family",
+  "house": "the Whisker House",
+  "start": "2026-12-19T16:00:00-03:00",
+  "end": "2026-12-19T19:00:00-03:00",
+  "timeZone": "America/Argentina/Buenos_Aires",
+  "rsvpBy": "2026-12-12T23:59:00-03:00",
+  "place": "The Ball of Yarn Play Hall",
+  "address": "482 Linden Lane, Maple Hollow",
+  "mapQuery": "482 Linden Lane, Maple Hollow",
+  "invited": 18,
+  "contact": "Write to Valentina's mum or dad if anything comes up.",
+  "treats": "A three-layer strawberry cake, cheese puffs, fruit kebabs and lemonade.",
+  "dressCode": "Wear something with whiskers, spots or stripes. Dancing paws welcome!",
+  "games": "A yarn-ball treasure hunt, kitten face painting and a giant cardboard box maze.",
+  "bring": "Just yourself and a big smile. No gifts needed, hugs are perfect.",
+  "kittens": [
+    { "id": "hall", "name": "Mitzi", "room": "Front hall", "job": "the door kitten", "line": "Welcome, tiny guest! Follow us room to room: the party is hidden all over the house.", "visit": false },
+    { "id": "clock", "name": "Tock", "room": "Clock room", "job": "keeps every clock ticking", "line": "My big clock already knows the party time. Don't be late!", "visit": false },
+    { "id": "map", "name": "Pebble", "room": "Map room", "job": "the explorer kitten", "line": "I drew the way on my map. The party is right here.", "visit": false },
+    { "id": "kitchen", "name": "Biscuit", "room": "Kitchen", "job": "the baker kitten", "line": "I'm baking the birthday cake. Tell me if you can't eat something!", "visit": true },
+    { "id": "music", "name": "Pip", "room": "Music room", "job": "plays the tiny piano", "line": "There will be dancing! Come dressed like a kitten.", "visit": true },
+    { "id": "garden", "name": "Clover", "room": "Garden room", "job": "grows the flowers", "line": "We're planning games among the flowers.", "visit": true },
+    { "id": "bedroom", "name": "Moonbeam", "room": "Bedroom", "job": "the sleepy kitten", "line": "Yawn... before I nap, please tell us if you're coming.", "visit": true }
+  ]
+}

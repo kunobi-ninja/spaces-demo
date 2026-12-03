@@ -1,0 +1,139 @@
+---
+title: Joaquín's dino expedition
+description: "A birthday invitation guests open from a link: footsteps shake the screen, an egg hatches with the news, and each child joins the herd with their favorite dinosaur."
+prompts:
+  - "Change the party to Saturday 14 March at 4 pm at Parque Las Lomas, Avenida del Sol 120."
+  - "Make it Clara's 6th birthday and ask for replies by 1 March."
+  - "Add 'Bring a towel, there is a water slide' to the explorer kit."
+i18n:
+  data:
+    party: [dress, bring, 'activities', place.hint]
+    replies: ['replies.*.message', 'replies.*.allergy']
+category: invitations
+kunobi:
+  page-layout: full
+  stores: [dino-birthday-replies]
+  webEdits: write
+---
+
+import * as React from 'react'
+import '@fontsource/fredoka/400.css'
+import '@fontsource/fredoka/500.css'
+import '@fontsource/fredoka/600.css'
+import '@fontsource/fredoka/700.css'
+import party from './data/party.json'
+import { App } from './src/App'
+import { useI18n } from '../lib/i18n'
+import translations from './locales/index'
+
+{/* The invitation guests open. Everything about the party (name, age, date, place, deadline, theme words) is in data/party.json; the replies are the dino-birthday-replies LiveStore (readable copy: data/replies.json). The organizers' dashboard is the same page: the Space owner sees it in Kunobi, and on the web link whoever unlocks the Editor role (src/Organizer.tsx). */}
+
+export const WORDS = {
+  from: 'An invitation from {{child}}',
+  soundOn: 'Sound on', soundOff: 'Sound off', replay: 'Watch again',
+  rumble: ['Something big is coming…', 'Boom…', 'BOOM…', 'BOOM!'],
+  tapEgg: 'Tap the egg!',
+  hatched: '{{baby}} hatched with big news:',
+  headline: '{{child}} is turning {{age}}!',
+  tagline: 'Join the dino expedition',
+  timeRange: '{{from}} to {{to}}',
+  seeMap: 'See the expedition map',
+  mapTitle: 'The expedition map', mapLine: 'Four stops to the party. Follow the footprints!',
+  stops: { when: 'Expedition day', where: 'Base camp', kit: 'Explorer kit', rsvp: 'Report back by' },
+  addCalendar: 'Add to calendar', googleCalendar: 'Or Google Calendar', directions: 'How to get there',
+  calTitle: "{{child}}'s dino expedition ({{age}} years!)",
+  discover: "What we'll discover",
+  daysLeft_one: '{{count}} day left to reply', daysLeft_other: '{{count}} days left to reply',
+  closed: 'The deadline has passed, but you can still reply.',
+  joinCta: 'Join the expedition',
+  formTitle: 'Join the expedition', formLine: "Tell us who's coming so {{child}} can count the herd.",
+  name: "Explorer's name", nameHint: 'The child who is coming, first and last name.', namePlaceholder: 'e.g. Sofía Ramírez',
+  coming: 'Are you coming?',
+  answers: { yes: "We're in!", maybe: 'Maybe', no: "Can't come" },
+  adults: 'Grown-ups', kids: 'Kids',
+  pickDino: 'Pick your favorite dinosaur', pickDinoHint: 'It walks in the herd with your name.',
+  dinos: { trex: 'T. rex', triceratops: 'Triceratops', stegosaurus: 'Stegosaurus', brachiosaurus: 'Brachiosaurus', pterodactyl: 'Pterodactyl', ankylosaurus: 'Ankylosaurus' },
+  food: 'Food needs', foodHint: 'How many of you need a special plate?',
+  vegetarian: 'Vegetarian', glutenFree: 'Gluten-free',
+  allergy: 'Allergies or anything else', allergyPlaceholder: 'e.g. Peanut allergy',
+  message: 'A message for {{child}}', messagePlaceholder: 'Roar! Happy birthday…',
+  send: 'Join the expedition', sendNo: 'Send my reply', saving: 'Sending…', cancel: 'Cancel',
+  errors: {
+    name: "Write the explorer's name first.",
+    answer: 'Choose if you are coming.',
+    people: 'Add at least one person who is coming.',
+    food: 'There are more special plates than people coming.',
+    connecting: 'Still connecting. Try again in a few seconds.',
+    readOnly: 'This copy of the invitation cannot take replies. Ask the family for their invitation link.',
+    failed: 'Your reply was not saved. Check your connection and try again.',
+  },
+  done: { yes: 'Welcome to the herd, {{name}}!', maybe: "We'll save you a spot, {{name}}!", no: "We'll miss you, {{name}}!" },
+  doneLine: {
+    yes: 'See you on {{day}} at {{time}}.',
+    maybe: 'Tell us when you know. You can change your reply here any time.',
+    no: 'Thank you for telling us. {{child}} will roar extra loud for you.',
+  },
+  party_one: '{{count}} person coming', party_other: '{{count}} people coming',
+  change: 'Change my reply',
+  herdTitle: 'The herd so far',
+  herdKids_one: '{{count}} little explorer', herdKids_other: '{{count}} little explorers',
+  herdAdults_one: '{{count}} grown-up', herdAdults_other: '{{count}} grown-ups',
+  herdMaybe_one: '{{count}} family still deciding', herdMaybe_other: '{{count}} families still deciding',
+  herdEmpty: 'Be the first dinosaur in the herd!',
+  you: 'you',
+  hosted: 'With love from {{hosts}}',
+  viewInvite: 'Invitation', viewHq: 'Organizer', unlock: 'Organizer? Unlock',
+  hq: {
+    eyebrow: 'Expedition HQ · for the organizers',
+    title: '{{child}} turns {{age}}',
+    countdowns: 'Countdowns',
+    daysToParty_one: 'day to the party', daysToParty_other: 'days to the party',
+    partyToday: 'The party is today!', partyDone: 'The party is over. What a herd!',
+    daysToDeadline_one: 'day left to reply (until {{date}})', daysToDeadline_other: 'days left to reply (until {{date}})',
+    deadlinePassed: 'The reply deadline has passed',
+    replies: 'Replies',
+    tiles: { yes: 'Coming', maybe: 'Maybe', no: "Can't come", waiting: 'No reply yet' },
+    families_one: '{{count}} family', families_other: '{{count}} families',
+    ofInvited_one: 'of {{count}} family invited', ofInvited_other: 'of {{count}} families invited',
+    headcount: 'Headcount', kids: 'Kids', adults: 'Grown-ups', total: 'In total',
+    plusMaybe_one: 'Plus {{count}} person who might come.', plusMaybe_other: 'Plus {{count}} people who might come.',
+    catering: 'For the caterer', regular: 'Regular plates', vegetarian: 'Vegetarian', glutenFree: 'Gluten-free',
+    allergies: 'Allergies and notes', noAllergies: 'No allergies so far.',
+    herd: 'The herd', herdLine: 'The dinosaurs the kids who are coming picked.',
+    guestList: 'Guest list',
+    filters: { all: 'All', yes: 'Coming', maybe: 'Maybe', no: "Can't come" },
+    partyLine: '{{adults}} grown-ups, {{kids}} kids',
+    notComing: 'Not coming',
+    noneYet: 'Nobody here yet.',
+    wall: 'Messages for {{child}}', wallLine: 'Keep them to read together after the party.',
+    shareTitle: 'Share your invitation',
+    shareLine: 'Share this invitation as a web link. Guests open it in their phone browser, no app needed, and reply there.',
+    messageTitle: 'Message to send',
+    shareMessage: "Hi! {{child}} is turning {{age}} and we're going on a dino expedition 🦕\n{{day}}, {{time}} at {{place}}.\nOpen the invitation and tell us who's coming by {{deadline}}:",
+    linkHere: '[paste your invitation link here]',
+    copy: 'Copy message', copied: 'Copied!', openWhatsApp: 'Open WhatsApp',
+    howTitle: 'How to get the link',
+    steps: [
+      'In Kunobi, open this invitation and choose Share → Get link.',
+      'Let visitors reply when Kunobi asks. Without it, the link only shows the invitation.',
+      'Set an Editor password in Get link and give it to the other organizer: on the same link they tap Unlock and see this dashboard.',
+      'Copy the link, paste it in the message and send it. Changed the date or place? Update the link: it is a saved copy.',
+    ],
+    askAi: 'Or ask your AI: “Make a web link of the dino invitation where guests can reply.”',
+    privateTitle: 'What guests can see',
+    privacy: [
+      'Guests see the invitation and, of other guests, only first names, the dinosaur each child picked and the totals.',
+      'Full names, messages and food notes are only for you and whoever has the Editor password.',
+      'Each guest sees and changes only their own reply.',
+    ],
+  },
+}
+
+export const Page = () => {
+  const t = useI18n(WORDS, translations)
+  const shown = React.useMemo(() => t.data('party', party), [t])
+  const localize = React.useCallback((live) => t.data('replies', live), [t])
+  return <App party={shown} w={t.w} locale={t.locale} localize={localize} />
+}
+
+<Page />

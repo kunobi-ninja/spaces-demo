@@ -1,0 +1,9 @@
+{
+  "players": {
+    "elf-leo": { "name": "Leo", "hat": "success", "best": 1480, "games": 6, "at": "2026-12-01" },
+    "elf-mia": { "name": "Mia", "hat": "chart-4", "best": 1240, "games": 9, "at": "2026-12-02" },
+    "elf-tomas": { "name": "Tomás", "hat": "info", "best": 905, "games": 4, "at": "2026-12-01" },
+    "elf-rosie": { "name": "Rosie", "hat": "warning", "best": 640, "games": 3, "at": "2026-11-30" },
+    "elf-noah": { "name": "Noah", "hat": "destructive", "best": 415, "games": 2, "at": "2026-11-29" }
+  }
+}

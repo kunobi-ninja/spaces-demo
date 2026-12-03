@@ -1,0 +1,52 @@
+---
+presentation: timeline
+title: Family video card (video)
+description: "The family Christmas card as an 18-second vertical video, for WhatsApp and Instagram stories."
+i18n:
+  data:
+    film: [family, greeting, wish, "photos[*].caption"]
+size: 1080x1920
+fps: 30
+targets:
+  vertical:
+    width: 1080
+    height: 1920
+    safeArea: { top: 120, bottom: 240 }
+---
+
+export { createCut } from "./src/index"
+import { CardFilm } from "./src/index"
+import bells from "./music/bells.mdx"
+import cozy from "./music/cozy.mdx"
+import quiet from "./music/quiet.mdx"
+import filmData from "./data/film.json"
+import theme from "./data/theme.json"
+import { i18n } from "../../lib/i18n"
+import translations from "./locales/index"
+import { MOMENTS, photoAt } from "./src/timeline"
+
+{/* The card this video plays is data/film.json: the family, the greeting, the wish, the look (snow-globe, fireplace or gold-night), the music (bells, cozy or quiet) and 3 to 6 photos. A photo is a drawing from photos/ (`scene`) or the person's own picture (`image`, a JPEG data URL, as the page keeps it). The page's card lives in the christmas-card store: copy it here to make the video match. */}
+
+export const t = i18n({}, translations)
+export const card = t.data("film", filmData)
+export const music = { score: { bells, cozy, quiet }[card.mood] ?? bells, gain: 0.75 }
+export const n = Math.min(6, card.photos.length)
+
+An eighteen-second Christmas card on a party Jingle Bells: the snow starts, the family name
+is written across the sky, a tree grows, each photo pops up big and flies onto the tree like an
+ornament, every photo flashes by once more to the beat, the star lights up and the wish signs off.
+
+<Scene id="card" duration="18s" energy={2}>
+<CardFilm family={card.family} greeting={card.greeting} wish={card.wish} style={card.style} photos={card.photos} theme={theme} />
+<Sound at="0.1s" name="whoosh.soft" gain={0.25} />
+<Sound at="0.7s" name="sparkle" gain={0.35} />
+<Sound at="1.8s" name="pop" gain={0.3} />
+<Sound at="2.15s" name="pop" gain={0.3} />
+<Sound at="2.5s" name="pop" gain={0.3} />
+<Sound at={`${photoAt(0, n)}s`} name="pop" gain={0.35} />
+<Sound at={`${photoAt(1, n)}s`} name="pop" gain={0.35} />
+<Sound at={`${photoAt(2, n)}s`} name="pop" gain={0.35} />
+<Sound at={`${MOMENTS.montage}s`} name="whoosh.soft" gain={0.3} />
+<Sound at={`${MOMENTS.star}s`} name="sparkle" gain={0.45} />
+<Sound at={`${MOMENTS.wish}s`} name="chime" gain={0.35} />
+</Scene>

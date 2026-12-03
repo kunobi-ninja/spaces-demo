@@ -1,0 +1,16 @@
+{
+  "family": "Navarro",
+  "doors": {
+    "d01": { "day": 1, "kind": "message", "text": "Welcome to our very first Advent calendar! One little door a day until Christmas.", "extra": "", "from": "Lucía", "to": "" },
+    "d02": { "day": 2, "kind": "challenge", "text": "Call Grandpa Tom and ask him about his best Christmas ever.", "extra": "", "from": "Abuela Rosa", "to": "The kids" },
+    "d03": { "day": 3, "kind": "joke", "text": "What do you call a snowman in July?", "extra": "A puddle.", "from": "Mateo", "to": "" },
+    "d05": { "day": 5, "kind": "song", "text": "Jingle Bells", "extra": "In the car, windows down. Loudest singer picks dinner.", "from": "Dani", "to": "" },
+    "d06": { "day": 6, "kind": "challenge", "text": "Bake cookies together and save a plate for the neighbours.", "extra": "", "from": "Tía Carmen", "to": "" },
+    "d08": { "day": 8, "kind": "message", "text": "I'm so proud of you for singing at the school concert. Keep shining!", "extra": "", "from": "Grandpa Tom", "to": "Sofi" },
+    "d11": { "day": 11, "kind": "joke", "text": "Why did the Christmas tree go to the hairdresser?", "extra": "It needed a trim.", "from": "Sofi", "to": "" },
+    "d13": { "day": 13, "kind": "song", "text": "Silent Night", "extra": "Abuela's favourite. Lights off, candles on.", "from": "Lucía", "to": "" },
+    "d17": { "day": 17, "kind": "challenge", "text": "Write a thank-you note to someone who helped you this year.", "extra": "", "from": "Dani", "to": "" },
+    "d20": { "day": 20, "kind": "message", "text": "Thank you for all the walks in the snow. You are the best family a dog could wish for. Woof!", "extra": "", "from": "Luna", "to": "" },
+    "d24": { "day": 24, "kind": "message", "text": "Tonight we eat, we laugh and we open presents. I love every one of you. See you under the tree!", "extra": "", "from": "Abuela Rosa", "to": "" }
+  }
+}

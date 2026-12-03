@@ -1,0 +1,45 @@
+{
+  "fields": {
+    "players": {
+      "fields": {
+        "at": {
+          "kind": "text"
+        },
+        "best": {
+          "kind": "int",
+          "min": 0
+        },
+        "games": {
+          "kind": "int",
+          "min": 0
+        },
+        "hat": {
+          "kind": "text"
+        },
+        "name": {
+          "kind": "text"
+        }
+      },
+      "kind": "rows"
+    }
+  },
+  "rules": {
+    "own": [
+      "players"
+    ],
+    "read": {
+      "players": {
+        "others": [
+          "name",
+          "hat",
+          "best",
+          "games"
+        ]
+      }
+    }
+  },
+  "types": "catch-the-presents/types/catch-the-presents-scores.store.d.ts",
+  "version": 1,
+  "view": "catch-the-presents/data/scores.json",
+  "data": "catch-the-presents/data/scores.start.json"
+}

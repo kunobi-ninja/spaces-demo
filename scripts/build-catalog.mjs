@@ -46,7 +46,7 @@ const RELATIVE_IMPORT = /(?:\bfrom\s*|\bimport(?:\s*\(\s*|\s*))['"](\.{1,2}\/[^'
 const IMPORT_SUFFIXES = ['', '.ts', '.tsx', '.d.ts', '.js', '.jsx', '.mdx', '.json', '/index.ts', '/index.tsx', '/index.js']
 const EXAMPLE = /\{\s*id:\s*'([^']+)',\s*href:\s*'([^']+)'([^}]*)/g
 /** The gallery shelves a demo belongs to, front matter `category`; the index's `EXAMPLES` `kind`. */
-export const CATEGORIES = ['life', 'work', 'ninja', 'play', 'film', 'study']
+export const CATEGORIES = ['life', 'work', 'ninja', 'play', 'film', 'study', 'christmas', 'invitations']
 
 const sha256 = (bytes) => createHash('sha256').update(bytes).digest('hex')
 const posix = (path) => path.split(sep).join('/')
@@ -144,7 +144,7 @@ async function addImports(repo, contents) {
   while (pending.length) {
     const path = pending.pop()
     for (const [, specifier] of importingCode(path, contents.get(path).toString('utf8')).matchAll(RELATIVE_IMPORT)) {
-      const target = await resolveImport(repo, path, specifier.replace(/\?raw$/, ''))
+      const target = await resolveImport(repo, path, specifier.replace(/\?.*$/, ''))
       if (!target) throw new Error(`${path}: ${specifier} is imported but missing`)
       if (contents.has(target)) continue
       contents.set(target, await readFile(join(repo, target)))
@@ -165,7 +165,7 @@ async function placeShared(repo, id, own, contents, imported) {
   for (const [path, target] of moved) {
     if (contents.has(target)) throw new Error(`${id}: ${target} would hide the shared ${path}; rename one of them`)
     for (const [, specifier] of importingCode(path, contents.get(path).toString('utf8')).matchAll(RELATIVE_IMPORT)) {
-      const resolved = await resolveImport(repo, path, specifier.replace(/\?raw$/, ''))
+      const resolved = await resolveImport(repo, path, specifier.replace(/\?.*$/, ''))
       if (resolved && !moved.has(resolved)) throw new Error(`${id}: the shared ${path} imports ${resolved}, which it cannot reach once inside the demo`)
     }
   }

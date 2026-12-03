@@ -1,0 +1,137 @@
+{
+  "fields": {
+    "guests": {
+      "kind": "rows",
+      "fields": {
+        "name": {
+          "kind": "text"
+        },
+        "first": {
+          "kind": "text"
+        },
+        "coming": {
+          "kind": "enum",
+          "values": [
+            "yes",
+            "maybe",
+            "no"
+          ]
+        },
+        "adults": {
+          "kind": "int",
+          "min": 0,
+          "max": 20
+        },
+        "kids": {
+          "kind": "int",
+          "min": 0,
+          "max": 20
+        },
+        "veg": {
+          "kind": "int",
+          "min": 0,
+          "max": 40
+        },
+        "gf": {
+          "kind": "int",
+          "min": 0,
+          "max": 40
+        },
+        "allergy": {
+          "kind": "text"
+        },
+        "room": {
+          "kind": "enum",
+          "values": [
+            "kitchen",
+            "music",
+            "garden",
+            "bedroom"
+          ]
+        },
+        "message": {
+          "kind": "text"
+        },
+        "at": {
+          "kind": "text"
+        }
+      }
+    }
+  },
+  "rules": {
+    "own": [
+      "guests"
+    ],
+    "read": {
+      "guests": {
+        "others": [
+          "coming",
+          "room"
+        ]
+      }
+    },
+    "totals": {
+      "yes": {
+        "count": "guests",
+        "where": {
+          "coming": "yes"
+        }
+      },
+      "maybe": {
+        "count": "guests",
+        "where": {
+          "coming": "maybe"
+        }
+      },
+      "no": {
+        "count": "guests",
+        "where": {
+          "coming": "no"
+        }
+      },
+      "adults": {
+        "sum": "guests.adults",
+        "where": {
+          "coming": "yes"
+        }
+      },
+      "kids": {
+        "sum": "guests.kids",
+        "where": {
+          "coming": "yes"
+        }
+      },
+      "kitchen": {
+        "count": "guests",
+        "where": {
+          "room": "kitchen"
+        }
+      },
+      "music": {
+        "count": "guests",
+        "where": {
+          "room": "music"
+        }
+      },
+      "garden": {
+        "count": "guests",
+        "where": {
+          "room": "garden"
+        }
+      },
+      "bedroom": {
+        "count": "guests",
+        "where": {
+          "room": "bedroom"
+        }
+      }
+    },
+    "roles": {
+      "editor": true
+    }
+  },
+  "types": "cat-dollhouse-birthday/types/cat-dollhouse-birthday-rsvp.store.d.ts",
+  "version": 1,
+  "view": "cat-dollhouse-birthday/data/rsvp.json",
+  "data": "cat-dollhouse-birthday/data/rsvp.start.json"
+}

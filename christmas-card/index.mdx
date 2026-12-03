@@ -1,0 +1,98 @@
+---
+title: Family video card
+description: "A Christmas video card from your family: add 3 to 6 photos, write your name, pick a look and a carol, and send it as a link or a vertical video."
+prompts:
+  - "Put our photos in the card: use the pictures I'm attaching, with the captions 'Beach Christmas', 'Abuela's table' and 'Our new puppy'."
+  - "Make it from the García family, in Gold & night, with Silent Night, and wish 'Feliz Navidad y próspero 2027'."
+  - "Make the video from my card and export it vertical for WhatsApp and Instagram stories."
+i18n:
+  data:
+    card: [family, greeting, wish, "photos[*].caption"]
+    sample: [family, greeting, wish, "photos[*].caption"]
+category: christmas
+kunobi:
+  page-layout: wide
+  stores: [christmas-card]
+  webEdits: try
+---
+
+import * as React from 'react'
+import '@fontsource/fraunces/600-italic.css'
+import '@fontsource/fraunces/500-italic.css'
+import '@fontsource/figtree/500.css'
+import '@fontsource/figtree/600.css'
+import '@fontsource/figtree/700.css'
+import { useStore, useStoreStatus, edit } from 'kunobi'
+import { ChristmasCard } from './src/ChristmasCard'
+import sample from './data/sample.json'
+import { CSS } from './src/styles'
+import { useI18n } from '../lib/i18n'
+import translations from './locales/index'
+
+{/* The page's words. The card itself (names, wish, look, music and photos) lives in the christmas-card LiveStore, started from data/card.start.json (data/card.json is its saved copy, which the film in film.mdx plays). data/sample.json is the same card, played where the store cannot open. A text still as it started shows translated. */}
+
+export const WORDS = {
+  eyebrow: 'Christmas card',
+  headline: 'Your family, in a',
+  headlineEm: 'little Christmas film',
+  lead: 'Add your photos, write your name, pick a look and a carol. It plays as a link anyone can open on their phone, or as a video for WhatsApp and Instagram stories.',
+  opening: 'Opening your card…',
+  replay: 'Play again',
+  soundOff: 'Sound off',
+  soundOn: 'Sound on',
+  stepWords: 'Who is it from?',
+  greetingLabel: 'Greeting',
+  familyLabel: 'Your family',
+  wishLabel: 'Your wish',
+  stepPhotos: 'Your photos',
+  photosHint: 'Use 3 to 6 photos. Each one hangs on the tree like an ornament. Until you add yours, drawings stand in.',
+  addPhotos: 'Add photos',
+  usePhoto: 'Use a photo here',
+  backToDrawing: 'Back to the drawing',
+  removePhoto: 'Remove',
+  captionLabel: 'Caption',
+  drawing: 'Drawing',
+  photoWorking: 'Getting your photos ready…',
+  photoAdded: 'Added to your card.',
+  photoNotSaved: 'Shown here only for now: this photo could not be saved. Try a smaller one, or ask your AI to add it.',
+  photoUnreadable: 'That file is not a photo we can open. Try a JPG or PNG.',
+  stepStyle: 'Pick a look',
+  styles: { 'snow-globe': 'Snow globe', fireplace: 'Cozy fireplace', 'gold-night': 'Gold & night' },
+  stepMusic: 'Pick the music',
+  moods: { bells: 'Party bells', cozy: 'Cozy', quiet: 'Quiet night' },
+  songs: { bells: 'Jingle Bells', cozy: 'We Wish You a Merry Christmas', quiet: 'Silent Night' },
+  sendTitle: 'Send it',
+  sendLink: 'Share it as a web link: it opens in any browser, no app needed.',
+  sendVideo: 'For WhatsApp or Instagram stories, ask your AI to “make the video from my card”, then export it.',
+  videoLink: 'See the video',
+  sendOwn: 'Whoever opens your card can make their own from it.',
+}
+
+export const STORE = 'christmas-card'
+
+export const Page = () => {
+  const t = useI18n(WORDS, translations)
+  const live = useStore(STORE)
+  const { status, canEdit } = useStoreStatus(STORE) ?? {}
+  // Where the card's store cannot open (a preview without shared state), the sample card plays and its edits stay on this screen.
+  const offline = status === 'refused' || status === 'closed'
+  const [own, setOwn] = React.useState(() => structuredClone(sample))
+  const change = React.useCallback(async (fn) => {
+    if (offline) {
+      setOwn((d) => { const next = structuredClone(d); fn(next); return next })
+      return true
+    }
+    const answer = await Promise.resolve(edit(STORE, fn))
+    const s = typeof answer === 'string' ? answer : answer?.status
+    return s === undefined || s === 'applied' || s === 'unchanged'
+  }, [offline])
+  const card = React.useMemo(() => (offline ? t.data('sample', own) : live ? t.data('card', live) : undefined), [offline, own, live, t])
+  return (
+    <>
+      <style>{CSS}</style>
+      {card ? <ChristmasCard w={t.w} card={card} canEdit={offline || canEdit !== false} change={change} /> : <p className="xc-note">{t.w.opening}</p>}
+    </>
+  )
+}
+
+<Page />

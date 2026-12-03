@@ -1,0 +1,115 @@
+---
+title: Santa writes back
+description: "Your child writes a letter to Santa, sends it to the North Pole and gets a personal reply, with their wishes and a gold Nice List stamp, to share with the family."
+prompts:
+  - "Add a new opening line for Santa's reply about the elves finishing a train set."
+  - "Change the example letter to Leo, 5 years old, who wishes for a dinosaur and a sled."
+  - "Make the reply video for my daughter Mia, 6, who wished for a kite and a cat, and export it vertical."
+i18n:
+  data:
+    santa: [greeting, openings, ages, 'goodness[*].line', wishIntro, wishLines, psDrawing, psMessage, psWish, closings, signoff, signature, place]
+    letter: [wishes, message]
+category: christmas
+kunobi:
+  page-layout: full
+---
+
+import * as React from 'react'
+import '@fontsource/fraunces/500-italic.css'
+import '@fontsource/fraunces/600-italic.css'
+import '@fontsource/fraunces/700-italic.css'
+import '@fontsource/fraunces/800.css'
+import '@fontsource/fraunces/800-italic.css'
+import '@fontsource/fredoka/500.css'
+import '@fontsource/fredoka/600.css'
+import '@fontsource/figtree/400.css'
+import '@fontsource/figtree/600.css'
+import '@fontsource/figtree/700.css'
+import santaData from './data/santa.json'
+import letterData from './data/letter.json'
+import { SantaLetter } from './src/SantaLetter'
+import { useI18n } from '../lib/i18n'
+import translations from './locales/index'
+
+{/* Santa's reply is built from the lines in data/santa.json (several openings, wish lines, P.S. and closings; the letter picks one of each). data/letter.json is the example letter behind "See an example". Nothing the child writes leaves the page. The film version of the reply, for an MP4, is reply.mdx/ (its words are in reply.mdx/data/film.json). These are the page's words; their translations are in locales/<lang>.json. */}
+
+export const WORDS = {
+  title: {
+    eyebrow: 'Straight to the North Pole',
+    h1a: 'Santa',
+    h1b: 'writes back',
+    lede: 'Help your child write a letter to Santa. A minute later, a magical reply arrives, ready to send to the grandparents.',
+    start: 'Write to Santa',
+    example: 'See an example',
+  },
+  write: {
+    back: 'Back',
+    dear: 'Dear Santa,',
+    name1: 'My name is',
+    name2: 'and I am',
+    name3: 'years old.',
+    namePh: 'your name',
+    agePh: '?',
+    ageLabel: 'Age',
+    goodQ: 'This year I was…',
+    good: ['A little bit naughty', 'Mostly okay', 'Pretty good', 'Really, really nice', 'An angel (almost)'],
+    wishesQ: 'For Christmas I would love:',
+    wishPh: 'Wish number {{n}}',
+    addWish: '+ Add another wish',
+    removeWish: 'Remove this wish',
+    noteQ: 'A little note for Santa:',
+    notePh: 'Tell Santa something you did this year…',
+    addDrawing: '+ Add a drawing for Santa',
+    drawQ: 'I made you a drawing:',
+    colors: ['Red', 'Green', 'Gold', 'Blue', 'Dark'],
+    clear: 'Clear',
+    love: 'Love, {{name}}',
+    send: 'Send to the North Pole',
+    needs: 'Write your name and at least one wish.',
+  },
+  send: {
+    fold: 'Folding it carefully…',
+    fly: 'Off to the North Pole!',
+    read: 'Santa is reading your letter',
+    skip: 'Skip',
+  },
+  reply: {
+    from: 'A letter from Santa',
+    stamp: 'Nice list',
+    stampLine: '{{name}} is on the Nice List ✓',
+    drawingAlt: "{{name}}'s drawing for Santa",
+    skip: 'Skip to the end',
+    again: 'New letter',
+    share: 'Send it to the family',
+    replay: 'Watch again',
+    video: 'Make it a video',
+    shareTitle: 'Send it to the grandparents',
+    shareSteps: [
+      'Hold your phone upright and record the screen while you press Watch again.',
+      'Or copy the letter and paste it in the family chat.',
+      'Ask them to write back: what would they wish for this year?',
+    ],
+    copy: 'Copy the letter',
+    copied: 'Copied. Paste it in the family chat!',
+    videoTitle: 'A 20-second film of the reply',
+    videoSteps: [
+      'Copy the request below and paste it to your AI in Kunobi.',
+      'It puts this reply in the Santa film and exports it as a vertical video for WhatsApp.',
+    ],
+    videoCopy: 'Copy the request',
+    videoPrompt: "Make the Santa reply film for {{name}}: replace santa-letter/reply.mdx/data/film.json with this reply (keep its colors), then export the film as a vertical MP4.",
+    copiedVideo: 'Copied. Paste it to your AI.',
+    loop: 'Your turn: write your own letter to Santa.',
+    writeOwn: 'Write a letter',
+  },
+  sound: { on: 'Sound on', off: 'Sound off' },
+}
+
+export const Page = () => {
+  const t = useI18n(WORDS, translations)
+  const santa = t.data('santa', santaData)
+  const example = t.data('letter', letterData)
+  return <SantaLetter w={t.w} lang={t.lang} santa={santa} example={{ ...example, drawing: null }} />
+}
+
+<Page />

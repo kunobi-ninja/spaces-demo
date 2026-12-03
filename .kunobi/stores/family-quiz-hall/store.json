@@ -1,0 +1,26 @@
+{
+  "fields": {
+    "christmases": {
+      "fields": {
+        "champion": {
+          "kind": "text"
+        },
+        "date": {
+          "kind": "text"
+        },
+        "points": {
+          "kind": "int",
+          "min": 0
+        },
+        "star": {
+          "kind": "text"
+        }
+      },
+      "kind": "rows"
+    }
+  },
+  "types": "family-quiz/types/family-quiz-hall.store.d.ts",
+  "view": "family-quiz/data/hall.json",
+  "data": "family-quiz/data/hall.start.json",
+  "version": 1
+}

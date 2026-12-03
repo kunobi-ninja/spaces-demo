@@ -1,0 +1,210 @@
+{
+  "guests": {
+    "g01": {
+      "adults": 2,
+      "allergy": "",
+      "at": "2026-11-02T10:14:00-03:00",
+      "first": "Rosa",
+      "gf": 0,
+      "hue": "white",
+      "kids": 0,
+      "message": "Mi florcita, el primero de muchos cumples juntas. Te quiere, la abuela.",
+      "name": "Rosa Méndez",
+      "rsvp": "yes",
+      "veg": 0
+    },
+    "g02": {
+      "adults": 2,
+      "allergy": "",
+      "at": "2026-11-02T18:40:00-03:00",
+      "first": "Carla",
+      "gf": 0,
+      "hue": "blush",
+      "kids": 2,
+      "message": "Happy first birthday, little sunshine! The cousins are counting the days.",
+      "name": "Carla Ruiz",
+      "rsvp": "yes",
+      "veg": 1
+    },
+    "g03": {
+      "adults": 2,
+      "allergy": "Mateo is allergic to peanuts",
+      "at": "2026-11-03T09:05:00-03:00",
+      "first": "Diego",
+      "gf": 1,
+      "hue": "butter",
+      "kids": 1,
+      "message": "¡Feliz primer año, Lucía! Que nunca te falten margaritas.",
+      "name": "Diego Ferreyra",
+      "rsvp": "yes",
+      "veg": 0
+    },
+    "g04": {
+      "adults": 1,
+      "allergy": "",
+      "at": "2026-11-04T21:12:00-03:00",
+      "first": "Valentina",
+      "gf": 0,
+      "hue": "lilac",
+      "kids": 1,
+      "message": "We'll try our best to be there!",
+      "name": "Valentina Sosa",
+      "rsvp": "maybe",
+      "veg": 0
+    },
+    "g05": {
+      "adults": 0,
+      "allergy": "",
+      "at": "2026-11-05T12:30:00-03:00",
+      "first": "Joaquín",
+      "gf": 0,
+      "hue": "sky",
+      "kids": 0,
+      "message": "So sorry to miss it. A big hug from far away, Lucía!",
+      "name": "Joaquín Paz",
+      "rsvp": "no",
+      "veg": 0
+    },
+    "g06": {
+      "adults": 2,
+      "allergy": "",
+      "at": "2026-11-06T16:48:00-03:00",
+      "first": "Camila",
+      "gf": 0,
+      "hue": "butter",
+      "kids": 2,
+      "message": "",
+      "name": "Camila Ortiz",
+      "rsvp": "yes",
+      "veg": 2
+    },
+    "g07": {
+      "adults": 1,
+      "allergy": "",
+      "at": "2026-11-08T11:02:00-03:00",
+      "first": "Lucas",
+      "gf": 0,
+      "hue": "sky",
+      "kids": 0,
+      "message": "¡Allí estaré con burbujas!",
+      "name": "Lucas Benítez",
+      "rsvp": "yes",
+      "veg": 0
+    },
+    "g08": {
+      "adults": 2,
+      "allergy": "",
+      "at": "2026-11-10T19:20:00-03:00",
+      "first": "Martina",
+      "gf": 0,
+      "hue": "blush",
+      "kids": 1,
+      "message": "One year of you is the best gift for all of us.",
+      "name": "Martina Acosta",
+      "rsvp": "yes",
+      "veg": 0
+    },
+    "g09": {
+      "adults": 2,
+      "allergy": "",
+      "at": "2026-11-12T08:55:00-03:00",
+      "first": "Nicolás",
+      "gf": 0,
+      "hue": "white",
+      "kids": 0,
+      "message": "",
+      "name": "Nicolás Herrera",
+      "rsvp": "maybe",
+      "veg": 0
+    },
+    "g10": {
+      "adults": 2,
+      "allergy": "Gluten-free for Juli, please",
+      "at": "2026-11-15T14:33:00-03:00",
+      "first": "Julieta",
+      "gf": 1,
+      "hue": "lilac",
+      "kids": 3,
+      "message": "Tres primos listos para jugar en el jardín.",
+      "name": "Julieta Romero",
+      "rsvp": "yes",
+      "veg": 0
+    },
+    "g11": {
+      "adults": 0,
+      "allergy": "",
+      "at": "2026-11-18T10:10:00-03:00",
+      "first": "Tomás",
+      "gf": 0,
+      "hue": "white",
+      "kids": 0,
+      "message": "We'll be travelling, but we'll send a postcard!",
+      "name": "Tomás Giménez",
+      "rsvp": "no",
+      "veg": 0
+    },
+    "g12": {
+      "adults": 2,
+      "allergy": "",
+      "at": "2026-11-21T20:45:00-03:00",
+      "first": "Paula",
+      "gf": 0,
+      "hue": "butter",
+      "kids": 1,
+      "message": "Can't wait to see those first steps in the grass.",
+      "name": "Paula Medina",
+      "rsvp": "yes",
+      "veg": 1
+    }
+  },
+  "invited": {
+    "i01": {
+      "name": "Rosa Méndez"
+    },
+    "i02": {
+      "name": "Carla Ruiz"
+    },
+    "i03": {
+      "name": "Diego Ferreyra"
+    },
+    "i04": {
+      "name": "Valentina Sosa"
+    },
+    "i05": {
+      "name": "Joaquín Paz"
+    },
+    "i06": {
+      "name": "Camila Ortiz"
+    },
+    "i07": {
+      "name": "Lucas Benítez"
+    },
+    "i08": {
+      "name": "Martina Acosta"
+    },
+    "i09": {
+      "name": "Nicolás Herrera"
+    },
+    "i10": {
+      "name": "Julieta Romero"
+    },
+    "i11": {
+      "name": "Tomás Giménez"
+    },
+    "i12": {
+      "name": "Paula Medina"
+    },
+    "i13": {
+      "name": "Federico Luna"
+    },
+    "i14": {
+      "name": "Agustina Ríos"
+    },
+    "i15": {
+      "name": "Inés Castro"
+    },
+    "i16": {
+      "name": "Bruno Vega"
+    }
+  }
+}

@@ -1,0 +1,87 @@
+---
+title: Catch the presents
+description: "A Christmas arcade game for the whole family: your elf catches the presents falling from Santa's sleigh, dodges the coal, and challenges the cousins to beat the score."
+prompts:
+  - "Make the round last two minutes and add a candy cane worth 100 points."
+  - "Rename the leaderboard to 'The García family cup' and add our names to it."
+category: christmas
+kunobi:
+  page-layout: wide
+  stores: [catch-the-presents-scores]
+  webEdits: write
+---
+
+import '@fontsource/fredoka/600.css'
+import '@fontsource/fredoka/700.css'
+import '@fontsource/figtree/400.css'
+import '@fontsource/figtree/600.css'
+import { Game } from './src/Game'
+import { useI18n } from '../lib/i18n'
+import translations from './locales/index'
+
+{/*
+  The game's words, in English; their translations are in locales/<lang>.json. Each player's best
+  score lives in the catch-the-presents-scores LiveStore (readable copy: data/scores.json), one row
+  per player: a visitor of a shared link writes only their own row and reads the others' names and
+  scores. Its starting rows are in data/scores.start.json. The round's length, points and speed are at the top of src/engine.ts.
+*/}
+
+export const WORDS = {
+  title: 'Catch the presents',
+  tagline: 'The sleigh is dropping presents over the rooftops. Help your elf catch them all, and keep away from the coal!',
+  yourElf: 'Your elf',
+  defaultName: 'Jingle',
+  hat: 'Hat colour',
+  hatColour: 'Hat colour {{n}}',
+  play: 'Play',
+  playAgain: 'Play again',
+  changeElf: 'Change elf',
+  coal: 'lose a heart',
+  star: 'power-up',
+  how: 'Drag your finger or use ← → or A D · Space to play · P to pause · M for sound',
+  ready: 'Ready…',
+  go: 'Go!',
+  bigSack: 'Big sack!',
+  slowMo: 'Slow motion!',
+  ouch: 'Coal!',
+  faster: 'Faster!',
+  combo_one: '{{count}} in a row',
+  combo_other: '{{count}} in a row',
+  secondsLeft_one: '{{count}} second left',
+  secondsLeft_other: '{{count}} seconds left',
+  hearts_one: '{{count}} heart left',
+  hearts_other: '{{count}} hearts left',
+  pause: 'Pause',
+  paused: 'Paused',
+  resume: 'Keep playing',
+  menu: 'Menu',
+  soundOn: 'Sound on · M',
+  soundOff: 'Sound off · M',
+  timeUp: "Time's up!",
+  tooMuchCoal: 'Too much coal!',
+  beatMy: 'Beat my score',
+  signed: '— {{name}}',
+  presents_one: '{{count}} present',
+  presents_other: '{{count}} presents',
+  bestCombo: 'best streak {{n}}',
+  challengeFoot: 'Catch the presents · Can you beat it?',
+  newBest: 'New best!',
+  rank: "You're #{{n}} on the leaderboard, with your best of {{best}}.",
+  saved: 'Saved to the leaderboard.',
+  notSaved: 'Open this page in Kunobi to save your score for the family.',
+  share: 'Copy the challenge',
+  copied: 'Copied! Send it to the cousins',
+  shareText: 'I scored {{score}} in Catch the presents. Beat my score! — {{name}}',
+  leaderboard: "Cousins' leaderboard",
+  games_one: '{{count}} game',
+  games_other: '{{count}} games',
+  empty: 'No scores yet. Be the first!',
+  boardNote: 'Everyone who plays from this page lands here. Send the link and see who catches the most.',
+}
+
+export const Page = () => {
+  const { w, locale } = useI18n(WORDS, translations)
+  return <Game w={w} locale={locale} />
+}
+
+<Page />

@@ -1,0 +1,19 @@
+{
+  "baby": "Lucía",
+  "age": 1,
+  "hosts": "Sofía & Martín",
+  "start": "2027-01-23T16:00:00-03:00",
+  "end": "2027-01-23T19:30:00-03:00",
+  "timeZone": "America/Argentina/Buenos_Aires",
+  "rsvpBy": "2027-01-09T23:59:00-03:00",
+  "venue": "Casa Jardín Los Ceibos",
+  "address": "Calle de los Aromos 1450, Villa Primavera",
+  "welcome": "A whole year of giggles, first steps and daisy chains. Come and celebrate it with us in the garden.",
+  "details": [
+    { "id": "wear", "title": "What to wear", "text": "Something comfy for the grass. A touch of white or yellow if you like." },
+    { "id": "kids", "title": "For the little ones", "text": "A shady play corner with blankets, bubbles and a tiny daisy patch to explore." },
+    { "id": "gifts", "title": "Gifts", "text": "Your company is the gift. If you would like to bring something, a picture book for her shelf." }
+  ],
+  "inviteLink": "",
+  "whatsapp": ""
+}

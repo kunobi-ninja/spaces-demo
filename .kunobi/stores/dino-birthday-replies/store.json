@@ -1,0 +1,109 @@
+{
+  "fields": {
+    "replies": {
+      "fields": {
+        "adults": {
+          "kind": "int",
+          "min": 0,
+          "max": 20
+        },
+        "allergy": {
+          "kind": "text"
+        },
+        "answer": {
+          "kind": "enum",
+          "values": [
+            "yes",
+            "maybe",
+            "no"
+          ]
+        },
+        "at": {
+          "kind": "text"
+        },
+        "dino": {
+          "kind": "enum",
+          "values": [
+            "trex",
+            "triceratops",
+            "stegosaurus",
+            "brachiosaurus",
+            "pterodactyl",
+            "ankylosaurus"
+          ]
+        },
+        "first": {
+          "kind": "text"
+        },
+        "glutenFree": {
+          "kind": "int",
+          "min": 0,
+          "max": 40
+        },
+        "kids": {
+          "kind": "int",
+          "min": 0,
+          "max": 20
+        },
+        "message": {
+          "kind": "text"
+        },
+        "name": {
+          "kind": "text"
+        },
+        "vegetarian": {
+          "kind": "int",
+          "min": 0,
+          "max": 40
+        }
+      },
+      "kind": "rows"
+    }
+  },
+  "rules": {
+    "own": [
+      "replies"
+    ],
+    "read": {
+      "replies": {
+        "others": [
+          "answer",
+          "dino"
+        ]
+      }
+    },
+    "totals": {
+      "coming": {
+        "count": "replies",
+        "where": {
+          "answer": "yes"
+        }
+      },
+      "maybe": {
+        "count": "replies",
+        "where": {
+          "answer": "maybe"
+        }
+      },
+      "kids": {
+        "sum": "replies.kids",
+        "where": {
+          "answer": "yes"
+        }
+      },
+      "adults": {
+        "sum": "replies.adults",
+        "where": {
+          "answer": "yes"
+        }
+      }
+    },
+    "roles": {
+      "editor": true
+    }
+  },
+  "types": "dino-birthday/types/dino-birthday-replies.store.d.ts",
+  "version": 1,
+  "view": "dino-birthday/data/replies.json",
+  "data": "dino-birthday/data/replies.start.json"
+}

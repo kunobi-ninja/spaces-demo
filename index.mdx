@@ -45,6 +45,16 @@ import castillosCover from './assets/covers/castillos.jpg'
 import kunobitosCover from './assets/covers/kunobitos.jpg'
 import ocaCover from './assets/covers/juego-de-la-oca.jpg'
 import pasalacabraCover from './assets/covers/pasalacabra.jpg'
+import adventCover from './assets/covers/advent-calendar.jpg'
+import xmasCardCover from './assets/covers/christmas-card.jpg'
+import santaCover from './assets/covers/santa-letter.jpg'
+import xmasQuizCover from './assets/covers/family-quiz.jpg'
+import presentsCover from './assets/covers/catch-the-presents.jpg'
+import daisyCover from './assets/covers/daisy-birthday.jpg'
+import heroCover from './assets/covers/superhero-birthday.jpg'
+import dollhouseCover from './assets/covers/cat-dollhouse-birthday.jpg'
+import dinoPartyCover from './assets/covers/dino-birthday.jpg'
+import footballCover from './assets/covers/football-birthday.jpg'
 
 {/* The words on this page, in English; their translations are in locales/<lang>.json. The page follows Kunobi's language and falls back to English. A tag not listed in `tags` shows as written in EXAMPLES. */}
 
@@ -52,7 +62,7 @@ export const WORDS = {
   eyebrow: 'Kunobi Spaces',
   title: ['Made in', 'a space.'],
   lede: 'Plans, tools and games for life and work. Open one, then ask your AI to make it yours.',
-  all: 'All', life: 'Everyday', work: 'Work', ninja: 'Ninja', play: 'Play', film: 'Films', study: 'Studies',
+  all: 'All', life: 'Everyday', work: 'Work', ninja: 'Ninja', play: 'Play', film: 'Films', study: 'Studies', christmas: 'Christmas', invitations: 'Invitations',
   sizes: { large: 'Large tiles', medium: 'Medium tiles', compact: 'Compact tiles' },
   previews: 'Previews',
   needs: { experiment: 'Experiment', 'shared-state': 'Needs shared state' },
@@ -66,6 +76,7 @@ export const WORDS = {
     '3D': '3D',
     '3D scan': '3D scan',
     'Acks': 'Acks',
+    'Animated': 'Animated',
     'Assignments': 'Assignments',
     'Board': 'Board',
     'Board game': 'Board game',
@@ -75,6 +86,8 @@ export const WORDS = {
     'Charts': 'Charts',
     'Checklist': 'Checklist',
     'Checks': 'Checks',
+    'Christmas': 'Christmas',
+    'Daily surprise': 'Daily surprise',
     'Decisions': 'Decisions',
     'Dependencies': 'Dependencies',
     'Flatmates': 'Flatmates',
@@ -82,9 +95,12 @@ export const WORDS = {
     'GLSL': 'GLSL',
     'Goals': 'Goals',
     'Health': 'Health',
+    'Host view': 'Host view',
+    'Invitation': 'Invitation',
     'Itinerary': 'Itinerary',
     'KPIs': 'KPIs',
     'Kubernetes': 'Kubernetes',
+    'Leaderboard': 'Leaderboard',
     'Live': 'Live',
     'Live round': 'Live round',
     'Map': 'Map',
@@ -93,6 +109,7 @@ export const WORDS = {
     'Music': 'Music',
     'On-call': 'On-call',
     'Orbit': 'Orbit',
+    'Photos': 'Photos',
     'Pins': 'Pins',
     'Pipeline': 'Pipeline',
     'Pixel art': 'Pixel art',
@@ -117,6 +134,7 @@ export const WORDS = {
     'Touch': 'Touch',
     'Two people': 'Two people',
     'Two players': 'Two players',
+    'Video': 'Video',
     'vs AI': 'vs AI',
     'Wiki': 'Wiki',
     'Word game': 'Word game',
@@ -156,6 +174,16 @@ export const WORDS = {
     'kunobitos': ['Kunobitos', 'Little ninjas walk without looking. You decide how they reach the Dojo.'],
     'juego-de-la-oca': ['Game of the Goose', 'The classic: roll the die, hop from goose to goose and reach square 63 first.'],
     'pasalacabra': ['Pasalacabra', 'Two letter wheels, two clocks and a goat. Who knows more words?'],
+    'advent-calendar': ['Family Advent calendar', 'A snowy village with 24 windows. Every day of December, one more opens.'],
+    'christmas-card': ['Family video card', 'Your photos hang on the tree to a carol. Send it as a link or a video.'],
+    'santa-letter': ['Santa writes back', 'A child writes to Santa and gets a personal reply to share with the family.'],
+    'family-quiz': ['Christmas Eve quiz', 'The TV asks, everyone answers from their phone, and the family votes.'],
+    'catch-the-presents': ['Catch the presents', 'Your elf catches what falls from the sleigh. Beat the cousins’ score.'],
+    'daisy-birthday': ['A first birthday in the garden', 'Guests pull petals to open it, and every yes plants a daisy.'],
+    'superhero-birthday': ['Captain Mateo turns 6', 'A comic-page invitation where every guest picks a hero name and power.'],
+    'cat-dollhouse-birthday': ['The Whisker House', 'Guests shrink into a dollhouse and meet a kitten in every room.'],
+    'dino-birthday': ['Dino expedition', 'An egg hatches with the news, and each child joins the herd.'],
+    'football-birthday': ['A football birthday', 'A match ticket tears off, and every guest joins the squad.'],
   },
 }
 
@@ -195,12 +223,22 @@ export const EXAMPLES = [
   { id: 'kunobitos', href: 'kunobitos/', cover: kunobitosCover, kind: 'play', size: 'half', tags: ['Pixel art', '28 levels', 'Sound'] },
   { id: 'juego-de-la-oca', href: 'juego-de-la-oca/', cover: ocaCover, kind: 'play', size: 'half', tags: ['3D', 'vs AI', 'Multiplayer'] },
   { id: 'pasalacabra', href: 'pasalacabra/', cover: pasalacabraCover, kind: 'play', size: 'half', tags: ['Word game', 'Two players', 'Multiplayer'] },
+  { id: 'advent-calendar', href: 'advent-calendar/', cover: adventCover, kind: 'christmas', size: 'half', tags: ['Christmas', 'Daily surprise', 'Sound'] },
+  { id: 'christmas-card', href: 'christmas-card/', cover: xmasCardCover, kind: 'christmas', size: 'half', tags: ['Christmas', 'Photos', 'Video'] },
+  { id: 'santa-letter', href: 'santa-letter/', cover: santaCover, kind: 'christmas', size: 'half', tags: ['Christmas', 'Video', 'Sound'] },
+  { id: 'family-quiz', href: 'family-quiz/', cover: xmasQuizCover, kind: 'christmas', size: 'half', tags: ['Christmas', 'Live round', 'Multiplayer'] },
+  { id: 'catch-the-presents', href: 'catch-the-presents/', cover: presentsCover, kind: 'christmas', size: 'half', tags: ['Christmas', 'Touch', 'Leaderboard'] },
+  { id: 'daisy-birthday', href: 'daisy-birthday/', cover: daisyCover, kind: 'invitations', size: 'half', tags: ['Invitation', 'RSVP', 'Host view'] },
+  { id: 'superhero-birthday', href: 'superhero-birthday/', cover: heroCover, kind: 'invitations', size: 'half', tags: ['Invitation', 'RSVP', 'Animated'] },
+  { id: 'cat-dollhouse-birthday', href: 'cat-dollhouse-birthday/', cover: dollhouseCover, kind: 'invitations', size: 'half', tags: ['Invitation', 'RSVP', 'Animated'] },
+  { id: 'dino-birthday', href: 'dino-birthday/', cover: dinoPartyCover, kind: 'invitations', size: 'half', tags: ['Invitation', 'RSVP', 'Sound'] },
+  { id: 'football-birthday', href: 'football-birthday/', cover: footballCover, kind: 'invitations', size: 'half', tags: ['Invitation', 'RSVP', 'Animated'] },
   { id: 'spectral-core', href: 'spectral-core.mdx/', cover: glassCover, kind: 'study', size: 'base', status: 'preview', needs: 'experiment', tags: ['GLSL', '3 formats'] },
   { id: 'paper-explainer', href: 'paper-explainer.mdx/', cover: paperCover, kind: 'study', size: 'base', status: 'preview', needs: 'experiment', tags: ['Motion', '3 formats'] },
 ]
 
 export const COLORS = { midnight: '#06213f', deep: '#0b2d52', sun: '#f3aa08', ocean: '#5bcbf9', tide: '#30ccd5', horizon: '#0984c8' }
-export const KIND_COLOR = { life: COLORS.tide, work: COLORS.ocean, ninja: '#a78bfa', play: COLORS.sun, film: COLORS.horizon, study: '#9aa9bb' }
+export const KIND_COLOR = { life: COLORS.tide, work: COLORS.ocean, ninja: '#a78bfa', play: COLORS.sun, film: COLORS.horizon, study: '#9aa9bb', christmas: '#f87171', invitations: '#f9a8d4' }
 
 export const Waves = () => {
   const ref = React.useRef(null)
@@ -299,7 +337,7 @@ export const Gallery = () => {
   const listed = EXAMPLES.filter((e) => e.status !== 'hidden')
   const visible = listed.filter((e) => previews || e.status !== 'preview')
   const previewCount = listed.filter((e) => e.status === 'preview').length
-  const kinds = ['all', 'life', 'work', 'ninja', 'play', 'film', 'study']
+  const kinds = ['all', 'life', 'work', 'ninja', 'play', 'film', 'study', 'christmas', 'invitations']
   const count = (k) => (k === 'all' ? visible.length : visible.filter((e) => e.kind === k).length)
   const shown = visible.filter((e) => filter === 'all' || e.kind === filter)
   return (

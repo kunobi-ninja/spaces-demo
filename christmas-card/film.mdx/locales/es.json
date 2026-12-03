@@ -1,0 +1,12 @@
+{
+  "meta.title": { "text": "Tarjeta familiar en video (video)", "from": "27045285" },
+  "meta.description": { "text": "La tarjeta de Navidad de la familia como video vertical de 18 segundos, para WhatsApp e historias de Instagram.", "from": "77109ec9" },
+  "data.film.family": { "text": "la familia Pérez", "from": "10e449e6" },
+  "data.film.greeting": { "text": "Feliz Navidad de parte de", "from": "3c2f8bd2" },
+  "data.film.wish": { "text": "Feliz Navidad y próspero Año Nuevo 2027", "from": "d64f3801" },
+  "data.film.photos[p1].caption": { "text": "Primera nevada", "from": "7c52dc21" },
+  "data.film.photos[p2].caption": { "text": "Las galletas de la abuela", "from": "311692ea" },
+  "data.film.photos[p3].caption": { "text": "Nuestro árbol", "from": "2928bb9d" },
+  "data.film.photos[p4].caption": { "text": "Les presento a Zanahoria", "from": "143ed4dd" },
+  "data.film.photos[p5].caption": { "text": "Todavía no se abren", "from": "6cf04d0d" }
+}

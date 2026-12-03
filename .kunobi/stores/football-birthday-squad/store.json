@@ -1,0 +1,113 @@
+{
+  "fields": {
+    "players": {
+      "kind": "rows",
+      "fields": {
+        "name": {
+          "kind": "text"
+        },
+        "rsvp": {
+          "kind": "enum",
+          "values": [
+            "yes",
+            "maybe",
+            "no"
+          ]
+        },
+        "position": {
+          "kind": "enum",
+          "values": [
+            "goalkeeper",
+            "defender",
+            "midfielder",
+            "striker"
+          ]
+        },
+        "number": {
+          "kind": "int",
+          "min": 1,
+          "max": 99
+        },
+        "adults": {
+          "kind": "int",
+          "min": 0,
+          "max": 10
+        },
+        "kids": {
+          "kind": "int",
+          "min": 0,
+          "max": 10
+        },
+        "veggie": {
+          "kind": "int",
+          "min": 0,
+          "max": 20
+        },
+        "glutenFree": {
+          "kind": "int",
+          "min": 0,
+          "max": 20
+        },
+        "allergy": {
+          "kind": "text"
+        },
+        "message": {
+          "kind": "text"
+        }
+      }
+    }
+  },
+  "rules": {
+    "own": [
+      "players"
+    ],
+    "read": {
+      "players": {
+        "others": [
+          "rsvp",
+          "position",
+          "number"
+        ]
+      }
+    },
+    "roles": {
+      "editor": true
+    },
+    "totals": {
+      "coming": {
+        "count": "players",
+        "where": {
+          "rsvp": "yes"
+        }
+      },
+      "maybe": {
+        "count": "players",
+        "where": {
+          "rsvp": "maybe"
+        }
+      },
+      "no": {
+        "count": "players",
+        "where": {
+          "rsvp": "no"
+        }
+      },
+      "adults": {
+        "sum": "players.adults",
+        "where": {
+          "rsvp": "yes"
+        }
+      },
+      "kids": {
+        "sum": "players.kids",
+        "where": {
+          "rsvp": "yes"
+        }
+      }
+    }
+  },
+  "types": "football-birthday/types/football-birthday-squad.store.d.ts",
+  "version": 1,
+  "view": "football-birthday/data/squad.json",
+  "data": "football-birthday/data/squad.start.json"
+}

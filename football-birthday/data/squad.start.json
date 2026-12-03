@@ -1,0 +1,16 @@
+{
+  "players": {
+    "P01": { "name": "Leo Romero", "rsvp": "yes", "position": "striker", "number": 9, "adults": 1, "kids": 1, "veggie": 0, "glutenFree": 0, "allergy": "", "message": "Happy birthday Bruno! I'll pass you the ball every single time." },
+    "P02": { "name": "Mía Castro", "rsvp": "yes", "position": "goalkeeper", "number": 1, "adults": 1, "kids": 2, "veggie": 1, "glutenFree": 0, "allergy": "", "message": "Nobody scores past me. Except you, on your birthday!" },
+    "P03": { "name": "Tomás Ferreira", "rsvp": "yes", "position": "defender", "number": 4, "adults": 2, "kids": 1, "veggie": 0, "glutenFree": 1, "allergy": "", "message": "Eight is great! See you on the pitch." },
+    "P04": { "name": "Sofia Bianchi", "rsvp": "yes", "position": "midfielder", "number": 10, "adults": 1, "kids": 1, "veggie": 0, "glutenFree": 0, "allergy": "", "message": "Best party of the season. Can't wait!" },
+    "P05": { "name": "Noah Weber", "rsvp": "maybe", "position": "midfielder", "number": 6, "adults": 1, "kids": 1, "veggie": 0, "glutenFree": 0, "allergy": "", "message": "We'll try to be back from grandma's in time." },
+    "P06": { "name": "Valentina Ruiz", "rsvp": "yes", "position": "defender", "number": 3, "adults": 1, "kids": 1, "veggie": 0, "glutenFree": 0, "allergy": "Vale is allergic to peanuts", "message": "Happy birthday from Vale and her mum!" },
+    "P07": { "name": "Mateo Silva", "rsvp": "no", "position": "striker", "number": 7, "adults": 0, "kids": 0, "veggie": 0, "glutenFree": 0, "allergy": "", "message": "Sorry Bruno, we're away that weekend. Score one for me!" },
+    "P08": { "name": "Emma Laurent", "rsvp": "yes", "position": "striker", "number": 11, "adults": 0, "kids": 1, "veggie": 1, "glutenFree": 0, "allergy": "", "message": "" },
+    "P09": { "name": "Hugo Martín", "rsvp": "yes", "position": "defender", "number": 5, "adults": 1, "kids": 2, "veggie": 0, "glutenFree": 0, "allergy": "", "message": "My little brother is coming too. He brings the drum!" },
+    "P10": { "name": "Zoe Kaplan", "rsvp": "maybe", "position": "striker", "number": 17, "adults": 1, "kids": 1, "veggie": 0, "glutenFree": 0, "allergy": "", "message": "" },
+    "P11": { "name": "Santi Ortega", "rsvp": "yes", "position": "midfielder", "number": 14, "adults": 1, "kids": 1, "veggie": 0, "glutenFree": 0, "allergy": "Santi can't have sesame", "message": "Vamos Bruno! Happy 8th!" },
+    "P12": { "name": "Inés Duarte", "rsvp": "no", "position": "midfielder", "number": 2, "adults": 0, "kids": 0, "veggie": 0, "glutenFree": 0, "allergy": "", "message": "We'll celebrate with you at school. Have the best day!" }
+  }
+}

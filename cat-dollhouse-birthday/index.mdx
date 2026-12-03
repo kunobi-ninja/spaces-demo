@@ -1,0 +1,199 @@
+---
+title: Valentina turns 4 at the Whisker House
+description: "A birthday invitation guests open from a link: they shrink into a pastel dollhouse, meet a kitten in every room to find the party details, and reply in a minute."
+prompts:
+  - "Change the party to Saturday 14 March at 4 pm at Calle Olmo 120, Rosario, and ask for replies by 7 March."
+  - "Make it Tomás turning 5, from Tomás's family, and change the dress code to pyjamas."
+  - "Rename Biscuit the baker kitten to Muffin and change the treats to chocolate cupcakes and juice."
+i18n:
+  data:
+    party: [from, house, place, contact, treats, dressCode, games, bring, 'kittens[*].room', 'kittens[*].job', 'kittens[*].line']
+category: invitations
+kunobi:
+  page-layout: full
+  stores: [cat-dollhouse-birthday-rsvp]
+  webEdits: write
+---
+
+import * as React from 'react'
+import '@fontsource/fredoka/500.css'
+import '@fontsource/fredoka/600.css'
+import '@fontsource/figtree/400.css'
+import '@fontsource/figtree/600.css'
+import party from './data/party.json'
+import { Shell } from './src/Shell'
+import { useI18n } from '../lib/i18n'
+import translations from './locales/index'
+
+{/* The invitation guests open from a web link. Everything personal (name, age, date, place, kittens) is in data/party.json; replies go to the cat-dollhouse-birthday-rsvp LiveStore, which shows guests only their own reply plus everyone's first name and kitten room. The host's dashboard is on this same page: the Space's people (and, on a link, whoever unlocks its Editor role) can switch to it. */}
+
+export const WORDS = {
+  kicker: 'A tiny invitation from {{from}}',
+  title: '{{child}} is turning {{age}}!',
+  coverLine: 'The kittens of {{house}} are throwing a party. Ring the bell to shrink down and come inside.',
+  ring: 'Ring the bell',
+  shrinking: 'Shrinking you down…',
+  houseLabel: "{{child}}'s dollhouse, full of kittens",
+  rooms: 'Rooms of the house',
+  visitRoom: 'Visit the {{room}}',
+  roomOf: 'Room {{n}} of {{total}}',
+  titles: { hall: 'Welcome in!', clock: 'When', map: 'Where', kitchen: 'Cake and treats', music: 'What to wear', garden: 'Games', bedroom: 'Please reply' },
+  says: '{{name}}, {{job}}',
+  hallInfo: "{{child}} is turning {{age}} and the kittens are throwing a party. Each room hides a clue: tap Next room to follow them.",
+  sleeps_one: '{{count}} sleep to go',
+  sleeps_other: '{{count}} sleeps to go',
+  today: "It's party day!",
+  past: 'What a party it was!',
+  fromTo: '{{start}} to {{end}}',
+  addCalendar: 'Add to calendar',
+  directions: 'How to get there',
+  foodAsk: 'Tell Biscuit about any food needs when you reply.',
+  replyBy: 'Please reply by {{date}}',
+  replyNow: 'Reply now',
+  next: 'Next room',
+  back: 'Back',
+  skip: 'Skip the tour',
+  glance: 'The party at a glance',
+  calTitle: "{{child}}'s birthday party",
+  calDetails: '{{child}} is turning {{age}}! Come and play with the kittens.',
+  rsvpTitle: 'Are you coming?',
+  rsvpLine: 'Reply by {{date}}. It takes a minute.',
+  name: 'Your name',
+  namePh: 'e.g. Laura Pérez',
+  comingQ: 'Can you come?',
+  coming: { yes: "Yes, we're coming", maybe: 'Maybe', no: "Can't come" },
+  howMany: 'How many of you?',
+  adults: 'Adults',
+  kids: 'Kids',
+  food: 'Food needs',
+  foodHint: 'Tap any that apply',
+  foodNone: 'None',
+  veg: 'Vegetarian',
+  gf: 'Gluten-free',
+  allergy: 'Allergy',
+  vegCount: 'Vegetarian plates',
+  gfCount: 'Gluten-free plates',
+  allergyPh: 'e.g. Mateo is allergic to peanuts',
+  roomQ: 'Which kitten room would you like to visit?',
+  roomHint: 'Just for fun: that kitten will get the room ready for you.',
+  optional: '(optional)',
+  message: 'A message for {{child}}',
+  messagePh: 'We will read it out on the big day',
+  send: 'Send my reply',
+  saving: 'Sending…',
+  errors: {
+    name: 'Write your name so we know who is replying.',
+    coming: 'Choose whether you can come.',
+    people: 'Add at least one person who is coming.',
+    connecting: 'The guest list is still connecting. Try again in a few seconds.',
+    readOnly: "This copy of the invitation can't save replies. Ask the family for their reply link.",
+    failed: "We couldn't save your reply. Check your connection and try again.",
+  },
+  thanks: { yes: 'Yay! See you there, {{name}}!', maybe: 'Thanks, {{name}}!', no: 'Thanks for telling us, {{name}}' },
+  thanksLine: {
+    yes: '{{kitten}} is already getting the {{room}} ready for you.',
+    maybe: 'We hope you can make it. You can change your answer here any time.',
+    no: '{{child}} and the kittens send you a big hug.',
+  },
+  yourReply: 'Your reply',
+  people: 'People',
+  adultsN_one: '{{count}} adult',
+  adultsN_other: '{{count}} adults',
+  kidsN_one: '{{count}} kid',
+  kidsN_other: '{{count}} kids',
+  roomToVisit: 'Room to visit',
+  messageLabel: 'Message',
+  saved: 'Your reply is saved. You can change it on this page.',
+  notKept: "This is a preview: replies aren't kept here.",
+  change: 'Change my reply',
+  whoComing: 'The kittens coming',
+  comingCount_one: '{{count}} family coming',
+  comingCount_other: '{{count}} families coming',
+  maybeCount_one: '{{count}} maybe',
+  maybeCount_other: '{{count}} maybe',
+  nobody: 'Be the first to reply!',
+  you: 'You',
+  soundOn: 'Sound on',
+  soundOff: 'Sound off',
+  viewInvite: 'Invitation',
+  viewOrganizer: 'Organizer',
+  ownerNote: 'You own this Space: guests only ever see the invitation.',
+  editorNote: 'You unlocked Editor on this link.',
+  unlock: 'Organizer? Unlock',
+  org: {
+    kicker: 'Organizer · only for you',
+    title: "{{child}}'s party, turning {{age}}",
+    untilParty: 'until the party',
+    untilDeadline: 'to reply (by {{date}})',
+    inDays_one: '{{count}} day',
+    inDays_other: '{{count}} days',
+    today: 'Today',
+    passed: 'Passed',
+    replies: 'Replies',
+    coming: 'Coming',
+    maybe: 'Maybe',
+    cant: "Can't come",
+    waiting: 'No reply yet (of {{count}} invited)',
+    unavailable: "The replies can't be read right now",
+    connecting: 'Connecting to the replies…',
+    headcount: 'Who to expect',
+    people_one: '{{count}} person coming',
+    people_other: '{{count}} people coming',
+    adults: 'Adults',
+    kids: 'Kids',
+    ifMaybes: 'If the maybes come too: +{{adults}} adults, +{{kids}} kids.',
+    catering: 'For the caterer',
+    standard: 'Standard',
+    veg: 'Vegetarian',
+    gf: 'Gluten-free',
+    allergies: 'Allergies and notes',
+    noAllergies: 'No allergies so far.',
+    rooms: 'Favourite kitten rooms',
+    roomsLine: 'The room each guest wants to visit: theme the corners of the party after the winners.',
+    guestList: 'Guest list',
+    filter: 'Show',
+    filters: { all: 'All', yes: 'Coming', maybe: 'Maybe', no: "Can't come" },
+    answers: { yes: 'Coming', maybe: 'Maybe', no: "Can't come" },
+    adultsN_one: '{{count}} adult',
+    adultsN_other: '{{count}} adults',
+    kidsN_one: '{{count}} kid',
+    kidsN_other: '{{count}} kids',
+    noneYet: 'Nobody here yet.',
+    wall: 'Messages for {{child}}',
+    shareTitle: 'Share your invitation',
+    shareSteps: [
+      'Open this invitation in Kunobi and choose Get link (web link).',
+      'Switch on "Let people respond" so guests can reply from the link.',
+      'Set an Editor password and give it to your co-host: on the same link they tap Unlock and see this dashboard.',
+      'Create the link, copy it and paste it below: the WhatsApp message is ready to send.',
+    ],
+    linkLabel: 'Your invitation link',
+    linkHere: '[paste your link here]',
+    messageLabel: 'Message to send',
+    whatsapp: "🐱 {{child}} is turning {{age}}!\nThe kittens of the Whisker House are throwing a party on {{date}} at {{time}}, at {{place}}.\nOpen the invitation, shrink into the dollhouse and tell us if you're coming by {{deadline}}:\n{{link}}",
+    copy: 'Copy message',
+    copied: 'Copied!',
+    openWhatsapp: 'Open WhatsApp',
+    privacyTitle: 'What guests see',
+    privacy: [
+      'Guests see the invitation. Whoever unlocks Editor with your password sees these replies, on the same link.',
+      'Each guest reads their own reply in full. Of everyone else they see only the first name, the answer and the kitten room, plus the totals.',
+      'Surnames, messages, food needs and allergies reach only you, your co-host with the Editor password and the people you share the Space with.',
+    ],
+    makeItYours: 'Make it yours',
+    makeItYoursLine: 'Everything personal is in data/party.json. Or ask your AI:',
+    prompts: [
+      '“Change the party to Saturday 14 March at 4 pm at Calle Olmo 120, Rosario, and ask for replies by 7 March.”',
+      '“Make it Tomás turning 5, from Tomás’s family, and change the dress code to pyjamas.”',
+      '“We invited 25 families, not 18.”',
+    ],
+  },
+}
+
+export const Page = () => {
+  const t = useI18n(WORDS, translations)
+  const data = React.useMemo(() => t.data('party', party), [t])
+  return <Shell party={data} w={t.w} locale={t.locale} />
+}
+
+<Page />
