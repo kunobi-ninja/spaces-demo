@@ -1,0 +1,196 @@
+{
+  "title": "Study group, winter term",
+  "blocks": [
+    {
+      "id": "b01",
+      "kind": "text",
+      "text": "Everything the three of us have to hand in this term, in one place. Change a date or a status here and the month and the course cards follow.",
+      "done": "no"
+    },
+    {
+      "id": "b02",
+      "kind": "callout",
+      "text": "Ask your AI: “What is due this week, and what has nobody started?”",
+      "done": "no"
+    },
+    {
+      "id": "b03",
+      "kind": "h2",
+      "text": "Assignments",
+      "done": "no"
+    },
+    {
+      "id": "b04",
+      "kind": "assignments",
+      "text": "",
+      "done": "no"
+    },
+    {
+      "id": "b05",
+      "kind": "h2",
+      "text": "Next session",
+      "done": "no"
+    },
+    {
+      "id": "b06",
+      "kind": "text",
+      "text": "Thursday at 17:00, library room 2.14.",
+      "done": "no"
+    },
+    {
+      "id": "b07",
+      "kind": "todo",
+      "text": "Kofi: bring the worked answers to problem set 6",
+      "done": "no"
+    },
+    {
+      "id": "b08",
+      "kind": "todo",
+      "text": "Lena: run through the coffee presentation once",
+      "done": "no"
+    },
+    {
+      "id": "b09",
+      "kind": "todo",
+      "text": "Ines: share the essay outline before we meet",
+      "done": "yes"
+    },
+    {
+      "id": "b10",
+      "kind": "h2",
+      "text": "How we work",
+      "done": "no"
+    },
+    {
+      "id": "b11",
+      "kind": "bullet",
+      "text": "Whoever takes an assignment puts their name on it. No name means all three of us.",
+      "done": "no"
+    },
+    {
+      "id": "b12",
+      "kind": "bullet",
+      "text": "Problem sets: try alone first, compare on Thursday.",
+      "done": "no"
+    }
+  ],
+  "work": [
+    {
+      "id": "w01",
+      "title": "Problem set 5: sampling",
+      "course": "stats",
+      "type": "problems",
+      "due": "2026-12-02",
+      "status": "done",
+      "who": ""
+    },
+    {
+      "id": "w02",
+      "title": "Referencing exercise",
+      "course": "writing",
+      "type": "problems",
+      "due": "2026-12-04",
+      "status": "done",
+      "who": "lena"
+    },
+    {
+      "id": "w03",
+      "title": "Problem set 6: confidence intervals",
+      "course": "stats",
+      "type": "problems",
+      "due": "2026-12-07",
+      "status": "doing",
+      "who": ""
+    },
+    {
+      "id": "w04",
+      "title": "Read chapter 9: market failure",
+      "course": "micro",
+      "type": "reading",
+      "due": "2026-12-08",
+      "status": "done",
+      "who": "kofi"
+    },
+    {
+      "id": "w05",
+      "title": "Essay outline: the gold standard",
+      "course": "history",
+      "type": "essay",
+      "due": "2026-12-10",
+      "status": "doing",
+      "who": "ines"
+    },
+    {
+      "id": "w06",
+      "title": "Problem set 7: hypothesis tests",
+      "course": "stats",
+      "type": "problems",
+      "due": "2026-12-11",
+      "status": "todo",
+      "who": ""
+    },
+    {
+      "id": "w07",
+      "title": "Comments on Lena's draft",
+      "course": "writing",
+      "type": "reading",
+      "due": "2026-12-12",
+      "status": "todo",
+      "who": "kofi"
+    },
+    {
+      "id": "w08",
+      "title": "Read chapters 10 and 11",
+      "course": "micro",
+      "type": "reading",
+      "due": "2026-12-14",
+      "status": "todo",
+      "who": ""
+    },
+    {
+      "id": "w09",
+      "title": "Presentation: the price of coffee",
+      "course": "micro",
+      "type": "talk",
+      "due": "2026-12-15",
+      "status": "doing",
+      "who": "lena"
+    },
+    {
+      "id": "w10",
+      "title": "Literature review, first draft",
+      "course": "writing",
+      "type": "essay",
+      "due": "2026-12-16",
+      "status": "todo",
+      "who": "ines"
+    },
+    {
+      "id": "w11",
+      "title": "Mock exam",
+      "course": "stats",
+      "type": "exam",
+      "due": "2026-12-18",
+      "status": "todo",
+      "who": ""
+    },
+    {
+      "id": "w12",
+      "title": "Essay: the gold standard",
+      "course": "history",
+      "type": "essay",
+      "due": "2026-12-21",
+      "status": "todo",
+      "who": "ines"
+    },
+    {
+      "id": "w13",
+      "title": "Midterm",
+      "course": "micro",
+      "type": "exam",
+      "due": "2026-12-22",
+      "status": "todo",
+      "who": ""
+    }
+  ]
+}

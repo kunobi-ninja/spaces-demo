@@ -1,0 +1,24 @@
+{
+  "home": "Economics, year 2",
+  "title": "Study group, winter term",
+  "icon": "📚",
+  "today": "2026-12-09",
+  "people": [
+    { "id": "ines", "name": "Ines", "color": "#c97a00" },
+    { "id": "kofi", "name": "Kofi", "color": "#0984c8" },
+    { "id": "lena", "name": "Lena", "color": "#8e5bd0" }
+  ],
+  "courses": [
+    { "id": "stats", "name": "Statistics", "color": "#0984c8" },
+    { "id": "micro", "name": "Microeconomics", "color": "#22a06b" },
+    { "id": "writing", "name": "Academic writing", "color": "#d1477a" },
+    { "id": "history", "name": "Economic history", "color": "#c97a00" }
+  ],
+  "types": [
+    { "id": "reading", "name": "Reading" },
+    { "id": "problems", "name": "Problem set" },
+    { "id": "essay", "name": "Essay" },
+    { "id": "talk", "name": "Presentation" },
+    { "id": "exam", "name": "Exam", "exam": true }
+  ]
+}

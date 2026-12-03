@@ -1,0 +1,72 @@
+{
+  "fields": {
+    "blocks": {
+      "fields": {
+        "done": {
+          "kind": "enum",
+          "values": [
+            "no",
+            "yes"
+          ]
+        },
+        "kind": {
+          "kind": "enum",
+          "values": [
+            "text",
+            "h1",
+            "h2",
+            "todo",
+            "bullet",
+            "quote",
+            "callout",
+            "divider",
+            "week",
+            "tally"
+          ]
+        },
+        "text": {
+          "kind": "text"
+        }
+      },
+      "kind": "ordered"
+    },
+    "tasks": {
+      "fields": {
+        "day": {
+          "kind": "enum",
+          "values": [
+            "mon",
+            "tue",
+            "wed",
+            "thu",
+            "fri",
+            "sat",
+            "sun",
+            "later"
+          ]
+        },
+        "done": {
+          "kind": "enum",
+          "values": [
+            "no",
+            "yes"
+          ]
+        },
+        "text": {
+          "kind": "text"
+        },
+        "who": {
+          "kind": "text"
+        }
+      },
+      "kind": "ordered"
+    },
+    "title": {
+      "kind": "text"
+    }
+  },
+  "types": "this-week/types/this-week-page.store.d.ts",
+  "version": 1,
+  "view": "this-week/data/page.json",
+  "data": "this-week/data/page.start.json"
+}

@@ -1,0 +1,107 @@
+---
+title: This week
+description: "One to-do list a household shares, laid out by day, on a page they both write in: tick things off, say who has what, and push what slips to the next day."
+category: life
+prompts:
+  - "Move everything Noor has not finished today to tomorrow."
+  - "Add 'Take the bins out' on Thursday for Elias."
+  - "Add a third flatmate, Sam, to data/week.json, and give Sam the to-dos nobody has yet."
+i18n:
+  data:
+    week: [title]
+    page: [title, 'blocks[*].text', 'tasks[*].text']
+kunobi:
+  stores: [this-week-page]
+  rooms:
+    this-week-here: {}
+---
+
+import WEEK from './data/week.json'
+import { Week } from './src/Week'
+import { useI18n } from '../lib/i18n'
+import translations from './locales/index'
+
+{/*
+  The page is a document people write in together (lib/page.tsx). Its blocks and the to-dos are in the
+  this-week-page store (it starts from data/page.start.json); the people and the week's dates are in data/week.json.
+  The words below are the page's interface; their translations, and those of the data, are in locales/<lang>.json.
+  A line that still reads as it started shows translated.
+*/}
+
+export const WORDS = {
+  crumb: 'This week',
+  loading: 'Loading…',
+  unavailable: 'Open this page in a space of your own to write in it.',
+  saved: 'Saved',
+  saving: 'Saving…',
+  notSaved: 'That was not saved: {{problem}}',
+  connecting: 'Connecting…',
+  you: 'You',
+  guest: 'Guest',
+  someone: 'Someone',
+  onlyYou: 'Only you here',
+  here: '{{count}} here',
+  watching: '{{count}} watching',
+  pageTitle: 'Page title',
+  untitled: 'Untitled',
+  kinds: {
+    text: ['Text', 'Plain writing'],
+    h1: ['Heading 1', 'A big section heading'],
+    h2: ['Heading 2', 'A smaller heading'],
+    todo: ['To-do', 'A box to tick'],
+    bullet: ['Bulleted list', 'A simple list'],
+    quote: ['Quote', 'Words from someone'],
+    callout: ['Callout', 'Make a line stand out'],
+    divider: ['Divider', 'A line across the page'],
+    week: ['The week', 'To-dos under each day'],
+    tally: ['Who has what', 'How much each person has, and has done'],
+  },
+  placeholders: {
+    text: 'Write, or press / for blocks',
+    h1: 'Heading 1',
+    h2: 'Heading 2',
+    todo: 'To-do',
+    bullet: 'List',
+    quote: 'Quote',
+    callout: 'Write something to notice',
+  },
+  blocks: 'Blocks',
+  liveParts: 'Live parts of this week',
+  noMatch: 'Nothing by that name',
+  turnInto: 'Turn into',
+  moveUp: 'Move up',
+  moveDown: 'Move down',
+  del: 'Delete',
+  addBelow: 'Add a block below',
+  grip: 'Drag to move, or click for more',
+  doneBox: 'Done',
+  start: 'Click here to start writing.',
+  props: { week: 'Week', sharedBy: 'Shared by', done: 'Done', today: 'Today' },
+  range: '{{from}} to {{to}}',
+  doneOf: '{{done}} of {{total}}',
+  nothingLeftToday: 'Nothing left for {{day}}',
+  leftToday_one: '{{count}} thing left for {{day}}',
+  leftToday_other: '{{count}} things left for {{day}}',
+  later: 'Later',
+  todayMark: '{{date}} · today',
+  allDone: 'all done',
+  left: '{{count}} left',
+  todo: 'To-do',
+  forWho: 'For {{name}}',
+  forNobody: 'For nobody yet',
+  whoTitle: '{{name}}. Click to change.',
+  nobodyTitle: 'Nobody yet. Click to pick.',
+  moveTo: 'Move to {{day}}',
+  remove: 'Remove {{what}}',
+  add: 'New',
+  nobody: 'Nobody yet',
+  nothing: 'nothing',
+  tallyDone: '{{done}} of {{total}} done',
+}
+
+export const Page = () => {
+  const t = useI18n(WORDS, translations)
+  return <Week week={t.data('week', WEEK)} words={t.w} locale={t.locale} show={t.data} />
+}
+
+<Page />

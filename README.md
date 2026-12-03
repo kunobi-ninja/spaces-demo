@@ -26,6 +26,9 @@ Each example keeps its data in its own folder. Change it on the page, or ask you
 | Hiring, side by side | `hiring/` | Stages and quick verdicts | `data/hiring.json` |
 | Content calendar | `content-calendar/` | Post dates and status | `data/calendar.json` |
 | Launch room | `launch-room/` | The page's blocks, the checklist and the decisions | `data/room.json`, the `.md` pages |
+| Goals for the quarter | `quarter-goals/` | The page's blocks, the goals and their results | `data/quarter.json` |
+| This week | `this-week/` | The page's blocks and the to-dos | `data/week.json` |
+| Study group | `study-group/` | The page's blocks and the assignments | `data/group.json` |
 | Dino Snack | `dino-snack/` | | `KID` at the top of `index.mdx` |
 | Quiz Night | `quiz-night/` | Team scores | `data/quiz.json` |
 | A birthday film | `birthday-film.mdx/` | | `data/film.json` |

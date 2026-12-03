@@ -22,6 +22,9 @@ import eventCover from './assets/covers/event.jpg'
 import homeCover from './assets/covers/home-hunt.jpg'
 import hiringCover from './assets/covers/hiring.jpg'
 import launchCover from './assets/covers/launch-room.jpg'
+import goalsCover from './assets/covers/quarter-goals.jpg'
+import weekCover from './assets/covers/this-week.jpg'
+import studyCover from './assets/covers/study-group.jpg'
 import pitchCover from './assets/covers/pitch-deck.jpg'
 import birthdayCover from './assets/covers/birthday-film.jpg'
 import reportCover from './assets/covers/monthly-report.jpg'
@@ -63,9 +66,11 @@ export const WORDS = {
     '3D': '3D',
     '3D scan': '3D scan',
     'Acks': 'Acks',
+    'Assignments': 'Assignments',
     'Board': 'Board',
     'Board game': 'Board game',
     'Budget': 'Budget',
+    'By day': 'By day',
     'Calendar': 'Calendar',
     'Charts': 'Charts',
     'Checklist': 'Checklist',
@@ -75,6 +80,7 @@ export const WORDS = {
     'Flatmates': 'Flatmates',
     'Flux': 'Flux',
     'GLSL': 'GLSL',
+    'Goals': 'Goals',
     'Health': 'Health',
     'Itinerary': 'Itinerary',
     'KPIs': 'KPIs',
@@ -91,6 +97,7 @@ export const WORDS = {
     'Pipeline': 'Pipeline',
     'Pixel art': 'Pixel art',
     'Postmortem': 'Postmortem',
+    'Progress': 'Progress',
     'RSVP': 'RSVP',
     'Read-only': 'Read-only',
     'Recipes': 'Recipes',
@@ -106,6 +113,7 @@ export const WORDS = {
     'Sound': 'Sound',
     'Teams': 'Teams',
     'Timeline': 'Timeline',
+    'To-dos': 'To-dos',
     'Touch': 'Touch',
     'Two people': 'Two people',
     'Two players': 'Two players',
@@ -121,6 +129,9 @@ export const WORDS = {
     'home-hunt': ['Finding a home, together', 'Two people, their must-haves, and the homes that fit both.'],
     'hiring': ['Hiring, side by side', 'Where the interviewers disagree, so the team can talk.'],
     'launch-room': ['Launch room', 'Two people and their AIs get a product ready on one page they both write in.'],
+    'quarter-goals': ['Goals for the quarter', 'Three goals, each with results you can count. Progress and pace follow the numbers.'],
+    'this-week': ['This week', 'One to-do list a household shares, by day: tick, assign, push to tomorrow.'],
+    'study-group': ['Study group', "Three students' assignments by due date, as a month or by course."],
     'birthday-film': ['A birthday film', '30 seconds for a friend, with your memories and an original song.'],
     'pitch-deck': ['Seed pitch', 'Ten slides that build, pause and fit a phone.'],
     'event': ['A 40th birthday party', 'A community hall, a small budget and a seating plan that spots problems.'],
@@ -160,12 +171,14 @@ export const EXAMPLES = [
   { id: 'expenses', href: 'expenses/', cover: expensesCover, kind: 'life', size: 'base', tags: ['Rent by room', 'Settle up'] },
   { id: 'meals', href: 'meals/', cover: mealsCover, kind: 'life', size: 'base', tags: ['Shopping list', 'Recipes'] },
   { id: 'flat-tour', href: 'flat-tour/', cover: flatCover, kind: 'life', size: 'half', tags: ['3D', 'Pins', 'Flatmates'] },
+  { id: 'this-week', href: 'this-week/', cover: weekCover, kind: 'life', size: 'half', tags: ['Two people', 'To-dos', 'By day'] },
   { id: 'dino-snack', href: 'dino-snack/', cover: dinoCover, kind: 'play', size: 'base', tags: ['three.js', 'Touch', 'Sound'] },
   { id: 'monthly-report', href: 'monthly-report/', cover: reportCover, kind: 'work', size: 'half', tags: ['Charts', 'KPIs'] },
   { id: 'hiring', href: 'hiring/', cover: hiringCover, kind: 'work', size: 'half', tags: ['Scorecards', 'Pipeline'] },
   { id: 'content-calendar', href: 'content-calendar/', cover: calendarCover, kind: 'work', size: 'half', tags: ['Calendar', 'Board'] },
   { id: 'projects', href: 'team/projects.mdx', cover: projectsCover, kind: 'work', size: 'half', tags: ['Board', 'Timeline'] },
   { id: 'launch-room', href: 'launch-room/', cover: launchCover, kind: 'work', size: 'half', tags: ['Two people', 'Checklist', 'Decisions'] },
+  { id: 'quarter-goals', href: 'quarter-goals/', cover: goalsCover, kind: 'work', size: 'half', tags: ['Goals', 'Progress'] },
   { id: 'cluster-dashboard', href: 'cluster-dashboard/', cover: dashboardCover, kind: 'ninja', size: 'feature', tags: ['Kubernetes', 'Health', 'Read-only'] },
   { id: 'runbook', href: 'runbook/', cover: runbookCover, kind: 'ninja', size: 'tall', tags: ['Flux', 'Checks', 'Run log'] },
   { id: 'incident', href: 'incident/', cover: incidentCover, kind: 'ninja', size: 'half', tags: ['Timeline', 'Postmortem'] },
@@ -175,6 +188,7 @@ export const EXAMPLES = [
   { id: 'music-jam', href: 'music-jam/', cover: jamCover, kind: 'play', size: 'half', tags: ['Sequencer', 'Live', 'Sound'] },
   { id: 'pitch-deck', href: 'pitch-deck.mdx/', cover: pitchCover, kind: 'film', size: 'half', tags: ['Slides', '2 formats', '2 looks'] },
   { id: 'scan-viewer', href: 'scan-viewer/', cover: splatCover, kind: 'study', size: 'half', tags: ['3D scan', 'Orbit', 'Zoom'] },
+  { id: 'study-group', href: 'study-group/', cover: studyCover, kind: 'study', size: 'half', tags: ['Assignments', 'Calendar'] },
   { id: 'birthday-film', href: 'birthday-film.mdx/', cover: birthdayCover, kind: 'film', size: 'half', tags: ['Music', '3 formats'] },
   { id: 'cat-chase', href: 'cat-chase/', cover: catCover, kind: 'play', size: 'half', tags: ['3D', 'Multiplayer', 'Sound'] },
   { id: 'castillos', href: 'castillos/', cover: castillosCover, kind: 'play', size: 'half', tags: ['Board game', 'vs AI', 'Multiplayer'] },

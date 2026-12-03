@@ -1,0 +1,115 @@
+---
+title: Goals for the quarter
+description: "A small shop's three goals for the quarter on a page the team writes in together: each goal has results you can count, and its progress and pace are worked out from them."
+category: work
+prompts:
+  - "Set 'Seats sold' to 30."
+  - "Which goal is furthest behind, and which of its results is holding it back?"
+  - "Add a goal for Sam: open on Sundays, with two results we can count."
+i18n:
+  data:
+    quarter: [title, quarter]
+    page: [title, 'blocks[*].text', 'goals[*].title', 'results[*].title', 'results[*].unit']
+kunobi:
+  stores: [quarter-goals-page]
+  rooms:
+    quarter-goals-here: {}
+---
+
+import QUARTER from './data/quarter.json'
+import { QuarterGoals } from './src/Goals'
+import { useI18n } from '../lib/i18n'
+import translations from './locales/index'
+
+{/*
+  The page is a document people write in together (lib/page.tsx). Its blocks, the goals and their results are in the
+  quarter-goals-page store (it starts from data/page.start.json); the people and where the quarter stands are in
+  data/quarter.json. The words below are the page's interface; their translations, and those of the data, are in
+  locales/<lang>.json. A line that still reads as it started shows translated.
+*/}
+
+export const WORDS = {
+  crumb: 'Goals',
+  loading: 'Loading…',
+  unavailable: 'Open this page in a space of your own to write in it.',
+  saved: 'Saved',
+  saving: 'Saving…',
+  notSaved: 'That was not saved: {{problem}}',
+  connecting: 'Connecting…',
+  you: 'You',
+  guest: 'Guest',
+  someone: 'Someone',
+  onlyYou: 'Only you here',
+  here: '{{count}} here',
+  watching: '{{count}} watching',
+  pageTitle: 'Page title',
+  untitled: 'Untitled',
+  kinds: {
+    text: ['Text', 'Plain writing'],
+    h1: ['Heading 1', 'A big section heading'],
+    h2: ['Heading 2', 'A smaller heading'],
+    todo: ['To-do', 'A box to tick'],
+    bullet: ['Bulleted list', 'A simple list'],
+    quote: ['Quote', 'Words from someone'],
+    callout: ['Callout', 'Make a line stand out'],
+    divider: ['Divider', 'A line across the page'],
+    goals: ['Goals and results', 'Each goal with the results that count towards it'],
+    people: ['By owner', "How far each person's goals are"],
+  },
+  placeholders: {
+    text: 'Write, or press / for blocks',
+    h1: 'Heading 1',
+    h2: 'Heading 2',
+    todo: 'To-do',
+    bullet: 'List',
+    quote: 'Quote',
+    callout: 'Write something to notice',
+  },
+  blocks: 'Blocks',
+  liveParts: 'Live parts of these goals',
+  noMatch: 'Nothing by that name',
+  turnInto: 'Turn into',
+  moveUp: 'Move up',
+  moveDown: 'Move down',
+  del: 'Delete',
+  addBelow: 'Add a block below',
+  grip: 'Drag to move, or click for more',
+  doneBox: 'Done',
+  start: 'Click here to start writing.',
+  props: { quarter: 'Quarter', owners: 'Owners', overall: 'Overall', behind: 'Behind' },
+  quarterLine: '{{name}}, week {{week}} of {{weeks}}',
+  gone: 'the quarter is {{percent}} gone',
+  noneBehind: 'No goal is behind',
+  behindCount_one: '{{count}} goal is behind',
+  behindCount_other: '{{count}} goals are behind',
+  pace: { done: 'Done', on: 'On pace', little: 'A little behind', behind: 'Behind' },
+  key: 'Where week {{week}} of {{weeks}} is',
+  keyNote: "A goal's share is the average of its results.",
+  goal: 'Goal',
+  goalHint: 'A goal for the quarter',
+  result: 'Result',
+  resultHint: 'A result you can count',
+  owner: 'Owner',
+  noOwner: 'No owner',
+  back: 'One back',
+  more: 'One more',
+  now: 'Now',
+  target: 'Target',
+  of: 'of',
+  unit: 'unit',
+  remove: 'Remove {{what}}',
+  removeGoal: 'Remove {{what}} and its results',
+  removeGoalTitle: 'Remove this goal and its results',
+  addResult: 'New result',
+  addGoal: 'New goal',
+  noGoals: 'no goals',
+  across_one: '{{percent}} across {{count}} goal',
+  across_other: '{{percent}} across {{count}} goals',
+}
+
+export const Page = () => {
+  const t = useI18n(WORDS, translations)
+  return <QuarterGoals quarter={t.data('quarter', QUARTER)} words={t.w} locale={t.locale} show={t.data} />
+}
+
+<Page />
