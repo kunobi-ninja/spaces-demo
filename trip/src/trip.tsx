@@ -254,7 +254,7 @@ export function TripPlanner({ localize, trip, words: w }: { localize: (data: Tri
         </div>
       </header>
 
-      <nav className="days" aria-label={w.days}>
+      <nav className="days" aria-label={w.daysNav}>
         {[{ day: 0, label: w.all }, ...trip.days].map((d) => (
           <button
             key={d.day}
@@ -398,7 +398,7 @@ export function TripPlanner({ localize, trip, words: w }: { localize: (data: Tri
       </div>
 
       <div className="how">
-        {w.how[0]} <code>trip/data/places.json</code>. {canEdit ? w.how[1] : w.how[2]} <q>“{w.prompts[0]}”</q> · <q>“{w.prompts[1]}”</q>
+        {w.how[0]} <code>data/places.json</code>. {canEdit ? w.how[1] : w.how[2]} <q>“{w.prompts[0]}”</q> · <q>“{w.prompts[1]}”</q>
       </div>
     </div>
   )

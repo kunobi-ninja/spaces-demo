@@ -52,7 +52,7 @@
   "words.shareBody": { "text": "Comparte un enlace a esta página. Cada jugador elige equipo y responde en su pantalla.", "from": "1d50e16e" },
   "words.changeTitle": { "text": "Hazlo tuyo.", "from": "6cb85fbc" },
   "words.changeBody": { "text": "Las preguntas, rondas y equipos están en", "from": "59be7a56" },
-  "words.dataFile": { "text": "quiz-night/data/quiz.json", "from": "caaa517d" },
+  "words.dataFile": { "text": "data/quiz.json", "from": "07216697" },
   "words.askYourAi": { "text": "Edítalo o pide a tu IA:", "from": "f52d10ad" },
   "words.prompts": { "text": ["Da 2 puntos a los Búhos", "Cambia la ronda 3 por cuatro preguntas sobre los 90", "Añade un equipo llamado Tejones en verde"], "from": "74f178ee" },
   "data.quiz.title": { "text": "Noche de preguntas del viernes", "from": "a059bcdd" },

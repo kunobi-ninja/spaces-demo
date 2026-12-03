@@ -52,7 +52,7 @@
   "words.shareBody": { "text": "このページのリンクを共有してください。各プレイヤーがチームを選び、自分の画面で答えます。", "from": "1d50e16e" },
   "words.changeTitle": { "text": "自分用にしよう。", "from": "6cb85fbc" },
   "words.changeBody": { "text": "問題、ラウンド、チームの保存先：", "from": "59be7a56" },
-  "words.dataFile": { "text": "quiz-night/data/quiz.json", "from": "caaa517d" },
+  "words.dataFile": { "text": "data/quiz.json", "from": "07216697" },
   "words.askYourAi": { "text": "編集するか、AI に頼んでください：", "from": "f52d10ad" },
   "words.prompts": { "text": ["フクロウチームに2点あげて", "ラウンド3を90年代についての4問に入れかえて", "アナグマという緑のチームを追加して"], "from": "74f178ee" },
   "data.quiz.title": { "text": "金曜のクイズナイト", "from": "a059bcdd" },

@@ -6,6 +6,7 @@
   "words.city": { "text": "里斯本", "from": "5c2885b5" },
   "words.dates": { "text": "11 月 13 日周五到 15 日周日", "from": "a0823ea3" },
   "words.days": { "text": ["13 日周五", "14 日周六", "15 日周日"], "from": "94f4a1a3" },
+  "words.daysNav": { "text": "日程", "from": "3ad5af0e" },
   "words.all": { "text": "所有日子", "from": "f5eccfd4" },
   "words.map": { "text": "行程地图", "from": "4352112d" },
   "words.places": { "text": "个地点", "from": "9dada4e0" },

@@ -5,15 +5,15 @@
   "k8s": "v1.30.6+rke2r1"
  },
  "scope": {
-  "app": "fern",
-  "namespace": "fern",
+  "app": "shop",
+  "namespace": "shop",
   "fluxNamespace": "flux-system",
   "release": "pgo"
  },
  "kustomizations": [
   {
    "ns": "flux-system",
-   "n": "fern-base",
+   "n": "shop-base",
    "path": "./.infra/base",
    "dependsOn": [],
    "rev": "main@sha1:f18a67154bf3898eaffe6cdd404e2e8a9c1c198c",
@@ -26,10 +26,10 @@
   },
   {
    "ns": "flux-system",
-   "n": "fern-operators",
+   "n": "shop-operators",
    "path": "./.infra/operators",
    "dependsOn": [
-    "fern-base"
+    "shop-base"
    ],
    "rev": "main@sha1:f18a67154bf3898eaffe6cdd404e2e8a9c1c198c",
    "ready": {
@@ -41,31 +41,31 @@
   },
   {
    "ns": "flux-system",
-   "n": "fern-databases",
+   "n": "shop-databases",
    "path": "./.infra/databases",
    "dependsOn": [
-    "fern-operators"
+    "shop-operators"
    ],
    "rev": "main@sha1:f18a67154bf3898eaffe6cdd404e2e8a9c1c198c",
    "ready": {
     "status": "False",
     "reason": "DependencyNotReady",
-    "message": "dependency 'flux-system/fern-operators' is not ready",
+    "message": "dependency 'flux-system/shop-operators' is not ready",
     "t": "2026-03-11T15:40:49Z"
    }
   },
   {
    "ns": "flux-system",
-   "n": "fern-apps",
+   "n": "shop-apps",
    "path": "./.infra/apps",
    "dependsOn": [
-    "fern-databases"
+    "shop-databases"
    ],
    "rev": "main@sha1:f18a67154bf3898eaffe6cdd404e2e8a9c1c198c",
    "ready": {
     "status": "False",
     "reason": "DependencyNotReady",
-    "message": "dependency 'flux-system/fern-databases' is not ready",
+    "message": "dependency 'flux-system/shop-databases' is not ready",
     "t": "2026-03-11T15:41:28Z"
    }
   }
@@ -74,14 +74,14 @@
   {
    "ns": "flux-system",
    "n": "pgo",
-   "target": "fern",
+   "target": "shop",
    "chart": "OCIRepository/pgo",
-   "ks": "fern-operators",
+   "ks": "shop-operators",
    "timeout": null,
    "ready": {
     "status": "False",
     "reason": "UpgradeFailed",
-    "message": "Helm upgrade failed for release fern/pgo with chart pgo@5.8.9+640166ed654e: context deadline exceeded",
+    "message": "Helm upgrade failed for release shop/pgo with chart pgo@5.8.9+640166ed654e: context deadline exceeded",
     "t": "2026-08-25T19:43:23Z"
    },
    "stalled": {
@@ -132,7 +132,7 @@
  "gitrepositories": [
   {
    "ns": "flux-system",
-   "n": "fern",
+   "n": "shop",
    "branch": "main",
    "artifact": "main@sha1:f18a67154bf3898eaffe6cdd404e2e8a9c1c198c",
    "ready": {
@@ -145,7 +145,7 @@
  ],
  "deployments": [
   {
-   "ns": "fern",
+   "ns": "shop",
    "n": "pgo",
    "want": 1,
    "ready": 1,
@@ -154,60 +154,60 @@
    "ks": null
   },
   {
-   "ns": "fern",
-   "n": "fern-api",
+   "ns": "shop",
+   "n": "shop-api",
    "want": 1,
    "ready": 1,
-   "image": "fern-api:20260304-111134-182cea5",
+   "image": "shop-api:20260304-111134-182cea5",
    "hr": null,
-   "ks": "fern-apps"
+   "ks": "shop-apps"
   },
   {
-   "ns": "fern",
-   "n": "fern-worker",
+   "ns": "shop",
+   "n": "shop-worker",
    "want": 9,
    "ready": 9,
-   "image": "fern-worker:20260304-111134-182cea5",
+   "image": "shop-worker:20260304-111134-182cea5",
    "hr": null,
-   "ks": "fern-apps"
+   "ks": "shop-apps"
   }
  ],
  "statefulsets": [
   {
-   "ns": "fern",
-   "n": "fern-pg-instance1-4qhb",
+   "ns": "shop",
+   "n": "shop-pg-instance1-4qhb",
    "want": 1,
    "ready": 1,
-   "owner": "fern-pg"
+   "owner": "shop-pg"
   },
   {
-   "ns": "fern",
-   "n": "fern-pg-instance1-fzql",
+   "ns": "shop",
+   "n": "shop-pg-instance1-fzql",
    "want": 1,
    "ready": 1,
-   "owner": "fern-pg"
+   "owner": "shop-pg"
   },
   {
-   "ns": "fern",
-   "n": "fern-pg-repo-host",
+   "ns": "shop",
+   "n": "shop-pg-repo-host",
    "want": 1,
    "ready": 1,
-   "owner": "fern-pg"
+   "owner": "shop-pg"
   }
  ],
  "postgresclusters": [
   {
-   "ns": "fern",
-   "n": "fern-pg",
+   "ns": "shop",
+   "n": "shop-pg",
    "pg": 18,
    "want": 2,
    "ready": 2,
-   "ks": "fern-databases"
+   "ks": "shop-databases"
   }
  ],
  "pods": [
   {
-   "ns": "fern",
+   "ns": "shop",
    "n": "pgo-5dd9f85479-v725r",
    "phase": "Running",
    "ready": [
@@ -218,8 +218,8 @@
    "start": "2026-08-25T19:38:23Z"
   },
   {
-   "ns": "fern",
-   "n": "fern-pg-instance1-4qhb-0",
+   "ns": "shop",
+   "n": "shop-pg-instance1-4qhb-0",
    "phase": "Running",
    "ready": [
     true,
@@ -228,12 +228,12 @@
     true
    ],
    "restarts": 0,
-   "owner": "fern-pg-instance1-4qhb",
+   "owner": "shop-pg-instance1-4qhb",
    "start": "2026-08-25T20:06:23Z"
   },
   {
-   "ns": "fern",
-   "n": "fern-pg-instance1-fzql-0",
+   "ns": "shop",
+   "n": "shop-pg-instance1-fzql-0",
    "phase": "Running",
    "ready": [
     true,
@@ -242,130 +242,130 @@
     true
    ],
    "restarts": 0,
-   "owner": "fern-pg-instance1-fzql",
+   "owner": "shop-pg-instance1-fzql",
    "start": "2026-08-25T20:05:21Z"
   },
   {
-   "ns": "fern",
-   "n": "fern-pg-repo-host-0",
+   "ns": "shop",
+   "n": "shop-pg-repo-host-0",
    "phase": "Running",
    "ready": [
     true,
     true
    ],
    "restarts": 0,
-   "owner": "fern-pg-repo-host",
+   "owner": "shop-pg-repo-host",
    "start": "2026-08-25T20:05:19Z"
   },
   {
-   "ns": "fern",
-   "n": "fern-api-784dfcf6f6-kw9rh",
+   "ns": "shop",
+   "n": "shop-api-784dfcf6f6-kw9rh",
    "phase": "Running",
    "ready": [
     true,
     true
    ],
    "restarts": 2,
-   "owner": "fern-api",
+   "owner": "shop-api",
    "start": "2026-05-18T08:19:50Z"
   },
   {
-   "ns": "fern",
-   "n": "fern-worker-64b5c5f865-59tcz",
+   "ns": "shop",
+   "n": "shop-worker-64b5c5f865-59tcz",
    "phase": "Running",
    "ready": [
     true
    ],
    "restarts": 13,
-   "owner": "fern-worker",
+   "owner": "shop-worker",
    "start": "2026-05-18T08:19:50Z"
   },
   {
-   "ns": "fern",
-   "n": "fern-worker-64b5c5f865-64sbz",
+   "ns": "shop",
+   "n": "shop-worker-64b5c5f865-64sbz",
    "phase": "Running",
    "ready": [
     true
    ],
    "restarts": 2,
-   "owner": "fern-worker",
+   "owner": "shop-worker",
    "start": "2026-05-26T08:33:35Z"
   },
   {
-   "ns": "fern",
-   "n": "fern-worker-64b5c5f865-bp8mc",
+   "ns": "shop",
+   "n": "shop-worker-64b5c5f865-bp8mc",
    "phase": "Running",
    "ready": [
     true
    ],
    "restarts": 12,
-   "owner": "fern-worker",
+   "owner": "shop-worker",
    "start": "2026-05-18T08:19:39Z"
   },
   {
-   "ns": "fern",
-   "n": "fern-worker-64b5c5f865-mt5lb",
+   "ns": "shop",
+   "n": "shop-worker-64b5c5f865-mt5lb",
    "phase": "Running",
    "ready": [
     true
    ],
    "restarts": 11,
-   "owner": "fern-worker",
+   "owner": "shop-worker",
    "start": "2026-05-26T07:03:37Z"
   },
   {
-   "ns": "fern",
-   "n": "fern-worker-64b5c5f865-n96qh",
+   "ns": "shop",
+   "n": "shop-worker-64b5c5f865-n96qh",
    "phase": "Running",
    "ready": [
     true
    ],
    "restarts": 10,
-   "owner": "fern-worker",
+   "owner": "shop-worker",
    "start": "2026-05-26T07:02:47Z"
   },
   {
-   "ns": "fern",
-   "n": "fern-worker-64b5c5f865-nk9kl",
+   "ns": "shop",
+   "n": "shop-worker-64b5c5f865-nk9kl",
    "phase": "Running",
    "ready": [
     true
    ],
    "restarts": 2,
-   "owner": "fern-worker",
+   "owner": "shop-worker",
    "start": "2026-05-26T08:33:36Z"
   },
   {
-   "ns": "fern",
-   "n": "fern-worker-64b5c5f865-qz8sn",
+   "ns": "shop",
+   "n": "shop-worker-64b5c5f865-qz8sn",
    "phase": "Running",
    "ready": [
     true
    ],
    "restarts": 13,
-   "owner": "fern-worker",
+   "owner": "shop-worker",
    "start": "2026-05-18T08:19:40Z"
   },
   {
-   "ns": "fern",
-   "n": "fern-worker-64b5c5f865-wpc7t",
+   "ns": "shop",
+   "n": "shop-worker-64b5c5f865-wpc7t",
    "phase": "Running",
    "ready": [
     true
    ],
    "restarts": 2,
-   "owner": "fern-worker",
+   "owner": "shop-worker",
    "start": "2026-06-08T14:49:03Z"
   },
   {
-   "ns": "fern",
-   "n": "fern-worker-64b5c5f865-wtttv",
+   "ns": "shop",
+   "n": "shop-worker-64b5c5f865-wtttv",
    "phase": "Running",
    "ready": [
     true
    ],
    "restarts": 2,
-   "owner": "fern-worker",
+   "owner": "shop-worker",
    "start": "2026-06-04T15:17:25Z"
   }
  ],
@@ -373,7 +373,7 @@
   {
    "ns": "flux-system",
    "kind": "Kustomization",
-   "obj": "fern-operators",
+   "obj": "shop-operators",
    "type": "Warning",
    "reason": "HealthCheckFailed",
    "count": 103790,
@@ -385,7 +385,7 @@
   {
    "ns": "flux-system",
    "kind": "Kustomization",
-   "obj": "fern-databases",
+   "obj": "shop-databases",
    "type": "Normal",
    "reason": "DependencyNotReady",
    "count": 208301,
@@ -397,7 +397,7 @@
   {
    "ns": "flux-system",
    "kind": "Kustomization",
-   "obj": "fern-apps",
+   "obj": "shop-apps",
    "type": "Normal",
    "reason": "DependencyNotReady",
    "count": 208302,

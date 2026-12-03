@@ -1,6 +1,6 @@
 # Opening checklist
 
-Riverside opens on **Friday 12 December**. Tick items as they are done, and keep the [board](../projects.mdx) in step.
+Riverside opens on **Saturday 12 December**. Tick items as they are done, and keep the [board](../projects.mdx) in step.
 
 ## Building
 

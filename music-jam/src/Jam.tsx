@@ -391,7 +391,7 @@ export function MusicJam({ localize, words: w }: { localize: (pattern: Pattern) 
             {keeping && !status.saved && <span className="mj-saving"> {w.saving}</span>}
           </p>
           <p className="mj-note">
-            <b>{w.changeTitle}</b> {w.changeBody} <code>music-jam/data/pattern.json</code>. {w.askYourAi}
+            <b>{w.changeTitle}</b> {w.changeBody} <code>data/pattern.json</code>. {w.askYourAi}
             {w.prompts.map((p: string) => (
               <span className="mj-prompt" key={p}>
                 “{p}”

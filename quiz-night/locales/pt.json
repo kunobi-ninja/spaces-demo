@@ -52,7 +52,7 @@
   "words.shareBody": { "text": "Compartilhe um link para esta página. Cada jogador escolhe uma equipe e responde na própria tela.", "from": "1d50e16e" },
   "words.changeTitle": { "text": "Deixe do seu jeito.", "from": "6cb85fbc" },
   "words.changeBody": { "text": "As perguntas, rodadas e equipes estão em", "from": "59be7a56" },
-  "words.dataFile": { "text": "quiz-night/data/quiz.json", "from": "caaa517d" },
+  "words.dataFile": { "text": "data/quiz.json", "from": "07216697" },
   "words.askYourAi": { "text": "Edite ou peça para a sua IA:", "from": "f52d10ad" },
   "words.prompts": { "text": ["Dê 2 pontos para as Corujas", "Troque a rodada 3 por quatro perguntas sobre os anos 90", "Adicione uma equipe chamada Texugos, em verde"], "from": "74f178ee" },
   "data.quiz.title": { "text": "Noite de Quiz de Sexta", "from": "a059bcdd" },

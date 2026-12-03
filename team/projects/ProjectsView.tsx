@@ -464,7 +464,7 @@ export function Projects({ localize, team, w, locale }: {
       <style>{CSS}</style>
       <header className="pj-head">
         <div>
-          <div className="pj-eyebrow">{team.name} · {w.projects}</div>
+          <div className="pj-eyebrow"><a href="index.mdx">{team.name}</a> · {w.projects}</div>
           <h1>{team.goal}</h1>
         </div>
         <div className="pj-stats">
@@ -541,6 +541,8 @@ const CSS = `
 .pj-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 20px; flex-wrap: wrap; padding: 26px 30px; border-radius: 26px;
   background: radial-gradient(130% 160% at 10% 0%, #0b2d52 0%, ${C.midnight} 60%, #031426 100%); color: #fff; }
 .pj-eyebrow { font: 600 14px Figtree, sans-serif; color: rgba(255,255,255,.7); letter-spacing: .02em; }
+.pj-eyebrow a { color: inherit; text-decoration: none; }
+.pj-eyebrow a:hover { text-decoration: underline; }
 .pj-head h1 { margin: 6px 0 0; font: 800 clamp(26px, 3.6cqw, 40px)/1.05 Parkinsans, Figtree, sans-serif; letter-spacing: -.03em; }
 .pj-stats { display: flex; gap: 12px; flex-wrap: wrap; }
 .pj-stat { display: flex; flex-direction: column; justify-content: center; gap: 2px; padding: 12px 16px; border-radius: 18px; background: rgba(255,255,255,.08); min-width: 120px; }

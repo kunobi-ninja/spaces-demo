@@ -594,8 +594,8 @@ export function HomeHunt({ homes, setup, localize, words: w }: { homes: Home[]; 
         </section>
 
         <div className="how">
-          {w.how[0]} <code>home-hunt/data/homes.json</code> {w.how[1]} <code>home-hunt/data/people.json</code>. {w.how[3]}{' '}
-          <code>home-hunt/data/takes.json</code>.{canEdit ? ` ${w.how[4]}` : waiting ? ` ${waiting}` : ''} {w.how[2]}
+          {w.how[0]} <code>data/homes.json</code> {w.how[1]} <code>data/people.json</code>. {w.how[3]}{' '}
+          <code>data/takes.json</code>.{canEdit ? ` ${w.how[4]}` : waiting ? ` ${waiting}` : ''} {w.how[2]}
           {w.prompts.map((p: string) => <q key={p}>“{p}”</q>)}
         </div>
       </div>

@@ -219,17 +219,17 @@ const TRANSLATIONS = {
   locales: {
     es: {
       'meta.title': entry('Viaje'),
-      'words.title': entry('Finde'),
-      'words.seat': entry('Sienta aquí a {{name}}'),
+      'words.title': entry('Finde', 'Weekend'),
+      'words.seat': entry('Sienta aquí a {{name}}', 'Seat {{name}} here'),
       'words.places_one': entry('{{count}} lugar'),
       'words.places_other': entry('{{count}} lugares'),
-      'words.days': entry(['Vie', 'Sáb']),
+      'words.days': entry(['Vie', 'Sáb'], ['Fri', 'Sat']),
       'data.places.places.P1.note': entry('Comer primero', 'Lunch first'),
       'data.plan.days[fri].title': entry('Viernes', 'Friday'),
-      'doc.notes.md': entry('# Notas'),
+      'doc.notes.md': entry('# Notas', '# Notes'),
     },
-    'es-AR': { 'words.title': entry('Finde largo') },
-    'zh-Hans': { 'words.title': entry('周末') },
+    'es-AR': { 'words.title': entry('Finde largo', 'Weekend') },
+    'zh-Hans': { 'words.title': entry('周末', 'Weekend') },
   },
 }
 
@@ -287,4 +287,14 @@ test('data shows translated while it still holds the text it was translated from
   assert.deepEqual(t.data('plan', plan).days.map((d) => d.title), ['Saturday', 'Viernes'])
   assert.equal(t.doc('notes.md', '# Notes'), '# Notas')
   assert.equal(t.doc('other.md', 'Other'), 'Other')
+})
+
+test('an edited word or document shows its new text, not the translation of the old one', () => {
+  // The person (or their AI) changed the source after it was translated: readers in another language see the edit.
+  const t = i18n({ ...WORDS, title: 'Long weekend' }, TRANSLATIONS, 'es')
+  assert.equal(t.w.title, 'Long weekend')
+  assert.equal(t.w.seat({ name: 'Ana' }), 'Sienta aquí a Ana')
+  assert.equal(t.doc('notes.md', '# Notes\n\nOpen at 7:00'), '# Notes\n\nOpen at 7:00')
+  // A stale translation in a closer locale gives way to a current one further down the chain.
+  assert.equal(i18n({ ...WORDS, title: 'Long weekend' }, { source: 'en', locales: { 'es-AR': { 'words.title': entry('Finde', 'Weekend') }, es: { 'words.title': entry('Finde largo', 'Long weekend') } } }, 'es-AR').w.title, 'Finde largo')
 })

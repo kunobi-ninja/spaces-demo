@@ -6,6 +6,7 @@
   "words.city": { "text": "리스본", "from": "5c2885b5" },
   "words.dates": { "text": "11월 13일 금요일 ~ 15일 일요일", "from": "a0823ea3" },
   "words.days": { "text": ["13일 (금)", "14일 (토)", "15일 (일)"], "from": "94f4a1a3" },
+  "words.daysNav": { "text": "일정", "from": "3ad5af0e" },
   "words.all": { "text": "모든 날", "from": "f5eccfd4" },
   "words.map": { "text": "여행 지도", "from": "4352112d" },
   "words.places": { "text": "장소", "from": "9dada4e0" },

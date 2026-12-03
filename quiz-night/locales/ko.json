@@ -52,7 +52,7 @@
   "words.shareBody": { "text": "이 페이지 링크를 공유하세요. 플레이어마다 팀을 고르고 자기 화면에서 답해요.", "from": "1d50e16e" },
   "words.changeTitle": { "text": "나만의 것으로 만들어요.", "from": "6cb85fbc" },
   "words.changeBody": { "text": "문제, 라운드, 팀은 여기 있어요:", "from": "59be7a56" },
-  "words.dataFile": { "text": "quiz-night/data/quiz.json", "from": "caaa517d" },
+  "words.dataFile": { "text": "data/quiz.json", "from": "07216697" },
   "words.askYourAi": { "text": "직접 고치거나 AI에게 물어보세요:", "from": "f52d10ad" },
   "words.prompts": { "text": ["부엉이 팀에 2점 줘", "3라운드를 90년대에 관한 문제 네 개로 바꿔 줘", "초록색 오소리 팀을 추가해 줘"], "from": "74f178ee" },
   "data.quiz.title": { "text": "금요일 퀴즈의 밤", "from": "a059bcdd" },

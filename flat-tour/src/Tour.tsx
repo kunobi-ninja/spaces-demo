@@ -582,7 +582,7 @@ export function Tour({ flat, localize, words: w }: { flat: Flat; localize: (data
             {card}
           </div>
             {problem && <div className="ft-problem">{problem}</div>}
-            <div className="ft-foot">{w.model} <code>flat-tour/data/flat.json</code>.</div>
+            <div className="ft-foot">{w.model} <code>data/flat.json</code>.</div>
           </div>
 
           <aside className="ft-side">
@@ -619,7 +619,7 @@ export function Tour({ flat, localize, words: w }: { flat: Flat; localize: (data
         </div>
 
         <div className="ft-how">
-          <b>{w.change}</b>{w.how[0]} <code>{STORE}</code>{w.how[1]} <code>flat-tour/data/pins.json</code>. {w.how[2]}
+          <b>{w.change}</b>{w.how[0]} <code>{STORE}</code>{w.how[1]} <code>data/pins.json</code>. {w.how[2]}
           {w.prompts.map((p: string) => <q key={p}>“{p}”</q>)}
         </div>
       </div>
