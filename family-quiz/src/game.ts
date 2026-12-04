@@ -2,6 +2,8 @@
 
 /** A trivia question has options and one right answer; a "who" question is voted on the family's names. */
 export interface Question {
+  /** Keys its translations (locales/<lang>.json), so they stay with it when questions move. */
+  id?: string
   q: string
   options?: string[]
   answer?: number
@@ -10,6 +12,8 @@ export interface Question {
 }
 
 export interface Round {
+  /** Keys its translations, like a question's. */
+  id?: string
   kind: 'trivia' | 'who'
   theme: string
   questions: Question[]

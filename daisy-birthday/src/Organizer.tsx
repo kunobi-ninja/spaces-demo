@@ -9,7 +9,7 @@ import type { Party, Reply, Rsvp, StoreStatus } from './party'
  * The family's dashboard, on the same page as the invitation: the Space's own people see it in
  * Kunobi, and on the web link whoever unlocks the link's `editor` role. Live replies from the
  * `daisy-birthday-replies` store, who is still to answer (its `invited` rows), people and food
- * totals for the caterer, every message for the birthday girl, and how to share the link.
+ * totals for the caterer, every message for the birthday child, and how to share the link.
  */
 
 type W = Record<string, any>
@@ -76,7 +76,7 @@ export function Organizer({ party, w, locale }: { party: Party; w: W; locale: st
   const date = longDate(party.start, locale, tz)
   const link = party.inviteLink.trim()
   const shareText = w.shareMessage({ baby: party.baby, age: party.age, date: `${date}, ${time(party.start, locale, tz)}`, venue: party.venue, link: link || w.linkPlaceholder, rsvp: shortDate(party.rsvpBy, locale, tz) })
-  const nudge = (name: string) => w.nudgeMessage({ name: name.split(/\s+/)[0], baby: party.baby, rsvp: shortDate(party.rsvpBy, locale, tz), link: link || w.linkPlaceholder })
+  const nudge = (name: string) => w.nudgeMessage({ name: name.split(/\s+/)[0], baby: party.baby, age: party.age, rsvp: shortDate(party.rsvpBy, locale, tz), link: link || w.linkPlaceholder })
 
   const rows: { key: string; name: string; reply?: Reply }[] = [
     ...all.map((r) => ({ key: r.id, name: r.name, reply: r })),
@@ -242,7 +242,7 @@ export function Organizer({ party, w, locale }: { party: Party; w: W; locale: st
 
       <section className="oz-wall">
         <h2>{w.wallTitle({ baby: party.baby })}</h2>
-        <p className="oz-line">{w.wallLine}</p>
+        <p className="oz-line">{w.wallLine({ baby: party.baby })}</p>
         {messages.length ? (
           <div className="oz-notes">
             {messages.map((r, i) => (

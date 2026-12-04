@@ -38,11 +38,7 @@
           "kind": "text"
         },
         "owner": {
-          "kind": "enum",
-          "values": [
-            "mira",
-            "tomas"
-          ]
+          "kind": "text"
         },
         "status": {
           "kind": "enum",

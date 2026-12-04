@@ -31,7 +31,27 @@ import { SantaLetter } from './src/SantaLetter'
 import { useI18n } from '../lib/i18n'
 import translations from './locales/index'
 
-{/* Santa's reply is built from the lines in data/santa.json (several openings, wish lines, P.S. and closings; the letter picks one of each). data/letter.json is the example letter behind "See an example". Nothing the child writes leaves the page. The film version of the reply, for an MP4, is reply.mdx/ (its words are in reply.mdx/data/film.json). These are the page's words; their translations are in locales/<lang>.json. */}
+{/*
+  Santa's reply is built from the lines in data/santa.json (several openings, wish lines, P.S. and
+  closings; the letter picks one of each). data/letter.json is the example letter behind "See an
+  example". Nothing the child writes leaves the page. These are the page's words; their translations
+  are in locales/<lang>.json.
+
+  The film of the reply, for an MP4, is reply.mdx/. It plays one finished reply, reply.mdx/data/film.json,
+  and reads neither data/santa.json nor data/letter.json: a new opening line or a changed example
+  letter shows on the page at once, but reaches the film only when film.json is written again. The
+  page's "Make it a video" button copies a request with the reply as film.json's JSON; to write it by
+  hand, set in reply.mdx/data/film.json: `lang` (the letter's language), `name`, `year`, `greeting`
+  (santa.json's greeting with the name), `opening` (one of santa.json's openings), `age` (one of its
+  ages with the age, or null), `goodness` (the goodness line for the letter's score), `wishIntro`,
+  `wishes` (each wish followed by one of the wishLines), `ps` (a psDrawing, psMessage with the message,
+  or psWish line), `closing` (one of the closings), `signoff`, `signature` and `place`. Keep its
+  `fallbackTokens` (the colours). Then open reply.mdx/ and export it with its `vertical` target.
+
+  Changing it for someone who reads it in another language: change the source here (or in data/), then
+  in locales/<lang>.json give the same key the new text and no `from`, so it shows in place of the old
+  translation. New rows in a store show as they are written: write them in the reader's language.
+*/}
 
 export const WORDS = {
   title: {
@@ -97,7 +117,7 @@ export const WORDS = {
       'It puts this reply in the Santa film and exports it as a vertical video for WhatsApp.',
     ],
     videoCopy: 'Copy the request',
-    videoPrompt: "Make the Santa reply film for {{name}}: replace santa-letter/reply.mdx/data/film.json with this reply (keep its colors), then export the film as a vertical MP4.",
+    videoPrompt: "Make the Santa reply film for {{name}}: replace reply.mdx/data/film.json with this reply (keep its colors), then export the film as a vertical MP4.",
     copiedVideo: 'Copied. Paste it to your AI.',
     loop: 'Your turn: write your own letter to Santa.',
     writeOwn: 'Write a letter',

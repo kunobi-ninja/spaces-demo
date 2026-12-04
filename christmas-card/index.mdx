@@ -2,7 +2,7 @@
 title: Family video card
 description: "A Christmas video card from your family: add 3 to 6 photos, write your name, pick a look and a carol, and send it as a link or a vertical video."
 prompts:
-  - "Put our photos in the card: use the pictures I'm attaching, with the captions 'Beach Christmas', 'Abuela's table' and 'Our new puppy'."
+  - "Put our 3 photos in the card: use the pictures I'm attaching, with the captions 'Beach Christmas', 'Abuela's table' and 'Our new puppy', and remove the other drawings."
   - "Make it from the García family, in Gold & night, with Silent Night, and wish 'Feliz Navidad y próspero 2027'."
   - "Make the video from my card and export it vertical for WhatsApp and Instagram stories."
 i18n:
@@ -29,7 +29,26 @@ import { CSS } from './src/styles'
 import { useI18n } from '../lib/i18n'
 import translations from './locales/index'
 
-{/* The page's words. The card itself (names, wish, look, music and photos) lives in the christmas-card LiveStore, started from data/card.start.json (data/card.json is its saved copy, which the film in film.mdx plays). data/sample.json is the same card, played where the store cannot open. A text still as it started shows translated. */}
+{/*
+  The page's words. The card itself (names, wish, look, music and photos) lives in the christmas-card
+  LiveStore, started from data/card.start.json (data/card.json is its readable copy). data/sample.json
+  is the same card, played where the store cannot open. A text still as it started shows translated.
+  The card holds 3 to 6 photos: when someone gives fewer pictures than the card has photos, put theirs
+  in the first ones and remove the rest, keeping at least 3 (drawings stand in for the missing ones).
+
+  The video is film.mdx/, a separate timeline that plays film.mdx/data/film.json, not the store. To
+  make the video from the card:
+  1. Copy the store's family, greeting, wish, style, mood and photos (every photo with its id, scene,
+     image and caption, in order) into film.mdx/data/film.json, replacing what is there.
+  2. Open film.mdx/ (the "See the video" link under Send it) and check it plays the card.
+  3. Export it with its `vertical` target (1080 × 1920, the size for WhatsApp and Instagram stories,
+     with room for their top and bottom bars), as an MP4.
+  4. Send the MP4 in WhatsApp or post it as a story.
+
+  Changing it for someone who reads it in another language: change the source here (or in data/), then
+  in locales/<lang>.json give the same key the new text and no `from`, so it shows in place of the old
+  translation. New rows in a store show as they are written: write them in the reader's language.
+*/}
 
 export const WORDS = {
   eyebrow: 'Christmas card',

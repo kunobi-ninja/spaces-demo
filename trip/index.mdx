@@ -22,7 +22,7 @@ import { TripPlanner } from './src/trip'
 import { useI18n } from '../lib/i18n'
 import translations from './locales/index'
 
-{/* The places live in the trip-places store, started from data/places.start.json; data/places.json is its saved copy. The trip's frame and the page's words are below; their translations, and those of the starting places (by id), are in locales/<lang>.json. A place still as it started shows translated. */}
+{/* The places live in the trip-places store, started from data/places.start.json; data/places.json is its saved copy. The trip's frame and the page's words are below; their translations, and those of the starting places (by id), are in locales/<lang>.json. A place still as it started shows translated. Changing it for someone who reads it in another language: change the source here (or in data/), then in locales/<lang>.json give the same key the new text and no `from`, so it shows in place of the old translation. New rows in a store show as they are written: write them in the reader's language. */}
 
 export const TRIP = {
   friends: [

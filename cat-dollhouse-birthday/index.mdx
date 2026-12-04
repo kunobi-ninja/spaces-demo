@@ -2,8 +2,8 @@
 title: Valentina turns 4 at the Whisker House
 description: "A birthday invitation guests open from a link: they shrink into a pastel dollhouse, meet a kitten in every room to find the party details, and reply in a minute."
 prompts:
-  - "Change the party to Saturday 14 March at 4 pm at Calle Olmo 120, Rosario, and ask for replies by 7 March."
-  - "Make it Tomás turning 5, from Tomás's family, and change the dress code to pyjamas."
+  - "Change the party to Saturday 13 March at 4 pm at Salón Arcoíris, Calle Olmo 120, Rosario, and ask for replies by 7 March."
+  - "Make it Tomás turning 5, from Tomás's family, with the page title to match, and change the dress code to pyjamas."
   - "Rename Biscuit the baker kitten to Muffin and change the treats to chocolate cupcakes and juice."
 i18n:
   data:
@@ -25,7 +25,7 @@ import { Shell } from './src/Shell'
 import { useI18n } from '../lib/i18n'
 import translations from './locales/index'
 
-{/* The invitation guests open from a web link. Everything personal (name, age, date, place, kittens) is in data/party.json; replies go to the cat-dollhouse-birthday-rsvp LiveStore, which shows guests only their own reply plus everyone's first name and kitten room. The host's dashboard is on this same page: the Space's people (and, on a link, whoever unlocks its Editor role) can switch to it. */}
+{/* The invitation guests open from a web link. Everything personal (name, age, date, place, kittens) is in data/party.json; replies go to the cat-dollhouse-birthday-rsvp LiveStore, which shows guests only their own reply plus everyone's first name and kitten room. The host's dashboard is on this same page: the Space's people (and, on a link, whoever unlocks its Editor role) can switch to it. Changing it for someone who reads it in another language: change the source here (or in data/), then in locales/<lang>.json give the same key the new text and no `from`, so it shows in place of the old translation. New rows in a store show as they are written: write them in the reader's language. */}
 
 export const WORDS = {
   kicker: 'A tiny invitation from {{from}}',
@@ -47,7 +47,7 @@ export const WORDS = {
   fromTo: '{{start}} to {{end}}',
   addCalendar: 'Add to calendar',
   directions: 'How to get there',
-  foodAsk: 'Tell Biscuit about any food needs when you reply.',
+  foodAsk: 'Tell {{baker}} about any food needs when you reply.',
   replyBy: 'Please reply by {{date}}',
   replyNow: 'Reply now',
   next: 'Next room',
@@ -170,7 +170,7 @@ export const WORDS = {
     linkLabel: 'Your invitation link',
     linkHere: '[paste your link here]',
     messageLabel: 'Message to send',
-    whatsapp: "🐱 {{child}} is turning {{age}}!\nThe kittens of the Whisker House are throwing a party on {{date}} at {{time}}, at {{place}}.\nOpen the invitation, shrink into the dollhouse and tell us if you're coming by {{deadline}}:\n{{link}}",
+    whatsapp: "🐱 {{child}} is turning {{age}}!\nThe kittens of {{house}} are throwing a party on {{date}} at {{time}}, at {{place}}.\nOpen the invitation, shrink into the dollhouse and tell us if you're coming by {{deadline}}:\n{{link}}",
     copy: 'Copy message',
     copied: 'Copied!',
     openWhatsapp: 'Open WhatsApp',
@@ -183,8 +183,8 @@ export const WORDS = {
     makeItYours: 'Make it yours',
     makeItYoursLine: 'Everything personal is in data/party.json. Or ask your AI:',
     prompts: [
-      '“Change the party to Saturday 14 March at 4 pm at Calle Olmo 120, Rosario, and ask for replies by 7 March.”',
-      '“Make it Tomás turning 5, from Tomás’s family, and change the dress code to pyjamas.”',
+      '“Change the party to Saturday 13 March at 4 pm at Salón Arcoíris, Calle Olmo 120, Rosario, and ask for replies by 7 March.”',
+      '“Make it Tomás turning 5, from Tomás’s family, with the page title to match, and change the dress code to pyjamas.”',
       '“We invited 25 families, not 18.”',
     ],
   },

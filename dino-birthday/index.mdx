@@ -2,8 +2,8 @@
 title: Joaquín's dino expedition
 description: "A birthday invitation guests open from a link: footsteps shake the screen, an egg hatches with the news, and each child joins the herd with their favorite dinosaur."
 prompts:
-  - "Change the party to Saturday 14 March at 4 pm at Parque Las Lomas, Avenida del Sol 120."
-  - "Make it Clara's 6th birthday and ask for replies by 1 March."
+  - "Change the party to Saturday 13 March at 4 pm at Parque Las Lomas, Avenida del Sol 120."
+  - "Make it Olivia's 6th birthday, with the page title to match, and ask for replies by 1 March."
   - "Add 'Bring a towel, there is a water slide' to the explorer kit."
 i18n:
   data:
@@ -26,7 +26,7 @@ import { App } from './src/App'
 import { useI18n } from '../lib/i18n'
 import translations from './locales/index'
 
-{/* The invitation guests open. Everything about the party (name, age, date, place, deadline, theme words) is in data/party.json; the replies are the dino-birthday-replies LiveStore (readable copy: data/replies.json). The organizers' dashboard is the same page: the Space owner sees it in Kunobi, and on the web link whoever unlocks the Editor role (src/Organizer.tsx). */}
+{/* The invitation guests open. Everything about the party (name, age, date, place, deadline, theme words) is in data/party.json; the replies are the dino-birthday-replies LiveStore (readable copy: data/replies.json). The organizers' dashboard is the same page: the Space owner sees it in Kunobi, and on the web link whoever unlocks the Editor role (src/Organizer.tsx). Changing it for someone who reads it in another language: change the source here (or in data/), then in locales/<lang>.json give the same key the new text and no `from`, so it shows in place of the old translation. New rows in a store show as they are written: write them in the reader's language. */}
 
 export const WORDS = {
   from: 'An invitation from {{child}}',

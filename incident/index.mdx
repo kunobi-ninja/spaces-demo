@@ -21,7 +21,7 @@ import { Incident } from './src/Incident'
 import { useI18n } from '../lib/i18n'
 import translations from './locales/index'
 
-{/* The page's words. Their translations, and those of the starting header, timeline and follow-ups (by id), are in locales/<lang>.json; text still as it started shows translated. The header, timeline and follow-ups live in the incident-timeline LiveStore (readable copy: data/timeline.json). Cluster facts come live from the cluster selected in your Kunobi tab, or from the sample in data/cluster.json, whose `scope` names the app, namespaces and release the incident is about. */}
+{/* The page's words. Their translations, and those of the starting header, timeline and follow-ups (by id), are in locales/<lang>.json; text still as it started shows translated. The header, timeline and follow-ups live in the incident-timeline LiveStore (readable copy: data/timeline.json). Cluster facts come live from the cluster selected in your Kunobi tab, or from the sample in data/cluster.json, whose `scope` names the app, namespaces and release the incident is about. Changing it for someone who reads it in another language: change the source here (or in data/), then in locales/<lang>.json give the same key the new text and no `from`, so it shows in place of the old translation. New rows in a store show as they are written: write them in the reader's language. */}
 
 export const span = (ms) => {
   const m = Math.max(0, Math.floor(ms / 60000))

@@ -27,7 +27,7 @@ import { useI18n } from '../lib/i18n'
 import translations from './locales/index'
 import wikiTranslations from './wiki/locales/index'
 
-{/* The page's words, with `labels` naming the projects as stored. The team's own content lives in the team-tasks store, data/team.json and wiki/. Translations of the words, the team and the starting tasks (by id) are in locales/<lang>.json; a task that still reads as it started shows translated. The decisions come from wiki/decisions.md, translated in wiki/locales/<lang>.json. */}
+{/* The page's words, with `labels` naming the projects as stored. The team's own content lives in the team-tasks store, data/team.json and wiki/. Translations of the words, the team and the starting tasks (by id) are in locales/<lang>.json; a task that still reads as it started shows translated. The decisions come from wiki/decisions.md, translated in wiki/locales/<lang>.json. Changing it for someone who reads it in another language: change the source here (or in data/), then in locales/<lang>.json give the same key the new text and no `from`, so it shows in place of the old translation. New rows in a store show as they are written: write them in the reader's language. */}
 
 export const WORDS = {
   eyebrow: 'Team space',

@@ -51,7 +51,7 @@
   "words.reply.videoTitle": { "text": "Una película de 20 segundos con la respuesta", "from": "5afe0abb" },
   "words.reply.videoSteps": { "text": ["Copia el pedido de abajo y pégaselo a tu IA en Kunobi.", "Pone esta respuesta en la película de Papá Noel y la exporta como vídeo vertical para WhatsApp."], "from": "4f9c666c" },
   "words.reply.videoCopy": { "text": "Copiar el pedido", "from": "f5ff816f" },
-  "words.reply.videoPrompt": { "text": "Haz la película de la respuesta de Papá Noel para {{name}}: reemplaza santa-letter/reply.mdx/data/film.json con esta respuesta (conserva sus colores) y exporta la película como MP4 vertical.", "from": "7d87c0ac" },
+  "words.reply.videoPrompt": { "text": "Haz la película de la respuesta de Papá Noel para {{name}}: reemplaza reply.mdx/data/film.json con esta respuesta (conserva sus colores) y exporta la película como MP4 vertical.", "from": "6ca7710c" },
   "words.reply.copiedVideo": { "text": "Copiado. Pégaselo a tu IA.", "from": "19430912" },
   "words.reply.loop": { "text": "Ahora te toca: escribe tu propia carta a Papá Noel.", "from": "bbabea5d" },
   "words.reply.writeOwn": { "text": "Escribir una carta", "from": "ed723363" },

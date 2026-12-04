@@ -341,7 +341,7 @@ export function Invitation({ party, w, locale, onUnlock }: { party: Party; w: W;
                     )}
                     <div className="dz-field">
                       <label htmlFor="dz-msg">{w.message({ baby: party.baby })} <small>({w.optional})</small></label>
-                      <textarea id="dz-msg" className="dz-input" value={form.message} onChange={(e) => set('message', e.target.value)} placeholder={w.messagePlaceholder} />
+                      <textarea id="dz-msg" className="dz-input" value={form.message} onChange={(e) => set('message', e.target.value)} placeholder={w.messagePlaceholder({ baby: party.baby })} />
                       <small>{w.messageNote}</small>
                     </div>
                     {error && <p className="dz-error" role="alert">{error}</p>}

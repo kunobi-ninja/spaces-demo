@@ -64,6 +64,7 @@ export function Organizer({ party, w, locale }: { party: Party; w: Words; locale
   const message = w.whatsapp({
     child: party.child,
     age: party.age,
+    house: party.house,
     date: fmtDay(party.start, locale, tz),
     time: fmtTime(party.start, locale, tz),
     place: party.place,

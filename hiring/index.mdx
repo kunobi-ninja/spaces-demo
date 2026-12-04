@@ -29,7 +29,7 @@ import { Hiring } from './src/Hiring'
 import { useI18n } from '../lib/i18n'
 import translations from './locales/index'
 
-{/* The page's words. Roles, candidates and scorecards live in data/hiring.json; each candidate's stage and quick verdicts live in the hiring-pipeline store (starting from data/pipeline.start.json, with a readable copy in data/pipeline.json). Their translations (the fields listed under i18n in the front matter) and the words' are in locales/<lang>.json. */}
+{/* The page's words. Roles, candidates and scorecards live in data/hiring.json; each candidate's stage and quick verdicts live in the hiring-pipeline store (starting from data/pipeline.start.json, with a readable copy in data/pipeline.json). Their translations (the fields listed under i18n in the front matter) and the words' are in locales/<lang>.json. Changing it for someone who reads it in another language: change the source here (or in data/), then in locales/<lang>.json give the same key the new text and no `from`, so it shows in place of the old translation. New rows in a store show as they are written: write them in the reader's language. */}
 
 export const WORDS = {
   hiring: 'Hiring',

@@ -27,6 +27,7 @@ import translations from './locales/index'
   translates the starting track names by id, and the page's words: a track still named as it started
   shows translated. In steps, "." is a rest; drums use "x" (and "X" for a loud hit); bass, chords
   and lead use 1 to 9, the note's place in the key's scale. These are only the page's own words.
+  Changing it for someone who reads it in another language: change the source here (or in data/), then in locales/<lang>.json give the same key the new text and no `from`, so it shows in place of the old translation. New rows in a store show as they are written: write them in the reader's language.
 */}
 
 export const WORDS = {

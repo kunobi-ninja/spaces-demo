@@ -27,7 +27,8 @@ import translations from './locales/index'
     (readable copies: this-week.json, shopping-list.json), which start from data/week.json and data/shopping.json.
     Recipes live in data/recipes.json. Translations of the words,
     the recipes and the starting extras (by id) are in locales/<lang>.json; an extra still as it started shows translated,
-    and the list keeps the recipes' own ingredient names as its ids. */}
+    and the list keeps the recipes' own ingredient names as its ids.
+    Changing it for someone who reads it in another language: change the source here (or in data/), then in locales/<lang>.json give the same key the new text and no `from`, so it shows in place of the old translation. New rows in a store show as they are written: write them in the reader's language. */}
 
 export const WORDS = {
   eyebrow: 'Week plan · 7 dinners', title: 'Dinners this week', lede: 'Plan once, shop once. Tap a day to see what it needs.',

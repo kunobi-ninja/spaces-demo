@@ -16,7 +16,7 @@ import film from "./data/film.json"
 import { filmWords } from "./src/words"
 import translations from "./locales/index"
 
-{/* The film's own words. Santa's letter itself is data/film.json, made by the Santa writes back page ("Make it a video" copies it): it is a personal letter, so it is shown as written, and these words follow its `lang`. */}
+{/* The film's own words. Santa's letter itself is data/film.json, made by the Santa writes back page ("Make it a video" copies it): it is a personal letter, so it is shown as written, and these words follow its `lang`. It does not read ../data/santa.json or ../data/letter.json: a change there reaches this film only when data/film.json is written again (its fields are listed in ../index.mdx). */}
 
 export const WORDS = {
   eyebrow: "A letter from the North Pole",

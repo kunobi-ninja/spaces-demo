@@ -25,14 +25,15 @@ import { i18n } from "../../lib/i18n"
 import translations from "./locales/index"
 import { MOMENTS, photoAt } from "./src/timeline"
 
-{/* The card this video plays is data/film.json: the family, the greeting, the wish, the look (snow-globe, fireplace or gold-night), the music (bells, cozy or quiet) and 3 to 6 photos. A photo is a drawing from photos/ (`scene`) or the person's own picture (`image`, a JPEG data URL, as the page keeps it). The page's card lives in the christmas-card store: copy it here to make the video match. */}
+{/* The card this video plays is data/film.json: the family, the greeting, the wish, the look (`style`: snow-globe, fireplace or gold-night), the music (`mood`: bells, cozy or quiet) and 3 to 6 photos (`photos`, in order; each has an `id`, a drawing from photos/ as `scene`, the person's own picture as `image`, a JPEG data URL as the page keeps it, and a `caption`). A video cannot read the page's christmas-card store, nor import its files (../data/card.json and ../data/card.start.json): to make the video match the card, copy those same fields (family, greeting, wish, style, mood and every photo with its id, scene, image and caption) from the store into data/film.json, replacing what is there. */}
 
 export const t = i18n({}, translations)
 export const card = t.data("film", filmData)
 export const music = { score: { bells, cozy, quiet }[card.mood] ?? bells, gain: 0.75 }
 export const n = Math.min(6, card.photos.length)
+export const song = { bells: "a party Jingle Bells", cozy: "a cozy We Wish You a Merry Christmas", quiet: "a quiet Silent Night" }[card.mood] ?? "a party Jingle Bells"
 
-An eighteen-second Christmas card on a party Jingle Bells: the snow starts, the family name
+An eighteen-second Christmas card on {song}: the snow starts, the family name
 is written across the sky, a tree grows, each photo pops up big and flies onto the tree like an
 ornament, every photo flashes by once more to the beat, the star lights up and the wish signs off.
 

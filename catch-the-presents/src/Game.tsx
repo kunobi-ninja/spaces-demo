@@ -1,6 +1,7 @@
 import * as React from 'react'
 import * as kunobi from 'kunobi'
 import { createEngine, LIVES, ROUND, type Engine, type Hud, type Result } from './engine'
+import { item, KINDS, type Kind } from './items'
 import { css, HATS, tokenCss, type Palette } from './palette'
 import { closeAudio, setSound } from './sound'
 
@@ -134,12 +135,22 @@ function Gift({ size = 22, token = 'destructive' }: { size?: number; token?: str
     </svg>
   )
 }
-function Coal({ size = 22 }: { size?: number }) {
-  return (
-    <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true">
-      <path d="M5 9 L11 4 L18 6 L22 12 L19 19 L11 21 L4 17 L2 12 Z" fill="var(--ctp-coal)" stroke="hsl(var(--destructive))" strokeOpacity=".5" strokeWidth="1.2" />
-    </svg>
-  )
+/** A falling item drawn by its own `draw` from src/items.ts, sized like it is in the game. */
+function ItemIcon({ kind, palette, index }: { kind: Kind; palette: Palette | null; index: number }) {
+  const ref = React.useRef<HTMLCanvasElement>(null)
+  const def = item(kind)
+  const box = 34
+  React.useEffect(() => {
+    const cnv = ref.current
+    const ctx = cnv?.getContext('2d')
+    if (!cnv || !ctx || !palette) return
+    const dpr = globalThis.devicePixelRatio || 1
+    cnv.width = cnv.height = Math.round(box * dpr)
+    ctx.setTransform(dpr, 0, 0, dpr, box / 2 * dpr, box / 2 * dpr + 2 * dpr)
+    const gifts = palette.gifts.length ? palette.gifts : [palette.red]
+    def.draw(ctx, { r: 9 * def.size, rot: 0, color: gifts[index % gifts.length], ribbon: palette.gold, shape: [1, 0.9, 1.05, 0.95, 1, 0.88, 1.08, 0.94] }, palette, 0)
+  }, [def, palette, index])
+  return <canvas ref={ref} width={box} height={box} style={{ width: 24, height: 24 }} aria-hidden="true" />
 }
 function Star({ size = 22 }: { size?: number }) {
   return (
@@ -184,6 +195,7 @@ export function Game({ w, locale }: { w: Words; locale: string }) {
   const [result, setResult] = React.useState<Result | null>(null)
   const [record, setRecord] = React.useState<{ id: string; previous: number; saved: boolean } | null>(null)
   const [local, setLocal] = React.useState<Record<string, Player>>({})
+  const [palette, setPalette] = React.useState<Palette | null>(null)
   const [copied, setCopied] = React.useState(false)
 
   const playerName = name.trim() || w.defaultName
@@ -253,10 +265,12 @@ export function Game({ w, locale }: { w: Words; locale: string }) {
     })
     engine.current = e
     applyVars(root.current!, e.palette)
+    setPalette(e.palette)
     // Follow theme changes: Kunobi switches classes or styles on the document.
     const retheme = () => {
       e.retheme()
       applyVars(root.current!, e.palette)
+      setPalette(e.palette)
     }
     const mo = new MutationObserver(retheme)
     mo.observe(document.documentElement, { attributes: true, attributeFilter: ['class', 'style', 'data-theme'] })
@@ -477,11 +491,14 @@ export function Game({ w, locale }: { w: Words; locale: string }) {
               </button>
             </div>
             <ul className="ctp-legend">
-              <li><Gift size={16} token="success" /> 50</li>
-              <li><Gift size={20} token="info" /> 25</li>
-              <li><Gift size={26} /> 10</li>
-              <li><Coal /> {w.coal}</li>
-              <li><Star /> {w.star}</li>
+              {KINDS.map((kind, i) => {
+                const def = item(kind)
+                return (
+                  <li key={kind}>
+                    <ItemIcon kind={kind} palette={palette} index={i} /> {def.legend ? w[def.legend] : def.points}
+                  </li>
+                )
+              })}
             </ul>
             <p className="ctp-keys">{w.how}</p>
           </div>

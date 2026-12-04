@@ -1,5 +1,5 @@
 /**
- * This week: one to-do list a household shares, laid out by day, on a page they both write in (lib/page.tsx).
+ * This week: one to-do list a household shares, laid out by day, on a page everyone in it writes in (lib/page.tsx).
  * The to-dos are in the `this-week-page` LiveStore (`tasks`), beside the page's title and blocks; who is here comes
  * from the `this-week-here` room.
  *

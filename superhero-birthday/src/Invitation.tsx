@@ -7,7 +7,7 @@ import {
 } from './art'
 
 /*
- * The guest's invitation: a comic page that assembles panel by panel and reveals Captain Mateo,
+ * The guest's invitation: a comic page that assembles panel by panel and reveals the birthday hero,
  * the hero mission briefing (when, HQ, calendar, directions) and "Join the hero team", the RSVP.
  * Each visitor of the web link writes only their own row of the `superhero-birthday-team` store
  * (its rules: `own`). Guests never see who else is coming: of the others they read only the
@@ -98,7 +98,7 @@ function Cake() {
 /** The opening comic: four panels that land one after the other. */
 function ComicPage({ party, w, step, onSkip }: { party: Party; w: W; step: number; onSkip: () => void }) {
   return (
-    <section className="sh-comic sh-halftone" aria-label={w.comicLabel}>
+    <section className="sh-comic sh-halftone" aria-label={w.comicLabel({ hero: party.heroTitle })}>
       <div className={`sh-panel sh-panel-a ${step >= 1 ? 'is-in' : ''}`}>
         <div className="sh-sky">
           <span className="sh-moon" />

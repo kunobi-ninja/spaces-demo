@@ -1,7 +1,7 @@
 {
   "meta.title": { "text": "La expedición dino de Joaquín", "from": "d809ae7a" },
   "meta.description": { "text": "Una invitación de cumpleaños que se abre desde un enlace: los pasos sacuden la pantalla, un huevo se rompe con la noticia y cada chico se suma a la manada con su dinosaurio favorito.", "from": "6fa28a35" },
-  "meta.prompts": { "text": ["Pasá la fiesta al sábado 14 de marzo a las 16 h en Parque Las Lomas, Avenida del Sol 120.", "Que sea el 6.º cumple de Clara y pedí respuestas hasta el 1 de marzo.", "Agregá «Traer toalla, hay tobogán de agua» al kit del explorador."], "from": "4699ddb7" },
+  "meta.prompts": { "text": ["Pasá la fiesta al sábado 13 de marzo a las 16 h en Parque Las Lomas, Avenida del Sol 120.", "Que sea el 6.º cumple de Olivia, con el título de la página a tono, y pedí respuestas hasta el 1 de marzo.", "Agregá «Traer toalla, hay tobogán de agua» al kit del explorador."], "from": "7b286a36" },
   "words.from": { "text": "Una invitación de {{child}}", "from": "be9744a2" },
   "words.soundOn": { "text": "Sonido activado", "from": "e77b12da" },
   "words.soundOff": { "text": "Sin sonido", "from": "43f1fb2e" },

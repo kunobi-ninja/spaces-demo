@@ -1,20 +1,19 @@
 import { css, mix, readPalette, type Palette, type RGB } from './palette'
 import { sfxCatch, sfxCoal, sfxEnd, sfxStar } from './sound'
+import { item, ITEMS, KINDS, starPath, type Kind } from './items'
 
 /*
  * The game itself, on one 2D canvas: a sleigh patrols the sky dropping presents, coal and the odd
- * golden star; the elf at the bottom catches them in a sack. A round lasts ROUND seconds (or three
- * lumps of coal) and gets faster as it goes. Between rounds the scene plays itself behind the menus.
+ * golden star (each is a row of ITEMS, in src/items.ts); the elf at the bottom catches them in a
+ * sack. A round lasts ROUND seconds (or three lumps of coal) and gets faster as it goes. Between rounds the scene plays itself behind the menus.
  * React owns the menus; this file owns everything that moves, and reports the HUD and the result.
  */
 
 export const ROUND = 75
 export const LIVES = 3
 const READY = 1.4
-const POINTS = { small: 50, medium: 25, big: 10, star: 100 } as const
 const POWER_TIME = { big: 8, slow: 6 } as const
 
-type Kind = 'small' | 'medium' | 'big' | 'coal' | 'star'
 export type Mode = 'attract' | 'play' | 'paused' | 'over'
 export type Power = 'big' | 'slow'
 
@@ -84,6 +83,16 @@ const rand = (a: number, b: number) => a + Math.random() * (b - a)
 const pick = <T>(xs: T[]) => xs[Math.floor(Math.random() * xs.length)]
 const FONT = 'Fredoka, Figtree, system-ui, sans-serif'
 
+/** The items that fall on a timer, those whose share of the drops grows through a round, and the presents shared by weight. */
+const TIMED = KINDS.filter((k) => 'every' in ITEMS[k].rarity)
+const CHANCED = KINDS.filter((k) => 'chance' in ITEMS[k].rarity)
+const WEIGHTED = KINDS.filter((k) => 'weight' in ITEMS[k].rarity)
+const rarityOf = (k: Kind) => ITEMS[k].rarity as { weight?: number; chance?: [number, number]; every?: [number, number] }
+const nextIn = (k: Kind) => {
+  const [a, b] = rarityOf(k).every ?? [10, 15]
+  return rand(a, b)
+}
+
 export interface EngineOptions {
   canvas: HTMLCanvasElement
   host: HTMLElement
@@ -119,7 +128,7 @@ export function createEngine({ canvas, host, hat, words, onHud, onEnd }: EngineO
   let power: Power | null = null
   let powerUntil = 0
   let spawnIn = 0
-  let starIn = 12
+  const timers = Object.fromEntries(TIMED.map((k) => [k, nextIn(k)])) as Partial<Record<Kind, number>>
   let shake = 0
   let flash = 0
   let flashColor: RGB = pal.red
@@ -336,7 +345,7 @@ export function createEngine({ canvas, host, hat, words, onHud, onEnd }: EngineO
     power = null
     powerUntil = 0
     spawnIn = 0
-    starIn = rand(9, 13)
+    for (const k of TIMED) timers[k] = nextIn(k)
     items = []
     saidFaster = false
     lastMult = 1
@@ -352,17 +361,24 @@ export function createEngine({ canvas, host, hat, words, onHud, onEnd }: EngineO
   function spawn() {
     const k = progress()
     const roll = Math.random()
-    const coalP = lerp(0.12, 0.3, k)
-    let kind: Kind
-    if (mode === 'play' && starIn <= 0 && !power) {
-      kind = 'star'
-      starIn = rand(11, 16)
-    } else if (roll < coalP) kind = 'coal'
-    else {
-      const r = Math.random()
-      kind = r < 0.27 ? 'small' : r < 0.72 ? 'medium' : 'big'
+    const due = mode === 'play' ? TIMED.find((x) => (timers[x] ?? 1) <= 0 && (item(x).caught !== 'power' || !power)) : undefined
+    let kind: Kind | undefined = due
+    if (due) timers[due] = nextIn(due)
+    let edge = 0
+    for (const x of kind ? [] : CHANCED) {
+      const [from, to] = rarityOf(x).chance ?? [0, 0]
+      edge += lerp(from, to, k)
+      if (roll < edge) {
+        kind = x
+        break
+      }
     }
-    const r = unit * { small: 0.78, medium: 1, big: 1.35, coal: 0.92, star: 1.05 }[kind]
+    if (!kind) {
+      const total = WEIGHTED.reduce((n, x) => n + (rarityOf(x).weight ?? 0), 0)
+      let w = Math.random() * total
+      kind = WEIGHTED.find((x) => (w -= rarityOf(x).weight ?? 0) < 0) ?? WEIGHTED[0]
+    }
+    const r = unit * item(kind).size
     const color = pick(pal.gifts)
     const ribbonOptions = [pal.gold, pal.snow, pal.red].filter((c) => c !== color)
     items.push({
@@ -407,7 +423,8 @@ export function createEngine({ canvas, host, hat, words, onHud, onEnd }: EngineO
   }
 
   function hit(it: Item) {
-    if (it.kind === 'coal') {
+    const def = item(it.kind)
+    if (def.caught === 'coal') {
       if (mode === 'play') {
         lives -= 1
         combo = 0
@@ -423,13 +440,13 @@ export function createEngine({ canvas, host, hat, words, onHud, onEnd }: EngineO
       return
     }
     elf.squash = 0.82
-    if (it.kind === 'star') {
+    if (def.caught === 'power') {
       const p: Power = Math.random() < 0.5 ? 'big' : 'slow'
       if (mode === 'play') {
         power = p
         powerUntil = t + POWER_TIME[p]
         stars += 1
-        score += POINTS.star
+        score += def.points
         flash = 0.25
         flashColor = pal.gold
         sfxStar()
@@ -438,16 +455,16 @@ export function createEngine({ canvas, host, hat, words, onHud, onEnd }: EngineO
       burst(it.x, mouthY(), 40, 'spark', [pal.gold, pal.snow, mix(pal.gold, pal.snow, 0.5)], 360)
       return
     }
-    burst(it.x, mouthY(), 16 + (it.kind === 'small' ? 10 : 0), 'confetti', [it.color, it.ribbon, pal.gold], 220)
+    burst(it.x, mouthY(), 16 + (def.size < 1 ? 10 : 0), 'confetti', [it.color, it.ribbon, pal.gold], 220)
     if (mode !== 'play') return
     combo += 1
     caught += 1
     bestCombo = Math.max(bestCombo, combo)
     const mult = Math.min(5, 1 + Math.floor(combo / 5))
-    const gained = POINTS[it.kind as 'small' | 'medium' | 'big'] * mult
+    const gained = def.points * mult
     score += gained
     sfxCatch(combo)
-    say(`+${gained}`, it.x, mouthY() - 14, mult > 1 ? pal.gold : pal.snow, unit * (it.kind === 'small' ? 1.25 : 1.05))
+    say(`+${gained}`, it.x, mouthY() - 14, mult > 1 ? pal.gold : pal.snow, unit * (def.size < 1 ? 1.25 : 1.05))
     if (mult > lastMult) {
       lastMult = mult
       say(`×${mult}`, W / 2, H * 0.36, pal.gold, unit * 3)
@@ -457,7 +474,7 @@ export function createEngine({ canvas, host, hat, words, onHud, onEnd }: EngineO
   }
 
   function miss(it: Item) {
-    if (it.kind === 'coal' || it.kind === 'star') {
+    if (item(it.kind).caught !== 'points') {
       burst(it.x, groundY, 6, 'puff', [pal.snow], 70)
       return
     }
@@ -501,7 +518,7 @@ export function createEngine({ canvas, host, hat, words, onHud, onEnd }: EngineO
     const dropping = mode === 'attract' || (playing && t > 0)
     if (dropping) {
       spawnIn -= idt
-      if (playing) starIn -= idt
+      if (playing) for (const x of TIMED) timers[x] = (timers[x] ?? 0) - idt
       if (spawnIn <= 0) {
         spawn()
         spawnIn = mode === 'attract' ? 1.05 : lerp(0.95, 0.34, k) * rand(0.75, 1.2)
@@ -519,7 +536,7 @@ export function createEngine({ canvas, host, hat, words, onHud, onEnd }: EngineO
     if (keys.has('right')) dir += 1
     const prevX = elf.x
     if (mode === 'attract' || mode === 'over') {
-      const goal = items.filter((i) => i.kind !== 'coal').sort((a, b) => b.y - a.y)[0]
+      const goal = items.filter((i) => item(i.kind).caught !== 'coal').sort((a, b) => b.y - a.y)[0]
       const tx = goal ? goal.x : W / 2 + Math.sin(now / 1400) * W * 0.25
       elf.x += clamp(tx - elf.x, -maxV * 0.5 * dt, maxV * 0.5 * dt)
     } else if (dir) {
@@ -546,7 +563,7 @@ export function createEngine({ canvas, host, hat, words, onHud, onEnd }: EngineO
     const fall = H * lerp(0.27, 0.72, k)
     const keep: Item[] = []
     for (const it of items) {
-      const target = fall * { small: 1.12, medium: 1, big: 0.9, coal: 1.02, star: 0.82 }[it.kind]
+      const target = fall * item(it.kind).fall
       it.vy += (target - it.vy) * Math.min(1, idt * 2.5)
       it.vx *= Math.pow(0.6, idt)
       const py = it.y
@@ -707,76 +724,14 @@ export function createEngine({ canvas, host, hat, words, onHud, onEnd }: EngineO
   }
 
   function star(x: number, y: number, r: number, rot: number) {
-    ctx.beginPath()
-    for (let i = 0; i < 10; i++) {
-      const a = rot + (i * Math.PI) / 5 - Math.PI / 2
-      const rr = i % 2 ? r * 0.45 : r
-      ctx.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr)
-    }
-    ctx.closePath()
+    starPath(ctx, x, y, r, rot)
   }
 
   function drawItem(it: Item, now: number) {
     ctx.save()
     ctx.translate(it.x, it.y)
     ctx.rotate(it.rot)
-    const r = it.r
-    if (it.kind === 'coal') {
-      ctx.fillStyle = css(pal.coal)
-      ctx.beginPath()
-      it.shape.forEach((s, i) => {
-        const a = (i / it.shape.length) * Math.PI * 2
-        ctx.lineTo(Math.cos(a) * r * s, Math.sin(a) * r * s * 0.85)
-      })
-      ctx.closePath()
-      ctx.fill()
-      ctx.strokeStyle = css(mix(pal.coal, pal.red, 0.5), 0.8)
-      ctx.lineWidth = 2
-      ctx.stroke()
-      ctx.fillStyle = css(mix(pal.coal, pal.snow, 0.35))
-      for (const [dx, dy] of [[-0.3, -0.25], [0.25, 0.1], [-0.05, 0.35]]) {
-        ctx.beginPath()
-        ctx.arc(dx * r, dy * r, r * 0.09, 0, Math.PI * 2)
-        ctx.fill()
-      }
-    } else if (it.kind === 'star') {
-      ctx.rotate(-it.rot + now / 400)
-      ctx.shadowColor = css(pal.gold)
-      ctx.shadowBlur = 18 + Math.sin(now / 120) * 6
-      ctx.fillStyle = css(pal.gold)
-      star(0, 0, r * 1.15, 0)
-      ctx.fill()
-      ctx.shadowBlur = 0
-      ctx.fillStyle = css(mix(pal.gold, pal.snow, 0.55))
-      star(-r * 0.12, -r * 0.12, r * 0.5, 0)
-      ctx.fill()
-    } else {
-      const w = r * 2
-      const h = it.kind === 'big' ? r * 1.7 : r * 1.9
-      ctx.fillStyle = css(it.color)
-      ctx.beginPath()
-      ctx.roundRect(-w / 2, -h / 2, w, h, r * 0.18)
-      ctx.fill()
-      ctx.fillStyle = css(mix(it.color, pal.ink, 0.22))
-      ctx.fillRect(w * 0.18, -h / 2 + 2, w * 0.32 - 2, h - 4)
-      ctx.fillStyle = css(it.ribbon)
-      ctx.fillRect(-w * 0.09, -h / 2, w * 0.18, h)
-      ctx.fillRect(-w / 2, -h * 0.09, w, h * 0.18)
-      // Bow.
-      ctx.beginPath()
-      ctx.ellipse(-r * 0.38, -h / 2 - r * 0.18, r * 0.38, r * 0.22, -0.5, 0, Math.PI * 2)
-      ctx.ellipse(r * 0.38, -h / 2 - r * 0.18, r * 0.38, r * 0.22, 0.5, 0, Math.PI * 2)
-      ctx.fill()
-      ctx.fillStyle = css(mix(it.ribbon, pal.ink, 0.2))
-      ctx.beginPath()
-      ctx.arc(0, -h / 2 - r * 0.12, r * 0.14, 0, Math.PI * 2)
-      ctx.fill()
-      if (it.kind === 'small') {
-        ctx.fillStyle = css(pal.snow, 0.85)
-        star(-w * 0.28, h * 0.25, r * 0.2, now / 300)
-        ctx.fill()
-      }
-    }
+    item(it.kind).draw(ctx, it, pal, now)
     ctx.restore()
   }
 
