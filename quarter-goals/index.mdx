@@ -1,6 +1,6 @@
 ---
 title: Goals for the quarter
-description: "A small shop's three goals for the quarter on a page the team writes in together: each goal has results you can count, and its progress and pace are worked out from them."
+description: "A small shop's goals for the quarter on a page the team writes in together: each goal has results you can count, and its progress and pace are worked out from them."
 category: work
 prompts:
   - "Set 'Seats sold' to 30."
@@ -26,6 +26,9 @@ import translations from './locales/index'
   quarter-goals-page store (it starts from data/page.start.json); the people and where the quarter stands are in
   data/quarter.json. The words below are the page's interface; their translations, and those of the data, are in
   locales/<lang>.json. A line that still reads as it started shows translated.
+  A goal (`goals`) has `title` and `owner`, a person's id from data/quarter.json (empty for none); a result
+  (`results`) names its goal's id in `goal` and counts from `start` to `target`, with `now` where it stands and `unit`.
+  Changing it for someone who reads it in another language: change the source here (or in data/), then in locales/<lang>.json give the same key the new text and no `from`, so it shows in place of the old translation. New rows in a store show as they are written: write them in the reader's language.
 */}
 
 export const WORDS = {

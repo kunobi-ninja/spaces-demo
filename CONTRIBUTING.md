@@ -114,6 +114,8 @@ A locale file maps each key to its text and the hash of the source text it was t
 
 Keys are `meta.<field>`, `words.<key>` (groups joined with `.`), `data.<name><path>` (a list row by its `id`, or by its position when rows have none) and `doc.<path>`. When you fix a translation by hand, keep `from` as it is.
 
+An entry without `from` always applies: it is how someone who made a demo theirs (or their AI, which cannot compute the hash) translates a text they changed in their copy. Entries in this repository always carry `from`, so `node scripts/i18n-check.mjs` reports one without it.
+
 `node scripts/i18n-check.mjs` reports what is missing or stale per page and language; every pull request gets that report. It fails only on a locale file that does not parse, a translation whose `{{placeholders}}` differ from its source's, a key that points at nothing (after you remove or rename source text; `--fix` drops those keys) or a `locales/index.ts` that does not list the files (`--fix` rewrites it). The translator's glossary, the names and terms it never translates, is `i18n-glossary.json`.
 
 ## Check it locally

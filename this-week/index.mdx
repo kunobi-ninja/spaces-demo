@@ -1,6 +1,6 @@
 ---
 title: This week
-description: "One to-do list a household shares, laid out by day, on a page they both write in: tick things off, say who has what, and push what slips to the next day."
+description: "One to-do list a household shares, laid out by day, on a page everyone in it writes in: tick things off, say who has what, and push what slips to the next day."
 category: life
 prompts:
   - "Move everything Noor has not finished today to tomorrow."
@@ -26,6 +26,9 @@ import translations from './locales/index'
   this-week-page store (it starts from data/page.start.json); the people and the week's dates are in data/week.json.
   The words below are the page's interface; their translations, and those of the data, are in locales/<lang>.json.
   A line that still reads as it started shows translated.
+  A to-do (`tasks`) has `text`, `day` (mon to sun, or later), `done` (no or yes) and `who`: a person's id from
+  data/week.json, or empty for nobody yet. To add a person, add them to `people` in data/week.json.
+  Changing it for someone who reads it in another language: change the source here (or in data/), then in locales/<lang>.json give the same key the new text and no `from`, so it shows in place of the old translation. New rows in a store show as they are written: write them in the reader's language.
 */}
 
 export const WORDS = {

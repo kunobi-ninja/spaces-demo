@@ -24,7 +24,7 @@ import { AdventCalendar } from './src/AdventCalendar'
 import { useI18n } from '../lib/i18n'
 import translations from './locales/index'
 
-{/* The doors live in the advent-calendar-doors LiveStore, started from data/doors.start.json (data/doors.json is its readable copy). Each row is one surprise behind a door: family members add as many as they like; a visitor of a shared link can hide one, their own row. Which doors you opened, your streak and your ornaments stay in this browser. The page's words are below; their translations, and those of the starting doors (by id), are in locales/<lang>.json. */}
+{/* The doors live in the advent-calendar-doors LiveStore, started from data/doors.start.json (data/doors.json is its readable copy). Each row is one surprise behind a door: family members add as many as they like; a visitor of a shared link can hide one, their own row. Which doors you opened, your streak and your ornaments stay in this browser. The page's words are below; their translations, and those of the starting doors (by id), are in locales/<lang>.json. Changing it for someone who reads it in another language: change the source here (or in data/), then in locales/<lang>.json give the same key the new text and no `from`, so it shows in place of the old translation. New rows in a store show as they are written: write them in the reader's language. */}
 
 export const WORDS = {
   eyebrow: 'Our Advent calendar',

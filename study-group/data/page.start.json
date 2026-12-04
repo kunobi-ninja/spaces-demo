@@ -4,7 +4,7 @@
     {
       "id": "b01",
       "kind": "text",
-      "text": "Everything the three of us have to hand in this term, in one place. Change a date or a status here and the month and the course cards follow.",
+      "text": "Everything we have to hand in this term, in one place. Change a date or a status here and the month and the course cards follow.",
       "done": "no"
     },
     {
@@ -64,7 +64,7 @@
     {
       "id": "b11",
       "kind": "bullet",
-      "text": "Whoever takes an assignment puts their name on it. No name means all three of us.",
+      "text": "Whoever takes an assignment puts their name on it. No name means all of us.",
       "done": "no"
     },
     {

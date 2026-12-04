@@ -17,10 +17,14 @@
  */
 import * as React from 'react'
 
-/** One translated text and the hash of the source text it was translated from. */
+/**
+ * One translated text and the hash of the source text it was translated from. An entry without
+ * `from` was written by hand in a copy of the page (by the person or their AI, which cannot compute
+ * the hash): it always applies, whatever the source says now.
+ */
 export interface Entry {
   text: string | string[]
-  from: string
+  from?: string
 }
 export type Locale = Record<string, Entry>
 /** What a page's `locales/index.ts` exports. */
@@ -165,6 +169,11 @@ export function hash(text: unknown): string {
 
 /** `hash`, remembered: a page hashes the same texts on every render. */
 const hashes = new Map<string, string>()
+
+/** Whether `entry` translates a source whose hash is `from`: always for an entry without `from`. */
+function current(entry: Entry | undefined, from: string | undefined): entry is Entry {
+  return !!entry && typeof entry === 'object' && (from === undefined || entry.from === undefined || entry.from === from)
+}
 function hashOf(text: unknown): string {
   const key = JSON.stringify(text)
   let found = hashes.get(key)
@@ -185,13 +194,17 @@ export interface I18n<W> {
   locale: string
   /** The page's words in the reader's language (see `useI18n`). */
   w: W & Record<string, any>
-  /** A front matter field (`title`, `description`, `prompts`) in the reader's language, or `fallback`. */
+  /**
+   * A front matter field (`title`, `description`, `prompts`) in the reader's language, or `fallback`
+   * (the page's own text): a translation shows only while it was made from `fallback`.
+   */
   meta<T extends string | string[]>(field: 'title' | 'description' | 'prompts', fallback: T): T
   /**
    * The data `name` (the file `data/<name>.json`, or a store's data, started from
    * `data/<name>.start.json`) with its translated fields. A field shows translated only while it
-   * still holds the text its translation was made from (the entry's `from` hash), so what people
-   * changed in a store shows as saved. Display only: never write the result back.
+   * still holds the text its translation was made from (the entry's `from` hash; an entry without
+   * `from` always applies), so what people changed in a store shows as saved. Display only: never
+   * write the result back.
    */
   data<T>(name: string, value: T): T
   /** A text file (`doc.<path>`, relative to the page) in the reader's language, or `source`. */
@@ -209,13 +222,14 @@ export function i18n<W extends Record<string, unknown>>(words: W, translations: 
   /**
    * The first translation of `key` in the chain. Given the `source` text it translates, only one made
    * from that text: once the source changes (the person or their AI edited it), the stale translation
-   * gives way to the new text instead of hiding the edit from readers in other languages.
+   * gives way to the new text instead of hiding the edit from readers in other languages. An entry
+   * without `from` always applies.
    */
   const lookup = (key: string, source?: unknown): Entry['text'] | undefined => {
     const from = source === undefined ? undefined : hashOf(source)
     for (const lang of chain) {
       const entry = translations.locales[lang][key]
-      if (entry && typeof entry === 'object' && (from === undefined || entry.from === from)) return entry.text
+      if (current(entry, from)) return entry.text
     }
     return undefined
   }
@@ -256,7 +270,7 @@ export function i18n<W extends Record<string, unknown>>(words: W, translations: 
     tag,
     locale: base(tag) === base(lang) ? tag : lang,
     w: translateWords(words, 'words.') as W & Record<string, any>,
-    meta: (field, fallback) => (lookup(`meta.${field}`) ?? fallback) as typeof fallback,
+    meta: (field, fallback) => (lookup(`meta.${field}`, fallback) ?? fallback) as typeof fallback,
     data: (name, value) => {
       const prefix = `data.${name}`
       const keys = new Set<string>()
@@ -266,12 +280,11 @@ export function i18n<W extends Record<string, unknown>>(words: W, translations: 
       let out: unknown = value
       for (const key of keys) {
         const path = parsePath(key.slice(prefix.length))
-        const current = getPath(value, path)
-        if (current === undefined) continue
-        // The first locale whose translation was made from the text the field holds now.
-        const from = hashOf(current)
-        const entry = chain.map((lang) => translations.locales[lang][key]).find((found) => found && typeof found === 'object' && found.from === from)
-        if (entry) out = setPath(out, path, entry.text)
+        const now = getPath(value, path)
+        if (now === undefined) continue
+        // The first locale whose translation was made from the text the field holds now (or written by hand, without `from`).
+        const text = lookup(key, now)
+        if (text !== undefined) out = setPath(out, path, text)
       }
       return out as typeof value
     },

@@ -26,6 +26,9 @@ import translations from './locales/index'
   launch-room-page store (it starts from data/page.start.json); the people, the launch day, the two disagreements
   and the list of pages are in data/room.json. The words below are the page's interface; their translations, and
   those of the data, are in locales/<lang>.json. A block that still reads as it started shows translated.
+  A checklist row has `title`, `owner` (a person's id from `people` in data/room.json, or empty for nobody), `status`
+  (todo, doing or done) and `due` (a date, YYYY-MM-DD). To add a person, add them to `people` in data/room.json.
+  Changing it for someone who reads it in another language: change the source here (or in data/), then in locales/<lang>.json give the same key the new text and no `from`, so it shows in place of the old translation. New rows in a store show as they are written: write them in the reader's language.
 */}
 
 export const WORDS = {

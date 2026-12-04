@@ -1,7 +1,7 @@
 {
   "meta.title": { "text": "Atrapa los regalos", "from": "cf28e83e" },
   "meta.description": { "text": "Un juego de arcade navideño para toda la familia: tu duende atrapa los regalos que caen del trineo de Papá Noel, esquiva el carbón y reta a los primos a superar su puntuación.", "from": "ff9b6e4c" },
-  "meta.prompts": { "text": ["Haz que la ronda dure dos minutos y añade un bastón de caramelo que valga 100 puntos.", "Cambia el nombre de la tabla a 'La copa de la familia García' y añade nuestros nombres."], "from": "7aa5f9ec" },
+  "meta.prompts": { "text": ["Haz que la ronda dure dos minutos y añade un bastón de caramelo que valga 100 puntos.", "Cambia el nombre de la tabla a 'La copa de la familia García' y añade a Ana, Luis y Sofía."], "from": "9340ff7a" },
   "words.title": { "text": "Atrapa los regalos", "from": "cf28e83e" },
   "words.tagline": { "text": "El trineo va soltando regalos sobre los tejados. ¡Ayuda a tu duende a atraparlos todos y aléjate del carbón!", "from": "75a6a1db" },
   "words.yourElf": { "text": "Tu duende", "from": "20346eee" },

@@ -1,7 +1,7 @@
 {
   "meta.title": { "text": "Tarjeta familiar en video", "from": "a0519c4c" },
   "meta.description": { "text": "Una tarjeta de Navidad en video de tu familia: suma de 3 a 6 fotos, escribe tu nombre, elige un estilo y un villancico, y envíala como enlace o como video vertical.", "from": "564c6d2a" },
-  "meta.prompts": { "text": ["Pon nuestras fotos en la tarjeta: usa las imágenes que te adjunto, con los títulos 'Navidad en la playa', 'La mesa de la abuela' y 'Nuestro cachorro nuevo'.", "Que sea de la familia García, en Dorado y noche, con Noche de paz, y desea 'Feliz Navidad y próspero 2027'.", "Haz el video con mi tarjeta y expórtalo vertical para WhatsApp e historias de Instagram."], "from": "6e582509" },
+  "meta.prompts": { "text": ["Pon nuestras 3 fotos en la tarjeta: usa las imágenes que te adjunto, con los títulos 'Navidad en la playa', 'La mesa de la abuela' y 'Nuestro cachorro nuevo', y quita los demás dibujos.", "Que sea de la familia García, en Dorado y noche, con Noche de paz, y desea 'Feliz Navidad y próspero 2027'.", "Haz el video con mi tarjeta y expórtalo vertical para WhatsApp e historias de Instagram."], "from": "e2fffe51" },
   "words.eyebrow": { "text": "Tarjeta de Navidad", "from": "c859b99e" },
   "words.headline": { "text": "Tu familia, en una", "from": "adb552b1" },
   "words.headlineEm": { "text": "pequeña película navideña", "from": "85c10c48" },

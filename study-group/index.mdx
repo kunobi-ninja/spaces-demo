@@ -26,6 +26,11 @@ import translations from './locales/index'
   study-group-page store (it starts from data/page.start.json); the people, the courses and the kinds of work are in
   data/group.json. The words below are the page's interface; their translations, and those of the data, are in
   locales/<lang>.json. A line that still reads as it started shows translated.
+  An assignment (`work`) has `title`, `course`, `type`, `due` (YYYY-MM-DD), `status` (todo, doing or done) and `who`:
+  a person's id from data/group.json, or empty for Everyone. `course` is one of the course ids in data/group.json
+  (stats, micro, writing, history) and `type` one of its type ids (reading, problems, essay, talk, exam); for a new
+  course or type, add it to data/group.json first.
+  Changing it for someone who reads it in another language: change the source here (or in data/), then in locales/<lang>.json give the same key the new text and no `from`, so it shows in place of the old translation. New rows in a store show as they are written: write them in the reader's language.
 */}
 
 export const WORDS = {

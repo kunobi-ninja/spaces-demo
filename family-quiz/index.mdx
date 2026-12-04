@@ -7,7 +7,7 @@ prompts:
   - "Make every question 30 seconds and the quickest answer worth 10 more points."
 i18n:
   data:
-    quiz: [title, "rounds[*].theme", "rounds[*].questions[*].q", "rounds[*].questions[*].options", "rounds[*].questions[*].fact"]
+    quiz: [title, host, family, "rounds[*].theme", "rounds[*].questions[*].q", "rounds[*].questions[*].options", "rounds[*].questions[*].fact"]
 category: christmas
 players: { min: 2 }
 kunobi:
@@ -37,11 +37,21 @@ import translations from './locales/index'
 
 {/*
   The questions, the rounds and the stand-in family names are in data/quiz.json; their translations,
-  and those of the words below, are in locales/<lang>.json. Every Christmas's champion lives in the
+  and those of the words below, are in locales/<lang>.json. Every round and question has an `id`, so
+  its translations stay with it when rounds or questions are added, removed or moved: give a new one
+  its own id.
+  The Who rounds vote on the first of these with at least two names: the names the host types under
+  "Who is at the table?" (kept in the room), else the names of the players who joined, else quiz.json's
+  `family`. So `family` shows only until two players join or the host types names: to put a family in
+  the Who rounds for sure, the host types them on the page; editing `family` sets the stand-ins (say
+  so to whoever asked). Every Christmas's champion lives in the
   family-quiz-hall store (data/hall.json is its readable copy); a page reads it only through the store.
   The game itself runs in the family-quiz-table room: only the host moves it on (stage) and edits
   the family's names, each player writes their own name, and each answer is set once. On a web
   link, whoever unlocks the editor role hosts.
+  Changing it for someone who reads it in another language: change the source here (or in data/), then
+  in locales/<lang>.json give the same key the new text and no `from`, so it shows in place of the old
+  translation. New rows in a store show as they are written: write them in the reader's language.
 */}
 
 export const WORDS = {

@@ -19,7 +19,7 @@ import { Report } from './src/Report'
 import { useI18n } from '../lib/i18n'
 import translations from './locales/index'
 
-{/* The page's own words; their translations, and those of the shop's description, notes and product names, are in locales/<lang>.json. Every number comes from data/report.json; the summary sentences are filled in from it. */}
+{/* The page's own words; their translations, and those of the shop's description, notes and product names, are in locales/<lang>.json. Every number comes from data/report.json; the summary sentences are filled in from it. Changing it for someone who reads it in another language: change the source here (or in data/), then in locales/<lang>.json give the same key the new text and no `from`, so it shows in place of the old translation. */}
 
 export const pctText = (v) => `${Math.abs(v * 100).toFixed(0)}%`
 export const ptsText = (v) => `${v > 0 ? '+' : v < 0 ? '−' : '±'}${Math.abs(v * 100).toFixed(1)}`

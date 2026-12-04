@@ -178,7 +178,7 @@ export function Invitation({ party, w, locale, onUnlock }: { party: Party; w: Wo
           </>
         )
       case 'kitchen':
-        return <><p>{party.treats}</p><p className="wh-muted">{w.foodAsk}</p></>
+        return <><p>{party.treats}</p><p className="wh-muted">{w.foodAsk({ baker: kittens.kitchen?.name ?? '' })}</p></>
       case 'music':
         return <p>{party.dressCode}</p>
       case 'garden':

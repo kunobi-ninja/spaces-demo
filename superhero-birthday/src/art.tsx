@@ -92,7 +92,7 @@ export const PALETTE = `
 .sh-comic-type { font-weight: 700; text-transform: uppercase; letter-spacing: .02em; line-height: .95; }
 `
 
-/** Five points with a lightning bolt through the middle: Captain Mateo's emblem. */
+/** Five points with a lightning bolt through the middle: the birthday hero's emblem. */
 export const STAR = 'M50 4 L62 36 L96 37 L69 58 L79 92 L50 72 L21 92 L31 58 L4 37 L38 36 Z'
 export const BOLT = 'M56 22 L38 54 L50 54 L42 80 L64 44 L52 44 L60 22 Z'
 
@@ -136,7 +136,7 @@ export function Skyline({ className }: { className?: string }) {
   )
 }
 
-/** Captain Mateo: a kid in a round helmet with a visor, a cape and the emblem on the chest. */
+/** The birthday hero: a kid in a round helmet with a visor, a cape and the emblem on the chest. */
 export function KidHero({ className, pose = 'fly' }: { className?: string; pose?: 'fly' | 'stand' }) {
   const fly = pose === 'fly'
   return (

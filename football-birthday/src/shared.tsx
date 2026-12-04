@@ -156,8 +156,8 @@ export function Shirt({ number, position, size = 44, label, faded, glow }: { num
 
 export function Scoreboard({ party, compact }: { party: Party; compact?: boolean }) {
   return (
-    <div className={`fb-score${compact ? ' is-compact' : ''}`} role="img" aria-label={`${party.name} ${party.age}, ${party.opponent} 0`}>
-      <div className="fb-score-team">{party.name}</div>
+    <div className={`fb-score${compact ? ' is-compact' : ''}`} role="img" aria-label={`${party.team} ${party.age}, ${party.opponent} 0`}>
+      <div className="fb-score-team">{party.team}</div>
       <div className="fb-score-digits">
         <span className="fb-digit">{party.age}</span>
         <span className="fb-score-dash">–</span>

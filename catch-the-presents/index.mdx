@@ -3,7 +3,7 @@ title: Catch the presents
 description: "A Christmas arcade game for the whole family: your elf catches the presents falling from Santa's sleigh, dodges the coal, and challenges the cousins to beat the score."
 prompts:
   - "Make the round last two minutes and add a candy cane worth 100 points."
-  - "Rename the leaderboard to 'The García family cup' and add our names to it."
+  - "Rename the leaderboard to 'The García family cup' and add Ana, Luis and Sofía to it."
 category: christmas
 kunobi:
   page-layout: wide
@@ -23,7 +23,15 @@ import translations from './locales/index'
   The game's words, in English; their translations are in locales/<lang>.json. Each player's best
   score lives in the catch-the-presents-scores LiveStore (readable copy: data/scores.json), one row
   per player: a visitor of a shared link writes only their own row and reads the others' names and
-  scores. Its starting rows are in data/scores.start.json. The round's length, points and speed are at the top of src/engine.ts.
+  scores. Its starting rows are in data/scores.start.json. To add people to the leaderboard, add rows
+  to the store (an id like `elf-ana`, a name, a hat colour from HATS in src/palette.ts, best 0,
+  games 0); renaming the leaderboard is the `leaderboard` word below. The round's length (ROUND) and hearts (LIVES) are at the top of src/engine.ts. Everything that falls
+  (presents, coal, the star) is one row of ITEMS in src/items.ts: its points, how rare it is, its size,
+  its speed and its drawing. The game and the legend under Play both read that table, so a new item
+  is one new row (and, if the legend should name it, a word in WORDS for its `legend`).
+  Changing it for someone who reads it in another language: change the source here (or in data/), then
+  in locales/<lang>.json give the same key the new text and no `from`, so it shows in place of the old
+  translation. New rows in a store show as they are written: write them in the reader's language.
 */}
 
 export const WORDS = {

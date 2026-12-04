@@ -23,7 +23,7 @@ import { Handover } from './src/Handover'
 import { useI18n } from '../lib/i18n'
 import translations from './locales/index'
 
-{/* The page's words. Their translations, and those of the summary and of the starting items (by id), are in locales/<lang>.json; an item still as it started shows translated. Cluster facts come from the cluster selected in your Kunobi tab once you allow it in your own preview, otherwise from the sample in data/cluster.json. The summary is in data/handover.json. The open items, who handed over and who took over live in the on-call-handover-items store, saved to data/items.json. */}
+{/* The page's words. Their translations, and those of the summary and of the starting items (by id), are in locales/<lang>.json; an item still as it started shows translated. Cluster facts come from the cluster selected in your Kunobi tab once you allow it in your own preview, otherwise from the sample in data/cluster.json. The summary is in data/handover.json. The open items, who handed over and who took over live in the on-call-handover-items store, saved to data/items.json. Changing it for someone who reads it in another language: change the source here (or in data/), then in locales/<lang>.json give the same key the new text and no `from`, so it shows in place of the old translation. New rows in a store show as they are written: write them in the reader's language. */}
 
 export const WORDS = {
   eyebrow: 'On-call handover',

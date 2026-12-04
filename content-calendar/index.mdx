@@ -23,7 +23,7 @@ import { ContentCalendar, STORE } from './src/calendar'
 import { useI18n } from '../lib/i18n'
 import translations from './locales/index'
 
-{/* Every post lives in the content-calendar-posts store, started from data/posts.start.json and saved to data/posts.json; the drafts are in drafts/. The team, colours and today's date are in data/calendar.json. Translations of the words below, the team, the starting posts (by id) and the drafts are in locales/<lang>.json; a post still as it started shows translated. */}
+{/* Every post lives in the content-calendar-posts store, started from data/posts.start.json and saved to data/posts.json; the drafts are in drafts/. The team, colours and today's date are in data/calendar.json. Translations of the words below, the team, the starting posts (by id) and the drafts are in locales/<lang>.json; a post still as it started shows translated. Changing it for someone who reads it in another language: change the source here (or in data/), then in locales/<lang>.json give the same key the new text and no `from`, so it shows in place of the old translation. New rows in a store show as they are written: write them in the reader's language. */}
 
 export const WORDS = {
   eyebrow: 'Content calendar', month: 'Month', weeks: 'Weeks', board: 'Board', clear: 'Clear',

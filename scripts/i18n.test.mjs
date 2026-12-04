@@ -218,7 +218,7 @@ const TRANSLATIONS = {
   source: 'en',
   locales: {
     es: {
-      'meta.title': entry('Viaje'),
+      'meta.title': entry('Viaje', 'Trip'),
       'words.title': entry('Finde', 'Weekend'),
       'words.seat': entry('Sienta aquí a {{name}}', 'Seat {{name}} here'),
       'words.places_one': entry('{{count}} lugar'),
@@ -297,4 +297,44 @@ test('an edited word or document shows its new text, not the translation of the 
   assert.equal(t.doc('notes.md', '# Notes\n\nOpen at 7:00'), '# Notes\n\nOpen at 7:00')
   // A stale translation in a closer locale gives way to a current one further down the chain.
   assert.equal(i18n({ ...WORDS, title: 'Long weekend' }, { source: 'en', locales: { 'es-AR': { 'words.title': entry('Finde', 'Weekend') }, es: { 'words.title': entry('Finde largo', 'Long weekend') } } }, 'es-AR').w.title, 'Finde largo')
+})
+
+test('a front matter field shows its translation only while it was made from the page\'s text', () => {
+  const t = i18n(WORDS, TRANSLATIONS, 'es')
+  assert.equal(t.meta('title', 'Trip'), 'Viaje')
+  assert.equal(t.meta('title', 'Road trip'), 'Road trip')
+})
+
+test('a translation written by hand in a copy, without `from`, always applies', () => {
+  // The person's AI changed the source and wrote the new translation, but cannot compute its hash.
+  const byHand = {
+    source: 'en',
+    locales: {
+      es: {
+        'meta.title': { text: 'Escapada' },
+        'words.title': { text: 'Finde largo' },
+        'data.places.places.P1.note': { text: 'Cenar primero' },
+        'doc.notes.md': { text: '# Notas nuevas' },
+      },
+    },
+  }
+  const t = i18n({ ...WORDS, title: 'Long weekend' }, byHand, 'es')
+  assert.equal(t.meta('title', 'Road trip'), 'Escapada')
+  assert.equal(t.w.title, 'Finde largo')
+  assert.equal(t.data('places', { places: { P1: { note: 'Dinner first' } } }).places.P1.note, 'Cenar primero')
+  assert.equal(t.doc('notes.md', '# New notes'), '# Notas nuevas')
+})
+
+test('the check still requires `from` on every entry committed here, so translations stay stale-checkable', async () => {
+  const repo = await repoWith({
+    ...FILES,
+    'trip/locales/es.json': { 'meta.title': { text: 'Viaje' } },
+    'trip/locales/index.ts': renderIndex('en', ['es']),
+  })
+  try {
+    const [result] = await checkRepo(repo)
+    assert.deepEqual(result.errors, ['trip/locales/es.json: meta.title must be { "text": string or list of strings, "from": hash }'])
+  } finally {
+    await rm(repo, { recursive: true, force: true })
+  }
 })

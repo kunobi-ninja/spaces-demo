@@ -2,8 +2,8 @@
 title: Lucía's first birthday
 description: "A daisy-garden invitation for a first birthday: guests pull the petals to open it, add it to their calendar, find the way and reply, and every yes plants a daisy in a shared garden. The family sees live replies, food and messages on the same link."
 prompts:
-  - "Change the party to Saturday 14 March at 4 pm at Casa del Árbol, Calle Los Tilos 220."
-  - "It's for Mateo turning 2: change the name, the age and the welcome line."
+  - "Change the party to Saturday 13 March at 4 pm at Casa del Árbol, Calle Los Tilos 220."
+  - "It's for Mateo turning 2: change the name, the age, the page title and the welcome line."
   - "Ask guests to reply by 1 March, and add a detail saying there is parking at the back."
   - "Add Laura Pérez and Andrés Molina to the invited list."
 i18n:
@@ -26,7 +26,7 @@ import { DaisyBirthday } from './src/App'
 import { useI18n } from '../lib/i18n'
 import translations from './locales/index'
 
-{/* The invitation guests open from a web link, and the family's dashboard on the same page. Everything about the party (name, age, date, place, deadline, details) is in data/party.json. Replies and the invited list live in the daisy-birthday-replies LiveStore: its rules let each guest write only their own reply and see only first names, replies and flower tints of the others; the link's editor role (a password set in Get link) and the Space's own people see everything and get the Organizer view. Words under `org` are the dashboard's. */}
+{/* The invitation guests open from a web link, and the family's dashboard on the same page. Everything about the party (name, age, date, place, deadline, details) is in data/party.json. Replies and the invited list live in the daisy-birthday-replies LiveStore: its rules let each guest write only their own reply and see only first names, replies and flower tints of the others; the link's editor role (a password set in Get link) and the Space's own people see everything and get the Organizer view. Words under `org` are the dashboard's. Changing it for someone who reads it in another language: change the source here (or in data/), then in locales/<lang>.json give the same key the new text and no `from`, so it shows in place of the old translation. New rows in a store show as they are written: write them in the reader's language. */}
 
 export const WORDS = {
   from: 'An invitation from {{name}}',
@@ -74,12 +74,12 @@ export const WORDS = {
   veg: 'Vegetarian',
   gf: 'Gluten-free',
   allergy: 'Allergies, or anything we should know',
-  allergyPlaceholder: 'e.g. Mateo is allergic to peanuts',
+  allergyPlaceholder: 'e.g. Our youngest is allergic to peanuts',
   optional: 'optional',
   color: 'Pick your daisy for the garden',
   hues: { white: 'Classic white', butter: 'Butter yellow', blush: 'Blush pink', lilac: 'Lilac', sky: 'Sky blue' },
   message: 'A message for {{baby}}',
-  messagePlaceholder: 'We will keep it for her to read when she is older',
+  messagePlaceholder: 'We will keep it for {{baby}} to read one day',
   messageNote: 'Only the family reads it.',
   plant: 'Plant my daisy',
   sendNo: 'Send my reply',
@@ -168,7 +168,7 @@ export const WORDS = {
     shareLine: 'Copy this message and send it to your family groups.',
     shareMessage: "🌼 {{baby}} is turning {{age}}!\n\nWe're celebrating {{date}} at {{venue}}, among the daisies.\n\nOpen the invitation, pull the petals and plant your daisy (reply) by {{rsvp}}:\n{{link}}",
     linkPlaceholder: '[your invitation link]',
-    nudgeMessage: "Hi {{name}}! 🌼 Will you come to {{baby}}'s first birthday? Reply on the invitation by {{rsvp}}: {{link}}",
+    nudgeMessage: "Hi {{name}}! 🌼 Will you come and celebrate {{baby}} turning {{age}}? Reply on the invitation by {{rsvp}}: {{link}}",
     copy: 'Copy message',
     copied: 'Copied!',
     openWhatsapp: 'Send on WhatsApp',
@@ -197,7 +197,7 @@ export const WORDS = {
     peopleShort: '{{adults}} + {{kids}} little',
     nobody: 'Nobody here yet.',
     wallTitle: 'Messages for {{baby}}',
-    wallLine: 'Keep them for her to read when she is older.',
+    wallLine: 'Keep them for {{baby}} to read one day.',
     noMessages: 'The first messages will appear here.',
   },
 }

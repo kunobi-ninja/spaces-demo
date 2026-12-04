@@ -1,7 +1,7 @@
 {
   "meta.title": { "text": "El primer cumple de Lucía", "from": "53b249c8" },
   "meta.description": { "text": "Una invitación jardín de margaritas para un primer cumpleaños: los invitados deshojan la margarita para abrirla, la agendan, ven cómo llegar y confirman, y cada sí planta una margarita en un jardín compartido. La familia ve respuestas, comida y mensajes en vivo en el mismo enlace.", "from": "195476b1" },
-  "meta.prompts": { "text": ["Cambiá la fiesta al sábado 14 de marzo a las 16 h en Casa del Árbol, Calle Los Tilos 220.", "Es para Mateo, que cumple 2: cambiá el nombre, la edad y la frase de bienvenida.", "Pedí que confirmen antes del 1 de marzo y agregá un detalle que diga que hay estacionamiento atrás.", "Agregá a Laura Pérez y Andrés Molina a la lista de invitados."], "from": "324a9a71" },
+  "meta.prompts": { "text": ["Cambiá la fiesta al sábado 13 de marzo a las 16 h en Casa del Árbol, Calle Los Tilos 220.", "Es para Mateo, que cumple 2: cambiá el nombre, la edad, el título de la página y la frase de bienvenida.", "Pedí que confirmen antes del 1 de marzo y agregá un detalle que diga que hay estacionamiento atrás.", "Agregá a Laura Pérez y Andrés Molina a la lista de invitados."], "from": "37f76ceb" },
   "words.from": { "text": "Una invitación de {{name}}", "from": "1fa8a8b5" },
   "words.phrasesOne": { "text": ["Deshojá la margarita", "Se viene…", "mi…", "primer…", "cumple…", "¡TE ESPERO!"], "from": "232d3c95" },
   "words.phrases": { "text": ["Deshojá la margarita", "Se viene…", "mi…", "cumple…", "¡y es fiesta!", "¡TE ESPERO!"], "from": "44d2eb39" },
@@ -49,7 +49,7 @@
   "words.veg": { "text": "Vegetariana", "from": "fc30af7c" },
   "words.gf": { "text": "Sin TACC", "from": "30d68ab2" },
   "words.allergy": { "text": "Alergias, o algo que debamos saber", "from": "c31a1331" },
-  "words.allergyPlaceholder": { "text": "Ej.: Mateo es alérgico al maní", "from": "63e818f2" },
+  "words.allergyPlaceholder": { "text": "Ej.: el más chiquito es alérgico al maní", "from": "9c52e9d3" },
   "words.optional": { "text": "opcional", "from": "769ba3a6" },
   "words.color": { "text": "Elegí tu margarita para el jardín", "from": "222f613d" },
   "words.hues.white": { "text": "Blanca clásica", "from": "ea0d1304" },
@@ -58,7 +58,7 @@
   "words.hues.lilac": { "text": "Lila", "from": "ea387f88" },
   "words.hues.sky": { "text": "Celeste", "from": "a41282ea" },
   "words.message": { "text": "Un mensaje para {{baby}}", "from": "864e2044" },
-  "words.messagePlaceholder": { "text": "Lo guardamos para que lo lea cuando sea grande", "from": "ee112b89" },
+  "words.messagePlaceholder": { "text": "Lo guardamos para que {{baby}} lo lea algún día", "from": "3fb89c8e" },
   "words.messageNote": { "text": "Solo lo lee la familia.", "from": "192a02b7" },
   "words.plant": { "text": "Plantar mi margarita", "from": "5107b9ca" },
   "words.sendNo": { "text": "Enviar mi respuesta", "from": "33013d57" },
@@ -146,7 +146,7 @@
   "words.org.shareLine": { "text": "Copiá este mensaje y mandalo a tus grupos de familia.", "from": "5eda1365" },
   "words.org.shareMessage": { "text": "🌼 ¡{{baby}} cumple {{age}}!\n\nLo festejamos el {{date}} en {{venue}}, entre margaritas.\n\nAbrí la invitación, deshojá la margarita y plantá la tuya (confirmá) antes del {{rsvp}}:\n{{link}}", "from": "5458fa7b" },
   "words.org.linkPlaceholder": { "text": "[tu enlace de invitación]", "from": "a867f97b" },
-  "words.org.nudgeMessage": { "text": "¡Hola, {{name}}! 🌼 ¿Venís al primer cumple de {{baby}}? Confirmá en la invitación antes del {{rsvp}}: {{link}}", "from": "585656ba" },
+  "words.org.nudgeMessage": { "text": "¡Hola, {{name}}! 🌼 ¿Venís a festejar que {{baby}} cumple {{age}}? Confirmá en la invitación antes del {{rsvp}}: {{link}}", "from": "53719c6e" },
   "words.org.copy": { "text": "Copiar mensaje", "from": "ca758194" },
   "words.org.copied": { "text": "¡Copiado!", "from": "9f925fa0" },
   "words.org.openWhatsapp": { "text": "Enviar por WhatsApp", "from": "4eb19b08" },
@@ -171,7 +171,7 @@
   "words.org.peopleShort": { "text": "{{adults}} + {{kids}} chiquitos", "from": "bf3e3487" },
   "words.org.nobody": { "text": "Todavía no hay nadie acá.", "from": "3e9742f2" },
   "words.org.wallTitle": { "text": "Mensajes para {{baby}}", "from": "6dc12cc7" },
-  "words.org.wallLine": { "text": "Guardalos para que los lea cuando sea grande.", "from": "ec3bc223" },
+  "words.org.wallLine": { "text": "Guardalos para que {{baby}} los lea algún día.", "from": "f8d7e834" },
   "words.org.noMessages": { "text": "Acá van a aparecer los primeros mensajes.", "from": "61a8727b" },
   "data.party.welcome": { "text": "Un año entero de risas, primeros pasos y collares de margaritas. Vení a festejarlo con nosotros en el jardín.", "from": "31ec47d0" },
   "data.party.details[wear].title": { "text": "Qué ponerse", "from": "ebcbb4ee" },
@@ -179,5 +179,5 @@
   "data.party.details[kids].title": { "text": "Para los más chiquitos", "from": "53feb808" },
   "data.party.details[kids].text": { "text": "Un rincón de juegos a la sombra con mantas, burbujas y un pequeño cantero de margaritas para explorar.", "from": "0220633b" },
   "data.party.details[gifts].title": { "text": "Regalos", "from": "ec94b10a" },
-  "data.party.details[gifts].text": { "text": "Tu compañía es el regalo. Si querés traer algo, un libro de cuentos para su biblioteca.", "from": "155c7005" }
+  "data.party.details[gifts].text": { "text": "Tu compañía es el regalo. Si querés traer algo, un libro de cuentos para la biblioteca.", "from": "831d6e0c" }
 }

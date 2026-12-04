@@ -2,10 +2,10 @@
 title: Bruno's football birthday
 description: "A football birthday invitation guests open from a link: the stadium lights up, a match ticket tears off, and every guest joins the squad with a position and a shirt number."
 prompts:
-  - "Change the party to Saturday 14 March at 4 pm at Riverside Sports Hall, 8 Mill Road."
-  - "It's for Lucía, who turns 7: call the team Lucía's Lightning and make the opponent 'Rainy Sundays'."
-  - "Move the RSVP deadline to 1 March and invite 25 guests."
-  - "Who hasn't replied yet? Write me a friendly WhatsApp reminder for them."
+  - "Change the party to Saturday 13 March at 4 pm at Riverside Sports Hall, 8 Mill Road."
+  - "It's for Lucía, who turns 7: call the team Lucía's Lightning, make the opponent 'Rainy Sundays' and update the page title."
+  - "Move the RSVP deadline to 1 March and invite 25 families."
+  - "Who said maybe? Write them a friendly WhatsApp reminder."
 i18n:
   data:
     party: [team, opponent, gate, kit, 'program[*].what']
@@ -28,7 +28,7 @@ import { PartyPage } from './src/PartyPage'
 import { useI18n } from '../lib/i18n'
 import translations from './locales/index'
 
-{/* One page, two views: guests on the web link get the invitation; whoever unlocks the link's Editor role (and the Space's owner in Kunobi) gets the Coach's board. Everything personal (name, age, date, stadium, gate, deadline) is in data/party.json. Replies are each guest's own row of the football-birthday-squad LiveStore. */}
+{/* One page, two views: guests on the web link get the invitation; whoever unlocks the link's Editor role (and the Space's owner in Kunobi) gets the Coach's board. Everything personal (name, age, date, stadium, gate, deadline) is in data/party.json. Replies are each guest's own row of the football-birthday-squad LiveStore. Changing it for someone who reads it in another language: change the source here (or in data/), then in locales/<lang>.json give the same key the new text and no `from`, so it shows in place of the old translation. New rows in a store show as they are written: write them in the reader's language. */}
 
 export const WORDS = {
   from: 'An invitation from {{name}}',

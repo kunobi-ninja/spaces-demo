@@ -2,8 +2,8 @@
 title: Captain Mateo turns 6
 description: "A superhero birthday invitation: a comic page that builds itself, the mission briefing, an RSVP where every guest picks a hero name and power, and Mission control for the hosts."
 prompts:
-  - "Change the party to Saturday 14 March at 4 pm at Sunny Park Pavilion, 5 Oak Road."
-  - "Make it Captain Lucía turning 7, and her catchphrase “Be brave, be kind!”."
+  - "Change the party to Saturday 13 March at 4 pm at Sunny Park Pavilion, 5 Oak Road."
+  - "Make it Captain Lucía turning 7, with her catchphrase “Be brave, be kind!”, and update the page title."
   - "Move the reply deadline to 1 March and say we invited 20 families."
 i18n:
   data:
@@ -24,12 +24,12 @@ import { HeroParty } from './src/HeroParty'
 import { useI18n } from '../lib/i18n'
 import translations from './locales/index'
 
-{/* The invitation guests open from the web link, and the hosts' Mission control on the same page: in Kunobi as a tab, on the link for whoever unlocks the Editor password. Everything personal (name, age, date, place, deadline, theme words) is in data/party.json. Replies live in the superhero-birthday-team LiveStore. */}
+{/* The invitation guests open from the web link, and the hosts' Mission control on the same page: in Kunobi as a tab, on the link for whoever unlocks the Editor password. Everything personal (name, age, date, place, deadline, theme words) is in data/party.json. Replies live in the superhero-birthday-team LiveStore. Changing it for someone who reads it in another language: change the source here (or in data/), then in locales/<lang>.json give the same key the new text and no `from`, so it shows in place of the old translation. New rows in a store show as they are written: write them in the reader's language. */}
 
 export const WORDS = {
   from: 'An invitation from {{hosts}}',
   soundOn: 'Sound on', soundOff: 'Sound off',
-  comicLabel: 'A comic page: Captain Mateo is revealed',
+  comicLabel: 'A comic page: {{hero}} is revealed',
   panel1: '{{city}}. Night falls…',
   panel2: 'What is that glow?!',
   kapow: 'KAPOW!',
@@ -186,8 +186,8 @@ export const WORDS = {
     changeTitle: 'Make it yours',
     changeLine: 'Names, date, place, deadline and theme words are in data/party.json. Or ask your AI:',
     changePrompts: [
-      '“Change the party to Saturday 14 March at 4 pm at Sunny Park Pavilion, 5 Oak Road.”',
-      '“Make it Captain Lucía turning 7, and her catchphrase ‘Be brave, be kind!’.”',
+      '“Change the party to Saturday 13 March at 4 pm at Sunny Park Pavilion, 5 Oak Road.”',
+      '“Make it Captain Lucía turning 7, with her catchphrase ‘Be brave, be kind!’, and update the page title.”',
       '“Move the reply deadline to 1 March and say we invited 20 families.”',
     ],
   },
