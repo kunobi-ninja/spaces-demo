@@ -31,10 +31,32 @@ jobs:
       - run: npm test
       - run: npm run build:catalog -- --out out --release "$TAG"
       - name: Create the release
+        # One asset per file is several hundred uploads: sent at once, GitHub
+        # refuses them as too many requests (a secondary rate limit). The
+        # release is made as a draft, filled in batches with a pause between
+        # them, checked complete, and only then published.
         run: |
           if [[ "$TAG" == *-* ]]; then prerelease=--prerelease; else prerelease=; fi
-          gh release create "$TAG" --verify-tag --generate-notes --title "Demos $TAG" $prerelease \
-            out/catalog.json out/objects/*
+          if ! gh release view "$TAG" >/dev/null 2>&1; then
+            gh release create "$TAG" --verify-tag --generate-notes --title "Demos $TAG" $prerelease --draft out/catalog.json
+          fi
+          files=(out/objects/*)
+          for ((i = 0; i < ${#files[@]}; i += 30)); do
+            for attempt in 1 2 3 4 5; do
+              gh release upload "$TAG" "${files[@]:i:30}" --clobber && break
+              [ "$attempt" = 5 ] && exit 1
+              echo "Upload of files $i+ refused; trying again in 3 minutes"
+              sleep 180
+            done
+            sleep 30
+          done
+          expected=$(( ${#files[@]} + 1 ))
+          have=$(gh release view "$TAG" --json assets -q '.assets | length')
+          if [ "$have" != "$expected" ]; then
+            echo "::error::$TAG holds $have of $expected files"
+            exit 1
+          fi
+          gh release edit "$TAG" --draft=false
       - name: Point the dev channel at it
         run: scripts/publish-channel.sh "$TAG" dev
       - name: Tell the hosted demos to rebuild
