@@ -28,8 +28,6 @@
   "words.pages.people": { "text": ["人员", "职责，以及我们还在招的人。"], "from": "428789e6" },
   "words.pages.opening-checklist": { "text": ["开业清单", "12 月 12 日之前必须完成的所有事。"], "from": "4488526e" },
   "words.pages.decisions": { "text": ["决定", "我们决定了什么、谁决定的，以及为什么。"], "from": "c92a686f" },
-  "words.ask": { "text": "试着问问你的 AI", "from": "e9582615" },
-  "words.prompts": { "text": ["把“订购层炉”移到已完成。", "还有哪些在等别人？", "添加一个决定：我们 7:00 开门。"], "from": "d3b5f605" },
   "words.labels.Shop": { "text": "店面", "from": "8152a628" },
   "words.labels.Menu": { "text": "菜单", "from": "c784aaa3" },
   "words.labels.Hiring": { "text": "招聘", "from": "7efc40d6" },

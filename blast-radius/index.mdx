@@ -2,6 +2,10 @@
 title: Blast radius
 description: "Pick a ConfigMap, Secret, Service, PVC or ServiceAccount and see every workload, pod, ingress and Flux object that uses it, what a change would break, and a checklist before you change it."
 category: ninja
+prompts:
+  - "Add a note to ConfigMap cilium-config in kube-system: change it only after the Tuesday restart."
+  - "Find the Secret used by the most workloads and add a note to it: rotate it only in the Tuesday window."
+  - "Tick every check on cilium-config’s checklist and add a note that the change is ready."
 i18n:
   data:
     review: [notes.*.text]

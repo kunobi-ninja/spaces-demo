@@ -3,6 +3,10 @@ title: Music Jam
 description: "A step sequencer for friends: each person owns a track, everyone edits the same 16 steps, and every screen plays the same groove."
 category: play
 players: { min: 2 }
+prompts:
+  - "Make the bass line busier"
+  - "Speed it up to 120 and move it to D minor"
+  - "Add a clap track for Ana on 2 and 4"
 i18n:
   data:
     pattern:
@@ -60,10 +64,6 @@ export const WORDS = {
   saving: 'Saving…',
   loading: 'Loading…',
   unavailable: "This can't be opened right now.",
-  changeTitle: 'Make it yours.',
-  changeBody: 'The pattern is kept in',
-  askYourAi: 'Tap the grid, or ask your AI:',
-  prompts: ['Make the bass line busier', 'Speed it up to 120 and move it to D minor', 'Add a clap track for Ana on 2 and 4'],
 }
 
 export const Jam = () => {

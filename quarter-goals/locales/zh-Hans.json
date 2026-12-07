@@ -1,7 +1,7 @@
 {
   "meta.title": { "text": "本季度目标", "from": "68d179b8" },
   "meta.description": { "text": "一家小店的本季度目标，放在团队一起写的页面上：每个目标都有可以计数的结果，进度和节奏都由它们算出。", "from": "767b5bdc" },
-  "meta.prompts": { "text": ["把“已售座位”设为 30。", "哪个目标落后最多？是它的哪个结果拖了后腿？", "为 Sam 加一个目标：周日也营业，带两个可以计数的结果。"], "from": "aedfce60" },
+  "meta.prompts": { "text": ["把“已售座位”设为 30。", "找出落后最多的目标，在“周一例会”下加一条待办，让它赶上进度。", "为 Sam 加一个目标：周日也营业，带两个可以计数的结果。"], "from": "31763c4d" },
   "words.crumb": { "text": "目标", "from": "1a8b9e23" },
   "words.loading": { "text": "加载中…", "from": "0f7a1eab" },
   "words.unavailable": { "text": "在你自己的空间里打开此页面，才能在上面写。", "from": "4a5e2c8d" },
@@ -84,7 +84,6 @@
   "data.quarter.quarter": { "text": "2027 年 1 月至 3 月", "from": "2f7420cc" },
   "data.page.title": { "text": "目标，1 月至 3 月", "from": "fa58f35d" },
   "data.page.blocks[b01].text": { "text": "我们本季度的目标。每个目标都有可以计数的结果。周一更新数字，进度条会跟着变。", "from": "692ab556" },
-  "data.page.blocks[b02].text": { "text": "问问你的 AI：“哪些结果落后了？怎样才能让每一项回到正常进度？”", "from": "a4f3c61b" },
   "data.page.blocks[b03].text": { "text": "目标", "from": "1a8b9e23" },
   "data.page.blocks[b05].text": { "text": "按负责人", "from": "b1159f51" },
   "data.page.blocks[b07].text": { "text": "周一例会", "from": "faa6612d" },

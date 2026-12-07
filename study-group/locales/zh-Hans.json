@@ -1,7 +1,7 @@
 {
   "meta.title": { "text": "学习小组", "from": "e442a3f6" },
   "meta.description": { "text": "三名学生的作业，放在大家一起写的页面上：同样的条目可按截止日期、按月或按课程查看，哪些逾期、哪些本周到期都自动算好。", "from": "5fd973f5" },
-  "meta.prompts": { "text": ["给 Kofi 加一份统计学习题集，12 月 17 日截止。", "按人列出逾期的和本周到期的作业。", "在 data/group.json 里加一门叫“计量经济学”的课程，并加一份 12 月 19 日截止的阅读作业。"], "from": "0c71773a" },
+  "meta.prompts": { "text": ["给 Kofi 加一份统计学习题集，12 月 17 日截止。", "把还没人认领的作业分给 Ines、Kofi 和 Lena。", "在 data/group.json 里加一门叫“计量经济学”的课程，并加一份 12 月 19 日截止的阅读作业。"], "from": "9f0b404a" },
   "words.crumb": { "text": "学习小组", "from": "e442a3f6" },
   "words.loading": { "text": "加载中…", "from": "0f7a1eab" },
   "words.unavailable": { "text": "在你自己的空间里打开此页面，才能在上面写。", "from": "4a5e2c8d" },
@@ -97,7 +97,6 @@
   "data.group.types[exam].name": { "text": "考试", "from": "27c5cb84" },
   "data.page.title": { "text": "学习小组，冬季学期", "from": "c3ff81e8" },
   "data.page.blocks[b01].text": { "text": "这学期我们要交的所有作业都在这里。在这里改日期或状态，月视图和课程卡片会跟着更新。", "from": "3a4c2116" },
-  "data.page.blocks[b02].text": { "text": "问问你的 AI：“本周要交什么？哪些还没人开始？”", "from": "65f3ac84" },
   "data.page.blocks[b03].text": { "text": "作业", "from": "2fa5929f" },
   "data.page.blocks[b05].text": { "text": "下次碰头", "from": "06447f9a" },
   "data.page.blocks[b06].text": { "text": "周四 17:00，图书馆 2.14 室。", "from": "09d442ef" },

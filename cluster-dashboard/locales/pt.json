@@ -1,6 +1,7 @@
 {
   "meta.title": { "text": "Painel do cluster", "from": "e9469e10" },
   "meta.description": { "text": "O que está quebrado no seu cluster, onde e por quê.", "from": "d1a2e10f" },
+  "meta.prompts": { "text": ["Marque como conhecidos todos os problemas do Flux em flux-system.", "Marque como conhecido tudo o que está no namespace monitoring.", "Tire todas as marcas de “Conhecidos”, para todos os problemas aparecerem de novo."], "from": "7ec4beec" },
   "words.sample": { "text": "Cluster de exemplo", "from": "59783d6d" },
   "words.selected": { "text": "Seu cluster", "from": "db3a2e4c" },
   "words.sampleData": { "text": "Dados de exemplo", "from": "0fada9af" },

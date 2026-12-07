@@ -1,6 +1,7 @@
 {
   "meta.title": { "text": "영향 범위", "from": "9861b3f0" },
   "meta.description": { "text": "ConfigMap, Secret, Service, PVC 또는 ServiceAccount를 고르면 그것을 쓰는 모든 워크로드, 파드, 인그레스, Flux 객체와 변경 시 무엇이 깨지는지, 그리고 바꾸기 전 체크리스트를 보여줘요.", "from": "08eb56f6" },
+  "meta.prompts": { "text": ["kube-system의 ConfigMap cilium-config에 메모를 추가해 줘: 화요일 재시작이 끝난 뒤에만 바꿀 것.", "가장 많은 워크로드가 쓰는 Secret을 찾아서 메모를 추가해 줘: 화요일 작업 시간에만 교체할 것.", "cilium-config 체크리스트를 모두 체크하고, 변경 준비가 됐다는 메모를 추가해 줘."], "from": "61c080ab" },
   "words.eyebrow": { "text": "영향 범위", "from": "9861b3f0" },
   "words.title": { "text": "이걸 쓰는 게 뭐예요?", "from": "42d8b36b" },
   "words.snapshot": { "text": "샘플 데이터 · {{date}}", "from": "75bbd06a" },

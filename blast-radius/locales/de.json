@@ -1,6 +1,7 @@
 {
   "meta.title": { "text": "Auswirkungsradius", "from": "9861b3f0" },
   "meta.description": { "text": "Wähle eine ConfigMap, ein Secret, einen Service, ein PVC oder einen ServiceAccount und sieh jeden Workload, Pod, Ingress und jedes Flux-Objekt, das es nutzt, was eine Änderung kaputt machen würde, und eine Checkliste, bevor du es änderst.", "from": "08eb56f6" },
+  "meta.prompts": { "text": ["Füge der ConfigMap cilium-config in kube-system eine Notiz hinzu: erst nach dem Neustart am Dienstag ändern.", "Finde das Secret, das von den meisten Workloads genutzt wird, und füge ihm eine Notiz hinzu: nur im Dienstagsfenster rotieren.", "Hake jeden Punkt der Checkliste von cilium-config ab und füge eine Notiz hinzu, dass die Änderung bereit ist."], "from": "61c080ab" },
   "words.eyebrow": { "text": "Auswirkungsradius", "from": "9861b3f0" },
   "words.title": { "text": "Was hängt davon ab?", "from": "42d8b36b" },
   "words.snapshot": { "text": "Beispieldaten · {{date}}", "from": "75bbd06a" },

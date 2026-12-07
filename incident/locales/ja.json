@@ -1,6 +1,7 @@
 {
   "meta.title": { "text": "pgo のアップグレードが止まっている", "from": "f8b0ca8f" },
   "meta.description": { "text": "対応中のインシデント：Flux が Postgres オペレーターのアップグレードを完了できず、その影響でアプリのロールアウトが止まっています。タイムライン、影響を受けたオブジェクト、イベント、そこから書いたポストモーテム。", "from": "9bdaa65e" },
+  "meta.prompts": { "text": ["flux-system のイベントが pgo について伝えていることを、各イベントを出典としてインシデントのタイムラインに追加して。", "pgo の HelmRelease をもう一度確認して、前回のエントリーから何か変わっていたら発見を追加して。", "インシデントを暫定対応済みにして、私を指揮者にし、その理由を書いた決定のエントリーを追加して。"], "from": "c68a9c35" },
   "words.eyebrow": { "text": "インシデント · {{cluster}}", "from": "56239582" },
   "words.selectedCluster": { "text": "選択中のクラスター", "from": "946e4da1" },
   "words.sample": { "text": "サンプルデータ · {{date}}", "from": "75bbd06a" },
@@ -111,9 +112,6 @@
   "words.changedNone": { "text": "まだありません。このインシデント中、クラスターには何も変更していません。", "from": "3d19d532" },
   "words.noOwner": { "text": "担当者なし", "from": "9d8898b7" },
   "words.followPh": { "text": "フォローアップを追加", "from": "efdc309b" },
-  "words.howTitle": { "text": "変更のしかた", "from": "37c68600" },
-  "words.howLine": { "text": "ここでの変更は、このスペースの全員に保存されます。AI に頼むこともできます：", "from": "a27229d8" },
-  "words.prompts": { "text": ["「flux-system のイベントが pgo について言っていることを、各イベントを出典にしてインシデントのタイムラインに追加して。」", "「pgo の HelmRelease をもう一度確認して、前回の項目から何か変わっていたら発見として追加して。」", "「インシデントを暫定対応済みにして、私を指揮者にして、その理由を決定として追加して。」"], "from": "9d6bd826" },
   "data.timeline.title": { "text": "pgo のアップグレードが止まり、shop のロールアウトがブロック中", "from": "86a6208e" },
   "data.timeline.commander": { "text": "プラットフォームのオンコール", "from": "0b8640a4" },
   "data.timeline.entries[e01].text": { "text": "Flux が pgo 5.8.6 を shop にインストール。Helm がデプロイ済みと記録した最後のリリースです。", "from": "c3f19911" },

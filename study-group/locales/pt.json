@@ -1,7 +1,7 @@
 {
   "meta.title": { "text": "Grupo de estudo", "from": "e442a3f6" },
   "meta.description": { "text": "Os trabalhos de três estudantes numa página onde todos escrevem: as mesmas linhas por prazo, como mês ou por matéria, com o que está atrasado e o que vence esta semana calculado para eles.", "from": "5fd973f5" },
-  "meta.prompts": { "text": ["Adicione uma lista de exercícios de Estatística, com prazo em 17 de dezembro, para o Kofi.", "Liste o que está atrasado e o que vence esta semana, por pessoa.", "Adicione uma matéria chamada Econometria em data/group.json, com uma leitura para 19 de dezembro."], "from": "0c71773a" },
+  "meta.prompts": { "text": ["Adicione uma lista de exercícios de Estatística, com prazo em 17 de dezembro, para o Kofi.", "Divida entre Ines, Kofi e Lena as tarefas que ninguém pegou.", "Adicione uma matéria chamada Econometria em data/group.json, com uma leitura para 19 de dezembro."], "from": "9f0b404a" },
   "words.crumb": { "text": "Grupo de estudo", "from": "e442a3f6" },
   "words.loading": { "text": "Carregando…", "from": "0f7a1eab" },
   "words.unavailable": { "text": "Abra esta página num espaço seu para escrever nela.", "from": "4a5e2c8d" },
@@ -97,7 +97,6 @@
   "data.group.types[exam].name": { "text": "Prova", "from": "27c5cb84" },
   "data.page.title": { "text": "Grupo de estudo, semestre de inverno", "from": "c3ff81e8" },
   "data.page.blocks[b01].text": { "text": "Tudo o que temos que entregar neste semestre, num só lugar. Mude uma data ou um status aqui e o mês e os cartões das matérias acompanham.", "from": "3a4c2116" },
-  "data.page.blocks[b02].text": { "text": "Peça à sua IA: “O que vence esta semana, e o que ninguém começou?”", "from": "65f3ac84" },
   "data.page.blocks[b03].text": { "text": "Trabalhos", "from": "2fa5929f" },
   "data.page.blocks[b05].text": { "text": "Próxima sessão", "from": "06447f9a" },
   "data.page.blocks[b06].text": { "text": "Quinta-feira às 17:00, sala 2.14 da biblioteca.", "from": "09d442ef" },

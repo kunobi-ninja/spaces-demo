@@ -1,7 +1,7 @@
 {
   "meta.title": { "text": "Lerngruppe", "from": "e442a3f6" },
   "meta.description": { "text": "Die Aufgaben von drei Studierenden auf einer Seite, in die alle schreiben: dieselben Zeilen nach Abgabedatum, als Monat oder nach Kurs, und was überfällig ist und diese Woche fällig wird, ist für sie ausgerechnet.", "from": "5fd973f5" },
-  "meta.prompts": { "text": ["Füg ein Übungsblatt für Statistik hinzu, fällig am 17. Dezember, für Kofi.", "Liste auf, was überfällig ist und was diese Woche fällig wird, nach Person.", "Füg einen Kurs namens Ökonometrie in data/group.json hinzu, mit einer Lektüre, fällig am 19. Dezember."], "from": "0c71773a" },
+  "meta.prompts": { "text": ["Füg ein Übungsblatt für Statistik hinzu, fällig am 17. Dezember, für Kofi.", "Verteil die Aufgaben, die noch niemand übernommen hat, auf Ines, Kofi und Lena.", "Füg einen Kurs namens Ökonometrie in data/group.json hinzu, mit einer Lektüre, fällig am 19. Dezember."], "from": "9f0b404a" },
   "words.crumb": { "text": "Lerngruppe", "from": "e442a3f6" },
   "words.loading": { "text": "Wird geladen…", "from": "0f7a1eab" },
   "words.unavailable": { "text": "Öffne diese Seite in einem eigenen Space, um darin zu schreiben.", "from": "4a5e2c8d" },
@@ -97,7 +97,6 @@
   "data.group.types[exam].name": { "text": "Prüfung", "from": "27c5cb84" },
   "data.page.title": { "text": "Lerngruppe, Wintersemester", "from": "c3ff81e8" },
   "data.page.blocks[b01].text": { "text": "Alles, was wir dieses Semester abgeben müssen, an einem Ort. Änder hier ein Datum oder einen Status, und der Monat und die Kurskarten ziehen nach.", "from": "3a4c2116" },
-  "data.page.blocks[b02].text": { "text": "Frag deine KI: „Was ist diese Woche fällig, und was hat noch niemand angefangen?“", "from": "65f3ac84" },
   "data.page.blocks[b03].text": { "text": "Aufgaben", "from": "2fa5929f" },
   "data.page.blocks[b05].text": { "text": "Nächstes Treffen", "from": "06447f9a" },
   "data.page.blocks[b06].text": { "text": "Donnerstag um 17:00, Bibliotheksraum 2.14.", "from": "09d442ef" },

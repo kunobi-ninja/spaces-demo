@@ -72,7 +72,6 @@
   "data.week.title": { "text": "Esta semana en el piso 3B", "from": "a6370c95" },
   "data.page.title": { "text": "Esta semana en el piso 3B", "from": "a6370c95" },
   "data.page.blocks[b01].text": { "text": "Una sola lista para todo el piso. Marca las cosas cuando las hagas y pasa al día siguiente lo que se quede sin hacer con la flecha.", "from": "63731054" },
-  "data.page.blocks[b02].text": { "text": "Pídele a tu IA: «Pasa a mañana todo lo que Noor no terminó hoy».", "from": "03f3d1e5" },
   "data.page.blocks[b04].text": { "text": "Quién tiene qué", "from": "d76495bc" },
   "data.page.blocks[b06].text": { "text": "Compra", "from": "b9013970" },
   "data.page.blocks[b07].text": { "text": "Leche de avena", "from": "f11e1c7d" },

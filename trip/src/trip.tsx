@@ -203,10 +203,6 @@ export function TripPlanner({ localize, trip, words: w }: { localize: (data: Tri
         .saving { margin-left: 10px; font: 600 13px Figtree, sans-serif; color: hsl(var(--muted-foreground)); }
         .legend { display: inline-flex; align-items: center; gap: 8px; }
         .legend i { width: 10px; height: 10px; border-radius: 99px; display: inline-block; }
-        .how { margin-top: 22px; padding: 16px 20px; border-radius: 18px; background: hsl(var(--muted)); color: hsl(var(--muted-foreground)); font-size: 14px; line-height: 1.5; }
-        .how code { font: 600 13px ui-monospace, Menlo, monospace; color: hsl(var(--foreground)); }
-        .how q { color: hsl(var(--foreground)); font-weight: 600; quotes: none; }
-        .how q::before, .how q::after { content: none; }
         @container (max-width: 860px) {
           .main, .below { grid-template-columns: 1fr; }
           .map { position: relative; top: 0; }
@@ -395,10 +391,6 @@ export function TripPlanner({ localize, trip, words: w }: { localize: (data: Tri
             </div>
           ))}
         </section>
-      </div>
-
-      <div className="how">
-        {w.how[0]} <code>data/places.json</code>. {canEdit ? w.how[1] : w.how[2]} <q>“{w.prompts[0]}”</q> · <q>“{w.prompts[1]}”</q>
       </div>
     </div>
   )

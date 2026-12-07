@@ -1,6 +1,7 @@
 {
   "meta.title": { "text": "卡住的 HelmRelease 运维手册", "from": "772f052e" },
   "meta.description": { "text": "针对一直无法 Ready 的 Flux HelmRelease 的八项只读检查：每项看到的值、用来确认的命令，以及共享的运行记录。", "from": "f2585221" },
+  "meta.prompts": { "text": ["运行这份手册里的检查，并记录结果。", "加一项检查：pgo 的 HelmRelease 超时时间至少为 10 分钟。", "给最近一次运行加一条备注：正在等平台团队调高 pgo 的超时时间。"], "from": "5fb0292e" },
   "words.title": { "text": "卡住的 HelmRelease", "from": "be34d2b3" },
   "words.sub": { "text": "Flux 运维手册 · 8 项只读检查", "from": "924e59f4" },
   "words.subOn": { "text": "Flux 运维手册 · 8 项只读检查 · {{cluster}}", "from": "b5f1f9ad" },
@@ -94,8 +95,6 @@
   "words.recorded": { "text": "已记录。", "from": "70292e44" },
   "words.notRecorded": { "text": "未记录：", "from": "2bec9874" },
   "words.noRuns": { "text": "还没有运行记录。", "from": "c6f3a5af" },
-  "words.change": { "text": "如何修改", "from": "37c68600" },
-  "words.prompts": { "text": ["“运行这份运维手册的检查，并记录结果。”", "“添加一项检查：pgo 的 HelmRelease 超时时间至少为 10 分钟。”", "“用我的集群刷新示例数据。”", "“为无法拉取的 HelmRepository 做一份同样的运维手册。”"], "from": "798b2f09" },
   "data.runs.checks.r-20261112-0116-pgo-downstream.seen": { "text": "3 个被搁置：shop-operators（HealthCheckFailed，自 2026 年 11 月 12 日起）→ shop-databases（DependencyNotReady，自 2026 年 3 月 11 日起）→ shop-apps（DependencyNotReady，自 2026 年 3 月 11 日起）", "from": "70aaea72" },
   "data.runs.checks.r-20261112-0116-pgo-history.seen": { "text": "v4 失败 · 5.8.9+640166ed654e · 最后成功的是 v1 5.8.6+9fd80bf18d4f，2026 年 1 月 29 日 · 此后失败 3 次", "from": "2d406958" },
   "data.runs.checks.r-20261112-0116-pgo-pending.seen": { "text": "没有在等待的 · 受阻的步骤已经在运行 main@f18a67154bf3", "from": "a42643d1" },

@@ -72,7 +72,6 @@
   "data.week.title": { "text": "Cette semaine à l'appart 3B", "from": "a6370c95" },
   "data.page.title": { "text": "Cette semaine à l'appart 3B", "from": "a6370c95" },
   "data.page.blocks[b01].text": { "text": "Une seule liste pour tout l'appart. Coche les choses quand tu les fais, et repousse au lendemain ce qui prend du retard avec la flèche.", "from": "63731054" },
-  "data.page.blocks[b02].text": { "text": "Demande à ton IA : « Déplace à demain tout ce que Noor n'a pas fini aujourd'hui. »", "from": "03f3d1e5" },
   "data.page.blocks[b04].text": { "text": "Qui fait quoi", "from": "d76495bc" },
   "data.page.blocks[b06].text": { "text": "Courses", "from": "b9013970" },
   "data.page.blocks[b07].text": { "text": "Lait d'avoine", "from": "f11e1c7d" },

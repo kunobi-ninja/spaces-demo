@@ -1,6 +1,7 @@
 {
   "meta.title": { "text": "Passagem de plantão", "from": "a65f4b35" },
   "meta.description": { "text": "A passagem de plantão desta noite: as últimas 12 horas no seu cluster, o que ainda está falhando e as pendências que a próxima pessoa confirma.", "from": "455c9654" },
+  "meta.prompts": { "text": ["Escreva a passagem de turno desta noite a partir dos eventos das últimas 12 horas.", "Adicione um item aberto para o upgrade do pgo e atribua à Ana.", "Feche todos os itens que não estão mais falhando no cluster."], "from": "c19319d1" },
   "words.eyebrow": { "text": "Passagem de plantão", "from": "a65f4b35" },
   "words.sampleCluster": { "text": "Cluster de exemplo", "from": "59783d6d" },
   "words.title": { "text": "Passagem desta noite", "from": "6f1c7a6b" },
@@ -65,8 +66,6 @@
   "words.comment": { "text": "Comentário", "from": "61266f86" },
   "words.commentPh": { "text": "O que você encontrou ou fez", "from": "7beb4268" },
   "words.noItems": { "text": "Nenhuma pendência aqui.", "from": "61856b22" },
-  "words.change": { "text": "Como mudar isto", "from": "37c68600" },
-  "words.prompts": { "text": ["“Escreva a passagem desta noite a partir dos eventos das últimas 12 horas.”", "“Adicione uma pendência para o upgrade do pgo e passe para a Ana.”", "“Feche todas as pendências que não estão mais falhando no cluster.”"], "from": "cfbdd4ed" },
   "data.handover.headline": { "text": "Workloads saudáveis. 1 falha nova no Flux, 3 antigas sem responsável.", "from": "9b25b2e9" },
   "data.handover.lines": { "text": ["Nova 01:13: falta o caminho do chart do agent na nova revisão de apps. O release antigo continua rodando; nenhum rollout.", "Antigas: upgrade do pgo bloqueia shop-* desde 25 ago · Alertmanager sem ServiceAccount · DNS do onechart falha.", "Reinícios: storage-api-0 uma vez às 17:30 (Error)."], "from": "0e1a67cc" },
   "data.items.items.agent-chart.title": { "text": "O caminho do chart do agent sumiu", "from": "88fdf4d5" },

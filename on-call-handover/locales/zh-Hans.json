@@ -1,6 +1,7 @@
 {
   "meta.title": { "text": "值班交接", "from": "a65f4b35" },
   "meta.description": { "text": "今晚的值班交接：你的集群过去 12 小时的情况、仍在出错的东西，以及由下一位值班的人确认的待办事项。", "from": "455c9654" },
+  "meta.prompts": { "text": ["根据过去 12 小时的事件，写出今晚的交接。", "为 pgo 升级加一个待处理事项，交给 Ana。", "把集群里已经不再失败的事项全部关闭。"], "from": "c19319d1" },
   "words.eyebrow": { "text": "值班交接", "from": "a65f4b35" },
   "words.sampleCluster": { "text": "示例集群", "from": "59783d6d" },
   "words.title": { "text": "今晚的交接", "from": "6f1c7a6b" },
@@ -65,8 +66,6 @@
   "words.comment": { "text": "评论", "from": "61266f86" },
   "words.commentPh": { "text": "你发现了什么或做了什么", "from": "7beb4268" },
   "words.noItems": { "text": "这里没有事项。", "from": "61856b22" },
-  "words.change": { "text": "如何修改", "from": "37c68600" },
-  "words.prompts": { "text": ["“根据过去 12 小时的事件写今晚的交接。”", "“为 pgo 升级添加一个待办事项，交给 Ana。”", "“关闭集群里所有已经不再出错的事项。”"], "from": "cfbdd4ed" },
   "data.handover.headline": { "text": "工作负载正常。1 个新的 Flux 故障，3 个旧故障没有负责人。", "from": "9b25b2e9" },
   "data.handover.lines": { "text": ["新 01:13：新的 apps 版本里缺少 agent chart 路径。旧 release 仍在运行；没有发布。", "旧：pgo 升级自 8 月 25 日起阻塞 shop-* · Alertmanager 没有 ServiceAccount · onechart DNS 解析失败。", "重启：storage-api-0 在 17:30 重启一次（Error）。"], "from": "0e1a67cc" },
   "data.items.items.agent-chart.title": { "text": "agent chart 路径不见了", "from": "88fdf4d5" },

@@ -239,12 +239,6 @@ export function MissionControl({ party, w, locale }: { party: Party; w: W; local
           </div>
         </div>
       </section>
-
-      <section className="mc-card mc-change">
-        <h2>{w.changeTitle}</h2>
-        <p className="mc-muted">{w.changeLine}</p>
-        <ul>{(w.changePrompts as string[]).map((p, i) => <li key={i}>{p}</li>)}</ul>
-      </section>
     </div>
   )
 }
@@ -330,7 +324,6 @@ const CSS = `
 .mc-actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 12px 0 8px; }
 .mc-copy { font-size: 14px; }
 .mc-wa { padding: 10px 14px; border-radius: 12px; background: hsl(var(--success)); color: hsl(var(--success-foreground)); font-weight: 700; text-decoration: none; font-size: 14px; }
-.mc-change ul { margin: 0; padding-left: 18px; line-height: 1.5; list-style: disc; }
 
 @media (min-width: 720px) {
   .mc-head { grid-template-columns: auto 1fr auto; padding: 22px 26px; }

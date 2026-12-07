@@ -236,11 +236,6 @@ export function Organizer({ party, w, locale }: { party: Party; w: Words; locale
             <ul className="or-privacy">
               {w.privacy.map((line: string, i: number) => <li key={i}>{line}</li>)}
             </ul>
-            <h2 className="or-mt">{w.makeItYours}</h2>
-            <p className="or-muted or-small">{w.makeItYoursLine}</p>
-            <ul className="or-prompts">
-              {w.prompts.map((p: string, i: number) => <li key={i}>{p}</li>)}
-            </ul>
           </section>
         </div>
       </div>
@@ -286,7 +281,6 @@ const CSS = `
 .or-card h2, .or-wall h2 { margin: 0 0 8px; font: 600 20px var(--wh-display); color: var(--inv-roof-deep); }
 .or-card h2 small { font-size: 15px; color: hsl(var(--muted-foreground)); }
 .or-card h3 { margin: 14px 0 6px; font-size: 14px; }
-.or-mt { margin-top: 20px !important; }
 .or-big { margin: 0 0 10px; font: 600 26px var(--wh-display); }
 .or-split { display: flex; gap: 3px; height: 16px; border-radius: 99px; overflow: hidden; }
 .or-split span { display: block; transition: flex-grow .6s ease; }
@@ -332,9 +326,8 @@ const CSS = `
 .or-input { width: 100%; padding: 11px 12px; border-radius: 12px; border: 1.5px solid hsl(var(--border)); background: hsl(var(--background)); font-weight: 400; font-size: 15px; }
 textarea.or-input { resize: vertical; }
 .or-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
-.or-privacy, .or-prompts { margin: 0; padding-left: 18px; }
-.or-privacy li, .or-prompts li { margin: 6px 0; }
-.or-prompts li { font-style: italic; }
+.or-privacy { margin: 0; padding-left: 18px; }
+.or-privacy li { margin: 6px 0; }
 .wh-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 10px 18px; border: 0; border-radius: 999px; background: var(--inv-cta); color: var(--inv-cta-text); font: 600 15px var(--wh-display); text-decoration: none; cursor: pointer; }
 .wh-btn-soft { background: var(--inv-mint); color: hsl(var(--foreground)); }
 @media (prefers-reduced-motion: reduce) { .or-root *, .or-root *::before, .or-root *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; } }

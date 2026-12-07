@@ -1,7 +1,7 @@
 {
   "meta.title": { "text": "Metas do trimestre", "from": "68d179b8" },
   "meta.description": { "text": "As metas de uma pequena loja para o trimestre numa página onde a equipe escreve junta: cada meta tem resultados que dá para contar, e o progresso e o ritmo são calculados a partir deles.", "from": "767b5bdc" },
-  "meta.prompts": { "text": ["Coloque 'Vagas vendidas' em 30.", "Qual meta está mais atrasada, e qual dos seus resultados a está segurando?", "Adicione uma meta para o Sam: abrir aos domingos, com dois resultados que dá para contar."], "from": "aedfce60" },
+  "meta.prompts": { "text": ["Coloque 'Vagas vendidas' em 30.", "Encontre a meta mais atrasada e adicione uma tarefa em 'Reunião de segunda' para ela voltar ao ritmo.", "Adicione uma meta para o Sam: abrir aos domingos, com dois resultados que dá para contar."], "from": "31763c4d" },
   "words.crumb": { "text": "Metas", "from": "1a8b9e23" },
   "words.loading": { "text": "Carregando…", "from": "0f7a1eab" },
   "words.unavailable": { "text": "Abra esta página num espaço seu para escrever nela.", "from": "4a5e2c8d" },
@@ -84,7 +84,6 @@
   "data.quarter.quarter": { "text": "Janeiro a março de 2027", "from": "2f7420cc" },
   "data.page.title": { "text": "Metas, de janeiro a março", "from": "fa58f35d" },
   "data.page.blocks[b01].text": { "text": "Nossas metas para o trimestre. Cada uma tem resultados que dá para contar. Atualize os números na segunda-feira e as barras acompanham.", "from": "692ab556" },
-  "data.page.blocks[b02].text": { "text": "Peça à sua IA: “Quais resultados estão atrasados, e o que colocaria cada um de volta no ritmo?”", "from": "a4f3c61b" },
   "data.page.blocks[b03].text": { "text": "Metas", "from": "1a8b9e23" },
   "data.page.blocks[b05].text": { "text": "Por responsável", "from": "b1159f51" },
   "data.page.blocks[b07].text": { "text": "Reunião de segunda", "from": "faa6612d" },

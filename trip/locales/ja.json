@@ -31,8 +31,6 @@
   "words.kinds.see": { "text": "観光", "from": "8d77064a" },
   "words.kinds.coffee": { "text": "コーヒー", "from": "52e58eb3" },
   "words.kinds.viewpoint": { "text": "展望台", "from": "4fc22310" },
-  "words.how": { "text": ["計画の保存先：", "場所をタップすると予約済みにできます。AI に頼むこともできます：", "AI に頼んでみてください："], "from": "8c5fc520" },
-  "words.prompts": { "text": ["日曜15:00に Oceanário を追加して、追加した人は Leo", "Jerónimos のチケットを予約済みにして"], "from": "883f67ff" },
   "data.places.places.P1.addedBy": { "text": "Leo", "from": "e6db062c" },
   "data.places.places.P1.name": { "text": "Time Out Market", "from": "46276fe2" },
   "data.places.places.P1.note": { "text": "空港から直行：屋台でランチをして、それから荷物を置きに。", "from": "e6255cee" },

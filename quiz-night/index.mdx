@@ -3,6 +3,10 @@ title: Quiz Night
 description: "A team quiz for the living room: the host shows the questions, everyone answers from their own phone or laptop, and the scores stay from one Friday to the next."
 category: play
 players: { min: 2 }
+prompts:
+  - "Give the Owls 2 points"
+  - "Replace round 3 with four questions about the 90s"
+  - "Add a team called the Badgers in green"
 i18n:
   data:
     quiz: [title, host, "teams[*].name", "rounds[*].theme", "rounds[*].questions[*].q", "rounds[*].questions[*].options", "rounds[*].questions[*].fact"]
@@ -91,11 +95,6 @@ export const WORDS = {
   unavailable: "This can't be opened right now.",
   shareTitle: 'Play from your phone.',
   shareBody: 'Share a link to this page. Each player picks a team and answers on their own screen.',
-  changeTitle: 'Make it yours.',
-  changeBody: 'The questions, rounds and teams are in',
-  dataFile: 'data/quiz.json',
-  askYourAi: 'Edit it, or ask your AI:',
-  prompts: ['Give the Owls 2 points', 'Replace round 3 with four questions about the 90s', 'Add a team called the Badgers in green'],
 }
 
 export const Page = () => {

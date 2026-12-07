@@ -2,6 +2,10 @@
 title: Stuck HelmRelease runbook
 description: "Eight read-only checks for a Flux HelmRelease that will not become Ready: the value each saw, the command to confirm it, and a shared log of runs."
 category: ninja
+prompts:
+  - "Run the runbook checks and record the results."
+  - "Add a check that pgo’s HelmRelease has a timeout of at least 10 minutes."
+  - "Add a note to the last run: waiting on the platform team to raise the pgo timeout."
 i18n:
   data:
     runs: [checks.*.seen, checks.*.note, runs.*.note]
@@ -111,13 +115,6 @@ export const WORDS = {
   recorded: 'Recorded.',
   notRecorded: 'Not recorded:',
   noRuns: 'No runs yet.',
-  change: 'How to change this',
-  prompts: [
-    '“Run the runbook checks and record the results.”',
-    '“Add a check that pgo’s HelmRelease has a timeout of at least 10 minutes.”',
-    '“Refresh the sample data from my cluster.”',
-    '“Make the same runbook for a HelmRepository that cannot be fetched.”',
-  ],
 }
 
 export const Page = () => {

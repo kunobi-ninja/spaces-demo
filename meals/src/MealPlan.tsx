@@ -451,11 +451,6 @@ export function MealPlan({ localizeShopping, recipes, aisles: recipeAisles, word
         .add.me input.ask { border-color: ${C.sun}; box-shadow: 0 0 0 3px rgba(243,170,8,0.35); animation: ask-name .4s ease-in-out 2; }
         @keyframes ask-name { 25% { transform: translateX(-4px); } 75% { transform: translateX(4px); } }
         .qty { font-variant-numeric: tabular-nums; font-weight: 600; color: hsl(var(--muted-foreground)); white-space: nowrap; }
-                .how { margin-top: 26px; padding: 18px 20px; border-radius: 20px; background: hsl(var(--muted)); display: grid; gap: 10px; font-size: 15px; }
-        .how b { font-family: Parkinsans, sans-serif; }
-        .how code { font: 600 13px ui-monospace, Menlo, monospace; background: hsl(var(--card)); padding: 2px 7px; border-radius: 8px; }
-        .prompts { display: flex; flex-wrap: wrap; gap: 8px; }
-        .prompts span { background: hsl(var(--card)); border: 1px solid hsl(var(--border)); padding: 7px 12px; border-radius: 999px; font-size: 14px; }
         @container (max-width: 980px) {
           .week { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 6px; }
           .day { flex: 0 0 176px; scroll-snap-align: start; }
@@ -567,15 +562,6 @@ export function MealPlan({ localizeShopping, recipes, aisles: recipeAisles, word
                 </section>
               ),
             ]}
-      </div>
-
-      <div className="how">
-        <div><b>{w.howTitle}</b> {w.howBody} <code>meals-week</code> · <code>meals-shopping</code> · <code>data/recipes.json</code></div>
-        <div className="prompts">
-          <span>“{w.prompt1}”</span>
-          <span>“{w.prompt2}”</span>
-          <span>“{w.prompt3}”</span>
-        </div>
       </div>
     </div>
   )

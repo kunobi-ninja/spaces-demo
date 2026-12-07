@@ -818,23 +818,21 @@ export function FamilyQuiz({ quiz, words: w }: { quiz: Quiz; words: Words }) {
           })()}
         </div>
 
-        <div className="fq-notes">
-          {live && (
-            <p className="fq-note">
-              <b>{w.shareTitle}</b> {w.shareBody}
-            </p>
-          )}
-          {keeping && (
-            <p className="fq-note">
-              <b>{w.hallSavedTitle}</b> {w.hallSavedBody}
-              {!store.saved && <span> {w.saving}</span>}
-            </p>
-          )}
-          <p className="fq-note">
-            <b>{w.changeTitle}</b> {w.changeBody} <code>{w.dataFile}</code>. {w.askYourAi}
-            {w.prompts.map((p: string) => <span className="fq-prompt" key={p}>“{p}”</span>)}
-          </p>
-        </div>
+        {(live || keeping) && (
+          <div className="fq-notes">
+            {live && (
+              <p className="fq-note">
+                <b>{w.shareTitle}</b> {w.shareBody}
+              </p>
+            )}
+            {keeping && (
+              <p className="fq-note">
+                <b>{w.hallSavedTitle}</b> {w.hallSavedBody}
+                {!store.saved && <span> {w.saving}</span>}
+              </p>
+            )}
+          </div>
+        )}
       </div>
     </div>
   )

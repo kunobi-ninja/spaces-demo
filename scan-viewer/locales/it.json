@@ -1,6 +1,7 @@
 {
   "meta.title": { "text": "Felipe in 3D", "from": "3df4de65" },
   "meta.description": { "text": "Una scansione 3D a Gaussian splat che puoi ruotare, ingrandire e illuminare, direttamente nella pagina.", "from": "f640c262" },
+  "meta.prompts": { "text": ["Aggiungi una vista dall’alto al visualizzatore.", "Fai avvicinare di più il primo piano, fino al viso di Felipe.", "Fai girare la scansione il doppio più veloce e cambia il sottotitolo in «La nostra mascotte dell’ufficio, in 3D»."], "from": "c34ca0e6" },
   "words.loading": { "text": "Caricamento della scansione…", "from": "2a0825ce" },
   "words.failed": { "text": "Non è stato possibile caricare la scansione.", "from": "4db8ae0d" },
   "words.hint": { "text": "Trascina per ruotare · Scorri o pizzica per lo zoom", "from": "772ec230" },
@@ -10,9 +11,6 @@
   "words.reveal": { "text": "Rivela", "from": "945f4fe4" },
   "words.points": { "text": "Dispersione", "from": "92d4a70f" },
   "words.light": { "text": "Luce", "from": "5170ad83" },
-  "words.change": { "text": "Come modificarlo", "from": "37c68600" },
-  "words.changeLine": { "text": "La fotocamera, il titolo e i crediti sono in data/scene.json. Chiedi alla tua IA:", "from": "40903cf5" },
-  "words.prompts": { "text": ["“Aggiungi al visualizzatore una vista dall'alto predefinita.”", "“Usa invece la mia scansione assets/chair.spz, inquadrata da davanti.”"], "from": "b74874fa" },
   "data.scene.title": { "text": "Felipe", "from": "1a2f7fda" },
   "data.scene.subtitle": { "text": "Una scansione 3D che puoi ruotare, ingrandire e illuminare.", "from": "f614e45d" },
   "data.scene.credit.text": { "text": "“ChatGPT dots – Felipe” di abstrakt, CC BY 4.0. Convertito in SPZ e con dettaglio ridotto.", "from": "8b1851f0" }

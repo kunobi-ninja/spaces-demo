@@ -2,6 +2,10 @@
 title: Cluster dashboard
 description: "What is broken in your cluster, where, and why."
 category: ninja
+prompts:
+  - "Mark every Flux problem in flux-system as known."
+  - "Mark everything in the monitoring namespace as known."
+  - "Clear all the Known marks, so every problem shows again."
 kunobi:
   page-layout: full
   stores: [cluster-dashboard-acks]

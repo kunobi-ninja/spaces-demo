@@ -28,8 +28,6 @@
   "words.pages.people": { "text": ["사람들", "역할, 그리고 아직 채용 중인 자리."], "from": "428789e6" },
   "words.pages.opening-checklist": { "text": ["오픈 체크리스트", "12월 12일 전에 해야 할 모든 것."], "from": "4488526e" },
   "words.pages.decisions": { "text": ["결정", "무엇을, 누가, 왜 결정했는지."], "from": "c92a686f" },
-  "words.ask": { "text": "AI에게 이렇게 물어보세요", "from": "e9582615" },
-  "words.prompts": { "text": ["'데크 오븐 주문하기'를 완료로 옮겨 줘.", "아직 누군가를 기다리는 게 뭐야?", "결정 추가: 우리는 7:00에 문을 열어."], "from": "d3b5f605" },
   "words.labels.Shop": { "text": "매장", "from": "8152a628" },
   "words.labels.Menu": { "text": "메뉴", "from": "c784aaa3" },
   "words.labels.Hiring": { "text": "채용", "from": "7efc40d6" },

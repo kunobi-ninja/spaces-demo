@@ -509,17 +509,6 @@ export function AdventCalendar({ words: w, localize, locale }: { words: Record<s
         </article>
       </section>
 
-      <aside className="how">
-        <b>{w.how}</b>
-        <ul>
-          {w.prompts.map((p: string) => (
-            <li key={p}>
-              <code>{p}</code>
-            </li>
-          ))}
-        </ul>
-      </aside>
-
       {sheet ? (
         <div className="veil" onClick={() => setSheet(null)}>
           <div className="sheet" role="dialog" aria-modal="true" aria-labelledby="adv-sheet-title" onClick={(e) => e.stopPropagation()}>
@@ -932,9 +921,6 @@ const CSS = `
 .adv .two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .adv .error { margin: 10px 0 0; color: var(--xmas-red); font-weight: 600; }
 
-.adv .how { margin-top: 18px; padding: 14px 18px; border-radius: 18px; background: hsl(var(--muted)); color: hsl(var(--muted-foreground)); font-size: 14px; }
-.adv .how ul { margin: 6px 0 0; padding-left: 18px; }
-.adv .how code { font: 600 13px ui-monospace, Menlo, monospace; color: hsl(var(--foreground)); white-space: normal; }
 
 .adv .bursts { position: fixed; inset: 0; pointer-events: none; z-index: 60; }
 .adv .burst { position: fixed; width: 0; height: 0; }

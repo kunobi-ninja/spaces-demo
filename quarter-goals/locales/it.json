@@ -1,7 +1,7 @@
 {
   "meta.title": { "text": "Obiettivi del trimestre", "from": "68d179b8" },
   "meta.description": { "text": "Gli obiettivi di un piccolo negozio per il trimestre, su una pagina in cui il team scrive insieme: ogni obiettivo ha risultati che si possono contare, e da questi si calcolano progressi e ritmo.", "from": "767b5bdc" },
-  "meta.prompts": { "text": ["Imposta 'Posti venduti' a 30.", "Quale obiettivo è più indietro, e quale dei suoi risultati lo frena?", "Aggiungi un obiettivo per Sam: aprire la domenica, con due risultati che si possono contare."], "from": "aedfce60" },
+  "meta.prompts": { "text": ["Imposta 'Posti venduti' a 30.", "Trova l'obiettivo più indietro e aggiungi un'attività sotto 'Punto del lunedì' per rimetterlo in carreggiata.", "Aggiungi un obiettivo per Sam: aprire la domenica, con due risultati che si possono contare."], "from": "31763c4d" },
   "words.crumb": { "text": "Obiettivi", "from": "1a8b9e23" },
   "words.loading": { "text": "Caricamento…", "from": "0f7a1eab" },
   "words.unavailable": { "text": "Apri questa pagina in uno spazio tuo per scriverci.", "from": "4a5e2c8d" },
@@ -84,7 +84,6 @@
   "data.quarter.quarter": { "text": "Da gennaio a marzo 2027", "from": "2f7420cc" },
   "data.page.title": { "text": "Obiettivi, da gennaio a marzo", "from": "fa58f35d" },
   "data.page.blocks[b01].text": { "text": "I nostri obiettivi per il trimestre. Ognuno ha risultati che si possono contare. Aggiorna i numeri il lunedì e le barre seguono.", "from": "692ab556" },
-  "data.page.blocks[b02].text": { "text": "Chiedi alla tua IA: “Quali risultati sono indietro, e cosa li riporterebbe in linea?”", "from": "a4f3c61b" },
   "data.page.blocks[b03].text": { "text": "Obiettivi", "from": "1a8b9e23" },
   "data.page.blocks[b05].text": { "text": "Per responsabile", "from": "b1159f51" },
   "data.page.blocks[b07].text": { "text": "Punto del lunedì", "from": "faa6612d" },

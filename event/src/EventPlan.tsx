@@ -570,16 +570,7 @@ export function EventPlan({ event, localize, locale, w }: { event: EventData; lo
           {(!isVisitor || totals?.coming !== undefined) && <Budget budget={event.budget} money={money} coming={isVisitor ? totals!.coming : coming} w={w} />}
         </section>
 
-        <footer className="ev-change">
-          <b>{w.change}</b>
-          <span>{w.changeLine}</span>
-          <div className="ev-prompts">
-            {w.prompts.map((p: string) => (
-              <code key={p}>{p}</code>
-            ))}
-          </div>
-          <span className="ev-muted small">{w.linkLine}</span>
-        </footer>
+        <footer className="ev-foot ev-muted small">{w.linkLine}</footer>
       </div>
     </div>
   )
@@ -1050,10 +1041,7 @@ const STYLE = `
 .ev-track { height: 8px; border-radius: 99px; background: hsl(var(--muted)); overflow: hidden; margin-bottom: 4px; min-width: 24px; }
 .ev-track i { display: block; height: 100%; background: ${C.tide}; border-radius: 99px; }
 
-.ev-change { display: flex; flex-direction: column; gap: 8px; padding: 18px 22px; border-radius: 20px; border: 1px dashed hsl(var(--border)); font-size: 14.5px; }
-.ev-change span { color: hsl(var(--muted-foreground)); }
-.ev-prompts { display: flex; flex-wrap: wrap; gap: 8px; }
-.ev-prompts code { font: 600 13.5px Figtree, sans-serif; padding: 7px 12px; border-radius: 12px; background: hsl(var(--muted)); }
+.ev-foot { padding: 0 4px; }
 
 .ev-head-right { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 .ev-saving { font-size: 13px; font-weight: 600; color: hsl(var(--muted-foreground)); padding: 5px 10px; border-radius: 99px; background: hsl(var(--muted)); }

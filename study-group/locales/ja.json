@@ -1,7 +1,7 @@
 {
   "meta.title": { "text": "勉強会", "from": "e442a3f6" },
   "meta.description": { "text": "学生3人の課題を、みんなで書き込むページに。同じ課題を締め切り順、月表示、科目別で見られ、遅れているものと今週締め切りのものは自動でわかります。", "from": "5fd973f5" },
-  "meta.prompts": { "text": ["Kofi の統計学の演習問題を追加して。締め切りは12月17日。", "遅れているものと今週締め切りのものを、人ごとに挙げて。", "data/group.json に「計量経済学」という科目を追加して、12月19日締め切りの文献講読を入れて。"], "from": "0c71773a" },
+  "meta.prompts": { "text": ["Kofi の統計学の演習問題を追加して。締め切りは12月17日。", "まだ誰も担当していない課題を、Ines、Kofi、Lena で分けて。", "data/group.json に「計量経済学」という科目を追加して、12月19日締め切りの文献講読を入れて。"], "from": "9f0b404a" },
   "words.crumb": { "text": "勉強会", "from": "e442a3f6" },
   "words.loading": { "text": "読み込み中…", "from": "0f7a1eab" },
   "words.unavailable": { "text": "書き込むには、このページを自分のスペースで開いてください。", "from": "4a5e2c8d" },
@@ -97,7 +97,6 @@
   "data.group.types[exam].name": { "text": "試験", "from": "27c5cb84" },
   "data.page.title": { "text": "勉強会（冬学期）", "from": "c3ff81e8" },
   "data.page.blocks[b01].text": { "text": "今学期に提出するものを全部ここに。日付や状態を変えると、月表示と科目カードも変わります。", "from": "3a4c2116" },
-  "data.page.blocks[b02].text": { "text": "AI に頼んでみよう:「今週締め切りのものは？ まだだれも手をつけていないものは？」", "from": "65f3ac84" },
   "data.page.blocks[b03].text": { "text": "課題", "from": "2fa5929f" },
   "data.page.blocks[b05].text": { "text": "次の集まり", "from": "06447f9a" },
   "data.page.blocks[b06].text": { "text": "木曜日17:00、図書館2.14室。", "from": "09d442ef" },

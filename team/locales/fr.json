@@ -28,8 +28,6 @@
   "words.pages.people": { "text": ["L'équipe", "Les rôles, et qui on recrute encore."], "from": "428789e6" },
   "words.pages.opening-checklist": { "text": ["Checklist d'ouverture", "Tout ce qui doit être fait avant le 12 décembre."], "from": "4488526e" },
   "words.pages.decisions": { "text": ["Décisions", "Ce qu'on a décidé, qui a décidé, et pourquoi."], "from": "c92a686f" },
-  "words.ask": { "text": "Essaie de demander à ton IA", "from": "e9582615" },
-  "words.prompts": { "text": ["Passe « Commander le four à soles » dans Terminé.", "Qu'est-ce qui attend encore quelqu'un ?", "Ajoute une décision : on ouvre à 7:00."], "from": "d3b5f605" },
   "words.labels.Shop": { "text": "Boutique", "from": "8152a628" },
   "words.labels.Menu": { "text": "Menu", "from": "c784aaa3" },
   "words.labels.Hiring": { "text": "Recrutement", "from": "7efc40d6" },

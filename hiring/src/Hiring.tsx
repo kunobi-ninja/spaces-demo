@@ -265,11 +265,6 @@ export function Hiring({ data, w }: { data: HiringData; w: any }) {
         .hr-date span { font-size: 11.5px; text-transform: uppercase; letter-spacing: .05em; color: hsl(var(--muted-foreground)); }
         .hr-what { font-size: 14px; font-weight: 600; }
         .hr-what span { display: block; font-weight: 400; font-size: 13px; color: hsl(var(--muted-foreground)); }
-        .hr-change { margin-top: 26px; padding: 16px 18px; border-radius: 18px; background: hsl(var(--muted) / .55); font-size: 14.5px; line-height: 1.5; }
-        .hr-change b { font-family: Parkinsans, sans-serif; }
-        .hr-change code { font-size: 13px; background: hsl(var(--card)); padding: 1px 6px; border-radius: 6px; }
-        .hr-change q { display: block; margin-top: 4px; quotes: none; font-style: italic; }
-        .hr-change q::before, .hr-change q::after { content: none; }
         .hr-cardwrap { margin-bottom: 8px; }
         .hr-cardwrap .hr-card { margin-bottom: 0; }
         .hr-moves { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 5px; }
@@ -277,7 +272,7 @@ export function Hiring({ data, w }: { data: HiringData; w: any }) {
         .hr-move.no { background: transparent; color: hsl(var(--muted-foreground)); box-shadow: inset 0 0 0 1px hsl(var(--border)); }
         .hr-move:focus-visible, .hr-quick:focus-visible { outline: 2px solid ${C.horizon}; outline-offset: 2px; }
         .hr-quick { font: 600 12px Figtree, sans-serif; padding: 3px 6px; border-radius: 99px; border: 1px dashed hsl(var(--border)); background: hsl(var(--card)); color: hsl(var(--foreground)); max-width: 100%; }
-        .hr-sample { margin-top: 10px; font-size: 12.5px; color: hsl(var(--muted-foreground)); }
+        .hr-sample { margin-top: 26px; font-size: 12.5px; color: hsl(var(--muted-foreground)); }
         @container (max-width: 860px) {
           .hr-head { grid-template-columns: 1fr; }
           .hr-compare, .hr-two { grid-template-columns: 1fr; }
@@ -546,11 +541,7 @@ export function Hiring({ data, w }: { data: HiringData; w: any }) {
           </div>
         </section>
 
-        <div className="hr-change">
-          <b>{w.change}</b> {canEdit ? w.changeLineEdit : w.changeLine}
-          {w.prompts.map((p: string) => <q key={p}>{p}</q>)}
-          <div className="hr-sample">{w.sample}</div>
-        </div>
+        <div className="hr-sample">{w.sample}</div>
       </div>
     </div>
   )

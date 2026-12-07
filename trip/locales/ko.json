@@ -31,8 +31,6 @@
   "words.kinds.see": { "text": "구경", "from": "8d77064a" },
   "words.kinds.coffee": { "text": "커피", "from": "52e58eb3" },
   "words.kinds.viewpoint": { "text": "전망대", "from": "4fc22310" },
-  "words.how": { "text": ["계획은 여기 저장돼요:", "장소를 눌러 예약됨으로 표시하거나 AI에게 물어보세요:", "AI에게 물어보세요:"], "from": "8c5fc520" },
-  "words.prompts": { "text": ["일요일 15:00에 Oceanário 추가해 줘, 추가한 사람은 Leo", "Jerónimos 티켓을 예약됨으로 표시해 줘"], "from": "883f67ff" },
   "data.places.places.P1.addedBy": { "text": "Leo", "from": "e6db062c" },
   "data.places.places.P1.name": { "text": "Time Out Market", "from": "46276fe2" },
   "data.places.places.P1.note": { "text": "공항에서 바로: 노점에서 점심 먹고 짐 맡기기.", "from": "e6255cee" },

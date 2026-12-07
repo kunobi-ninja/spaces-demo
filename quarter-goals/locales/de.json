@@ -1,7 +1,7 @@
 {
   "meta.title": { "text": "Ziele für das Quartal", "from": "68d179b8" },
   "meta.description": { "text": "Die Quartalsziele eines kleinen Ladens auf einer Seite, in die das Team gemeinsam schreibt: Jedes Ziel hat zählbare Ergebnisse, und Fortschritt und Tempo werden daraus berechnet.", "from": "767b5bdc" },
-  "meta.prompts": { "text": ["Setz „Verkaufte Plätze“ auf 30.", "Welches Ziel liegt am weitesten zurück, und welches seiner Ergebnisse bremst es?", "Füg ein Ziel für Sam hinzu: sonntags öffnen, mit zwei zählbaren Ergebnissen."], "from": "aedfce60" },
+  "meta.prompts": { "text": ["Setz „Verkaufte Plätze“ auf 30.", "Finde das Ziel, das am weitesten zurückliegt, und füg unter „Montags-Check-in“ ein To-do hinzu, das es wieder auf Kurs bringt.", "Füg ein Ziel für Sam hinzu: sonntags öffnen, mit zwei zählbaren Ergebnissen."], "from": "31763c4d" },
   "words.crumb": { "text": "Ziele", "from": "1a8b9e23" },
   "words.loading": { "text": "Wird geladen…", "from": "0f7a1eab" },
   "words.unavailable": { "text": "Öffne diese Seite in einem eigenen Space, um darin zu schreiben.", "from": "4a5e2c8d" },
@@ -84,7 +84,6 @@
   "data.quarter.quarter": { "text": "Januar bis März 2027", "from": "2f7420cc" },
   "data.page.title": { "text": "Ziele, Januar bis März", "from": "fa58f35d" },
   "data.page.blocks[b01].text": { "text": "Unsere Ziele für das Quartal. Jedes hat Ergebnisse, die wir zählen können. Aktualisier die Zahlen am Montag, und die Balken ziehen nach.", "from": "692ab556" },
-  "data.page.blocks[b02].text": { "text": "Frag deine KI: „Welche Ergebnisse liegen zurück, und was bringt jedes wieder in den Plan?“", "from": "a4f3c61b" },
   "data.page.blocks[b03].text": { "text": "Ziele", "from": "1a8b9e23" },
   "data.page.blocks[b05].text": { "text": "Nach Verantwortlichen", "from": "b1159f51" },
   "data.page.blocks[b07].text": { "text": "Montags-Check-in", "from": "faa6612d" },

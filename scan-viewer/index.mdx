@@ -2,6 +2,10 @@
 title: Felipe in 3D
 description: "A 3D Gaussian splat scan you can turn, zoom and light, right in the page."
 category: study
+prompts:
+  - "Add a top view preset to the scan viewer."
+  - "Make the close-up come in closer, right up to Felipe's face."
+  - "Make the scan spin twice as fast, and change the subtitle to “Our office mascot, in 3D”."
 i18n:
   data:
     scene: [title, subtitle, credit.text]
@@ -31,9 +35,6 @@ export const WORDS = {
   hint: 'Drag to turn · Scroll or pinch to zoom',
   front: 'Front', side: 'Side', close: 'Close-up',
   reveal: 'Reveal', points: 'Scatter', light: 'Light',
-  change: 'How to change this',
-  changeLine: 'The camera, title and credit live in data/scene.json. Ask your AI:',
-  prompts: ['“Add a top view preset to the scan viewer.”', '“Use my scan assets/chair.spz instead, framed from the front.”'],
 }
 
 export const Page = () => {
@@ -41,23 +42,7 @@ export const Page = () => {
   const w = t.w
   // The viewer restarts when its scene changes, so the translated scene changes only with the language.
   const localized = React.useMemo(() => t.data('scene', scene), [t])
-  return (
-    <>
-      <Viewer scene={localized} models={MODELS} words={w} />
-      <div className="change">
-        <style>{`
-          .change { width: min(var(--kunobi-prose-width, 1200px), 100%); margin: 0 auto; box-sizing: border-box; padding: 0 24px 40px; font-family: Figtree, system-ui, sans-serif; }
-          .change div { border: 1px solid hsl(var(--border)); background: hsl(var(--card)); border-radius: 20px; padding: 16px 20px; color: hsl(var(--muted-foreground)); font-size: 14px; line-height: 1.6; }
-          .change b { color: hsl(var(--foreground)); font-weight: 600; margin-right: 8px; }
-          .change span { display: inline-block; margin: 4px 8px 0 0; padding: 4px 10px; border-radius: 999px; background: hsl(var(--muted)); color: hsl(var(--foreground)); }
-        `}</style>
-        <div>
-          <b>{w.change}</b>{w.changeLine}<br />
-          {w.prompts.map((p) => <span key={p}>{p}</span>)}
-        </div>
-      </div>
-    </>
-  )
+  return <Viewer scene={localized} models={MODELS} words={w} />
 }
 
 <Page />

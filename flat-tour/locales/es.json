@@ -1,6 +1,7 @@
 {
   "meta.title": { "text": "Recorrido por el piso", "from": "695ad6c7" },
   "meta.description": { "text": "Noa, Sam e Ines recorren un modelo 3D de su piso y dejan chinchetas donde hay algo que arreglar, que preguntar o que les encanta.", "from": "d569270c" },
+  "meta.prompts": { "text": ["Haz una lista de los problemas que la gente marcó y agrúpalos por habitación", "Marca como resuelto el grifo que gotea en la cocina: el fontanero vino el martes", "Pon el sofá contra la pared de la izquierda y la tele enfrente"], "from": "e43f1a34" },
   "words.eyebrow": { "text": "Recorrido por el piso · {{address}}", "from": "397cdb8e" },
   "words.title": { "text": "Noa, Sam e Ines", "from": "68e8af31" },
   "words.titleEm": { "text": "recorren el piso", "from": "a8e33b79" },
@@ -49,9 +50,6 @@
   "words.loading": { "text": "Cargando…", "from": "0f7a1eab" },
   "words.unavailable": { "text": "No se puede abrir ahora.", "from": "d6285d4d" },
   "words.model": { "text": "Un modelo 3D sencillo del piso, dibujado en la página a partir de", "from": "b18cade2" },
-  "words.change": { "text": "Cómo cambiarlo", "from": "37c68600" },
-  "words.how": { "text": ["Las chinchetas se guardan en el almacén", ", con una copia legible en", "Pide a tu IA:"], "from": "c1fefe50" },
-  "words.prompts": { "text": ["Haz una lista de los problemas que se han marcado, agrupados por habitación", "Marca como resuelto el grifo de la cocina que gotea: el fontanero vino el martes", "Pon el sofá contra la pared izquierda y la tele enfrente"], "from": "e43f1a34" },
   "data.flat.address": { "text": "Piso 3B, 21 Calder Street", "from": "3f384221" },
   "data.pins.pins.p1.text": { "text": "El grifo gotea toda la noche. ¿Llamamos al casero esta semana?", "from": "dd03fa4a" },
   "data.pins.pins.p2.text": { "text": "Ha vuelto el moho en la esquina de encima de la bañera.", "from": "0266daae" },

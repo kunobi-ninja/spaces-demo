@@ -1,7 +1,7 @@
 {
   "meta.title": { "text": "Groupe d'étude", "from": "e442a3f6" },
   "meta.description": { "text": "Les devoirs de trois étudiants sur une page où ils écrivent tous : les mêmes lignes par date de rendu, en mois ou par cours, avec ce qui est en retard et ce qui est à rendre cette semaine calculés pour eux.", "from": "5fd973f5" },
-  "meta.prompts": { "text": ["Ajoute une série d'exercices de Statistiques, à rendre le 17 décembre, pour Kofi.", "Liste ce qui est en retard et ce qui est à rendre cette semaine, par personne.", "Ajoute un cours appelé Économétrie dans data/group.json, avec une lecture à rendre le 19 décembre."], "from": "0c71773a" },
+  "meta.prompts": { "text": ["Ajoute une série d'exercices de Statistiques, à rendre le 17 décembre, pour Kofi.", "Répartis entre Ines, Kofi et Lena les devoirs que personne n'a pris.", "Ajoute un cours appelé Économétrie dans data/group.json, avec une lecture à rendre le 19 décembre."], "from": "9f0b404a" },
   "words.crumb": { "text": "Groupe d'étude", "from": "e442a3f6" },
   "words.loading": { "text": "Chargement…", "from": "0f7a1eab" },
   "words.unavailable": { "text": "Ouvre cette page dans un espace à toi pour y écrire.", "from": "4a5e2c8d" },
@@ -97,7 +97,6 @@
   "data.group.types[exam].name": { "text": "Examen", "from": "27c5cb84" },
   "data.page.title": { "text": "Groupe d'étude, semestre d'hiver", "from": "c3ff81e8" },
   "data.page.blocks[b01].text": { "text": "Tout ce qu'on doit rendre ce semestre, au même endroit. Change une date ou un état ici et le mois et les fiches des cours suivent.", "from": "3a4c2116" },
-  "data.page.blocks[b02].text": { "text": "Demande à ton IA : « Qu'est-ce qui est à rendre cette semaine, et qu'est-ce que personne n'a commencé ? »", "from": "65f3ac84" },
   "data.page.blocks[b03].text": { "text": "Devoirs", "from": "2fa5929f" },
   "data.page.blocks[b05].text": { "text": "Prochaine séance", "from": "06447f9a" },
   "data.page.blocks[b06].text": { "text": "Jeudi à 17:00, salle 2.14 de la bibliothèque.", "from": "09d442ef" },

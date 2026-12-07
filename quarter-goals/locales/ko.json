@@ -1,7 +1,7 @@
 {
   "meta.title": { "text": "분기 목표", "from": "68d179b8" },
   "meta.description": { "text": "작은 가게의 분기 목표를 팀이 함께 쓰는 페이지에: 목표마다 셀 수 있는 결과가 있고, 진행률과 속도는 그 결과로 계산돼요.", "from": "767b5bdc" },
-  "meta.prompts": { "text": ["'판매된 자리'를 30으로 바꿔 줘.", "가장 뒤처진 목표는 뭐고, 어떤 결과가 발목을 잡고 있어?", "Sam의 목표를 추가해 줘: 일요일에도 문 열기, 셀 수 있는 결과 두 개와 함께."], "from": "aedfce60" },
+  "meta.prompts": { "text": ["'판매된 자리'를 30으로 바꿔 줘.", "가장 뒤처진 목표를 찾아서, 다시 속도를 낼 수 있도록 '월요일 점검' 아래에 할 일을 추가해 줘.", "Sam의 목표를 추가해 줘: 일요일에도 문 열기, 셀 수 있는 결과 두 개와 함께."], "from": "31763c4d" },
   "words.crumb": { "text": "목표", "from": "1a8b9e23" },
   "words.loading": { "text": "불러오는 중…", "from": "0f7a1eab" },
   "words.unavailable": { "text": "여기에 쓰려면 이 페이지를 내 스페이스에서 열어 주세요.", "from": "4a5e2c8d" },
@@ -84,7 +84,6 @@
   "data.quarter.quarter": { "text": "2027년 1월~3월", "from": "2f7420cc" },
   "data.page.title": { "text": "목표, 1월~3월", "from": "fa58f35d" },
   "data.page.blocks[b01].text": { "text": "이번 분기 우리의 목표예요. 목표마다 셀 수 있는 결과가 있어요. 월요일에 숫자를 업데이트하면 막대도 따라 바뀌어요.", "from": "692ab556" },
-  "data.page.blocks[b02].text": { "text": "AI에게 부탁해 보세요: “어떤 결과가 뒤처졌고, 각각 속도를 되찾으려면 뭐가 필요해?”", "from": "a4f3c61b" },
   "data.page.blocks[b03].text": { "text": "목표", "from": "1a8b9e23" },
   "data.page.blocks[b05].text": { "text": "담당자별", "from": "b1159f51" },
   "data.page.blocks[b07].text": { "text": "월요일 점검", "from": "faa6612d" },

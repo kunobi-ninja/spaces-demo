@@ -1,7 +1,7 @@
 {
   "meta.title": { "text": "Gruppo di studio", "from": "e442a3f6" },
   "meta.description": { "text": "I compiti di tre studenti su una pagina in cui scrivono tutti: le stesse righe per scadenza, come mese o per corso, con quello che è in ritardo e quello che scade questa settimana già calcolato.", "from": "5fd973f5" },
-  "meta.prompts": { "text": ["Aggiungi un esercizio di Statistica, con scadenza 17 dicembre, per Kofi.", "Elenca quello che è in ritardo e quello che scade questa settimana, per persona.", "Aggiungi un corso chiamato Econometria in data/group.json, con una lettura in scadenza il 19 dicembre."], "from": "0c71773a" },
+  "meta.prompts": { "text": ["Aggiungi un esercizio di Statistica, con scadenza 17 dicembre, per Kofi.", "Dividi tra Ines, Kofi e Lena i compiti che nessuno ha ancora preso.", "Aggiungi un corso chiamato Econometria in data/group.json, con una lettura in scadenza il 19 dicembre."], "from": "9f0b404a" },
   "words.crumb": { "text": "Gruppo di studio", "from": "e442a3f6" },
   "words.loading": { "text": "Caricamento…", "from": "0f7a1eab" },
   "words.unavailable": { "text": "Apri questa pagina in uno spazio tuo per scriverci.", "from": "4a5e2c8d" },
@@ -97,7 +97,6 @@
   "data.group.types[exam].name": { "text": "Esame", "from": "27c5cb84" },
   "data.page.title": { "text": "Gruppo di studio, semestre invernale", "from": "c3ff81e8" },
   "data.page.blocks[b01].text": { "text": "Tutto quello che dobbiamo consegnare in questo semestre, in un solo posto. Cambia una data o uno stato qui e il mese e le schede dei corsi seguono.", "from": "3a4c2116" },
-  "data.page.blocks[b02].text": { "text": "Chiedi alla tua IA: “Cosa scade questa settimana, e cosa non ha ancora iniziato nessuno?”", "from": "65f3ac84" },
   "data.page.blocks[b03].text": { "text": "Compiti", "from": "2fa5929f" },
   "data.page.blocks[b05].text": { "text": "Prossimo incontro", "from": "06447f9a" },
   "data.page.blocks[b06].text": { "text": "Giovedì alle 17:00, aula 2.14 della biblioteca.", "from": "09d442ef" },

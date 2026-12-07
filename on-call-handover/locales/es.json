@@ -1,6 +1,7 @@
 {
   "meta.title": { "text": "Relevo de guardia", "from": "a65f4b35" },
   "meta.description": { "text": "El relevo de guardia de esta noche: las últimas 12 horas en tu clúster, lo que sigue fallando y los pendientes que confirma quien recibe la guardia.", "from": "455c9654" },
+  "meta.prompts": { "text": ["Escribe el traspaso de esta noche a partir de los eventos de las últimas 12 horas.", "Añade un punto abierto para la actualización de pgo y asígnaselo a Ana.", "Cierra todos los puntos que ya no fallan en el clúster."], "from": "c19319d1" },
   "words.eyebrow": { "text": "Relevo de guardia", "from": "a65f4b35" },
   "words.sampleCluster": { "text": "Clúster de ejemplo", "from": "59783d6d" },
   "words.title": { "text": "Relevo de esta noche", "from": "6f1c7a6b" },
@@ -65,8 +66,6 @@
   "words.comment": { "text": "Comentario", "from": "61266f86" },
   "words.commentPh": { "text": "Qué has visto o hecho", "from": "7beb4268" },
   "words.noItems": { "text": "No hay pendientes aquí.", "from": "61856b22" },
-  "words.change": { "text": "Cómo cambiar esto", "from": "37c68600" },
-  "words.prompts": { "text": ["“Escribe el relevo de esta noche a partir de los eventos de las últimas 12 horas.”", "“Añade un pendiente para el upgrade de pgo y asígnaselo a Ana.”", "“Cierra los pendientes que ya no fallan en el clúster.”"], "from": "cfbdd4ed" },
   "data.handover.headline": { "text": "Cargas sanas. 1 fallo nuevo en Flux y 3 antiguos sin responsable.", "from": "9b25b2e9" },
   "data.handover.lines": { "text": ["Nuevo 01:13: falta la ruta del chart de agent en la nueva revisión de apps. La release anterior sigue; no se despliega nada.", "Antiguos: el upgrade de pgo bloquea shop-* desde el 25 ago · Alertmanager sin ServiceAccount · onechart falla por DNS.", "Reinicios: storage-api-0 una vez a las 17:30 (Error)."], "from": "0e1a67cc" },
   "data.items.items.agent-chart.title": { "text": "La ruta del chart de agent ya no existe", "from": "88fdf4d5" },

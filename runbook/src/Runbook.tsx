@@ -324,11 +324,6 @@ export function Runbook({ snapshot, localize, w }: { snapshot: Cluster; localize
                 })}
               </ul>
             </section>
-
-            <details className="rb-box rb-change">
-              <summary>{w.change}</summary>
-              <ul>{w.prompts.map((p: string) => <li key={p}>{p}</li>)}</ul>
-            </details>
           </aside>
         </div>
       </div>
@@ -365,7 +360,7 @@ const CSS = `
 .rb-btn.ghost { background: transparent; color: hsl(var(--foreground)); box-shadow: inset 0 0 0 1px hsl(var(--border)); padding: 5px 10px; }
 .rb-btn.ghost:hover { background: hsl(var(--muted)); }
 .rb-btn.sm { font-size: 12px; padding: 3px 9px; }
-.rb-btn:focus-visible, .rb-target:focus-visible, .rb-run:focus-visible, .rb-cmd button:focus-visible, .rb-more summary:focus-visible, .rb-change summary:focus-visible { outline: 2px solid ${C.ocean}; outline-offset: 2px; }
+.rb-btn:focus-visible, .rb-target:focus-visible, .rb-run:focus-visible, .rb-cmd button:focus-visible, .rb-more summary:focus-visible { outline: 2px solid ${C.ocean}; outline-offset: 2px; }
 .rb-grid { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(340px, 1fr); gap: 12px; align-items: start; }
 .rb-box { background: hsl(var(--card)); border: 1px solid hsl(var(--border)); border-radius: 12px; padding: 12px 14px; }
 .rb-side { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
@@ -390,7 +385,7 @@ const CSS = `
 .rb-last { font-size: 11.5px; color: hsl(var(--muted-foreground)); }
 .rb-last.changed { color: hsl(var(--foreground)); font-weight: 600; }
 .rb-more { font-size: 12.5px; }
-.rb-more summary, .rb-change summary { cursor: pointer; color: hsl(var(--muted-foreground)); font-weight: 600; font-size: 12px; }
+.rb-more summary { cursor: pointer; color: hsl(var(--muted-foreground)); font-weight: 600; font-size: 12px; }
 .rb-more[open] { flex-basis: 100%; order: 3; }
 .rb-more p { margin: 4px 0; line-height: 1.45; }
 .rb-more input, .rb-record input { box-sizing: border-box; width: 100%; font: 400 12.5px Figtree, sans-serif; padding: 5px 9px; border-radius: 7px; border: 1px solid hsl(var(--border)); background: hsl(var(--background)); color: hsl(var(--foreground)); margin-top: 4px; }
@@ -418,7 +413,6 @@ const CSS = `
 .rb-detailtable td { padding: 4px 2px; vertical-align: top; }
 .rb-detailtable code { font-size: 11.5px; overflow-wrap: anywhere; white-space: pre-wrap; }
 .rb-cnote { margin-top: 2px; color: hsl(var(--muted-foreground)); font-style: italic; }
-.rb-change ul { margin: 8px 0 0; padding-left: 18px; line-height: 1.5; font-size: 12.5px; }
 @container (max-width: 900px) {
   .rb-grid { grid-template-columns: 1fr; }
   .rb-targets { margin-left: 0; }

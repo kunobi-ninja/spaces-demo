@@ -1,7 +1,7 @@
 {
   "meta.title": { "text": "El cumple futbolero de Bruno", "from": "cbda11f3" },
   "meta.description": { "text": "Una invitación de cumpleaños futbolera que los invitados abren desde un link: se encienden las luces del estadio, se corta la entrada y cada invitado se suma al equipo con su posición y su número de camiseta.", "from": "e8f8158f" },
-  "meta.prompts": { "text": ["Pasá el cumple al sábado 13 de marzo a las 16 h en Polideportivo Riverside, Mill Road 8.", "Es para Lucía, que cumple 7: llamá al equipo Los Rayos de Lucía, que el rival sea 'Domingos de lluvia' y actualizá el título de la página.", "Mové la fecha límite para confirmar al 1 de marzo e invitá a 25 familias.", "¿Quién respondió tal vez? Escribiles un recordatorio amable por WhatsApp."], "from": "455eff68" },
+  "meta.prompts": { "text": ["Pasá el cumple al sábado 13 de marzo a las 16 h en Polideportivo Riverside, Mill Road 8.", "Es para Lucía, que cumple 7: llamá al equipo Los Rayos de Lucía, que el rival sea 'Domingos de lluvia' y actualizá el título de la página.", "Mové la fecha límite para confirmar al 1 de marzo e invitá a 25 familias.", "Que en el entretiempo haya pizza en vez de merienda, y agregá al programa una foto con la copa a las 18:45."], "from": "58777f25" },
   "words.from": { "text": "Una invitación de {{name}}", "from": "1fa8a8b5" },
   "words.roar": { "text": ["¡OLÉ!", "¡GOOOL!", "¡UUUH!"], "from": "433b81d3" },
   "words.ticketKicker": { "text": "Entrada", "from": "140fde17" },

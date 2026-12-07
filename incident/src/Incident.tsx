@@ -543,11 +543,6 @@ export function Incident({ snapshot, localize, w }: { snapshot: Snapshot; locali
             </div>
           </div>
         </section>
-
-        <footer className="inc-foot">
-          <b>{w.howTitle}</b>
-          <ul>{w.prompts.map((p: string) => <li key={p}>{p}</li>)}</ul>
-        </footer>
       </div>
     </div>
   )
@@ -848,9 +843,6 @@ const STYLE = `
 .inc-owner { font-size: 11px; color: hsl(var(--muted-foreground)); white-space: nowrap; }
 .inc-add-follow { border-top: 0; padding-top: 2px; }
 
-.inc-foot { padding: 10px 14px; border-radius: 12px; background: hsl(var(--muted)); display: flex; gap: 8px 12px; flex-wrap: wrap; align-items: center; font-size: 12.5px; }
-.inc-foot ul { list-style: none; margin: 0; padding: 0; display: flex; gap: 6px; flex-wrap: wrap; }
-.inc-foot li { padding: 4px 10px; border-radius: 10px; background: hsl(var(--card)); border: 1px solid hsl(var(--border)); line-height: 1.35; }
 
 @container (max-width: 520px) {
   .inc-head { padding: 14px; }

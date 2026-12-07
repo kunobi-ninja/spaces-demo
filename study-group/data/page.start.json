@@ -8,12 +8,6 @@
       "done": "no"
     },
     {
-      "id": "b02",
-      "kind": "callout",
-      "text": "Ask your AI: “What is due this week, and what has nobody started?”",
-      "done": "no"
-    },
-    {
       "id": "b03",
       "kind": "h2",
       "text": "Assignments",

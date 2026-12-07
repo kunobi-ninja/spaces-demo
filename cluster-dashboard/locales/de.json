@@ -1,6 +1,7 @@
 {
   "meta.title": { "text": "Cluster-Dashboard", "from": "e9469e10" },
   "meta.description": { "text": "Was in deinem Cluster kaputt ist, wo und warum.", "from": "d1a2e10f" },
+  "meta.prompts": { "text": ["Markiere jedes Flux-Problem in flux-system als bekannt.", "Markiere alles im Namespace monitoring als bekannt.", "Entferne alle Markierungen „Bekannt“, damit wieder jedes Problem angezeigt wird."], "from": "7ec4beec" },
   "words.sample": { "text": "Beispiel-Cluster", "from": "59783d6d" },
   "words.selected": { "text": "Dein Cluster", "from": "db3a2e4c" },
   "words.sampleData": { "text": "Beispieldaten", "from": "0fada9af" },
