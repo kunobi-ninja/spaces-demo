@@ -31,8 +31,6 @@
   "words.kinds.see": { "text": "Visitar", "from": "8d77064a" },
   "words.kinds.coffee": { "text": "Café", "from": "52e58eb3" },
   "words.kinds.viewpoint": { "text": "Mirante", "from": "4fc22310" },
-  "words.how": { "text": ["O plano fica salvo em", "Toque em um lugar para marcar como reservado, ou peça para a sua IA:", "Peça para a sua IA:"], "from": "8c5fc520" },
-  "words.prompts": { "text": ["Adicione o Oceanário no domingo às 15:00, sugerido pelo Leo", "Marque os ingressos dos Jerónimos como reservados"], "from": "883f67ff" },
   "data.places.places.P1.addedBy": { "text": "Leo", "from": "e6db062c" },
   "data.places.places.P1.name": { "text": "Time Out Market", "from": "46276fe2" },
   "data.places.places.P1.note": { "text": "Direto do aeroporto: almoço nas barracas, depois deixar as malas.", "from": "e6255cee" },

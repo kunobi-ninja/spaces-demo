@@ -245,8 +245,6 @@ export const CSS = `
 .fq-notes { display: grid; gap: 6px; margin-top: 14px; }
 .fq-note { margin: 0; font-size: 14px; line-height: 1.55; color: hsl(var(--muted-foreground)); }
 .fq-note b { color: hsl(var(--foreground)); }
-.fq-note code { font-size: 13px; padding: 1px 6px; border-radius: 6px; background: hsl(var(--muted)); color: hsl(var(--foreground)); }
-.fq-prompt { display: inline-block; margin: 4px 6px 0 0; padding: 3px 10px; border-radius: 99px; background: hsl(var(--muted)); color: hsl(var(--foreground)); font-size: 13px; }
 
 @container (max-width: 760px) {
   .fq-wrap { padding: 8px 0 32px; }

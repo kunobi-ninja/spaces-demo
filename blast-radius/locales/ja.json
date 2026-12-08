@@ -1,6 +1,7 @@
 {
   "meta.title": { "text": "影響範囲", "from": "9861b3f0" },
   "meta.description": { "text": "ConfigMap、Secret、Service、PVC、ServiceAccount を選ぶと、それを使うワークロード、Pod、Ingress、Flux オブジェクトをすべて表示し、変更で何が壊れるかと、変更前のチェックリストを確認できます。", "from": "08eb56f6" },
+  "meta.prompts": { "text": ["kube-system の ConfigMap cilium-config にメモを追加して: 火曜日の再起動が終わってから変更すること。", "いちばん多くのワークロードが使っている Secret を探して、メモを追加して: 火曜日の作業時間内にだけローテーションすること。", "cilium-config のチェックリストを全部チェックして、変更の準備ができたとメモを追加して。"], "from": "61c080ab" },
   "words.eyebrow": { "text": "影響範囲", "from": "9861b3f0" },
   "words.title": { "text": "これに依存しているものは？", "from": "42d8b36b" },
   "words.snapshot": { "text": "サンプルデータ · {{date}}", "from": "75bbd06a" },

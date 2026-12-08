@@ -28,8 +28,6 @@
   "words.pages.people": { "text": ["メンバー", "役割と、まだ採用中のポジション。"], "from": "428789e6" },
   "words.pages.opening-checklist": { "text": ["オープン準備チェックリスト", "12月12日までに済ませることすべて。"], "from": "4488526e" },
   "words.pages.decisions": { "text": ["決定事項", "何を、だれが、なぜ決めたか。"], "from": "c92a686f" },
-  "words.ask": { "text": "AI に聞いてみよう", "from": "e9582615" },
-  "words.prompts": { "text": ["「デッキオーブンを注文」を完了に移して。", "まだだれかを待っているものは？", "決定事項を追加して：7:00に開店する。"], "from": "d3b5f605" },
   "words.labels.Shop": { "text": "店舗", "from": "8152a628" },
   "words.labels.Menu": { "text": "メニュー", "from": "c784aaa3" },
   "words.labels.Hiring": { "text": "採用", "from": "7efc40d6" },

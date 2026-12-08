@@ -2,6 +2,10 @@
 title: Monthly report
 description: "A small shop's month in numbers: revenue, customers, channels and best sellers, with a summary written from the data."
 category: work
+prompts:
+  - "Add November 2026: revenue €21,400, 318 orders, 141 returning"
+  - "Change October's team note to: first pop-up market, sold out by noon"
+  - "Show the money in US dollars instead of euros"
 i18n:
   data:
     report: [what, "months[*].note", "months[*].products[*].name"]
@@ -37,9 +41,6 @@ export const WORDS = {
   firstOrder: 'First order', customers: 'New',
   productsTitle: 'Best sellers', productsHint: 'By revenue this month',
   product: 'Product', units: 'Units', revenue: 'Revenue', share: 'Share', lastSix: 'Last 6 months',
-  howTitle: 'Make it yours.', howBody: 'Everything here is computed from', file: 'data/report.json', howAsk: 'Replace it with your numbers, or ask your AI:',
-  prompt1: 'Add November 2026: revenue €21,400, 318 orders, 141 returning',
-  prompt2: 'Rebuild this from my shop’s order export in exports/orders.json',
   example: 'Example data for a made-up shop. The summary, deltas and charts are computed from the file, so they change when it does.',
   sum: {
     revenue: '{{month}} revenue was {{value}}',

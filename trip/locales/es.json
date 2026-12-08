@@ -31,8 +31,6 @@
   "words.kinds.see": { "text": "Visitar", "from": "8d77064a" },
   "words.kinds.coffee": { "text": "Café", "from": "52e58eb3" },
   "words.kinds.viewpoint": { "text": "Mirador", "from": "4fc22310" },
-  "words.how": { "text": ["El plan se guarda en", "Toca un lugar para marcarlo reservado o pide a tu IA:", "Pide a tu IA:"], "from": "8c5fc520" },
-  "words.prompts": { "text": ["Añade el Oceanário el domingo a las 15:00, de parte de Leo", "Marca las entradas de los Jerónimos como reservadas"], "from": "883f67ff" },
   "data.places.places.P1.addedBy": { "text": "Leo", "from": "e6db062c" },
   "data.places.places.P1.name": { "text": "Time Out Market", "from": "46276fe2" },
   "data.places.places.P1.note": { "text": "Directos desde el aeropuerto: comer en los puestos y luego dejar las maletas.", "from": "e6255cee" },

@@ -1,6 +1,7 @@
 {
   "meta.title": { "text": "Runbook de HelmRelease atascado", "from": "772f052e" },
   "meta.description": { "text": "Ocho comprobaciones de solo lectura para un HelmRelease de Flux que no llega a Ready: el valor que vio cada una, el comando para confirmarlo y un registro compartido de ejecuciones.", "from": "f2585221" },
+  "meta.prompts": { "text": ["Ejecuta las comprobaciones del runbook y registra los resultados.", "Añade una comprobación de que la HelmRelease de pgo tiene un timeout de al menos 10 minutos.", "Añade una nota a la última ejecución: esperando a que el equipo de plataforma suba el timeout de pgo."], "from": "5fb0292e" },
   "words.title": { "text": "HelmRelease atascado", "from": "be34d2b3" },
   "words.sub": { "text": "Runbook de Flux · 8 comprobaciones de solo lectura", "from": "924e59f4" },
   "words.subOn": { "text": "Runbook de Flux · 8 comprobaciones de solo lectura · {{cluster}}", "from": "b5f1f9ad" },
@@ -94,8 +95,6 @@
   "words.recorded": { "text": "Registrado.", "from": "70292e44" },
   "words.notRecorded": { "text": "No se registró:", "from": "2bec9874" },
   "words.noRuns": { "text": "Aún no hay ejecuciones.", "from": "c6f3a5af" },
-  "words.change": { "text": "Cómo cambiar esto", "from": "37c68600" },
-  "words.prompts": { "text": ["“Ejecuta las comprobaciones del runbook y registra los resultados.”", "“Añade una comprobación de que el HelmRelease de pgo tiene un timeout de al menos 10 minutos.”", "“Actualiza los datos de ejemplo desde mi clúster.”", "“Haz el mismo runbook para un HelmRepository que no se puede descargar.”"], "from": "798b2f09" },
   "data.runs.checks.r-20261112-0116-pgo-downstream.seen": { "text": "3 en espera: shop-operators (HealthCheckFailed, desde 12 nov 2026) → shop-databases (DependencyNotReady, desde 11 mar 2026) → shop-apps (DependencyNotReady, desde 11 mar 2026)", "from": "70aaea72" },
   "data.runs.checks.r-20261112-0116-pgo-history.seen": { "text": "v4 failed · 5.8.9+640166ed654e · última buena v1 5.8.6+9fd80bf18d4f, 29 ene 2026 · 3 fallidas desde entonces", "from": "2d406958" },
   "data.runs.checks.r-20261112-0116-pgo-pending.seen": { "text": "nada pendiente · los pasos en espera ya ejecutan main@f18a67154bf3", "from": "a42643d1" },

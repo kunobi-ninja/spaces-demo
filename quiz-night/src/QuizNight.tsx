@@ -687,10 +687,6 @@ export function QuizNight({ quiz, words: w }: { quiz: Quiz; words: Words }) {
               <b>{w.shareTitle}</b> {w.shareBody}
             </p>
           )}
-          <p className="qn-note">
-            <b>{w.changeTitle}</b> {w.changeBody} <code>{w.dataFile}</code>. {w.askYourAi}
-            {w.prompts.map((p: string) => <span className="qn-prompt" key={p}>“{p}”</span>)}
-          </p>
         </div>
       </div>
     </div>
@@ -838,8 +834,6 @@ button.qn-team:hover { background: rgba(255,255,255,0.12); }
 .qn-note { margin: 0; font-size: 14px; line-height: 1.55; color: hsl(var(--muted-foreground)); }
 .qn-note b { color: hsl(var(--foreground)); }
 .qn-note .qn-saving { color: hsl(var(--foreground)); }
-.qn-note code { font-size: 13px; padding: 1px 6px; border-radius: 6px; background: hsl(var(--muted)); color: hsl(var(--foreground)); }
-.qn-prompt { display: inline-block; margin: 4px 6px 0 0; padding: 3px 10px; border-radius: 99px; background: hsl(var(--muted)); color: hsl(var(--foreground)); font-size: 13px; }
 
 @container (max-width: 760px) {
   .qn-lobby { grid-template-columns: 1fr; }

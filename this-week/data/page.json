@@ -8,12 +8,6 @@
       "done": "no"
     },
     {
-      "id": "b02",
-      "kind": "callout",
-      "text": "Ask your AI: “Move everything Noor did not finish today to tomorrow.”",
-      "done": "no"
-    },
-    {
       "id": "b03",
       "kind": "week",
       "text": "",

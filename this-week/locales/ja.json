@@ -72,7 +72,6 @@
   "data.week.title": { "text": "3B号室の今週", "from": "a6370c95" },
   "data.page.title": { "text": "3B号室の今週", "from": "a6370c95" },
   "data.page.blocks[b01].text": { "text": "部屋のみんなで使うリスト。終わったらチェックして、終わらなかったことは矢印で翌日に回しましょう。", "from": "63731054" },
-  "data.page.blocks[b02].text": { "text": "AI に頼んでみよう:「Noor が今日終わらせていないことを、全部明日に移して」", "from": "03f3d1e5" },
   "data.page.blocks[b04].text": { "text": "だれが何を", "from": "d76495bc" },
   "data.page.blocks[b06].text": { "text": "買い物", "from": "b9013970" },
   "data.page.blocks[b07].text": { "text": "オーツミルク", "from": "f11e1c7d" },

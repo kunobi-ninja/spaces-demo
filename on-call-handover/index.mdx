@@ -2,6 +2,10 @@
 title: On-call handover
 description: "Tonight's on-call handover: the last 12 hours on your cluster, what is still failing, and the open items the next person acks."
 category: ninja
+prompts:
+  - "Write tonight’s handover from the last 12 hours of events."
+  - "Add an open item for the pgo upgrade and give it to Ana."
+  - "Close every item that is no longer failing in the cluster."
 i18n:
   data:
     handover: [headline, lines]
@@ -64,12 +68,6 @@ export const WORDS = {
   severity: { high: 'High', medium: 'Med', low: 'Low' },
   more: 'Details', check: 'Check', owner: 'Owner', nobody: 'Nobody', comment: 'Comment', commentPh: 'What you found or did',
   noItems: 'No items here.',
-  change: 'How to change this',
-  prompts: [
-    '“Write tonight’s handover from the last 12 hours of events.”',
-    '“Add an open item for the pgo upgrade and give it to Ana.”',
-    '“Close every item that is no longer failing in the cluster.”',
-  ],
 }
 
 export const Page = () => {

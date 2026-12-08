@@ -19,7 +19,7 @@ Thanks for making something for Kunobi spaces. Every demo here is a page people 
      page-layout: wide
    ---
    ```
-   The prompts are what people copy into their AI to make the demo theirs, so make them concrete.
+   The prompts are what people copy into their AI to make the demo theirs, so make them concrete: 2 to 4, each something an AI can do on a copy of the demo by changing its data or stores. Kunobi and the website show them under the demo, so the page itself does not list prompts or have its own "ask your AI" section.
    Write the page in the language you know best: everything (front matter, words, data) in that one language. If it is not English, say which with `lang: es` (any language tag). Translations come later, from `locales/` (see [Languages](#languages)).
 3. **Data in files**: put what the page shows in `data/*.json`, so people and their AI can change it without touching code.
 4. **If the page saves something** (replies, scores, a board), define a LiveStore in `.kunobi/stores/<name>/store.json`, with its starting data in a `*.start.json` file beside the data, and name it in the front matter (`kunobi.stores`). The page reads it with `useStore` and never imports the store's readable copy or its starting data: Kunobi refuses to open a page that does. The existing demos show the pattern.

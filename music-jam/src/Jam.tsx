@@ -390,14 +390,6 @@ export function MusicJam({ localize, words: w }: { localize: (pattern: Pattern) 
             {kept ? <><b>{w.sharedTitle}</b> {w.sharedBody}</> : <b>{status.status === 'refused' || status.status === 'closed' ? w.unavailable : w.loading}</b>}
             {keeping && !status.saved && <span className="mj-saving"> {w.saving}</span>}
           </p>
-          <p className="mj-note">
-            <b>{w.changeTitle}</b> {w.changeBody} <code>data/pattern.json</code>. {w.askYourAi}
-            {w.prompts.map((p: string) => (
-              <span className="mj-prompt" key={p}>
-                “{p}”
-              </span>
-            ))}
-          </p>
         </div>
       </div>
     </div>
@@ -496,8 +488,6 @@ const CSS = `
 .mj-notes { display: grid; gap: 6px; margin-top: 14px; }
 .mj-note { margin: 0; font-size: 14px; line-height: 1.55; color: hsl(var(--muted-foreground)); }
 .mj-note b, .mj-saving { color: hsl(var(--foreground)); }
-.mj-note code { font-size: 13px; padding: 1px 6px; border-radius: 6px; background: hsl(var(--muted)); color: hsl(var(--foreground)); }
-.mj-prompt { display: inline-block; margin: 4px 6px 0 0; padding: 3px 10px; border-radius: 99px; background: hsl(var(--muted)); color: hsl(var(--foreground)); font-size: 13px; }
 
 @container (max-width: 720px) {
   .mj-ruler { display: none; }

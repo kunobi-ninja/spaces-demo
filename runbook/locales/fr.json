@@ -1,6 +1,7 @@
 {
   "meta.title": { "text": "Runbook HelmRelease bloquée", "from": "772f052e" },
   "meta.description": { "text": "Huit vérifications en lecture seule pour une HelmRelease Flux qui ne passe pas Ready : la valeur vue par chacune, la commande pour la confirmer, et un journal d'exécutions partagé.", "from": "f2585221" },
+  "meta.prompts": { "text": ["Lance les vérifications du runbook et enregistre les résultats.", "Ajoute une vérification que la HelmRelease de pgo a un timeout d’au moins 10 minutes.", "Ajoute une note à la dernière exécution : on attend que l’équipe plateforme augmente le timeout de pgo."], "from": "5fb0292e" },
   "words.title": { "text": "HelmRelease bloquée", "from": "be34d2b3" },
   "words.sub": { "text": "Runbook Flux · 8 vérifications en lecture seule", "from": "924e59f4" },
   "words.subOn": { "text": "Runbook Flux · 8 vérifications en lecture seule · {{cluster}}", "from": "b5f1f9ad" },
@@ -94,8 +95,6 @@
   "words.recorded": { "text": "Enregistré.", "from": "70292e44" },
   "words.notRecorded": { "text": "Non enregistré :", "from": "2bec9874" },
   "words.noRuns": { "text": "Pas encore d'exécution.", "from": "c6f3a5af" },
-  "words.change": { "text": "Comment modifier ceci", "from": "37c68600" },
-  "words.prompts": { "text": ["« Lance les vérifications du runbook et enregistre les résultats. »", "« Ajoute une vérification que la HelmRelease de pgo a un timeout d'au moins 10 minutes. »", "« Rafraîchis les données d'exemple à partir de mon cluster. »", "« Fais le même runbook pour un HelmRepository qui ne peut pas être récupéré. »"], "from": "798b2f09" },
   "data.runs.checks.r-20261112-0116-pgo-downstream.seen": { "text": "3 retenues : shop-operators (HealthCheckFailed, depuis le 12 nov. 2026) → shop-databases (DependencyNotReady, depuis le 11 mars 2026) → shop-apps (DependencyNotReady, depuis le 11 mars 2026)", "from": "70aaea72" },
   "data.runs.checks.r-20261112-0116-pgo-history.seen": { "text": "v4 en échec · 5.8.9+640166ed654e · dernière bonne v1 5.8.6+9fd80bf18d4f, 29 janv. 2026 · 3 en échec depuis", "from": "2d406958" },
   "data.runs.checks.r-20261112-0116-pgo-pending.seen": { "text": "rien en attente · les étapes bloquées tournent déjà sur main@f18a67154bf3", "from": "a42643d1" },

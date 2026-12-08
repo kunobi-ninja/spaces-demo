@@ -1,6 +1,7 @@
 {
   "meta.title": { "text": "멈춘 HelmRelease 런북", "from": "772f052e" },
   "meta.description": { "text": "Ready가 되지 않는 Flux HelmRelease를 위한 읽기 전용 점검 여덟 가지: 각 점검이 본 값, 확인할 명령, 그리고 공유 실행 기록.", "from": "f2585221" },
+  "meta.prompts": { "text": ["런북 점검을 실행하고 결과를 기록해 줘.", "pgo의 HelmRelease 타임아웃이 10분 이상인지 확인하는 점검을 추가해 줘.", "마지막 실행에 메모를 추가해 줘: 플랫폼 팀이 pgo 타임아웃을 늘려 주기를 기다리는 중."], "from": "5fb0292e" },
   "words.title": { "text": "멈춘 HelmRelease", "from": "be34d2b3" },
   "words.sub": { "text": "Flux 런북 · 읽기 전용 점검 8개", "from": "924e59f4" },
   "words.subOn": { "text": "Flux 런북 · 읽기 전용 점검 8개 · {{cluster}}", "from": "b5f1f9ad" },
@@ -94,8 +95,6 @@
   "words.recorded": { "text": "기록했어요.", "from": "70292e44" },
   "words.notRecorded": { "text": "기록 안 됨:", "from": "2bec9874" },
   "words.noRuns": { "text": "아직 실행 기록이 없어요.", "from": "c6f3a5af" },
-  "words.change": { "text": "바꾸는 방법", "from": "37c68600" },
-  "words.prompts": { "text": ["“런북 점검을 실행하고 결과를 기록해 줘.”", "“pgo의 HelmRelease 타임아웃이 10분 이상인지 확인하는 점검을 추가해 줘.”", "“내 클러스터로 샘플 데이터를 새로 고쳐 줘.”", "“가져올 수 없는 HelmRepository용으로 같은 런북을 만들어 줘.”"], "from": "798b2f09" },
   "data.runs.checks.r-20261112-0116-pgo-downstream.seen": { "text": "3개 보류: shop-operators (HealthCheckFailed, 2026년 11월 12일부터) → shop-databases (DependencyNotReady, 2026년 3월 11일부터) → shop-apps (DependencyNotReady, 2026년 3월 11일부터)", "from": "70aaea72" },
   "data.runs.checks.r-20261112-0116-pgo-history.seen": { "text": "v4 실패 · 5.8.9+640166ed654e · 마지막 정상 v1 5.8.6+9fd80bf18d4f, 2026년 1월 29일 · 이후 3회 실패", "from": "2d406958" },
   "data.runs.checks.r-20261112-0116-pgo-pending.seen": { "text": "대기 중인 것 없음 · 막힌 단계가 이미 main@f18a67154bf3 실행 중", "from": "a42643d1" },

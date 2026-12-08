@@ -95,8 +95,6 @@
   "words.remove": { "text": "Quitar", "from": "05cf1c0e" },
   "words.loading": { "text": "Cargando el calendario…", "from": "4f2e8b21" },
   "words.unavailable": { "text": "El calendario no se puede abrir ahora.", "from": "c62da6cc" },
-  "words.how": { "text": "Pídele a tu IA que lo haga tuyo:", "from": "c94089d0" },
-  "words.prompts": { "text": ["Cambia el apellido de la familia a Smith y esconde un reto de la abuela detrás de la puerta 9: llamar a los primos.", "Agrega un chiste de Mateo detrás de la puerta 15, con su remate."], "from": "46bf3dd6" },
   "data.doors.doors.d01.text": { "text": "¡Bienvenidos a nuestro primer calendario de Adviento! Una puertita por día hasta Navidad.", "from": "e689ac95" },
   "data.doors.doors.d02.text": { "text": "Llamen al abuelo Tom y pregúntenle por su mejor Navidad.", "from": "0f3e5cd3" },
   "data.doors.doors.d02.to": { "text": "Los chicos", "from": "4b2f1d42" },

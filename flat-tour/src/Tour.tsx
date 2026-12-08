@@ -514,12 +514,7 @@ export function Tour({ flat, localize, words: w }: { flat: Flat; localize: (data
         .ft-empty { padding: 20px 12px; font-size: 14px; color: hsl(var(--muted-foreground)); }
         .ft-problem { margin-top: 10px; font-size: 13px; color: ${C.cut}; }
         .ft-foot { margin: 10px 4px 0; font-size: 13px; color: hsl(var(--muted-foreground)); }
-        .ft-foot code, .ft-how code { font-size: 12.5px; background: hsl(var(--muted)); padding: 1px 6px; border-radius: 6px; }
-        .ft-how { margin-top: 24px; padding: 16px 18px; border-radius: 20px; background: hsl(var(--muted)); font-size: 14px; line-height: 1.5; }
-        .ft-how b { margin-right: 6px; }
-        .ft-how code { background: hsl(var(--card)); }
-        .ft-how q { display: block; margin-top: 6px; font-style: italic; quotes: none; }
-        .ft-how q::before, .ft-how q::after { content: none; }
+        .ft-foot code { font-size: 12.5px; background: hsl(var(--muted)); padding: 1px 6px; border-radius: 6px; }
         @container (max-width: 820px) {
           .ft-head { grid-template-columns: 1fr; }
           .ft-main { grid-template-columns: 1fr; }
@@ -616,11 +611,6 @@ export function Tour({ flat, localize, words: w }: { flat: Flat; localize: (data
               </div>
             </div>
           </aside>
-        </div>
-
-        <div className="ft-how">
-          <b>{w.change}</b>{w.how[0]} <code>{STORE}</code>{w.how[1]} <code>data/pins.json</code>. {w.how[2]}
-          {w.prompts.map((p: string) => <q key={p}>“{p}”</q>)}
         </div>
       </div>
     </div>

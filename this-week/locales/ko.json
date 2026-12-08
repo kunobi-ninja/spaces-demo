@@ -72,7 +72,6 @@
   "data.week.title": { "text": "3B호의 이번 주", "from": "a6370c95" },
   "data.page.title": { "text": "3B호의 이번 주", "from": "a6370c95" },
   "data.page.blocks[b01].text": { "text": "집 전체가 함께 쓰는 목록. 한 일은 체크하고, 못 끝낸 일은 화살표로 다음 날로 넘기세요.", "from": "63731054" },
-  "data.page.blocks[b02].text": { "text": "AI에게 부탁해 보세요: “Noor가 오늘 못 끝낸 일을 전부 내일로 옮겨 줘.”", "from": "03f3d1e5" },
   "data.page.blocks[b04].text": { "text": "누가 무엇을", "from": "d76495bc" },
   "data.page.blocks[b06].text": { "text": "장보기", "from": "b9013970" },
   "data.page.blocks[b07].text": { "text": "귀리 우유", "from": "f11e1c7d" },

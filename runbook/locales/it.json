@@ -1,6 +1,7 @@
 {
   "meta.title": { "text": "Runbook per HelmRelease bloccate", "from": "772f052e" },
   "meta.description": { "text": "Otto controlli in sola lettura per una HelmRelease di Flux che non diventa Ready: il valore che ognuno ha visto, il comando per confermarlo e un registro condiviso delle esecuzioni.", "from": "f2585221" },
+  "meta.prompts": { "text": ["Esegui i controlli del runbook e registra i risultati.", "Aggiungi un controllo che la HelmRelease di pgo abbia un timeout di almeno 10 minuti.", "Aggiungi una nota all’ultima esecuzione: in attesa che il team piattaforma alzi il timeout di pgo."], "from": "5fb0292e" },
   "words.title": { "text": "HelmRelease bloccata", "from": "be34d2b3" },
   "words.sub": { "text": "Runbook di Flux · 8 controlli in sola lettura", "from": "924e59f4" },
   "words.subOn": { "text": "Runbook di Flux · 8 controlli in sola lettura · {{cluster}}", "from": "b5f1f9ad" },
@@ -94,8 +95,6 @@
   "words.recorded": { "text": "Registrato.", "from": "70292e44" },
   "words.notRecorded": { "text": "Non registrato:", "from": "2bec9874" },
   "words.noRuns": { "text": "Ancora nessuna esecuzione.", "from": "c6f3a5af" },
-  "words.change": { "text": "Come modificarlo", "from": "37c68600" },
-  "words.prompts": { "text": ["“Esegui i controlli del runbook e registra i risultati.”", "“Aggiungi un controllo che la HelmRelease di pgo abbia un timeout di almeno 10 minuti.”", "“Aggiorna i dati di esempio dal mio cluster.”", "“Crea lo stesso runbook per una HelmRepository che non si riesce a scaricare.”"], "from": "798b2f09" },
   "data.runs.checks.r-20261112-0116-pgo-downstream.seen": { "text": "3 in attesa: shop-operators (HealthCheckFailed, dal 12 Nov 2026) → shop-databases (DependencyNotReady, dall'11 Mar 2026) → shop-apps (DependencyNotReady, dall'11 Mar 2026)", "from": "70aaea72" },
   "data.runs.checks.r-20261112-0116-pgo-history.seen": { "text": "v4 failed · 5.8.9+640166ed654e · ultima buona v1 5.8.6+9fd80bf18d4f, 29 Jan 2026 · 3 fallite da allora", "from": "2d406958" },
   "data.runs.checks.r-20261112-0116-pgo-pending.seen": { "text": "niente in attesa · i passaggi bloccati eseguono già main@f18a67154bf3", "from": "a42643d1" },

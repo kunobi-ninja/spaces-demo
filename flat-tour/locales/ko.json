@@ -1,6 +1,7 @@
 {
   "meta.title": { "text": "집 둘러보기", "from": "695ad6c7" },
   "meta.description": { "text": "Noa, Sam, Ines가 집의 3D 모델을 둘러보며 고칠 곳, 물어볼 것, 마음에 드는 곳에 핀을 꽂아요.", "from": "d569270c" },
+  "meta.prompts": { "text": ["사람들이 핀으로 표시한 문제를 방별로 묶어서 정리해 줘", "부엌의 물 새는 수도꼭지를 해결됨으로 표시해 줘. 화요일에 배관공이 다녀갔어", "소파를 왼쪽 벽에 붙이고 TV를 맞은편에 놓아 줘"], "from": "e43f1a34" },
   "words.eyebrow": { "text": "집 둘러보기 · {{address}}", "from": "397cdb8e" },
   "words.title": { "text": "Noa, Sam & Ines", "from": "68e8af31" },
   "words.titleEm": { "text": "집을 둘러봐요", "from": "a8e33b79" },
@@ -49,9 +50,6 @@
   "words.loading": { "text": "불러오는 중…", "from": "0f7a1eab" },
   "words.unavailable": { "text": "지금은 열 수 없습니다.", "from": "d6285d4d" },
   "words.model": { "text": "페이지 안에서 그린 간단한 3D 집 모델, 출처:", "from": "b18cade2" },
-  "words.change": { "text": "바꾸는 방법", "from": "37c68600" },
-  "words.how": { "text": ["핀은", " 저장소에 저장되고, 읽을 수 있는 사본은 여기 있어요:", "AI에게 물어보세요:"], "from": "c1fefe50" },
-  "words.prompts": { "text": ["사람들이 꽂은 문제를 방별로 묶어서 보여 줘", "물이 새는 주방 수도꼭지를 해결됨으로 표시해 줘: 화요일에 배관공이 왔어", "소파를 왼쪽 벽으로 옮기고 TV를 맞은편에 놔 줘"], "from": "e43f1a34" },
   "data.flat.address": { "text": "Calder Street 21, 3B호", "from": "3f384221" },
   "data.pins.pins.p1.text": { "text": "수도꼭지가 밤새 물이 떨어져요. 이번 주에 집주인한테 전화할까요?", "from": "dd03fa4a" },
   "data.pins.pins.p2.text": { "text": "욕조 위 구석에 곰팡이가 또 생겼어요.", "from": "0266daae" },

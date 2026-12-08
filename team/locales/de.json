@@ -28,8 +28,6 @@
   "words.pages.people": { "text": ["Personen", "Rollen und wen wir noch einstellen."], "from": "428789e6" },
   "words.pages.opening-checklist": { "text": ["Eröffnungs-Checkliste", "Alles, was vor dem 12. Dezember passieren muss."], "from": "4488526e" },
   "words.pages.decisions": { "text": ["Entscheidungen", "Was wir entschieden haben, wer entschieden hat und warum."], "from": "c92a686f" },
-  "words.ask": { "text": "Frag doch mal deine KI", "from": "e9582615" },
-  "words.prompts": { "text": ["Schieb 'Etagenofen bestellen' auf Erledigt.", "Worauf wartet noch jemand?", "Füg eine Entscheidung hinzu: Wir öffnen um 7:00."], "from": "d3b5f605" },
   "words.labels.Shop": { "text": "Laden", "from": "8152a628" },
   "words.labels.Menu": { "text": "Menü", "from": "c784aaa3" },
   "words.labels.Hiring": { "text": "Personal", "from": "7efc40d6" },

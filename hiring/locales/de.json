@@ -1,6 +1,7 @@
 {
   "meta.title": { "text": "Einstellungen bei Linden & Co", "from": "efdae601" },
   "meta.description": { "text": "Zwei offene Stellen, drei Interviewer: die Pipeline, die Bewertungen nebeneinander mit den Stellen, an denen sie sich uneinig sind, und was diese Woche passiert.", "from": "b62c7b98" },
+  "meta.prompts": { "text": ["Schieb Kenji Watanabe ins Interview und plan ihn am Montag mit Marco ein.", "Marco sagt vorerst Ja zu Lucas Moreau.", "Füg Marcos Bewertung für Lucas Moreau hinzu: Visuelles Handwerk 4, Produktdenken 2, Kommunikation 3, Zusammenarbeit 3, Empfehlung Ja."], "from": "7068aa66" },
   "words.hiring": { "text": "Einstellungen", "from": "7efc40d6" },
   "words.title": { "text": "Zwei Stellen, ein Team entscheidet", "from": "38c31c4e" },
   "words.openings_one": { "text": "{{count}} offene Stelle", "from": "444a58f1" },
@@ -58,10 +59,6 @@
   "words.movedOn": { "text": "weiter", "from": "996e26dc" },
   "words.thisWeek": { "text": "Diese Woche", "from": "11171c07" },
   "words.nothingThisWeek": { "text": "Diese Woche ist nichts geplant.", "from": "c3c7bf78" },
-  "words.change": { "text": "So änderst du das", "from": "37c68600" },
-  "words.changeLine": { "text": "Bewerber und Bewertungen stehen in data/hiring.json, die Phasen in data/pipeline.json. Frag deine KI:", "from": "46171209" },
-  "words.changeLineEdit": { "text": "Schieb Bewerber auf dem Board weiter oder gib ein schnelles Urteil ab, wo eine Bewertung fehlt. Oder frag deine KI:", "from": "15171bf5" },
-  "words.prompts": { "text": ["„Schieb Kenji Watanabe zum Interview und plan ihn am Montag mit Marco ein.“", "„Marco sagt vorerst Ja zu Lucas Moreau.“", "„Füg Marcos Bewertung für Lucas Moreau hinzu: Handwerk 4, Produkt 2, Kommunikation 3, Zusammenarbeit 3, Empfehlung Ja.“"], "from": "31a3b986" },
   "words.sample": { "text": "Beispieldaten: Firma, Personen und Punkte sind erfunden.", "from": "fd5d872e" },
   "data.hiring.interviewers[hannah].role": { "text": "Leiterin Operations", "from": "7742b825" },
   "data.hiring.interviewers[marco].role": { "text": "Gründer", "from": "66c24cc1" },

@@ -1,6 +1,7 @@
 {
   "meta.title": { "text": "Linden & Co の採用", "from": "efdae601" },
   "meta.description": { "text": "募集中の職種が2つ、面接官が3人。選考の流れ、意見が分かれた点がわかる評価シートの比較、そして今週の予定。", "from": "b62c7b98" },
+  "meta.prompts": { "text": ["Kenji Watanabe を面接に進めて、月曜日に Marco との面接を入れて。", "Marco は今のところ Lucas Moreau に賛成。", "Marco の Lucas Moreau の評価を追加して: ビジュアル 4、プロダクト思考 2、コミュニケーション 3、協働 3、推薦は賛成。"], "from": "7068aa66" },
   "words.hiring": { "text": "採用", "from": "7efc40d6" },
   "words.title": { "text": "2つの職種、ひとつのチームで決める", "from": "38c31c4e" },
   "words.openings_one": { "text": "募集 {{count}} 件", "from": "444a58f1" },
@@ -58,10 +59,6 @@
   "words.movedOn": { "text": "通過", "from": "996e26dc" },
   "words.thisWeek": { "text": "今週", "from": "11171c07" },
   "words.nothingThisWeek": { "text": "今週の予定はありません。", "from": "c3c7bf78" },
-  "words.change": { "text": "変更のしかた", "from": "37c68600" },
-  "words.changeLine": { "text": "候補者と評価シートは data/hiring.json に、選考段階は data/pipeline.json にあります。AI に頼んでみてください：", "from": "46171209" },
-  "words.changeLineEdit": { "text": "ボード上で候補者を動かしたり、評価シートがないところにひとこと評価を残したりできます。AI に頼むこともできます：", "from": "15171bf5" },
-  "words.prompts": { "text": ["「Kenji Watanabe を面接に進めて、月曜に Marco との面接を入れて。」", "「Marco は今のところ Lucas Moreau に賛成。」", "「Lucas Moreau への Marco の評価シートを追加して：ビジュアル 4、プロダクト 2、コミュニケーション 3、協働 3、推薦は賛成。」"], "from": "31a3b986" },
   "words.sample": { "text": "サンプルデータです。会社、人物、スコアは架空のものです。", "from": "fd5d872e" },
   "data.hiring.interviewers[hannah].role": { "text": "オペレーション責任者", "from": "7742b825" },
   "data.hiring.interviewers[marco].role": { "text": "創業者", "from": "66c24cc1" },

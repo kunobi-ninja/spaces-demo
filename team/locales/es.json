@@ -28,8 +28,6 @@
   "words.pages.people": { "text": ["Personas", "Roles y a quién seguimos buscando."], "from": "428789e6" },
   "words.pages.opening-checklist": { "text": ["Lista de apertura", "Todo lo que tiene que pasar antes del 12 de diciembre."], "from": "4488526e" },
   "words.pages.decisions": { "text": ["Decisiones", "Qué decidimos, quién y por qué."], "from": "c92a686f" },
-  "words.ask": { "text": "Prueba a pedirle a tu IA", "from": "e9582615" },
-  "words.prompts": { "text": ["Pasa 'Encargar el horno de pisos' a Hecho.", "¿Qué está esperando a alguien?", "Añade una decisión: abrimos a las 7:00."], "from": "d3b5f605" },
   "words.labels.Shop": { "text": "Tienda", "from": "8152a628" },
   "words.labels.Menu": { "text": "Menú", "from": "c784aaa3" },
   "words.labels.Hiring": { "text": "Personal", "from": "7efc40d6" },

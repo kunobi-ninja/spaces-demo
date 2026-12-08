@@ -207,7 +207,6 @@ export function Organizer({ party, w, locale, localize }: { party: Party; w: W; 
           <div>
             <h3>{w.howTitle}</h3>
             <ol className="dn-steps">{(w.steps as string[]).map((s) => <li key={s}>{s}</li>)}</ol>
-            <p className="dn-ask">{w.askAi}</p>
             <h3>{w.privateTitle}</h3>
             <ul className="dn-private">{(w.privacy as string[]).map((s) => <li key={s}>{s}</li>)}</ul>
           </div>
@@ -291,5 +290,4 @@ ${DINO_KINDS.map((k) => `.dn-wall .is-${k} { --d-note: var(--inv-${k}); }`).join
 .dn-btn.is-quiet { background: transparent; color: var(--inv-ink); box-shadow: inset 0 0 0 1.5px var(--inv-line); }
 .dn-hq button:focus-visible, .dn-hq a:focus-visible { outline: 3px solid var(--inv-cta); outline-offset: 2px; }
 .dn-steps, .dn-private { margin: 0; padding-left: 20px; display: grid; gap: 6px; font-size: 15px; line-height: 1.45; }
-.dn-ask { font-size: 15px; padding: 10px 14px; border-radius: 14px; background: var(--inv-page); }
 `

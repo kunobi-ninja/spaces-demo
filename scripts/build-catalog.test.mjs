@@ -49,8 +49,8 @@ test('an import with a query (an SVG drawn as a picture) still finds its file', 
   assert.ok(paths('christmas-card').includes('christmas-card/film.mdx/photos/sledding.svg'))
 })
 
-test('a page without prompts is listed with none; a large page stays out of the gallery', () => {
-  assert.deepEqual(demo('hiring').prompts, [])
+test('every demo lists 2 to 4 prompts; a large page stays out of the gallery', () => {
+  for (const d of catalog.demos) assert.ok(d.prompts.length >= 2 && d.prompts.length <= 4, `${d.id} has ${d.prompts.length} prompts`)
   assert.equal(demo('scan-viewer').gallery, false)
 })
 
@@ -156,7 +156,7 @@ test('rejects an id that is not a page', async () => {
   })
 })
 
-test('translations come from the locale files, prompts only where the page has them', () => {
+test('translations come from the locale files, prompts included', () => {
   assert.deepEqual(demo('trip').translations.es, {
     title: 'Fin de semana en Lisboa',
     description: demo('trip').translations.es.description,
@@ -164,7 +164,7 @@ test('translations come from the locale files, prompts only where the page has t
   })
   assert.match(demo('trip').translations.es.description, /Lisboa/)
   assert.equal(demo('hiring').translations.es.title, 'Contratación en Linden & Co')
-  assert.ok(!('prompts' in demo('hiring').translations.es))
+  assert.equal(demo('hiring').translations.es.prompts.length, demo('hiring').prompts.length)
   // English pages carry no lang; the pages written in Spanish say so.
   const spanish = ['castillos', 'kunobitos', 'juego-de-la-oca', 'pasalacabra']
   for (const d of catalog.demos) assert.equal(d.lang, spanish.includes(d.id) ? 'es' : undefined, d.id)

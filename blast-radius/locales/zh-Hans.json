@@ -1,6 +1,7 @@
 {
   "meta.title": { "text": "影响范围", "from": "9861b3f0" },
   "meta.description": { "text": "选一个 ConfigMap、Secret、Service、PVC 或 ServiceAccount，查看用到它的每个工作负载、Pod、Ingress 和 Flux 对象，改动它会影响什么，以及改动前的检查清单。", "from": "08eb56f6" },
+  "meta.prompts": { "text": ["给 kube-system 里的 ConfigMap cilium-config 加一条备注：等周二重启完成后再改。", "找出被最多工作负载使用的 Secret，给它加一条备注：只在周二的维护窗口里轮换。", "把 cilium-config 清单上的每一项都勾上，并加一条备注说明改动已经准备好。"], "from": "61c080ab" },
   "words.eyebrow": { "text": "影响范围", "from": "9861b3f0" },
   "words.title": { "text": "谁依赖它？", "from": "42d8b36b" },
   "words.snapshot": { "text": "示例数据 · {{date}}", "from": "75bbd06a" },

@@ -31,8 +31,6 @@
   "words.kinds.see": { "text": "Da vedere", "from": "8d77064a" },
   "words.kinds.coffee": { "text": "Caffè", "from": "52e58eb3" },
   "words.kinds.viewpoint": { "text": "Belvedere", "from": "4fc22310" },
-  "words.how": { "text": ["Il piano è salvato in", "Tocca un luogo per segnarlo come prenotato, oppure chiedi alla tua IA:", "Chiedi alla tua IA:"], "from": "8c5fc520" },
-  "words.prompts": { "text": ["Aggiungi l'Oceanário domenica alle 15:00, aggiunto da Leo", "Segna i biglietti per Jerónimos come prenotati"], "from": "883f67ff" },
   "data.places.places.P1.addedBy": { "text": "Leo", "from": "e6db062c" },
   "data.places.places.P1.name": { "text": "Time Out Market", "from": "46276fe2" },
   "data.places.places.P1.note": { "text": "Direttamente dall'aeroporto: pranzo ai banchi, poi si lasciano le valigie.", "from": "e6255cee" },

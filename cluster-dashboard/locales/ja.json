@@ -1,6 +1,7 @@
 {
   "meta.title": { "text": "クラスターダッシュボード", "from": "e9469e10" },
   "meta.description": { "text": "クラスターのどこで何が壊れていて、なぜなのか。", "from": "d1a2e10f" },
+  "meta.prompts": { "text": ["flux-system の Flux の問題をすべて既知にして。", "monitoring 名前空間のものをすべて既知にして。", "「既知」の印をすべて外して、問題が全部また表示されるようにして。"], "from": "7ec4beec" },
   "words.sample": { "text": "サンプルクラスター", "from": "59783d6d" },
   "words.selected": { "text": "あなたのクラスター", "from": "db3a2e4c" },
   "words.sampleData": { "text": "サンプルデータ", "from": "0fada9af" },

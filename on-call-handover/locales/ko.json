@@ -1,6 +1,7 @@
 {
   "meta.title": { "text": "당번 인수인계", "from": "a65f4b35" },
   "meta.description": { "text": "오늘 밤 당번 인수인계: 클러스터의 지난 12시간, 아직 실패 중인 것, 다음 사람이 확인할 열린 항목.", "from": "455c9654" },
+  "meta.prompts": { "text": ["지난 12시간의 이벤트로 오늘 밤 인수인계를 작성해 줘.", "pgo 업그레이드에 대한 열린 항목을 추가하고 Ana에게 맡겨 줘.", "클러스터에서 더 이상 실패하지 않는 항목은 모두 닫아 줘."], "from": "c19319d1" },
   "words.eyebrow": { "text": "당번 인수인계", "from": "a65f4b35" },
   "words.sampleCluster": { "text": "샘플 클러스터", "from": "59783d6d" },
   "words.title": { "text": "오늘 밤 인수인계", "from": "6f1c7a6b" },
@@ -65,8 +66,6 @@
   "words.comment": { "text": "댓글", "from": "61266f86" },
   "words.commentPh": { "text": "찾은 것이나 한 일", "from": "7beb4268" },
   "words.noItems": { "text": "여기엔 항목이 없어요.", "from": "61856b22" },
-  "words.change": { "text": "바꾸는 방법", "from": "37c68600" },
-  "words.prompts": { "text": ["“지난 12시간의 이벤트로 오늘 밤 인수인계를 써 줘.”", "“pgo 업그레이드에 대한 열린 항목을 추가하고 Ana에게 맡겨 줘.”", "“클러스터에서 더 이상 실패하지 않는 항목은 모두 닫아 줘.”"], "from": "cfbdd4ed" },
   "data.handover.headline": { "text": "워크로드는 정상. 새 Flux 실패 1건, 담당자 없는 예전 실패 3건.", "from": "9b25b2e9" },
   "data.handover.lines": { "text": ["새 실패 01:13: 새 apps 리비전에 agent 차트 경로가 없어요. 예전 릴리스는 계속 실행 중이고 롤아웃은 없어요.", "예전 실패: 8월 25일부터 pgo 업그레이드가 shop-*을 막고 있음 · Alertmanager에 ServiceAccount 없음 · onechart DNS 실패.", "재시작: storage-api-0이 17:30에 한 번 (Error)."], "from": "0e1a67cc" },
   "data.items.items.agent-chart.title": { "text": "agent 차트 경로가 없어졌어요", "from": "88fdf4d5" },

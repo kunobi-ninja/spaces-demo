@@ -1,6 +1,7 @@
 {
   "meta.title": { "text": "Music Jam", "from": "1b0138bd" },
   "meta.description": { "text": "Un sequencer a step per amici: ognuno ha la sua traccia, tutti modificano gli stessi 16 step e ogni schermo suona lo stesso groove.", "from": "5ff9ae44" },
+  "meta.prompts": { "text": ["Rendi la linea di basso più movimentata", "Portalo a 120 e passalo in Re minore", "Aggiungi una traccia di battimani per Ana sul 2 e sul 4"], "from": "314cc1b2" },
   "words.eyebrow": { "text": "Jam dal vivo", "from": "1c557d66" },
   "words.bar": { "text": "battuta {{n}}", "from": "5e8bae68" },
   "words.title": { "text": "Il groove del venerdì", "from": "5b7de7ba" },
@@ -35,10 +36,6 @@
   "words.saving": { "text": "Salvataggio…", "from": "53ca6040" },
   "words.loading": { "text": "Caricamento…", "from": "0f7a1eab" },
   "words.unavailable": { "text": "Non si può aprire adesso.", "from": "d6285d4d" },
-  "words.changeTitle": { "text": "Rendilo tuo.", "from": "6cb85fbc" },
-  "words.changeBody": { "text": "Il pattern è salvato in", "from": "1b28a4b2" },
-  "words.askYourAi": { "text": "Tocca la griglia, oppure chiedi alla tua IA:", "from": "3f2444e4" },
-  "words.prompts": { "text": ["Rendi la linea di basso più movimentata", "Accelera a 120 e passa a Re minore", "Aggiungi una traccia di battimani per Ana sul 2 e sul 4"], "from": "314cc1b2" },
   "data.pattern.tracks[kick].name": { "text": "Cassa", "from": "b78279ce" },
   "data.pattern.tracks[snare].name": { "text": "Rullante", "from": "cbf7ea72" },
   "data.pattern.tracks[hat].name": { "text": "Charleston", "from": "f50de4b2" },

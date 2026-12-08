@@ -12,7 +12,7 @@ Some demos can be tried in a browser, with no Kunobi installed. `hosted.json` li
 
 ## Make one yours
 
-Each example keeps its data in its own folder. Change it on the page, or ask your AI to, and everyone with the space sees the change. Each page shows two prompts to start with.
+Each example keeps its data in its own folder. Change it on the page, or ask your AI to, and everyone with the space sees the change. Kunobi and the website show each demo's prompts (its front matter `prompts`) under it, ready to copy into your AI.
 
 | Example | Folder | Saved on the page | Data files |
 | --- | --- | --- | --- |

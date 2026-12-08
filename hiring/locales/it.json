@@ -1,6 +1,7 @@
 {
   "meta.title": { "text": "Assunzioni da Linden & Co", "from": "efdae601" },
   "meta.description": { "text": "Due posizioni aperte, tre selezionatori: la pipeline, le schede di valutazione affiancate con i punti di disaccordo e cosa succede questa settimana.", "from": "b62c7b98" },
+  "meta.prompts": { "text": ["Sposta Kenji Watanabe al colloquio e fissalo con Marco lunedì.", "Per ora Marco dice sì a Lucas Moreau.", "Aggiungi la scheda di Marco per Lucas Moreau: cura visiva 4, visione di prodotto 2, comunicazione 3, collaborazione 3, consiglia sì."], "from": "7068aa66" },
   "words.hiring": { "text": "Assunzioni", "from": "7efc40d6" },
   "words.title": { "text": "Due posizioni, un team che decide", "from": "38c31c4e" },
   "words.openings_one": { "text": "{{count}} posizione aperta", "from": "444a58f1" },
@@ -58,10 +59,6 @@
   "words.movedOn": { "text": "sono avanzati", "from": "996e26dc" },
   "words.thisWeek": { "text": "Questa settimana", "from": "11171c07" },
   "words.nothingThisWeek": { "text": "Niente in programma questa settimana.", "from": "c3c7bf78" },
-  "words.change": { "text": "Come modificarlo", "from": "37c68600" },
-  "words.changeLine": { "text": "Candidati e schede sono in data/hiring.json, le fasi in data/pipeline.json. Chiedi alla tua IA:", "from": "46171209" },
-  "words.changeLineEdit": { "text": "Sposta i candidati sulla bacheca, o lascia un giudizio rapido dove manca una scheda. Oppure chiedi alla tua IA:", "from": "15171bf5" },
-  "words.prompts": { "text": ["“Porta Kenji Watanabe al colloquio e fissalo con Marco lunedì.”", "“Per ora Marco dice sì a Lucas Moreau.”", "“Aggiungi la scheda di Marco per Lucas Moreau: mestiere 4, prodotto 2, comunicazione 3, collaborazione 3, consiglia sì.”"], "from": "31a3b986" },
   "words.sample": { "text": "Dati di esempio: azienda, persone e punteggi sono inventati.", "from": "fd5d872e" },
   "data.hiring.interviewers[hannah].role": { "text": "Responsabile operazioni", "from": "7742b825" },
   "data.hiring.interviewers[marco].role": { "text": "Fondatore", "from": "66c24cc1" },

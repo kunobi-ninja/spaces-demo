@@ -361,10 +361,6 @@ export function HomeHunt({ homes, setup, localize, words: w }: { homes: Home[]; 
         .no-row .pk-addr { font-size: 15px; }
         .no-reason { font-size: 14px; }
         .by { font-size: 13px; color: hsl(var(--muted-foreground)); white-space: nowrap; display: inline-flex; align-items: center; gap: 6px; }
-        .how { margin-top: 28px; padding: 16px 18px; border-radius: 20px; background: hsl(var(--muted)); font-size: 14px; line-height: 1.5; }
-        .how code { font-size: 13px; background: hsl(var(--card)); padding: 1px 6px; border-radius: 6px; }
-        .how q { display: block; margin-top: 6px; font-style: italic; quotes: none; }
-        .how q::before, .how q::after { content: none; }
         .takes { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
         .take { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px 3px 3px; border-radius: 999px; font: 600 12px Figtree, sans-serif; background: hsl(var(--muted)); color: hsl(var(--foreground)); }
         .take-edit .take { padding: 3px 10px; }
@@ -592,12 +588,6 @@ export function HomeHunt({ homes, setup, localize, words: w }: { homes: Home[]; 
             })}
           </div>
         </section>
-
-        <div className="how">
-          {w.how[0]} <code>data/homes.json</code> {w.how[1]} <code>data/people.json</code>. {w.how[3]}{' '}
-          <code>data/takes.json</code>.{canEdit ? ` ${w.how[4]}` : waiting ? ` ${waiting}` : ''} {w.how[2]}
-          {w.prompts.map((p: string) => <q key={p}>“{p}”</q>)}
-        </div>
       </div>
     </div>
   )

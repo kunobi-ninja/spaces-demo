@@ -58,8 +58,6 @@ export const WORDS = {
     'opening-checklist': ['Opening checklist', 'Everything that has to happen before 12 December.'],
     'decisions': ['Decisions', 'What we decided, who decided, and why.'],
   },
-  ask: 'Try asking your AI',
-  prompts: ["Move 'Order the deck oven' to Done.", 'What is still waiting on someone?', 'Add a decision: we open at 7:00.'],
   labels: { Shop: 'Shop', Menu: 'Menu', Hiring: 'Hiring', Online: 'Online', Opening: 'Opening', Money: 'Money' },
 }
 
@@ -214,9 +212,6 @@ export const TeamHome = () => {
         .wikihead { display: flex; align-items: baseline; justify-content: space-between; margin-top: 30px; }
         .wikihead h2 { font-size: 22px; font-weight: 600; margin: 0; }
         .wikihead a { font: 600 14px Figtree, sans-serif; color: var(--soft); }
-        .ask { margin-top: 26px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font-size: 14px; color: var(--soft); }
-        .ask q { quotes: none; padding: 6px 12px; border-radius: 99px; border: 1px dashed var(--line); color: var(--ink); }
-        .ask q::before, .ask q::after { content: none; }
         @container (max-width: 860px) {
           .grid { grid-template-columns: 1fr; }
           .pages { grid-template-columns: repeat(2, 1fr); }
@@ -313,11 +308,6 @@ export const TeamHome = () => {
             <span>{line}</span>
           </a>
         ))}
-      </div>
-
-      <div className="ask">
-        <span>{w.ask}:</span>
-        {w.prompts.map((p) => <q key={p}>{p}</q>)}
       </div>
     </div>
   )

@@ -1,6 +1,7 @@
 {
   "meta.title": { "text": "Passaggio di reperibilità", "from": "a65f4b35" },
   "meta.description": { "text": "Il passaggio di reperibilità di stasera: le ultime 12 ore sul tuo cluster, cosa sta ancora fallendo e i punti aperti che la persona successiva conferma.", "from": "455c9654" },
+  "meta.prompts": { "text": ["Scrivi il passaggio di consegne di stanotte dagli eventi delle ultime 12 ore.", "Aggiungi un punto aperto per l’aggiornamento di pgo e assegnalo ad Ana.", "Chiudi ogni punto che nel cluster non fallisce più."], "from": "c19319d1" },
   "words.eyebrow": { "text": "Passaggio di reperibilità", "from": "a65f4b35" },
   "words.sampleCluster": { "text": "Cluster di esempio", "from": "59783d6d" },
   "words.title": { "text": "Il passaggio di stasera", "from": "6f1c7a6b" },
@@ -65,8 +66,6 @@
   "words.comment": { "text": "Commento", "from": "61266f86" },
   "words.commentPh": { "text": "Cosa hai trovato o fatto", "from": "7beb4268" },
   "words.noItems": { "text": "Nessun punto qui.", "from": "61856b22" },
-  "words.change": { "text": "Come modificarlo", "from": "37c68600" },
-  "words.prompts": { "text": ["“Scrivi il passaggio di stasera dagli eventi delle ultime 12 ore.”", "“Aggiungi un punto aperto per l'upgrade di pgo e assegnalo ad Ana.”", "“Chiudi ogni punto che nel cluster non è più in errore.”"], "from": "cfbdd4ed" },
   "data.handover.headline": { "text": "Workload in salute. 1 nuovo errore di Flux, 3 vecchi senza responsabile.", "from": "9b25b2e9" },
   "data.handover.lines": { "text": ["Nuovo 01:13: manca il path del chart di agent nella nuova revisione di apps. La vecchia release gira ancora; nessun rollout.", "Vecchi: l'upgrade di pgo blocca shop-* dal 25 ago · Alertmanager non ha ServiceAccount · il DNS di onechart fallisce.", "Riavvii: storage-api-0 una volta alle 17:30 (Error)."], "from": "0e1a67cc" },
   "data.items.items.agent-chart.title": { "text": "il path del chart di agent non c'è più", "from": "88fdf4d5" },

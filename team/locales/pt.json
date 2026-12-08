@@ -28,8 +28,6 @@
   "words.pages.people": { "text": ["Pessoas", "Funções, e quem ainda estamos contratando."], "from": "428789e6" },
   "words.pages.opening-checklist": { "text": ["Checklist de inauguração", "Tudo o que precisa acontecer antes de 12 de dezembro."], "from": "4488526e" },
   "words.pages.decisions": { "text": ["Decisões", "O que decidimos, quem decidiu e por quê."], "from": "c92a686f" },
-  "words.ask": { "text": "Experimente pedir para a sua IA", "from": "e9582615" },
-  "words.prompts": { "text": ["Mova 'Encomendar o forno de lastro' para Feito.", "O que ainda está esperando alguém?", "Adicione uma decisão: abrimos às 7:00."], "from": "d3b5f605" },
   "words.labels.Shop": { "text": "Loja", "from": "8152a628" },
   "words.labels.Menu": { "text": "Cardápio", "from": "c784aaa3" },
   "words.labels.Hiring": { "text": "Contratação", "from": "7efc40d6" },

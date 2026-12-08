@@ -1,6 +1,7 @@
 {
   "meta.title": { "text": "Rayon d'impact", "from": "9861b3f0" },
   "meta.description": { "text": "Choisis un ConfigMap, Secret, Service, PVC ou ServiceAccount et vois chaque workload, pod, ingress et objet Flux qui l'utilise, ce qu'un changement casserait, et une checklist avant de le modifier.", "from": "08eb56f6" },
+  "meta.prompts": { "text": ["Ajoute une note à la ConfigMap cilium-config dans kube-system : ne la modifier qu’après le redémarrage de mardi.", "Trouve le Secret utilisé par le plus de workloads et ajoute-lui une note : ne le renouveler que pendant le créneau du mardi.", "Coche tous les points de la liste de cilium-config et ajoute une note disant que le changement est prêt."], "from": "61c080ab" },
   "words.eyebrow": { "text": "Rayon d'impact", "from": "9861b3f0" },
   "words.title": { "text": "Qu'est-ce qui en dépend ?", "from": "42d8b36b" },
   "words.snapshot": { "text": "Données d'exemple · {{date}}", "from": "75bbd06a" },

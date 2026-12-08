@@ -1,6 +1,7 @@
 {
   "meta.title": { "text": "オンコールの引き継ぎ", "from": "a65f4b35" },
   "meta.description": { "text": "今夜のオンコールの引き継ぎ：クラスターの直近12時間、まだ失敗しているもの、次の担当者が確認する未解決の項目。", "from": "455c9654" },
+  "meta.prompts": { "text": ["過去 12 時間のイベントから今夜の引き継ぎを書いて。", "pgo のアップグレードについて未対応の項目を追加して、Ana に割り当てて。", "クラスターでもう失敗していない項目をすべて完了にして。"], "from": "c19319d1" },
   "words.eyebrow": { "text": "オンコールの引き継ぎ", "from": "a65f4b35" },
   "words.sampleCluster": { "text": "サンプルクラスター", "from": "59783d6d" },
   "words.title": { "text": "今夜の引き継ぎ", "from": "6f1c7a6b" },
@@ -65,8 +66,6 @@
   "words.comment": { "text": "コメント", "from": "61266f86" },
   "words.commentPh": { "text": "わかったこと、やったこと", "from": "7beb4268" },
   "words.noItems": { "text": "ここには項目がありません。", "from": "61856b22" },
-  "words.change": { "text": "変更のしかた", "from": "37c68600" },
-  "words.prompts": { "text": ["「直近12時間のイベントから今夜の引き継ぎを書いて。」", "「pgo のアップグレードについて未解決の項目を追加して、Ana の担当にして。」", "「クラスターでもう失敗していない項目をすべて閉じて。」"], "from": "cfbdd4ed" },
   "data.handover.headline": { "text": "ワークロードは正常。Flux の新しい失敗が1件、担当者のいない古い失敗が3件。", "from": "9b25b2e9" },
   "data.handover.lines": { "text": ["新規 01:13：新しい apps リビジョンで agent チャートのパスがなくなっています。古いリリースは動いたまま、ロールアウトはありません。", "古いもの：pgo のアップグレードが8月25日から shop-* をブロック · Alertmanager に ServiceAccount がない · onechart の DNS が失敗。", "再起動：storage-api-0 が17:30に1回（Error）。"], "from": "0e1a67cc" },
   "data.items.items.agent-chart.title": { "text": "agent チャートのパスがない", "from": "88fdf4d5" },

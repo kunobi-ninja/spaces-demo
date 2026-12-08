@@ -1,7 +1,7 @@
 {
   "meta.title": { "text": "Objetivos del trimestre", "from": "68d179b8" },
   "meta.description": { "text": "Los objetivos del trimestre de una pequeña tienda, en una página en la que el equipo escribe junto: cada objetivo tiene resultados que se pueden contar, y su avance y su ritmo se calculan a partir de ellos.", "from": "767b5bdc" },
-  "meta.prompts": { "text": ["Pon «Plazas vendidas» a 30.", "¿Qué objetivo va más retrasado y cuál de sus resultados lo frena?", "Añade un objetivo para Sam: abrir los domingos, con dos resultados que podamos contar."], "from": "aedfce60" },
+  "meta.prompts": { "text": ["Pon «Plazas vendidas» a 30.", "Busca el objetivo que va más retrasado y añade una tarea en «Repaso del lunes» para que recupere el ritmo.", "Añade un objetivo para Sam: abrir los domingos, con dos resultados que podamos contar."], "from": "31763c4d" },
   "words.crumb": { "text": "Objetivos", "from": "1a8b9e23" },
   "words.loading": { "text": "Cargando…", "from": "0f7a1eab" },
   "words.unavailable": { "text": "Abre esta página en un espacio tuyo para escribir en ella.", "from": "4a5e2c8d" },
@@ -84,7 +84,6 @@
   "data.quarter.quarter": { "text": "De enero a marzo de 2027", "from": "2f7420cc" },
   "data.page.title": { "text": "Objetivos, de enero a marzo", "from": "fa58f35d" },
   "data.page.blocks[b01].text": { "text": "Nuestros objetivos del trimestre. Cada uno tiene resultados que podemos contar. Actualiza los números el lunes y las barras se ponen al día.", "from": "692ab556" },
-  "data.page.blocks[b02].text": { "text": "Pídele a tu IA: «¿Qué resultados van retrasados y qué haría falta para que cada uno recupere el ritmo?».", "from": "a4f3c61b" },
   "data.page.blocks[b03].text": { "text": "Objetivos", "from": "1a8b9e23" },
   "data.page.blocks[b05].text": { "text": "Por responsable", "from": "b1159f51" },
   "data.page.blocks[b07].text": { "text": "Repaso del lunes", "from": "faa6612d" },

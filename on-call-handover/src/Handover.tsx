@@ -173,11 +173,6 @@ export function Handover({ snap, text, localize, w }: { snap: Snapshot; text: Ha
             <Timeline groups={groups} restarts={restarts} changes={changes} start={startT} end={end} w={w} fmtTime={fmtTime} hours={snap.windowHours} />
           </section>
         </div>
-
-        <details className="oc-foot">
-          <summary>{w.change}</summary>
-          <ul>{w.prompts.map((p: string) => <li key={p}>{p}</li>)}</ul>
-        </details>
       </div>
     </div>
   )
@@ -502,10 +497,6 @@ const CSS = `
 .oc-check code { padding: 3px 7px; border-radius: 6px; background: hsl(var(--muted)); color: hsl(var(--foreground)); overflow-wrap: anywhere; user-select: all; }
 .oc-field { display: grid; gap: 3px; font-size: 11.5px; font-weight: 600; color: hsl(var(--muted-foreground)); }
 .oc-field input { font: 13px Figtree, sans-serif; padding: 5px 8px; border-radius: 8px; border: 1px solid hsl(var(--border)); background: hsl(var(--background)); color: hsl(var(--foreground)); min-width: 0; }
-.oc-foot { font-size: 13px; color: hsl(var(--muted-foreground)); padding: 0 2px; }
-.oc-foot summary { cursor: pointer; font-weight: 600; width: max-content; }
-.oc-foot ul { margin: 6px 0 0; padding-left: 18px; }
-.oc-foot li { margin: 2px 0; }
 @container (max-width: 1000px) {
   .oc-bar { grid-template-columns: 1fr; }
   .oc-grid { grid-template-columns: minmax(0, 1fr); grid-template-areas: "note" "fail" "items" "tl"; }

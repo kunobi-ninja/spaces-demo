@@ -1,7 +1,7 @@
 {
   "meta.title": { "text": "스터디 그룹", "from": "e442a3f6" },
   "meta.description": { "text": "학생 세 명의 과제를 모두 함께 쓰는 페이지에: 같은 과제를 마감일순, 월별, 과목별로 보고, 늦은 것과 이번 주 마감인 것은 자동으로 정리돼요.", "from": "5fd973f5" },
-  "meta.prompts": { "text": ["Kofi 담당으로 통계학 문제 풀이를 추가해 줘. 마감은 12월 17일.", "늦은 것과 이번 주 마감인 것을 사람별로 정리해 줘.", "data/group.json에 '계량경제학' 과목을 추가하고, 12월 19일 마감인 읽기 과제를 넣어 줘."], "from": "0c71773a" },
+  "meta.prompts": { "text": ["Kofi 담당으로 통계학 문제 풀이를 추가해 줘. 마감은 12월 17일.", "아무도 맡지 않은 과제를 Ines, Kofi, Lena에게 나눠 줘.", "data/group.json에 '계량경제학' 과목을 추가하고, 12월 19일 마감인 읽기 과제를 넣어 줘."], "from": "9f0b404a" },
   "words.crumb": { "text": "스터디 그룹", "from": "e442a3f6" },
   "words.loading": { "text": "불러오는 중…", "from": "0f7a1eab" },
   "words.unavailable": { "text": "여기에 쓰려면 이 페이지를 내 스페이스에서 열어 주세요.", "from": "4a5e2c8d" },
@@ -97,7 +97,6 @@
   "data.group.types[exam].name": { "text": "시험", "from": "27c5cb84" },
   "data.page.title": { "text": "스터디 그룹, 겨울 학기", "from": "c3ff81e8" },
   "data.page.blocks[b01].text": { "text": "이번 학기에 제출할 모든 것을 한곳에. 여기서 날짜나 상태를 바꾸면 월별 보기와 과목 카드도 따라 바뀌어요.", "from": "3a4c2116" },
-  "data.page.blocks[b02].text": { "text": "AI에게 부탁해 보세요: “이번 주 마감은 뭐고, 아직 아무도 시작 안 한 건 뭐야?”", "from": "65f3ac84" },
   "data.page.blocks[b03].text": { "text": "과제", "from": "2fa5929f" },
   "data.page.blocks[b05].text": { "text": "다음 모임", "from": "06447f9a" },
   "data.page.blocks[b06].text": { "text": "목요일 17:00, 도서관 2.14호.", "from": "09d442ef" },

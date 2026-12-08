@@ -518,14 +518,6 @@ export function Projects({ localize, team, w, locale }: {
       {view === 'board' && act ? <p className="pj-hint">{w.hint}</p> : null}
       {view === 'table' ? <TableView tasks={shown} team={team} today={today} w={w} /> : null}
       {view === 'timeline' ? <Timeline tasks={shown} team={team} today={today} w={w} /> : null}
-
-      <footer className="pj-how">
-        <span className="pj-how-label">{w.howTitle}</span>
-        <span>{w.howBody} <code>data/tasks.json</code>.</span>
-        <span className="pj-prompts">
-          {[w.prompt1, w.prompt2, w.prompt3].map((p) => <span key={p} className="pj-prompt">“{p}”</span>)}
-        </span>
-      </footer>
     </div>
     </Locale.Provider>
   )
@@ -631,11 +623,6 @@ const CSS = `
 .pj-out-label { position: absolute; top: 5px; font: 600 12px Figtree, sans-serif; color: var(--ink); white-space: nowrap; }
 .pj-out-label.done { color: var(--soft); }
 a .pj-bar:hover { box-shadow: inset 0 0 0 2px var(--c); }
-.pj-how { margin-top: 18px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 14px 18px; border-radius: 18px; border: 1px dashed var(--line); font-size: 14px; color: var(--soft); }
-.pj-how-label { font: 700 13px Figtree, sans-serif; color: var(--ink); }
-.pj-how code { font: 600 12.5px ui-monospace, SFMono-Regular, Menlo, monospace; padding: 2px 7px; border-radius: 7px; background: var(--wash); color: var(--ink); }
-.pj-prompts { display: inline-flex; flex-wrap: wrap; gap: 6px; }
-.pj-prompt { padding: 4px 10px; border-radius: 99px; background: rgba(243,170,8,.14); color: var(--ink); font-size: 13px; }
 .pj-card.live { cursor: grab; }
 .pj-card.live:hover { border-color: color-mix(in srgb, ${C.horizon} 35%, var(--line)); }
 .pj-card:focus-visible { outline: 2px solid ${C.horizon}; outline-offset: 2px; }

@@ -1,6 +1,7 @@
 {
   "meta.title": { "text": "看房之旅", "from": "695ad6c7" },
   "meta.description": { "text": "Noa、Sam 和 Ines 在公寓的 3D 模型里走一圈，在需要修理、需要问清楚或特别喜欢的地方插上标记。", "from": "d569270c" },
+  "meta.prompts": { "text": ["列出大家标记的问题，并按房间分组", "把厨房里滴水的水龙头标为已解决：水管工星期二来过了", "把沙发靠到左边的墙，把电视放在对面"], "from": "e43f1a34" },
   "words.eyebrow": { "text": "看房之旅 · {{address}}", "from": "397cdb8e" },
   "words.title": { "text": "Noa、Sam 和 Ines", "from": "68e8af31" },
   "words.titleEm": { "text": "逛逛公寓", "from": "a8e33b79" },
@@ -49,9 +50,6 @@
   "words.loading": { "text": "加载中…", "from": "0f7a1eab" },
   "words.unavailable": { "text": "现在无法打开。", "from": "d6285d4d" },
   "words.model": { "text": "一个简单的公寓 3D 模型，在页面里绘制，数据来自", "from": "b18cade2" },
-  "words.change": { "text": "如何修改", "from": "37c68600" },
-  "words.how": { "text": ["标记保存在", " 存储里，可读副本在", "问问你的 AI："], "from": "c1fefe50" },
-  "words.prompts": { "text": ["列出大家标记的问题，并按房间分组", "把厨房滴水的水龙头标记为已解决：水管工周二来过了", "把沙发挪到左边墙，电视放在对面"], "from": "e43f1a34" },
   "data.flat.address": { "text": "Flat 3B, 21 Calder Street", "from": "3f384221" },
   "data.pins.pins.p1.text": { "text": "水龙头整夜滴水。这周能给房东打个电话吗？", "from": "dd03fa4a" },
   "data.pins.pins.p2.text": { "text": "浴缸上方角落又长霉了。", "from": "0266daae" },

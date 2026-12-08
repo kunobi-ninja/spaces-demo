@@ -1,6 +1,7 @@
 {
   "meta.title": { "text": "Runbook für hängendes HelmRelease", "from": "772f052e" },
   "meta.description": { "text": "Acht Checks, die nur lesen, für ein Flux-HelmRelease, das nicht Ready wird: der Wert, den jeder gesehen hat, der Befehl zum Bestätigen und ein gemeinsames Log der Durchläufe.", "from": "f2585221" },
+  "meta.prompts": { "text": ["Führe die Prüfungen des Runbooks aus und halte die Ergebnisse fest.", "Füge eine Prüfung hinzu, dass das HelmRelease von pgo ein Timeout von mindestens 10 Minuten hat.", "Füge dem letzten Durchlauf eine Notiz hinzu: Wir warten darauf, dass das Plattform-Team das Timeout von pgo erhöht."], "from": "5fb0292e" },
   "words.title": { "text": "Hängendes HelmRelease", "from": "be34d2b3" },
   "words.sub": { "text": "Flux-Runbook · 8 Checks, nur lesend", "from": "924e59f4" },
   "words.subOn": { "text": "Flux-Runbook · 8 Checks, nur lesend · {{cluster}}", "from": "b5f1f9ad" },
@@ -94,8 +95,6 @@
   "words.recorded": { "text": "Festgehalten.", "from": "70292e44" },
   "words.notRecorded": { "text": "Nicht festgehalten:", "from": "2bec9874" },
   "words.noRuns": { "text": "Noch keine Durchläufe.", "from": "c6f3a5af" },
-  "words.change": { "text": "So änderst du das", "from": "37c68600" },
-  "words.prompts": { "text": ["„Führ die Runbook-Checks aus und halte die Ergebnisse fest.“", "„Füg einen Check hinzu, dass das HelmRelease von pgo ein Timeout von mindestens 10 Minuten hat.“", "„Aktualisier die Beispieldaten aus meinem Cluster.“", "„Mach dasselbe Runbook für ein HelmRepository, das nicht geholt werden kann.“"], "from": "798b2f09" },
   "data.runs.checks.r-20261112-0116-pgo-downstream.seen": { "text": "3 zurückgehalten: shop-operators (HealthCheckFailed, seit 12. Nov 2026) → shop-databases (DependencyNotReady, seit 11. Mär 2026) → shop-apps (DependencyNotReady, seit 11. Mär 2026)", "from": "70aaea72" },
   "data.runs.checks.r-20261112-0116-pgo-history.seen": { "text": "v4 failed · 5.8.9+640166ed654e · zuletzt gut v1 5.8.6+9fd80bf18d4f, 29. Jan 2026 · 3 fehlgeschlagen seitdem", "from": "2d406958" },
   "data.runs.checks.r-20261112-0116-pgo-pending.seen": { "text": "nichts wartet · blockierte Schritte nutzen schon main@f18a67154bf3", "from": "a42643d1" },

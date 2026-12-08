@@ -1,7 +1,7 @@
 {
   "meta.title": { "text": "Objectifs du trimestre", "from": "68d179b8" },
   "meta.description": { "text": "Les objectifs du trimestre d'une petite boutique, sur une page où l'équipe écrit ensemble : chaque objectif a des résultats chiffrés, et sa progression et son rythme en sont déduits.", "from": "767b5bdc" },
-  "meta.prompts": { "text": ["Mets « Places vendues » à 30.", "Quel objectif est le plus en retard, et lequel de ses résultats le freine ?", "Ajoute un objectif pour Sam : ouvrir le dimanche, avec deux résultats chiffrés."], "from": "aedfce60" },
+  "meta.prompts": { "text": ["Mets « Places vendues » à 30.", "Trouve l'objectif le plus en retard et ajoute une tâche sous « Point du lundi » pour le remettre sur les rails.", "Ajoute un objectif pour Sam : ouvrir le dimanche, avec deux résultats chiffrés."], "from": "31763c4d" },
   "words.crumb": { "text": "Objectifs", "from": "1a8b9e23" },
   "words.loading": { "text": "Chargement…", "from": "0f7a1eab" },
   "words.unavailable": { "text": "Ouvre cette page dans un espace à toi pour y écrire.", "from": "4a5e2c8d" },
@@ -84,7 +84,6 @@
   "data.quarter.quarter": { "text": "De janvier à mars 2027", "from": "2f7420cc" },
   "data.page.title": { "text": "Objectifs, de janvier à mars", "from": "fa58f35d" },
   "data.page.blocks[b01].text": { "text": "Nos objectifs du trimestre. Chacun a des résultats chiffrés. Mets les chiffres à jour le lundi et les barres suivent.", "from": "692ab556" },
-  "data.page.blocks[b02].text": { "text": "Demande à ton IA : « Quels résultats sont en retard, et que faudrait-il pour que chacun reprenne le rythme ? »", "from": "a4f3c61b" },
   "data.page.blocks[b03].text": { "text": "Objectifs", "from": "1a8b9e23" },
   "data.page.blocks[b05].text": { "text": "Par responsable", "from": "b1159f51" },
   "data.page.blocks[b07].text": { "text": "Point du lundi", "from": "faa6612d" },

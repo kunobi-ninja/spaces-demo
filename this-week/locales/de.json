@@ -72,7 +72,6 @@
   "data.week.title": { "text": "Diese Woche in Wohnung 3B", "from": "a6370c95" },
   "data.page.title": { "text": "Diese Woche in Wohnung 3B", "from": "a6370c95" },
   "data.page.blocks[b01].text": { "text": "Eine Liste für die ganze WG. Hak ab, was du erledigt hast, und schieb Liegengebliebenes mit dem Pfeil auf den nächsten Tag.", "from": "63731054" },
-  "data.page.blocks[b02].text": { "text": "Frag deine KI: „Schieb alles, was Noor heute nicht geschafft hat, auf morgen.“", "from": "03f3d1e5" },
   "data.page.blocks[b04].text": { "text": "Wer hat was", "from": "d76495bc" },
   "data.page.blocks[b06].text": { "text": "Einkaufen", "from": "b9013970" },
   "data.page.blocks[b07].text": { "text": "Haferdrink", "from": "f11e1c7d" },

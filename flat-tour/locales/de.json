@@ -1,6 +1,7 @@
 {
   "meta.title": { "text": "WG-Rundgang", "from": "695ad6c7" },
   "meta.description": { "text": "Noa, Sam und Ines laufen durch ein 3D-Modell ihrer Wohnung und setzen Pins, wo etwas repariert, gefragt oder geliebt werden will.", "from": "d569270c" },
+  "meta.prompts": { "text": ["Liste die markierten Probleme auf und ordne sie nach Zimmer", "Markier den tropfenden Wasserhahn in der Küche als erledigt: Der Klempner war am Dienstag da", "Stell das Sofa an die linke Wand und den Fernseher gegenüber"], "from": "e43f1a34" },
   "words.eyebrow": { "text": "WG-Rundgang · {{address}}", "from": "397cdb8e" },
   "words.title": { "text": "Noa, Sam & Ines", "from": "68e8af31" },
   "words.titleEm": { "text": "laufen durch die Wohnung", "from": "a8e33b79" },
@@ -49,9 +50,6 @@
   "words.loading": { "text": "Wird geladen…", "from": "0f7a1eab" },
   "words.unavailable": { "text": "Lässt sich gerade nicht öffnen.", "from": "d6285d4d" },
   "words.model": { "text": "Ein einfaches 3D-Modell der Wohnung, direkt auf der Seite gezeichnet aus", "from": "b18cade2" },
-  "words.change": { "text": "So änderst du das", "from": "37c68600" },
-  "words.how": { "text": ["Pins werden im Store", " gespeichert, mit einer lesbaren Kopie in", "Frag deine KI:"], "from": "c1fefe50" },
-  "words.prompts": { "text": ["Liste die Probleme auf, die gepinnt wurden, und gruppier sie nach Zimmer", "Markier den tropfenden Küchenhahn als erledigt: Der Klempner war am Dienstag da", "Stell das Sofa an die linke Wand und den Fernseher gegenüber"], "from": "e43f1a34" },
   "data.flat.address": { "text": "Flat 3B, 21 Calder Street", "from": "3f384221" },
   "data.pins.pins.p1.text": { "text": "Der Hahn tropft die ganze Nacht. Können wir diese Woche den Vermieter anrufen?", "from": "dd03fa4a" },
   "data.pins.pins.p2.text": { "text": "Der Schimmel ist wieder in der Ecke über der Badewanne.", "from": "0266daae" },

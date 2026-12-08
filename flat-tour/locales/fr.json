@@ -1,6 +1,7 @@
 {
   "meta.title": { "text": "Visite de l'appart", "from": "695ad6c7" },
   "meta.description": { "text": "Noa, Sam et Ines parcourent un modèle 3D de leur appart et posent des repères là où il faut réparer, demander ou s'enthousiasmer.", "from": "d569270c" },
+  "meta.prompts": { "text": ["Liste les problèmes épinglés et regroupe-les par pièce", "Marque le robinet qui fuit dans la cuisine comme réglé : le plombier est passé mardi", "Mets le canapé contre le mur de gauche et la télé en face"], "from": "e43f1a34" },
   "words.eyebrow": { "text": "Visite de l'appart · {{address}}", "from": "397cdb8e" },
   "words.title": { "text": "Noa, Sam & Ines", "from": "68e8af31" },
   "words.titleEm": { "text": "visitent l'appart", "from": "a8e33b79" },
@@ -49,9 +50,6 @@
   "words.loading": { "text": "Chargement…", "from": "0f7a1eab" },
   "words.unavailable": { "text": "Impossible de l’ouvrir pour le moment.", "from": "d6285d4d" },
   "words.model": { "text": "Un modèle 3D simple de l'appart, dessiné dans la page à partir de", "from": "b18cade2" },
-  "words.change": { "text": "Comment modifier ceci", "from": "37c68600" },
-  "words.how": { "text": ["Les repères sont enregistrés dans le store", ", avec une copie lisible dans", "Demande à ton IA :"], "from": "c1fefe50" },
-  "words.prompts": { "text": ["Liste les problèmes signalés et regroupe-les par pièce", "Marque le robinet qui fuit dans la cuisine comme résolu : le plombier est passé mardi", "Mets le canapé contre le mur de gauche et la télé en face"], "from": "e43f1a34" },
   "data.flat.address": { "text": "Appart 3B, 21 Calder Street", "from": "3f384221" },
   "data.pins.pins.p1.text": { "text": "Le robinet goutte toute la nuit. On appelle le propriétaire cette semaine ?", "from": "dd03fa4a" },
   "data.pins.pins.p2.text": { "text": "La moisissure est revenue dans le coin au-dessus de la baignoire.", "from": "0266daae" },

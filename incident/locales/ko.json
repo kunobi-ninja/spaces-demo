@@ -1,6 +1,7 @@
 {
   "meta.title": { "text": "pgo 업그레이드 멈춤", "from": "f8b0ca8f" },
   "meta.description": { "text": "진행 중인 장애: Flux가 Postgres 오퍼레이터 업그레이드를 끝내지 못해 앱 롤아웃이 막혀 있어요. 타임라인, 영향받은 객체, 이벤트, 그리고 이를 바탕으로 쓴 사후 분석.", "from": "9bdaa65e" },
+  "meta.prompts": { "text": ["flux-system 이벤트가 pgo에 대해 말하는 내용을 각 이벤트를 출처로 해서 장애 타임라인에 추가해 줘.", "pgo의 HelmRelease를 다시 확인하고, 마지막 항목 이후 바뀐 게 있으면 발견을 추가해 줘.", "장애를 완화됨으로 표시하고, 나를 책임자로 지정하고, 그 이유를 적은 결정 항목을 추가해 줘."], "from": "c68a9c35" },
   "words.eyebrow": { "text": "장애 · {{cluster}}", "from": "56239582" },
   "words.selectedCluster": { "text": "선택한 클러스터", "from": "946e4da1" },
   "words.sample": { "text": "샘플 데이터 · {{date}}", "from": "75bbd06a" },
@@ -111,9 +112,6 @@
   "words.changedNone": { "text": "아직 없어요. 이번 장애 동안 클러스터에 바꾼 건 없어요.", "from": "3d19d532" },
   "words.noOwner": { "text": "담당자 없음", "from": "9d8898b7" },
   "words.followPh": { "text": "후속 조치 추가", "from": "efdc309b" },
-  "words.howTitle": { "text": "바꾸는 방법", "from": "37c68600" },
-  "words.howLine": { "text": "여기서 바꾼 내용은 이 스페이스의 모든 사람에게 저장돼요. 또는 AI에게 물어보세요:", "from": "a27229d8" },
-  "words.prompts": { "text": ["“flux-system 이벤트에서 pgo에 관한 내용을 장애 타임라인에 추가해 줘. 각 이벤트를 출처로 달아 줘.”", "“pgo HelmRelease를 다시 확인하고, 마지막 항목 이후 달라진 게 있으면 발견 항목을 추가해 줘.”", "“장애를 완화됨으로 표시하고, 나를 지휘자로 정하고, 그 이유를 결정 항목으로 추가해 줘.”"], "from": "9d6bd826" },
   "data.timeline.title": { "text": "pgo 업그레이드 멈춤, shop 롤아웃 막힘", "from": "86a6208e" },
   "data.timeline.commander": { "text": "플랫폼 당번", "from": "0b8640a4" },
   "data.timeline.entries[e01].text": { "text": "Flux가 shop에 pgo 5.8.6을 설치했어요. Helm이 deployed로 기록한 마지막 릴리스예요.", "from": "c3f19911" },

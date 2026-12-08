@@ -1,6 +1,7 @@
 {
   "meta.title": { "text": "止まった HelmRelease の手順書", "from": "772f052e" },
   "meta.description": { "text": "Ready にならない Flux の HelmRelease のための、読み取り専用の8つのチェック：それぞれが見た値、確認するためのコマンド、共有の実行ログ。", "from": "f2585221" },
+  "meta.prompts": { "text": ["ランブックのチェックを実行して、結果を記録して。", "pgo の HelmRelease のタイムアウトが 10 分以上あるかを確かめるチェックを追加して。", "最後の実行にメモを追加して: プラットフォームチームが pgo のタイムアウトを延ばすのを待っている。"], "from": "5fb0292e" },
   "words.title": { "text": "止まった HelmRelease", "from": "be34d2b3" },
   "words.sub": { "text": "Flux の手順書 · 読み取り専用のチェック8つ", "from": "924e59f4" },
   "words.subOn": { "text": "Flux の手順書 · 読み取り専用のチェック8つ · {{cluster}}", "from": "b5f1f9ad" },
@@ -94,8 +95,6 @@
   "words.recorded": { "text": "記録しました。", "from": "70292e44" },
   "words.notRecorded": { "text": "記録されませんでした：", "from": "2bec9874" },
   "words.noRuns": { "text": "まだ実行はありません。", "from": "c6f3a5af" },
-  "words.change": { "text": "変更のしかた", "from": "37c68600" },
-  "words.prompts": { "text": ["「手順書のチェックを実行して、結果を記録して。」", "「pgo の HelmRelease のタイムアウトが10分以上あるかのチェックを追加して。」", "「私のクラスターからサンプルデータを更新して。」", "「取得できない HelmRepository 用に同じ手順書を作って。」"], "from": "798b2f09" },
   "data.runs.checks.r-20261112-0116-pgo-downstream.seen": { "text": "3件が保留中：shop-operators（HealthCheckFailed、2026年11月12日から）→ shop-databases（DependencyNotReady、2026年3月11日から）→ shop-apps（DependencyNotReady、2026年3月11日から）", "from": "70aaea72" },
   "data.runs.checks.r-20261112-0116-pgo-history.seen": { "text": "v4 失敗 · 5.8.9+640166ed654e · 最後の正常なリリース v1 5.8.6+9fd80bf18d4f、2026年1月29日 · それ以降3回失敗", "from": "2d406958" },
   "data.runs.checks.r-20261112-0116-pgo-pending.seen": { "text": "待っているものなし · ブロック中の手順はすでに main@f18a67154bf3 を実行", "from": "a42643d1" },

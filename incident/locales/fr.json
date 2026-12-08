@@ -1,6 +1,7 @@
 {
   "meta.title": { "text": "Mise à niveau pgo bloquée", "from": "f8b0ca8f" },
   "meta.description": { "text": "Un incident ouvert : Flux n'arrive pas à finir la mise à niveau d'un opérateur Postgres, et les déploiements d'une appli sont bloqués derrière. Chronologie, objets touchés, événements et un postmortem rédigé à partir de tout ça.", "from": "9bdaa65e" },
+  "meta.prompts": { "text": ["Ajoute à la chronologie de l’incident ce que disent les événements de flux-system sur pgo, avec chaque événement comme source.", "Revérifie la HelmRelease de pgo et ajoute un constat si quelque chose a changé depuis la dernière entrée.", "Marque l’incident comme atténué, fais de moi le responsable et ajoute une entrée de décision qui explique pourquoi."], "from": "c68a9c35" },
   "words.eyebrow": { "text": "Incident · {{cluster}}", "from": "56239582" },
   "words.selectedCluster": { "text": "Cluster sélectionné", "from": "946e4da1" },
   "words.sample": { "text": "Données d'exemple · {{date}}", "from": "75bbd06a" },
@@ -111,9 +112,6 @@
   "words.changedNone": { "text": "Rien pour l'instant. Aucun changement n'a été fait sur le cluster pendant cet incident.", "from": "3d19d532" },
   "words.noOwner": { "text": "Sans responsable", "from": "9d8898b7" },
   "words.followPh": { "text": "Ajouter une suite à donner", "from": "efdc309b" },
-  "words.howTitle": { "text": "Comment modifier ceci", "from": "37c68600" },
-  "words.howLine": { "text": "Les changements faits ici s'enregistrent pour tous ceux qui ont l'espace. Ou demande à ton IA :", "from": "a27229d8" },
-  "words.prompts": { "text": ["« Ajoute à la chronologie de l'incident ce que disent les événements de flux-system sur pgo, avec chaque événement comme source. »", "« Revérifie la HelmRelease pgo et ajoute un constat si quelque chose a changé depuis la dernière entrée. »", "« Marque l'incident comme atténué, fais de moi le responsable, et ajoute une entrée de décision qui explique pourquoi. »"], "from": "9d6bd826" },
   "data.timeline.title": { "text": "Mise à niveau pgo bloquée, déploiements de shop bloqués", "from": "86a6208e" },
   "data.timeline.commander": { "text": "Astreinte plateforme", "from": "0b8640a4" },
   "data.timeline.entries[e01].text": { "text": "Flux a installé pgo 5.8.6 dans shop. C'est la dernière release que Helm a enregistrée comme déployée.", "from": "c3f19911" },

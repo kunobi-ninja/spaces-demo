@@ -2,6 +2,10 @@
 title: pgo upgrade stuck
 description: "An open incident: Flux cannot finish upgrading a Postgres operator, and an app's rollouts are blocked behind it. Timeline, affected objects, events and a postmortem written from them."
 category: ninja
+prompts:
+  - "Add what the flux-system events say about pgo to the incident timeline, with each event as its source."
+  - "Check the pgo HelmRelease again and add a finding if anything changed since the last entry."
+  - "Mark the incident mitigated, make me the commander, and add a decision entry saying why."
 i18n:
   data:
     timeline: [title, commander, entries.*.text, followups.*.text]
@@ -93,14 +97,6 @@ export const WORDS = {
   entriesN_one: '{{count}} entry', entriesN_other: '{{count}} entries',
   changedNone: 'Nothing yet. No change has been made to the cluster during this incident.',
   noOwner: 'No owner', followPh: 'Add a follow-up',
-
-  howTitle: 'How to change this',
-  howLine: 'Changes here save for everyone with the space. Or ask your AI:',
-  prompts: [
-    '“Add what the flux-system events say about pgo to the incident timeline, with each event as its source.”',
-    '“Check the pgo HelmRelease again and add a finding if anything changed since the last entry.”',
-    '“Mark the incident mitigated, make me the commander, and add a decision entry saying why.”',
-  ],
 }
 
 {/* The sentences that depend on the incident's numbers, built from the words above. */}

@@ -51,9 +51,6 @@ export const WORDS = {
   whatHint: 'Groceries', save: 'Save', cancel: 'Cancel', edit: 'Edit', del: 'Delete', sure: 'Delete it?', keep: 'Keep',
   incomplete: 'Add what it was for, an amount and at least one person.',
   notSaved: 'Not saved', saving: 'Saving…', loading: 'Loading…', unavailable: "This can't be opened right now.",
-  change: 'How to change this',
-  changeLine: 'Expenses and payments are kept in the expenses-ledger store; data/expenses.json is a readable copy. Use the form, or ask your AI:',
-  prompts: ['“Add 18.50 for groceries paid by Amara, split between everyone.”', '“Diego was out for curry night: take him out of that split.”', '“Mei paid Amara back 150 today.”'],
   problems: 'Entries that could not be read',
 }
 
@@ -516,11 +513,6 @@ export const Expenses = () => {
         .sure { font-size: 12.5px; color: var(--soft); }
         .empty { padding: 28px; text-align: center; color: var(--soft); border-radius: 22px; border: 1px dashed hsl(var(--border)); }
 
-        .change { margin-top: 26px; padding: 18px 20px; border-radius: 22px; background: hsl(var(--muted) / 0.6); display: grid; gap: 8px; }
-        .change b { font: 700 15px Parkinsans, sans-serif; }
-        .change p { margin: 0; color: var(--soft); font-size: 14.5px; }
-        .change ul { margin: 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 8px; }
-        .change li { padding: 7px 12px; border-radius: 14px; background: hsl(var(--card)); border: 1px solid hsl(var(--border)); font-size: 14px; }
         .problems { margin-top: 14px; padding: 14px 18px; border-radius: 18px; border: 1px solid #f3aa08; font-size: 14px; }
 
         @keyframes dash { to { stroke-dashoffset: -20; } }
@@ -596,12 +588,6 @@ export const Expenses = () => {
       {ledger.errors.length > 0 && (
         <div className="problems"><b>{w.problems}</b><ul>{ledger.errors.map((e) => <li key={e}>{e}</li>)}</ul></div>
       )}
-
-      <aside className="change">
-        <b>{w.change}</b>
-        <p>{w.changeLine}</p>
-        <ul>{w.prompts.map((p) => <li key={p}>{p}</li>)}</ul>
-      </aside>
     </div>
   )
 }

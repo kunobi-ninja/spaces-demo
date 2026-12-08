@@ -2,6 +2,9 @@
 title: Content calendar
 description: "A café's November posts in one place: a month view, a week list and a board, all from one file."
 category: work
+prompts:
+  - "Move P14 to Saturday and mark it in review."
+  - "Plan three Instagram posts for the gift boxes in the last week."
 i18n:
   data:
     calendar: ['people[*].role', 'channels[*].label']
@@ -18,8 +21,7 @@ import '@fontsource/parkinsans/800.css'
 import '@fontsource/figtree/400.css'
 import '@fontsource/figtree/600.css'
 import settings from './data/calendar.json'
-import { useStoreStatus } from 'kunobi'
-import { ContentCalendar, STORE } from './src/calendar'
+import { ContentCalendar } from './src/calendar'
 import { useI18n } from '../lib/i18n'
 import translations from './locales/index'
 
@@ -30,12 +32,9 @@ export const WORDS = {
   today: 'Today', week: 'Week', nothing: 'Nothing planned.', close: 'Close',
   date: 'Date', owner: 'Owner', state: 'Status', campaign: 'Campaign', id: 'ID',
   openDraft: 'Open the draft', noDraft: 'No draft yet.',
-  change: 'This page shows data/posts.json. Ask your AI:',
-  changeEdit: 'Open a post to move it to another day or change its status, or ask your AI:',
   saving: 'Saving…',
   loading: 'Loading…',
   unavailable: "This can't be opened right now.",
-  prompts: ['“Move P14 to Saturday and mark it in review.”', '“Plan three Instagram posts for the gift boxes in the last week.”'],
   status: { idea: 'Idea', drafting: 'Drafting', review: 'In review', scheduled: 'Scheduled', published: 'Published' },
 }
 
@@ -44,27 +43,7 @@ export const Page = ({ view }) => {
   const w = t.w
   const localize = React.useCallback((live) => t.data('posts', live), [t])
   const calendar = React.useMemo(() => t.data('calendar', settings), [t])
-  const store = useStoreStatus(STORE)
-  const canEdit = store?.status === 'open' && Boolean(store?.canEdit)
-  const unavailable = store?.status === 'refused' || store?.status === 'closed'
-  const opening = !unavailable && store?.status !== 'open' && store?.status !== 'paused'
-  return (
-    <>
-      <ContentCalendar localize={localize} settings={calendar} words={w} locale={t.tag} initial={view} />
-      <div className="cc-how">
-        <style>{`
-          .cc-how { width: min(var(--kunobi-prose-width, 1200px), 100%); margin: 0 auto; box-sizing: border-box; padding: 0 24px 40px; font-family: Figtree, system-ui, sans-serif; color: hsl(var(--muted-foreground)); font-size: 14px; line-height: 1.5; }
-          .cc-how div { border-top: 1px solid hsl(var(--border)); padding-top: 16px; display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: baseline; }
-          .cc-how q { quotes: none; color: hsl(var(--foreground)); font-weight: 600; }
-          .cc-how q::before, .cc-how q::after { content: none; }
-        `}</style>
-        <div>
-          <span>{canEdit ? w.changeEdit : unavailable ? w.unavailable : opening ? w.loading : w.change}</span>
-          {w.prompts.map((p) => <q key={p}>{p}</q>)}
-        </div>
-      </div>
-    </>
-  )
+  return <ContentCalendar localize={localize} settings={calendar} words={w} locale={t.tag} initial={view} />
 }
 
 <Page view={props.view} />

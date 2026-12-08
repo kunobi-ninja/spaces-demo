@@ -1,6 +1,7 @@
 {
   "meta.title": { "text": "Actualización de pgo atascada", "from": "f8b0ca8f" },
   "meta.description": { "text": "Un incidente abierto: Flux no consigue terminar de actualizar un operador de Postgres y los despliegues de una app están bloqueados detrás. Cronología, objetos afectados, eventos y un postmortem escrito a partir de ellos.", "from": "9bdaa65e" },
+  "meta.prompts": { "text": ["Añade a la cronología del incidente lo que dicen los eventos de flux-system sobre pgo, con cada evento como fuente.", "Vuelve a revisar la HelmRelease de pgo y añade un hallazgo si algo cambió desde la última entrada.", "Marca el incidente como mitigado, ponme como responsable y añade una entrada de decisión que explique por qué."], "from": "c68a9c35" },
   "words.eyebrow": { "text": "Incidente · {{cluster}}", "from": "56239582" },
   "words.selectedCluster": { "text": "Clúster seleccionado", "from": "946e4da1" },
   "words.sample": { "text": "Datos de ejemplo · {{date}}", "from": "75bbd06a" },
@@ -111,9 +112,6 @@
   "words.changedNone": { "text": "Nada todavía. No se ha hecho ningún cambio en el clúster durante este incidente.", "from": "3d19d532" },
   "words.noOwner": { "text": "Sin responsable", "from": "9d8898b7" },
   "words.followPh": { "text": "Añadir una tarea", "from": "efdc309b" },
-  "words.howTitle": { "text": "Cómo cambiar esto", "from": "37c68600" },
-  "words.howLine": { "text": "Lo que cambies aquí se guarda para todos los que tienen el espacio. O pídeselo a tu IA:", "from": "a27229d8" },
-  "words.prompts": { "text": ["“Añade a la cronología del incidente lo que dicen los eventos de flux-system sobre pgo, con cada evento como fuente.”", "“Vuelve a revisar la HelmRelease pgo y añade un hallazgo si algo ha cambiado desde la última entrada.”", "“Marca el incidente como mitigado, ponme como responsable y añade una decisión explicando por qué.”"], "from": "9d6bd826" },
   "data.timeline.title": { "text": "Actualización de pgo atascada, despliegues de shop bloqueados", "from": "86a6208e" },
   "data.timeline.commander": { "text": "Guardia de plataforma", "from": "0b8640a4" },
   "data.timeline.entries[e01].text": { "text": "Flux instaló pgo 5.8.6 en shop. Es la última release que Helm registró como desplegada.", "from": "c3f19911" },

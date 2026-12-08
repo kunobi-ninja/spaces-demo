@@ -1,7 +1,7 @@
 {
   "meta.title": { "text": "四半期の目標", "from": "68d179b8" },
   "meta.description": { "text": "小さなお店の四半期の目標を、チームみんなで書き込むページに。目標ごとに数えられる成果があり、進み具合とペースはそこから自動で計算されます。", "from": "767b5bdc" },
-  "meta.prompts": { "text": ["「販売席数」を30にして。", "いちばん遅れている目標はどれ？ その足を引っ張っている成果はどれ？", "Sam の目標を追加して: 日曜日も営業する。数えられる成果を2つ付けて。"], "from": "aedfce60" },
+  "meta.prompts": { "text": ["「販売席数」を30にして。", "いちばん遅れている目標を見つけて、「月曜日の確認」の下に、ペースを取り戻すための ToDo を追加して。", "Sam の目標を追加して: 日曜日も営業する。数えられる成果を2つ付けて。"], "from": "31763c4d" },
   "words.crumb": { "text": "目標", "from": "1a8b9e23" },
   "words.loading": { "text": "読み込み中…", "from": "0f7a1eab" },
   "words.unavailable": { "text": "書き込むには、このページを自分のスペースで開いてください。", "from": "4a5e2c8d" },
@@ -84,7 +84,6 @@
   "data.quarter.quarter": { "text": "2027年1月〜3月", "from": "2f7420cc" },
   "data.page.title": { "text": "目標（1月〜3月）", "from": "fa58f35d" },
   "data.page.blocks[b01].text": { "text": "この四半期の目標です。どれにも数えられる成果があります。月曜日に数字を更新すれば、バーも変わります。", "from": "692ab556" },
-  "data.page.blocks[b02].text": { "text": "AI に頼んでみよう:「遅れている成果はどれ？ それぞれペースを取り戻すには何が必要？」", "from": "a4f3c61b" },
   "data.page.blocks[b03].text": { "text": "目標", "from": "1a8b9e23" },
   "data.page.blocks[b05].text": { "text": "担当者別", "from": "b1159f51" },
   "data.page.blocks[b07].text": { "text": "月曜日の確認", "from": "faa6612d" },

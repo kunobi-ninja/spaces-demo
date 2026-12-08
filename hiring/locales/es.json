@@ -1,6 +1,7 @@
 {
   "meta.title": { "text": "Contratación en Linden & Co", "from": "efdae601" },
   "meta.description": { "text": "Dos puestos abiertos, tres entrevistadores: el proceso, las valoraciones lado a lado con dónde no coinciden, y lo que pasa esta semana.", "from": "b62c7b98" },
+  "meta.prompts": { "text": ["Pasa a Kenji Watanabe a entrevista y agéndalo con Marco el lunes.", "Marco dice que sí a Lucas Moreau por ahora.", "Añade la evaluación de Marco para Lucas Moreau: oficio visual 4, visión de producto 2, comunicación 3, colaboración 3, recomienda que sí."], "from": "7068aa66" },
   "words.hiring": { "text": "Contratación", "from": "7efc40d6" },
   "words.title": { "text": "Dos puestos, un equipo que decide", "from": "38c31c4e" },
   "words.openings_one": { "text": "{{count}} vacante", "from": "444a58f1" },
@@ -58,10 +59,6 @@
   "words.movedOn": { "text": "avanzan", "from": "996e26dc" },
   "words.thisWeek": { "text": "Esta semana", "from": "11171c07" },
   "words.nothingThisWeek": { "text": "Nada previsto esta semana.", "from": "c3c7bf78" },
-  "words.change": { "text": "Cómo cambiar esto", "from": "37c68600" },
-  "words.changeLine": { "text": "Candidatos y valoraciones están en data/hiring.json, las etapas en data/pipeline.json. Pídeselo a tu IA:", "from": "46171209" },
-  "words.changeLineEdit": { "text": "Mueve candidatos en el tablero o deja un veredicto rápido donde falte una valoración. O pídeselo a tu IA:", "from": "15171bf5" },
-  "words.prompts": { "text": ["“Pasa a Kenji Watanabe a entrevista y agéndalo con Marco el lunes.”", "“Marco dice que sí a Lucas Moreau por ahora.”", "“Añade la valoración de Marco para Lucas Moreau: oficio 4, producto 2, comunicación 3, colaboración 3, recomienda sí.”"], "from": "31a3b986" },
   "words.sample": { "text": "Datos de ejemplo: la empresa, las personas y las notas son inventadas.", "from": "fd5d872e" },
   "data.hiring.interviewers[hannah].role": { "text": "Directora de Operaciones", "from": "7742b825" },
   "data.hiring.interviewers[marco].role": { "text": "Fundador", "from": "66c24cc1" },

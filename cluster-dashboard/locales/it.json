@@ -1,6 +1,7 @@
 {
   "meta.title": { "text": "Dashboard del cluster", "from": "e9469e10" },
   "meta.description": { "text": "Cosa non funziona nel tuo cluster, dove e perché.", "from": "d1a2e10f" },
+  "meta.prompts": { "text": ["Segna come noti tutti i problemi di Flux in flux-system.", "Segna come noto tutto quello che c’è nel namespace monitoring.", "Togli tutti i segni «Noto», così tornano a vedersi tutti i problemi."], "from": "7ec4beec" },
   "words.sample": { "text": "Cluster di esempio", "from": "59783d6d" },
   "words.selected": { "text": "Il tuo cluster", "from": "db3a2e4c" },
   "words.sampleData": { "text": "Dati di esempio", "from": "0fada9af" },

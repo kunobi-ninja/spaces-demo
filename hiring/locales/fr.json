@@ -1,6 +1,7 @@
 {
   "meta.title": { "text": "Recrutement chez Linden & Co", "from": "efdae601" },
   "meta.description": { "text": "Deux postes ouverts, trois recruteurs : le pipeline, les grilles d'évaluation côte à côte avec leurs désaccords, et ce qui se passe cette semaine.", "from": "b62c7b98" },
+  "meta.prompts": { "text": ["Passe Kenji Watanabe en entretien et cale-le avec Marco lundi.", "Marco dit oui à Lucas Moreau pour l'instant.", "Ajoute la grille de Marco pour Lucas Moreau : savoir-faire visuel 4, vision produit 2, communication 3, collaboration 3, recommande oui."], "from": "7068aa66" },
   "words.hiring": { "text": "Recrutement", "from": "7efc40d6" },
   "words.title": { "text": "Deux postes, une équipe qui décide", "from": "38c31c4e" },
   "words.openings_one": { "text": "{{count}} poste ouvert", "from": "444a58f1" },
@@ -58,10 +59,6 @@
   "words.movedOn": { "text": "ont avancé", "from": "996e26dc" },
   "words.thisWeek": { "text": "Cette semaine", "from": "11171c07" },
   "words.nothingThisWeek": { "text": "Rien de prévu cette semaine.", "from": "c3c7bf78" },
-  "words.change": { "text": "Comment modifier ceci", "from": "37c68600" },
-  "words.changeLine": { "text": "Les candidats et les grilles sont dans data/hiring.json, les étapes dans data/pipeline.json. Demande à ton IA :", "from": "46171209" },
-  "words.changeLineEdit": { "text": "Fais avancer les candidats sur le tableau, ou laisse un avis rapide là où il manque une grille. Ou demande à ton IA :", "from": "15171bf5" },
-  "words.prompts": { "text": ["« Passe Kenji Watanabe en entretien et cale-le avec Marco lundi. »", "« Marco dit oui à Lucas Moreau pour l'instant. »", "« Ajoute la grille de Marco pour Lucas Moreau : savoir-faire 4, produit 2, communication 3, collaboration 3, recommande oui. »"], "from": "31a3b986" },
   "words.sample": { "text": "Données d'exemple : l'entreprise, les personnes et les notes sont inventées.", "from": "fd5d872e" },
   "data.hiring.interviewers[hannah].role": { "text": "Responsable des opérations", "from": "7742b825" },
   "data.hiring.interviewers[marco].role": { "text": "Fondateur", "from": "66c24cc1" },

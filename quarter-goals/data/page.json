@@ -8,12 +8,6 @@
       "done": "no"
     },
     {
-      "id": "b02",
-      "kind": "callout",
-      "text": "Ask your AI: “Which results are behind, and what would get each one back on pace?”",
-      "done": "no"
-    },
-    {
       "id": "b03",
       "kind": "h2",
       "text": "Goals",

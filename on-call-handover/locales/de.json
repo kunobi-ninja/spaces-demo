@@ -1,6 +1,7 @@
 {
   "meta.title": { "text": "Übergabe der Bereitschaft", "from": "a65f4b35" },
   "meta.description": { "text": "Die Bereitschaftsübergabe heute Abend: die letzten 12 Stunden auf deinem Cluster, was noch fehlschlägt, und die offenen Punkte, die die nächste Person bestätigt.", "from": "455c9654" },
+  "meta.prompts": { "text": ["Schreib die Übergabe für heute Nacht aus den Events der letzten 12 Stunden.", "Füge einen offenen Punkt für das pgo-Upgrade hinzu und gib ihn Ana.", "Schließe jeden Punkt, der im Cluster nicht mehr fehlschlägt."], "from": "c19319d1" },
   "words.eyebrow": { "text": "Übergabe der Bereitschaft", "from": "a65f4b35" },
   "words.sampleCluster": { "text": "Beispiel-Cluster", "from": "59783d6d" },
   "words.title": { "text": "Die Übergabe heute Abend", "from": "6f1c7a6b" },
@@ -65,8 +66,6 @@
   "words.comment": { "text": "Kommentar", "from": "61266f86" },
   "words.commentPh": { "text": "Was du gefunden oder getan hast", "from": "7beb4268" },
   "words.noItems": { "text": "Hier gibt es keine Punkte.", "from": "61856b22" },
-  "words.change": { "text": "So änderst du das", "from": "37c68600" },
-  "words.prompts": { "text": ["„Schreib die Übergabe für heute Abend aus den Events der letzten 12 Stunden.“", "„Füg einen offenen Punkt für das pgo-Upgrade hinzu und gib ihn Ana.“", "„Schließ jeden Punkt, der im Cluster nicht mehr fehlschlägt.“"], "from": "cfbdd4ed" },
   "data.handover.headline": { "text": "Workloads gesund. 1 neuer Flux-Fehler, 3 alte ohne Verantwortlichen.", "from": "9b25b2e9" },
   "data.handover.lines": { "text": ["Neu 01:13: Chart-Pfad von agent fehlt in der neuen apps-Revision. Das alte Release läuft weiter; keine Rollouts.", "Alt: pgo-Upgrade blockiert shop-* seit 25. Aug · Alertmanager hat keinen ServiceAccount · DNS für onechart schlägt fehl.", "Neustarts: storage-api-0 einmal um 17:30 (Error)."], "from": "0e1a67cc" },
   "data.items.items.agent-chart.title": { "text": "Chart-Pfad von agent ist weg", "from": "88fdf4d5" },

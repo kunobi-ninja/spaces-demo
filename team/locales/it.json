@@ -28,8 +28,6 @@
   "words.pages.people": { "text": ["Persone", "Ruoli e chi stiamo ancora assumendo."], "from": "428789e6" },
   "words.pages.opening-checklist": { "text": ["Checklist dell'apertura", "Tutto quello che deve succedere prima del 12 dicembre."], "from": "4488526e" },
   "words.pages.decisions": { "text": ["Decisioni", "Cosa abbiamo deciso, chi l'ha deciso e perché."], "from": "c92a686f" },
-  "words.ask": { "text": "Prova a chiedere alla tua IA", "from": "e9582615" },
-  "words.prompts": { "text": ["Sposta 'Ordinare il forno a platea' in Fatto.", "Cosa sta ancora aspettando qualcuno?", "Aggiungi una decisione: apriamo alle 7:00."], "from": "d3b5f605" },
   "words.labels.Shop": { "text": "Negozio", "from": "8152a628" },
   "words.labels.Menu": { "text": "Menu", "from": "c784aaa3" },
   "words.labels.Hiring": { "text": "Assunzioni", "from": "7efc40d6" },

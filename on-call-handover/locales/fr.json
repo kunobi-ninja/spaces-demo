@@ -1,6 +1,7 @@
 {
   "meta.title": { "text": "Passation d'astreinte", "from": "a65f4b35" },
   "meta.description": { "text": "La passation d'astreinte de ce soir : les 12 dernières heures sur ton cluster, ce qui échoue encore, et les points ouverts que la personne suivante acquitte.", "from": "455c9654" },
+  "meta.prompts": { "text": ["Rédige la passation de ce soir à partir des événements des 12 dernières heures.", "Ajoute un point ouvert pour la mise à niveau de pgo et attribue-le à Ana.", "Clôture chaque point qui n’échoue plus dans le cluster."], "from": "c19319d1" },
   "words.eyebrow": { "text": "Passation d'astreinte", "from": "a65f4b35" },
   "words.sampleCluster": { "text": "Cluster d'exemple", "from": "59783d6d" },
   "words.title": { "text": "La passation de ce soir", "from": "6f1c7a6b" },
@@ -65,8 +66,6 @@
   "words.comment": { "text": "Commentaire", "from": "61266f86" },
   "words.commentPh": { "text": "Ce que tu as trouvé ou fait", "from": "7beb4268" },
   "words.noItems": { "text": "Aucun point ici.", "from": "61856b22" },
-  "words.change": { "text": "Comment modifier ceci", "from": "37c68600" },
-  "words.prompts": { "text": ["« Rédige la passation de ce soir à partir des 12 dernières heures d'événements. »", "« Ajoute un point ouvert pour la mise à niveau pgo et confie-le à Ana. »", "« Ferme chaque point qui n'échoue plus dans le cluster. »"], "from": "cfbdd4ed" },
   "data.handover.headline": { "text": "Workloads en bonne santé. 1 nouvel échec Flux, 3 anciens sans responsable.", "from": "9b25b2e9" },
   "data.handover.lines": { "text": ["Nouveau 01:13 : chemin du chart agent absent dans la nouvelle révision apps. L'ancienne release tourne encore ; aucun déploiement.", "Anciens : la mise à niveau pgo bloque shop-* depuis le 25 août · Alertmanager n'a pas de ServiceAccount · le DNS de onechart échoue.", "Redémarrages : storage-api-0 une fois à 17:30 (Error)."], "from": "0e1a67cc" },
   "data.items.items.agent-chart.title": { "text": "le chemin du chart agent a disparu", "from": "88fdf4d5" },

@@ -189,11 +189,6 @@ export const Report = ({ data, w, locale, initial }: Props) => {
         </section>
 
         <footer className="mr-foot">
-          <p><b>{w.howTitle}</b> {w.howBody} <code>{w.file}</code>. {w.howAsk}</p>
-          <ul>
-            <li>“{w.prompt1}”</li>
-            <li>“{w.prompt2}”</li>
-          </ul>
           <p className="mr-muted">{w.example}</p>
         </footer>
       </div>
@@ -355,12 +350,8 @@ const STYLE = `
 .mr-cohort .c { text-align: center; }
 .mr-cell { height: 30px; border-radius: 8px; display: grid; place-items: center; font-weight: 600; font-size: 12px; color: hsl(var(--foreground)); }
 .mr-cell.empty { background: repeating-linear-gradient(135deg, hsl(var(--muted)) 0 4px, transparent 4px 8px); opacity: .6; }
-.mr-foot { padding: 18px 22px; border-radius: 22px; background: hsl(var(--muted)); font-size: 15px; line-height: 1.5; }
+.mr-foot { padding: 0 4px; font-size: 13px; line-height: 1.5; }
 .mr-foot p { margin: 0; }
-.mr-foot ul { margin: 8px 0 10px; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 8px; }
-.mr-foot li { padding: 6px 12px; border-radius: 99px; background: hsl(var(--card)); border: 1px solid hsl(var(--border)); font-size: 14px; }
-.mr-foot code { font-size: 13px; padding: 1px 6px; border-radius: 6px; background: hsl(var(--card)); }
-.mr-foot .mr-muted { font-size: 13px; }
 @container (max-width: 860px) {
   .mr-two { grid-template-columns: 1fr; }
   .mr-kpis { grid-template-columns: repeat(2, 1fr); }

@@ -1,6 +1,7 @@
 {
   "meta.title": { "text": "Runbook de HelmRelease travado", "from": "772f052e" },
   "meta.description": { "text": "Oito verificações somente leitura para um HelmRelease do Flux que não fica Ready: o valor que cada uma viu, o comando para confirmar e um registro compartilhado das execuções.", "from": "f2585221" },
+  "meta.prompts": { "text": ["Execute as verificações do runbook e registre os resultados.", "Adicione uma verificação de que a HelmRelease do pgo tem um timeout de pelo menos 10 minutos.", "Adicione uma nota à última execução: aguardando o time de plataforma aumentar o timeout do pgo."], "from": "5fb0292e" },
   "words.title": { "text": "HelmRelease travado", "from": "be34d2b3" },
   "words.sub": { "text": "Runbook do Flux · 8 verificações somente leitura", "from": "924e59f4" },
   "words.subOn": { "text": "Runbook do Flux · 8 verificações somente leitura · {{cluster}}", "from": "b5f1f9ad" },
@@ -94,8 +95,6 @@
   "words.recorded": { "text": "Registrado.", "from": "70292e44" },
   "words.notRecorded": { "text": "Não registrado:", "from": "2bec9874" },
   "words.noRuns": { "text": "Nenhuma execução ainda.", "from": "c6f3a5af" },
-  "words.change": { "text": "Como mudar isto", "from": "37c68600" },
-  "words.prompts": { "text": ["“Rode as verificações do runbook e registre os resultados.”", "“Adicione uma verificação de que o HelmRelease do pgo tem timeout de pelo menos 10 minutos.”", "“Atualize os dados de exemplo a partir do meu cluster.”", "“Faça o mesmo runbook para um HelmRepository que não consegue ser baixado.”"], "from": "798b2f09" },
   "data.runs.checks.r-20261112-0116-pgo-downstream.seen": { "text": "3 retidas: shop-operators (HealthCheckFailed, desde 12 nov 2026) → shop-databases (DependencyNotReady, desde 11 mar 2026) → shop-apps (DependencyNotReady, desde 11 mar 2026)", "from": "70aaea72" },
   "data.runs.checks.r-20261112-0116-pgo-history.seen": { "text": "v4 failed · 5.8.9+640166ed654e · último bom v1 5.8.6+9fd80bf18d4f, 29 jan 2026 · 3 falhos desde então", "from": "2d406958" },
   "data.runs.checks.r-20261112-0116-pgo-pending.seen": { "text": "nada esperando · as etapas bloqueadas já rodam main@f18a67154bf3", "from": "a42643d1" },

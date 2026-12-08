@@ -1,7 +1,7 @@
 {
   "meta.title": { "text": "Grupo de estudio", "from": "e442a3f6" },
   "meta.description": { "text": "Las entregas de tres estudiantes en una página en la que escriben los tres: las mismas filas por fecha de entrega, como mes o por asignatura, con lo atrasado y lo que vence esta semana ya calculado.", "from": "5fd973f5" },
-  "meta.prompts": { "text": ["Añade una hoja de problemas de Estadística, para el 17 de diciembre, para Kofi.", "Enumera lo atrasado y lo que vence esta semana, por persona.", "Añade una asignatura llamada Econometría a data/group.json, con una lectura para el 19 de diciembre."], "from": "0c71773a" },
+  "meta.prompts": { "text": ["Añade una hoja de problemas de Estadística, para el 17 de diciembre, para Kofi.", "Reparte entre Ines, Kofi y Lena las entregas que nadie ha cogido.", "Añade una asignatura llamada Econometría a data/group.json, con una lectura para el 19 de diciembre."], "from": "9f0b404a" },
   "words.crumb": { "text": "Grupo de estudio", "from": "e442a3f6" },
   "words.loading": { "text": "Cargando…", "from": "0f7a1eab" },
   "words.unavailable": { "text": "Abre esta página en un espacio tuyo para escribir en ella.", "from": "4a5e2c8d" },
@@ -97,7 +97,6 @@
   "data.group.types[exam].name": { "text": "Examen", "from": "27c5cb84" },
   "data.page.title": { "text": "Grupo de estudio, cuatrimestre de invierno", "from": "c3ff81e8" },
   "data.page.blocks[b01].text": { "text": "Todo lo que tenemos que entregar este cuatrimestre, en un solo sitio. Cambia aquí una fecha o un estado y el mes y las tarjetas de asignatura se ponen al día.", "from": "3a4c2116" },
-  "data.page.blocks[b02].text": { "text": "Pídele a tu IA: «¿Qué vence esta semana y qué no ha empezado nadie?».", "from": "65f3ac84" },
   "data.page.blocks[b03].text": { "text": "Entregas", "from": "2fa5929f" },
   "data.page.blocks[b05].text": { "text": "Próxima sesión", "from": "06447f9a" },
   "data.page.blocks[b06].text": { "text": "Jueves a las 17:00, sala 2.14 de la biblioteca.", "from": "09d442ef" },

@@ -1,6 +1,7 @@
 {
   "meta.title": { "text": "Linden & Co 채용", "from": "efdae601" },
   "meta.description": { "text": "열린 자리 둘, 면접관 셋: 채용 단계, 의견이 갈리는 곳을 보여주는 평가표 비교, 그리고 이번 주 일정.", "from": "b62c7b98" },
+  "meta.prompts": { "text": ["Kenji Watanabe를 면접 단계로 옮기고 월요일에 Marco와 면접을 잡아 줘.", "Marco는 일단 Lucas Moreau에게 찬성이야.", "Lucas Moreau에 대한 Marco의 평가표를 추가해 줘: 비주얼 완성도 4, 제품적 사고 2, 소통 3, 협업 3, 추천 찬성."], "from": "7068aa66" },
   "words.hiring": { "text": "채용", "from": "7efc40d6" },
   "words.title": { "text": "자리 둘, 함께 결정하는 팀 하나", "from": "38c31c4e" },
   "words.openings_one": { "text": "모집 {{count}}건", "from": "444a58f1" },
@@ -58,10 +59,6 @@
   "words.movedOn": { "text": "다음 단계로", "from": "996e26dc" },
   "words.thisWeek": { "text": "이번 주", "from": "11171c07" },
   "words.nothingThisWeek": { "text": "이번 주엔 잡힌 일정이 없어요.", "from": "c3c7bf78" },
-  "words.change": { "text": "바꾸는 방법", "from": "37c68600" },
-  "words.changeLine": { "text": "지원자와 평가표는 data/hiring.json에, 단계는 data/pipeline.json에 있어요. AI에게 물어보세요:", "from": "46171209" },
-  "words.changeLineEdit": { "text": "보드에서 지원자를 옮기거나, 평가표가 없는 곳에 빠른 판단을 남기세요. 또는 AI에게 물어보세요:", "from": "15171bf5" },
-  "words.prompts": { "text": ["“Kenji Watanabe를 면접 단계로 옮기고 월요일에 Marco와 일정을 잡아 줘.”", "“Marco는 일단 Lucas Moreau에 찬성이래.”", "“Lucas Moreau에 대한 Marco의 평가표를 추가해 줘: 비주얼 4, 제품 2, 소통 3, 협업 3, 추천 찬성.”"], "from": "31a3b986" },
   "words.sample": { "text": "샘플 데이터: 회사, 사람, 점수는 모두 지어낸 거예요.", "from": "fd5d872e" },
   "data.hiring.interviewers[hannah].role": { "text": "운영 총괄", "from": "7742b825" },
   "data.hiring.interviewers[marco].role": { "text": "창업자", "from": "66c24cc1" },

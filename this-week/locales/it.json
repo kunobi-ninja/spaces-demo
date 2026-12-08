@@ -72,7 +72,6 @@
   "data.week.title": { "text": "Questa settimana all'appartamento 3B", "from": "a6370c95" },
   "data.page.title": { "text": "Questa settimana all'appartamento 3B", "from": "a6370c95" },
   "data.page.blocks[b01].text": { "text": "Una lista per tutto l'appartamento. Spunta le cose man mano che le fai e sposta al giorno dopo quello che slitta con la freccia.", "from": "63731054" },
-  "data.page.blocks[b02].text": { "text": "Chiedi alla tua IA: “Sposta a domani tutto quello che Noor non ha finito oggi.”", "from": "03f3d1e5" },
   "data.page.blocks[b04].text": { "text": "Chi ha cosa", "from": "d76495bc" },
   "data.page.blocks[b06].text": { "text": "Spesa", "from": "b9013970" },
   "data.page.blocks[b07].text": { "text": "Latte d'avena", "from": "f11e1c7d" },

@@ -1,6 +1,7 @@
 {
   "meta.title": { "text": "pgo 升级卡住了", "from": "f8b0ca8f" },
   "meta.description": { "text": "一个未解决的事故：Flux 无法完成 Postgres operator 的升级，一个应用的发布因此被卡住。时间线、受影响的对象、事件，以及据此写成的复盘。", "from": "9bdaa65e" },
+  "meta.prompts": { "text": ["把 flux-system 的事件里关于 pgo 的内容加到事故时间线上，每条都以对应事件为来源。", "再检查一次 pgo 的 HelmRelease，如果和上一条记录相比有变化，就加一条调查发现。", "把事故标记为已缓解，把我设为负责人，再加一条决定说明原因。"], "from": "c68a9c35" },
   "words.eyebrow": { "text": "事故 · {{cluster}}", "from": "56239582" },
   "words.selectedCluster": { "text": "所选集群", "from": "946e4da1" },
   "words.sample": { "text": "示例数据 · {{date}}", "from": "75bbd06a" },
@@ -111,9 +112,6 @@
   "words.changedNone": { "text": "还没有。这次事故期间集群上没有做任何改动。", "from": "3d19d532" },
   "words.noOwner": { "text": "无负责人", "from": "9d8898b7" },
   "words.followPh": { "text": "添加后续事项", "from": "efdc309b" },
-  "words.howTitle": { "text": "如何修改", "from": "37c68600" },
-  "words.howLine": { "text": "在这里的修改会为所有能访问这个空间的人保存。也可以问问你的 AI：", "from": "a27229d8" },
-  "words.prompts": { "text": ["“把 flux-system 事件里关于 pgo 的内容加到事故时间线中，每个事件都作为来源。”", "“再检查一下 pgo HelmRelease，如果和上一条记录相比有变化，就添加一条调查发现。”", "“把事故标记为已缓解，让我当负责人，并添加一条决定记录说明原因。”"], "from": "9d6bd826" },
   "data.timeline.title": { "text": "pgo 升级卡住，shop 发布受阻", "from": "86a6208e" },
   "data.timeline.commander": { "text": "平台值班", "from": "0b8640a4" },
   "data.timeline.entries[e01].text": { "text": "Flux 把 pgo 5.8.6 安装到了 shop。这是 Helm 记录为已部署的最后一个 release。", "from": "c3f19911" },

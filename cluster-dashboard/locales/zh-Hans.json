@@ -1,6 +1,7 @@
 {
   "meta.title": { "text": "集群仪表盘", "from": "e9469e10" },
   "meta.description": { "text": "集群里哪里坏了、坏在哪、为什么坏。", "from": "d1a2e10f" },
+  "meta.prompts": { "text": ["把 flux-system 里所有 Flux 问题都标记为已知。", "把 monitoring 命名空间里的所有问题都标记为已知。", "清除所有“已知”标记，让每个问题重新显示出来。"], "from": "7ec4beec" },
   "words.sample": { "text": "示例集群", "from": "59783d6d" },
   "words.selected": { "text": "你的集群", "from": "db3a2e4c" },
   "words.sampleData": { "text": "示例数据", "from": "0fada9af" },

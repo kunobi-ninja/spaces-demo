@@ -1,6 +1,7 @@
 {
   "meta.title": { "text": "Linden & Co 招聘中", "from": "efdae601" },
   "meta.description": { "text": "两个空缺职位，三位面试官：招聘流程、并排对比的评分表和分歧所在，以及本周的安排。", "from": "b62c7b98" },
+  "meta.prompts": { "text": ["把 Kenji Watanabe 移到面试阶段，周一安排他和 Marco 面谈。", "Marco 暂时同意 Lucas Moreau。", "添加 Marco 对 Lucas Moreau 的评分：视觉功底 4，产品思维 2，沟通 3，协作 3，推荐录用。"], "from": "7068aa66" },
   "words.hiring": { "text": "招聘", "from": "7efc40d6" },
   "words.title": { "text": "两个职位，一个团队来决定", "from": "38c31c4e" },
   "words.openings_one": { "text": "{{count}} 个空缺", "from": "444a58f1" },
@@ -58,10 +59,6 @@
   "words.movedOn": { "text": "进入下一步", "from": "996e26dc" },
   "words.thisWeek": { "text": "本周", "from": "11171c07" },
   "words.nothingThisWeek": { "text": "本周没有安排。", "from": "c3c7bf78" },
-  "words.change": { "text": "如何修改", "from": "37c68600" },
-  "words.changeLine": { "text": "候选人和评分表在 data/hiring.json 里，阶段在 data/pipeline.json 里。问问你的 AI：", "from": "46171209" },
-  "words.changeLineEdit": { "text": "在看板上推进候选人，或在缺评分表的地方留个快速结论。也可以问问你的 AI：", "from": "15171bf5" },
-  "words.prompts": { "text": ["“把 Kenji Watanabe 推进到面试，周一安排他和 Marco 面谈。”", "“Marco 目前对 Lucas Moreau 的结论是推荐。”", "“添加 Marco 给 Lucas Moreau 的评分表：视觉 4，产品 2，沟通 3，协作 3，推荐。”"], "from": "31a3b986" },
   "words.sample": { "text": "示例数据：公司、人员和分数都是虚构的。", "from": "fd5d872e" },
   "data.hiring.interviewers[hannah].role": { "text": "运营负责人", "from": "7742b825" },
   "data.hiring.interviewers[marco].role": { "text": "创始人", "from": "66c24cc1" },
