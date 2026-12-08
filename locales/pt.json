@@ -104,5 +104,6 @@
   "words.items.castillos": { "text": ["Castillos", "Construa um reino peça a peça, contra a IA ou com amigos."], "from": "a1c329b2" },
   "words.items.kunobitos": { "text": ["Kunobitos", "Pequenos ninjas andam sem olhar. Você decide como chegam ao Dojo."], "from": "d590b43e" },
   "words.items.juego-de-la-oca": { "text": ["Jogo do Ganso", "O clássico: lance o dado, salte de ganso em ganso e chegue primeiro à casa 63."], "from": "17bce2f7" },
+  "words.items.live-quiz": { "text": ["Quiz ao vivo", "Um show de perguntas para a sala toda: a tela grande pergunta e todos respondem pelo celular."], "from": "cf150a39" },
   "words.items.pasalacabra": { "text": ["Pasalacabra", "Duas rodas de letras, dois relógios e uma cabra. Quem sabe mais palavras?"], "from": "32779b7f" }
 }

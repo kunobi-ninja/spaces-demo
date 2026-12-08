@@ -104,5 +104,6 @@
   "words.items.castillos": { "text": ["Castillos", "타일을 하나씩 놓아 왕국을 세우세요. AI와 또는 친구와 함께."], "from": "a1c329b2" },
   "words.items.kunobitos": { "text": ["Kunobitos", "앞을 보지 않고 걷는 꼬마 닌자들. 도장까지 가는 길은 당신이 정해요."], "from": "d590b43e" },
   "words.items.juego-de-la-oca": { "text": ["거위 게임", "고전 게임: 주사위를 굴리고 거위에서 거위로 뛰어 63번 칸에 먼저 도착하세요."], "from": "17bce2f7" },
+  "words.items.live-quiz": { "text": ["라이브 퀴즈", "모두가 함께하는 퀴즈 쇼: 큰 화면이 문제를 내고, 모두 휴대폰으로 답해요."], "from": "cf150a39" },
   "words.items.pasalacabra": { "text": ["Pasalacabra", "글자 바퀴 두 개, 시계 두 개, 그리고 염소 한 마리. 누가 단어를 더 많이 알까요?"], "from": "32779b7f" }
 }

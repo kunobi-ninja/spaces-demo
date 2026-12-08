@@ -104,5 +104,6 @@
   "words.items.castillos": { "text": ["Castillos", "Bau ein Königreich Plättchen für Plättchen, gegen die KI oder mit Freunden."], "from": "a1c329b2" },
   "words.items.kunobitos": { "text": ["Kunobitos", "Kleine Ninjas laufen, ohne hinzusehen. Du entscheidest, wie sie zum Dojo kommen."], "from": "d590b43e" },
   "words.items.juego-de-la-oca": { "text": ["Gänsespiel", "Der Klassiker: würfeln, von Gans zu Gans springen und als Erster Feld 63 erreichen."], "from": "17bce2f7" },
+  "words.items.live-quiz": { "text": ["Live-Quiz", "Eine Quizshow für den ganzen Raum: Der große Bildschirm fragt, alle antworten mit dem Handy."], "from": "cf150a39" },
   "words.items.pasalacabra": { "text": ["Pasalacabra", "Zwei Buchstabenräder, zwei Uhren und eine Ziege. Wer kennt mehr Wörter?"], "from": "32779b7f" }
 }

@@ -104,5 +104,6 @@
   "words.items.castillos": { "text": ["Castillos", "Costruisci un regno tessera dopo tessera, contro l'IA o con gli amici."], "from": "a1c329b2" },
   "words.items.kunobitos": { "text": ["Kunobitos", "Piccoli ninja camminano senza guardare. Decidi tu come arrivano al Dojo."], "from": "d590b43e" },
   "words.items.juego-de-la-oca": { "text": ["Gioco dell'oca", "Il classico: tira il dado, salta di oca in oca e arriva primo alla casella 63."], "from": "17bce2f7" },
+  "words.items.live-quiz": { "text": ["Quiz dal vivo", "Un quiz per tutta la sala: lo schermo grande fa le domande, tutti rispondono dal telefono."], "from": "cf150a39" },
   "words.items.pasalacabra": { "text": ["Pasalacabra", "Due ruote di lettere, due orologi e una capra. Chi conosce più parole?"], "from": "32779b7f" }
 }

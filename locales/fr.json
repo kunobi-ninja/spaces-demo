@@ -104,5 +104,6 @@
   "words.items.castillos": { "text": ["Castillos", "Bâtissez un royaume tuile après tuile, contre l'IA ou entre amis."], "from": "a1c329b2" },
   "words.items.kunobitos": { "text": ["Kunobitos", "De petits ninjas marchent sans regarder. À vous de les mener au Dojo."], "from": "d590b43e" },
   "words.items.juego-de-la-oca": { "text": ["Jeu de l'oie", "Le classique : lancez le dé, sautez d'oie en oie et atteignez la case 63 le premier."], "from": "17bce2f7" },
+  "words.items.live-quiz": { "text": ["Quiz en direct", "Un jeu télévisé pour toute la salle : le grand écran pose les questions, chacun répond depuis son téléphone."], "from": "cf150a39" },
   "words.items.pasalacabra": { "text": ["Pasalacabra", "Deux roues de lettres, deux horloges et une chèvre. Qui connaît le plus de mots ?"], "from": "32779b7f" }
 }
