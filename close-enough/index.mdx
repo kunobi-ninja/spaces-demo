@@ -1,0 +1,145 @@
+---
+title: Close Enough
+description: "A guessing game for a team gathering: everyone slides a number on their phone, and the big screen drops every guess onto one line to see who came closest."
+prompts:
+  - "Make eight number questions about our office: floors, coffee cups a week, plants, meeting rooms."
+  - "Give full points only within 5% and 20 seconds per question."
+  - "Add three questions about space, in kilometres, with a fun fact each."
+  - "Double the bonus for the closest guess."
+i18n:
+  data:
+    questions: [title, "questions[*].q", "questions[*].unit", "questions[*].fact"]
+category: play
+players: { min: 2 }
+kunobi:
+  page-layout: wide
+  rooms:
+    close-enough-room:
+      model: map
+      limits: { participants: 64 }
+      rules:
+        host: [quizmaster, stage, banned, link]
+        own: [player]
+        once: [guess]
+        roles: { editor: host }
+  webEdits: write
+---
+
+import '@fontsource/fredoka/500.css'
+import '@fontsource/fredoka/600.css'
+import '@fontsource/fredoka/700.css'
+import '@fontsource/figtree/400.css'
+import '@fontsource/figtree/600.css'
+import '@fontsource/figtree/700.css'
+import '@fontsource/figtree/800.css'
+import questions from './data/questions.json'
+import { CloseEnough } from './src/CloseEnough'
+import { useI18n } from '../lib/i18n'
+import translations from './locales/index'
+
+{/*
+  The questions are in data/questions.json. Each has a `unit`, the range its slider covers (`min`,
+  `max`), what one press of − or + changes (`step`), the true `answer` and a short `fact` shown after
+  it. `tolerance` (here, or for the whole game) is how far off still earns full `points`, as a share of
+  the answer (0.1 = within 10%); a guess `zeroAt` times too high or too low earns nothing, and the
+  closest guess adds `closestBonus`. Half and double are equally far, so a wild guess either way costs
+  the same. `seconds` is the time to guess. Speed never scores. Every question has an `id`, so its
+  translations (locales/<lang>.json) stay with it when questions move: give a new one its own id.
+  The game runs in the close-enough-room room. Only the host moves it on (stage), removes players
+  (banned) and shows the join link (link); each player writes their own name (player.<id>); each guess
+  (guess.<game>.<question>.<id>, holding { value }) is set once. The host's window is the big screen;
+  on a web link, whoever unlocks the editor role hosts.
+  Changing it for someone who reads it in another language: change the source here (or in data/), then
+  in locales/<lang>.json give the same key the new text and no `from`, so it shows in place of the old one.
+*/}
+
+export const WORDS = {
+  tagline: 'Nobody knows the answer. Whoever comes closest wins.',
+  how1: 'Join on your phone with your name.',
+  how2: 'Slide to your best guess and lock it in. Speed does not count.',
+  how3: 'Every guess lands on one line. Closest scores most.',
+  joinAt: 'Join on your phone',
+  shareThisPage: 'Open the link to this page on your phone',
+  pasteLink: 'Paste the link you shared',
+  scanToJoin: 'Scan with your phone camera to join',
+  show: 'Show',
+  clear: 'Clear',
+  players: 'Players',
+  noPlayers: 'Waiting for players…',
+  remove: 'Remove {{name}}',
+  removed: 'The host removed you from this game.',
+  start: 'Start',
+  waitingHost: 'You are in the lobby. The host starts the game.',
+  noHost: 'The host starts the game from Kunobi, or from the link with the host password.',
+  iAmHost: 'I am the host',
+  youCanHost: 'You are the organizer of this game.',
+  runGame: 'Run the game',
+  takeOver: 'Take over the game',
+  claimFailed: 'Could not make you the organizer ({{reason}}). Reload the page and try again.',
+  lostHost: 'Enter the organizer password again to keep running the game.',
+  moveFailed: 'Could not move on ({{reason}}). Press it again.',
+  offline: 'Open this page in Kunobi, or from its link, to play.',
+  yourName: 'Your name',
+  join: 'Join',
+  rename: 'Rename',
+  youreIn: 'You are in!',
+  seeYourName: 'Look for your name on the big screen.',
+  joinFirst: 'Join to play:',
+  watching: 'Watching',
+  hostMovesOn: 'The host moves on.',
+  questionOf: 'Question {{n}} of {{total}}',
+  between: 'Somewhere between {{min}} and {{max}} {{unit}}',
+  lockedIn_one: '{{count}} guess locked in',
+  lockedIn_other: '{{count}} guesses locked in',
+  yourGuess: 'Your guess',
+  less: 'Take away {{step}}',
+  more: 'Add {{step}}',
+  typeIt: 'Type your guess in {{unit}}',
+  lockIn: 'Lock it in',
+  lockedTitle: 'Locked in',
+  timeUp: 'Time is up',
+  watchScreen: 'Watch the big screen.',
+  revealNow: 'Reveal now',
+  answerIs: 'The answer:',
+  crowdMedian: 'crowd',
+  closest: 'Closest',
+  closestBadge: 'closest',
+  nobody: 'Nobody guessed',
+  theCrowd: 'The crowd',
+  crowdOff: 'The crowd was off by {{off}} {{unit}} ({{pct}}%)',
+  crowdExact: 'The crowd hit it exactly!',
+  crowdWon: 'The crowd beat every single player!',
+  crowdStats: 'Middle guess {{median}} · average {{average}}',
+  didYouKnow: 'Did you know?',
+  noGuess: 'no guess',
+  noGuessTitle: 'No guess this time',
+  youClosest: 'Closest in the room!',
+  spotOn: 'Spot on!',
+  notBad: 'Close enough',
+  wayOff: 'Way off',
+  youGuessed: 'You guessed {{guess}} {{unit}}',
+  scoreboard: 'Scoreboard',
+  nextQuestion: 'Next question',
+  finalResults: 'Final results',
+  andMore_one: 'and {{count}} more player',
+  andMore_other: 'and {{count}} more players',
+  yourPlace: 'Place {{place}} of {{total}}',
+  youWon: 'You were the closest of all!',
+  onPodium: 'You made the podium!',
+  wellPlayed: 'Well played!',
+  winnerIs: 'Closest of all',
+  playAgain: 'Play again',
+  mute: 'Mute',
+  unmute: 'Turn on sound',
+  howTitle: 'How to play.',
+  howBody: 'Put this page on a screen everyone can see, or share your screen in a call, and share its link. Everyone opens it on their phone, types a name and joins, with no app needed. Each round they slide to a number and lock it in; when time is up, every guess lands on one line and the true value drops in.',
+  changeTitle: 'Make your own questions.',
+  changeBody: 'The questions, their ranges, units and answers are in',
+}
+
+export const Page = () => {
+  const t = useI18n(WORDS, translations)
+  return <CloseEnough quiz={t.data('questions', questions)} words={t.w} locale={t.locale} />
+}
+
+<Page />

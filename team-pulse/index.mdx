@@ -1,0 +1,140 @@
+---
+title: Team Pulse
+description: "Live slides for a team get-together: everyone answers from their phone, and the big screen grows a word cloud, a poll and a ranking of ideas as the answers come in."
+prompts:
+  - "Make the slides for our Friday retro: one word for the sprint, a poll on what to fix first, and 100 points across four ideas."
+  - "Add a poll asking where the team offsite should be, with five places, and hide its results until I reveal them."
+  - "Let everyone give up to five words on the word slide, and move the points in steps of 5."
+category: work
+players: { min: 2 }
+i18n:
+  data:
+    pulse: [title, subtitle, "slides[*].prompt", "slides[*].options[*].label"]
+kunobi:
+  page-layout: wide
+  rooms:
+    team-pulse-room:
+      model: map
+      limits: { participants: 64 }
+      rules:
+        host: [chair, stage, link]
+        own: [person, vote]
+        roles: { editor: host }
+  webEdits: write
+---
+
+import '@fontsource/fraunces/600.css'
+import '@fontsource/fraunces/800.css'
+import '@fontsource/fredoka/600.css'
+import '@fontsource/figtree/400.css'
+import '@fontsource/figtree/600.css'
+import '@fontsource/figtree/700.css'
+import pulse from './data/pulse.json'
+import { TeamPulse } from './src/TeamPulse'
+import { useI18n } from '../lib/i18n'
+import translations from './locales/index'
+
+{/*
+  The slides are in data/pulse.json, shown in order and then a summary of them all. Each slide has an
+  `id`, a `kind` and a `prompt`: `words` (each person gives up to `maxWords` short words, which grow a
+  word cloud), `poll` (one choice among its `options`) or `points` (each person splits 100 points
+  across its `options`, `step` points per press). `hidden: true` starts a slide with its results
+  covered until the host reveals them. Every slide and option has an `id`, so its translations
+  (locales/<lang>.json) stay with it when they are added, removed or moved: give a new one its own id.
+  The pulse runs in the team-pulse-room room. Only the host writes `chair` (who hosts), `stage` (the
+  slide shown, which results are hidden, and the frozen results of each locked slide) and `link` (the
+  join link on the big screen). Each person writes only their own name (person.<id>) and their own
+  answers (vote.<id>: `{ run, answers: { <slide id>: answer } }`); the big screen shows counts, never
+  names next to answers. The summary shows every slide's results, hidden or not. Starting again
+  counts a new `run`, so earlier answers stay out of it.
+  The host's window is the big screen; on a web link, whoever unlocks the editor role hosts.
+  Changing it for someone who reads it in another language: change the source here (or in data/), then in
+  locales/<lang>.json give the same key the new text and no `from`, so it shows in place of the old one.
+*/}
+
+export const WORDS = {
+  joinAt: 'Join on your phone',
+  shareThisPage: 'Open the link to this page on your phone',
+  pasteLink: 'Paste the link you shared',
+  scanToJoin: 'Scan with your phone camera to join',
+  show: 'Show',
+  clear: 'Clear',
+  inTheRoom: 'In the room',
+  noPeople: 'Waiting for people to join…',
+  slides_one: '{{count}} slide',
+  slides_other: '{{count}} slides',
+  kinds: { words: 'Word cloud', poll: 'Poll', points: '100 points' },
+  start: 'Start',
+  offline: 'Open this page in Kunobi, or from its link, to run it live.',
+  youCanHost: 'You can host these slides.',
+  noHost: 'The host starts from Kunobi, or from the link with the host password.',
+  runIt: 'Host the slides',
+  takeOver: 'Take over hosting',
+  iAmHost: 'I am the host',
+  claimFailed: 'Could not make you the host ({{reason}}). Reload the page and try again.',
+  moveFailed: 'Could not move on ({{reason}}). Press it again.',
+  hostControls: 'Host controls',
+  back: 'Back',
+  next: 'Next',
+  toSummary: 'Summary',
+  again: 'Start again',
+  hide: 'Hide results',
+  reveal: 'Reveal results',
+  lock: 'Lock answers',
+  unlock: 'Unlock',
+  hiddenFlag: 'Results hidden',
+  lockedFlag: 'Answers locked',
+  answered_one: '{{count}} answer',
+  answered_other: '{{count}} answers',
+  curtain_one: 'answer in, hidden for now',
+  curtain_other: 'answers in, hidden for now',
+  noWordsYet: 'The first words will appear here.',
+  wordCount_one: '{{word}}: {{count}} person',
+  wordCount_other: '{{word}}: {{count}} people',
+  pts_one: '{{count}} pt',
+  pts_other: '{{count}} pts',
+  hintWords: 'Up to {{count}} words each, from your phone',
+  hintPoll: 'Pick one on your phone. You can change it until the slide is locked.',
+  hintPoints: 'Split 100 points on your phone',
+  slideOf: 'Slide {{n}} of {{total}}',
+  summary: 'Summary',
+  summaryKicker: 'What we said',
+  joinTitle: 'Join in',
+  yourName: 'Your name',
+  namePlaceholder: 'Your name',
+  join: 'Join',
+  rename: 'Rename',
+  anonymous: 'Your answers show on the big screen as counts, never with your name.',
+  youreIn: 'You are in, {{name}}!',
+  waitStart: 'The host starts the slides soon.',
+  thanks: 'Thank you!',
+  lookUp: 'Look at the big screen for what everyone said.',
+  lockedPhone: 'The host locked this slide.',
+  wordPlaceholder: 'A word or two',
+  add: 'Add',
+  wordsLeft_one: '{{count}} word left',
+  wordsLeft_other: '{{count}} words left',
+  wordsDone: 'All your words are in. Remove one to change it.',
+  removeWord: 'Remove {{word}}',
+  pollPick: 'Tap one.',
+  pollChange: 'Tap another to change your answer.',
+  pointsLeft: 'points left',
+  less: 'Fewer points for {{label}}',
+  more: 'More points for {{label}}',
+  send: 'Send my points',
+  update: 'Send the new points',
+  sent: 'Sent',
+  mustTotal: 'Use all 100 points to send them.',
+  howTitle: 'How it works.',
+  howBody: 'Put this page on a screen everyone can see, or share your screen in a call, and share its link: everyone opens it on their phone, types a name and answers, with no app needed. You move the slides on, hide results until you reveal them, and lock a slide when the answers are in.',
+  changeTitle: 'Make your own slides.',
+  changeBody: 'The prompts, options and limits are in',
+  dataFile: 'team-pulse/data/pulse.json',
+}
+
+export const Page = () => {
+  const t = useI18n(WORDS, translations)
+  return <TeamPulse pulse={t.data('pulse', pulse)} words={t.w} />
+}
+
+<Page />

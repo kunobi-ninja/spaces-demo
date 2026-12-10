@@ -1,0 +1,151 @@
+---
+title: Make Believe
+description: "A bluffing game for a party: everyone writes a fake meaning for a strange but real word on their phone, then tries to spot the true one among all the fakes on the big screen."
+prompts:
+  - "Swap the six rounds for odd words from Spanish, with their real meanings."
+  - "Make it eight rounds about strange festivals around the world."
+  - "Give 1500 points for spotting the truth and 300 for each friend your fake fools."
+i18n:
+  data:
+    rounds: [title, "rounds[*].prompt", "rounds[*].answer", "rounds[*].note"]
+category: play
+players: { min: 2 }
+kunobi:
+  page-layout: wide
+  rooms:
+    make-believe-room:
+      model: map
+      limits: { participants: 32 }
+      rules:
+        host: [emcee, stage, banned, link]
+        own: [player, fake, pick]
+        roles: { editor: host }
+  webEdits: write
+---
+
+import '@fontsource/young-serif/400.css'
+import '@fontsource/figtree/400.css'
+import '@fontsource/figtree/600.css'
+import '@fontsource/figtree/700.css'
+import '@fontsource/figtree/800.css'
+import rounds from './data/rounds.json'
+import { MakeBelieve } from './src/MakeBelieve'
+import { useI18n } from '../lib/i18n'
+import translations from './locales/index'
+
+{/*
+  The rounds are in data/rounds.json: each has a `term` (the real word or custom, shown large), a
+  `prompt` that everyone finishes, the true `answer` and a `note` shown with the truth. `kind` is
+  `word` or `custom` and picks the card's label. `points.truth` is what spotting the truth is worth
+  and `points.fooled` what you get for each friend who falls for your fake. Every round has an `id`,
+  so its translations (locales/<lang>.json) stay with it when rounds move: give a new one its own id.
+  The game runs in the make-believe-room room. Only the host moves it on (stage), removes players
+  (banned) and shows the join link (link); `emcee` says whose window hosts. Each player writes only
+  their own keys: their name (player.<id>), their fake (fake.<id>) and their pick (pick.<id>). A fake
+  and a pick carry the round they are for (`round`: "<game>.<round>"), so each player has one fake and
+  one pick per round; the phone sends each once, and the host fixes the shuffled answers when voting
+  starts and the picks at the reveal, so nothing changed later counts.
+  The host's window is the big screen; on a web link, whoever unlocks the editor role hosts.
+  Changing it for someone who reads it in another language: change the source here (or in data/), then
+  in locales/<lang>.json give the same key the new text and no `from`, so it shows in place of the old one.
+*/}
+
+export const WORDS = {
+  summary_one: '{{count}} round of bluffing',
+  summary_other: '{{count}} rounds of bluffing',
+  kinds: { word: 'Odd word', custom: 'Curious custom' },
+  joinAt: 'Join on your phone',
+  shareThisPage: 'Open the link to this page on your phone',
+  pasteLink: 'Paste the link you shared',
+  scanToJoin: 'Scan with your phone camera to join',
+  show: 'Show',
+  clear: 'Clear',
+  players: 'Players',
+  noPlayers: 'Waiting for players…',
+  remove: 'Remove {{name}}',
+  removed: 'The host removed you from this game.',
+  start: 'Start',
+  waitingHost: 'You are in the lobby. The host starts the game.',
+  noHost: 'The host starts the game from Kunobi, or from the link with the host password.',
+  iAmHost: 'I am the host',
+  youCanHost: 'You can host this game.',
+  runGame: 'Host the game',
+  takeOver: 'Take over the game',
+  claimFailed: 'Could not make you the host ({{reason}}). Reload the page and try again.',
+  lostHost: 'Enter the host password again to keep running the game.',
+  moveFailed: 'Could not move on ({{reason}}). Press it again.',
+  offline: 'Open this page in Kunobi, or from its link, to play.',
+  yourName: 'Your name',
+  namePlaceholder: 'Your name',
+  join: 'Join',
+  rename: 'Rename',
+  youreIn: 'You are in!',
+  seeYourName: 'Look for your name on the big screen.',
+  roundOf: 'Round {{n}} of {{total}}',
+  writeHint: 'Finish the sentence on your phone with a fake so good your friends believe it.',
+  progress: '{{done}} of {{total}} {{what}}',
+  fakesIn: 'fakes are in',
+  votesIn: 'have picked',
+  ready: 'ready',
+  thinking: 'still thinking',
+  writeYourFake: 'Write a fake ending',
+  fakePlaceholder: 'Something believable…',
+  sendFake: 'Lock in my fake',
+  tooTrue: 'That is the real answer! Make something up instead.',
+  fakeEmpty: 'Write something first.',
+  fakeIn: 'Your fake is in',
+  waitOthers: 'Waiting for the others…',
+  pickTruth: 'Which one is true?',
+  pickIn: 'Your pick is in. Fingers crossed!',
+  yours: 'Yours',
+  yourPick: 'Your pick',
+  showAnswers: 'Show the answers',
+  reveal: 'Reveal',
+  nextReveal: 'Next',
+  revealedSoFar: 'Answers revealed so far',
+  stillHidden: '? Still hidden',
+  stampFake: 'Fake',
+  stampTrue: 'True',
+  writtenBy: 'Made up by {{names}}',
+  writtenByNobody: 'Made up by someone who left',
+  fellForIt: 'Fell for it:',
+  foundIt: 'Spotted the truth:',
+  nobodyFell: 'nobody',
+  nobodyFound: 'nobody at all!',
+  awardFooled: '+{{points}} for {{names}}',
+  awardTruth: '+{{points}} each',
+  fooledCount_one: 'fooled {{count}}',
+  fooledCount_other: 'fooled {{count}}',
+  eyesUp: 'Eyes on the big screen',
+  revealing: 'The answers are being revealed…',
+  youFound: 'You spotted the truth!',
+  youFell: 'You fell for {{names}}’s fake',
+  noPick: 'You did not pick',
+  youFooled_one: 'Your fake fooled {{count}} friend.',
+  youFooled_other: 'Your fake fooled {{count}} friends.',
+  fooledNobody: 'Your fake fooled nobody this time.',
+  scoreboard: 'Scoreboard',
+  nextRound: 'Next round',
+  finalResults: 'Final results',
+  yourPlace: 'Place {{place}} of {{total}}',
+  youWon: 'You are the best bluffer here!',
+  wellPlayed: 'Well played!',
+  winnerIs: 'Master of make-believe',
+  nobody: 'Nobody this time',
+  playAgain: 'Play again',
+  hostMovesOn: 'The host moves on.',
+  mute: 'Mute',
+  unmute: 'Turn on sound',
+  howTitle: 'How to play.',
+  howBody: 'Put this page on a screen everyone can see and share its link: everyone opens it on their phone and joins with a name. Each round shows a strange but real word or custom. Everyone writes a fake meaning, then picks the one they think is true. Spot the truth for points, and earn more for every friend your fake fools. The host moves on at each step.',
+  changeTitle: 'Make your own rounds.',
+  changeBody: 'The words, their real meanings and the points are in',
+  dataFile: 'make-believe/data/rounds.json',
+}
+
+export const Page = () => {
+  const t = useI18n(WORDS, translations)
+  return <MakeBelieve deck={t.data('rounds', rounds)} words={t.w} />
+}
+
+<Page />

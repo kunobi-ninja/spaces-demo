@@ -30,8 +30,9 @@ test('catalog lists the gallery picks first, then every other page in the index 
     [
       ...GALLERY,
       'home-hunt', 'team', 'expenses', 'meals', 'flat-tour', 'this-week', 'monthly-report', 'hiring', 'content-calendar',
-      'projects', 'launch-room', 'quarter-goals', 'cluster-dashboard', 'runbook', 'incident', 'blast-radius', 'on-call-handover',
+      'projects', 'launch-room', 'quarter-goals', 'team-pulse', 'cluster-dashboard', 'runbook', 'incident', 'blast-radius', 'on-call-handover',
       'quiz-night', 'music-jam', 'scan-viewer', 'study-group', 'castillos', 'kunobitos', 'juego-de-la-oca', 'live-quiz', 'pasalacabra',
+      'close-enough', 'make-believe', 'where-in-the-world', 'relay-team', 'timeline-shuffle', 'harbor-builders',
       'advent-calendar', 'christmas-card', 'santa-letter', 'family-quiz', 'catch-the-presents', 'daisy-birthday',
       'superhero-birthday', 'cat-dollhouse-birthday', 'dino-birthday', 'football-birthday',
     ]
@@ -286,6 +287,13 @@ test('only demos made for several people at once carry players', () => {
     'juego-de-la-oca': { min: 2, max: 4 },
     'live-quiz': { min: 2 },
     pasalacabra: { min: 2, max: 2 },
+    'close-enough': { min: 2 },
+    'make-believe': { min: 2 },
+    'where-in-the-world': { min: 2 },
+    'relay-team': { min: 2 },
+    'timeline-shuffle': { min: 2 },
+    'team-pulse': { min: 2 },
+    'harbor-builders': { min: 2 },
     'family-quiz': { min: 2 },
   })
 })

@@ -1,0 +1,64 @@
+{
+  "title": "Sol Bakery · Winter offsite",
+  "subtitle": "Looking back on the Riverside opening, and picking what comes next.",
+  "maxWords": 3,
+  "step": 10,
+  "slides": [
+    {
+      "id": "one-word",
+      "kind": "words",
+      "prompt": "One word for this quarter"
+    },
+    {
+      "id": "try-first",
+      "kind": "poll",
+      "prompt": "What should we try first next month?",
+      "hidden": true,
+      "options": [
+        {
+          "id": "brunch",
+          "label": "A Sunday brunch box"
+        },
+        {
+          "id": "class",
+          "label": "Bread class for kids on Saturdays"
+        },
+        {
+          "id": "late",
+          "label": "Open late on Fridays"
+        },
+        {
+          "id": "stamps",
+          "label": "A stamp card for regulars"
+        }
+      ]
+    },
+    {
+      "id": "split",
+      "kind": "points",
+      "prompt": "Split 100 points across these ideas for next quarter",
+      "options": [
+        {
+          "id": "oven",
+          "label": "A second oven at Riverside"
+        },
+        {
+          "id": "preorder",
+          "label": "Order ahead online"
+        },
+        {
+          "id": "rota",
+          "label": "A fairer early-shift rota"
+        },
+        {
+          "id": "board",
+          "label": "A seasonal menu board"
+        },
+        {
+          "id": "bikes",
+          "label": "Bike delivery in town"
+        }
+      ]
+    }
+  ]
+}

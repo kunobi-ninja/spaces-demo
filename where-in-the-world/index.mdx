@@ -1,0 +1,143 @@
+---
+title: Where in the World
+description: "A geography game for the whole class: everyone drops a pin on a world map on their phone, and the big screen shows how many kilometres off each pin landed."
+category: play
+players: { min: 2 }
+prompts:
+  - "Make it 10 rounds of capital cities in South America."
+  - "Add a round for Victoria Falls, with a hint that it lies between Zambia and Zimbabwe."
+  - "Give players 30 seconds a round, and make a pin 2,000 km off worth nothing."
+  - "Write a fun fact for every round that a 12-year-old would remember."
+i18n:
+  data:
+    rounds: [title, "rounds[*].clue", "rounds[*].hint", "rounds[*].place", "rounds[*].fact"]
+kunobi:
+  page-layout: wide
+  rooms:
+    where-in-the-world-room:
+      model: map
+      limits: { participants: 64 }
+      rules:
+        host: [quizmaster, stage, banned, link]
+        own: [player]
+        once: [guess]
+        roles: { editor: host }
+  webEdits: write
+---
+
+import '@fontsource/fredoka/500.css'
+import '@fontsource/fredoka/600.css'
+import '@fontsource/fredoka/700.css'
+import '@fontsource/figtree/400.css'
+import '@fontsource/figtree/600.css'
+import '@fontsource/figtree/700.css'
+import '@fontsource/figtree/800.css'
+import rounds from './data/rounds.json'
+import { WhereInTheWorld } from './src/WhereInTheWorld'
+import { useI18n } from '../lib/i18n'
+import translations from './locales/index'
+
+{/*
+  The rounds are in data/rounds.json: each has an `id`, a `clue` (what to find), a `kind` (landmark,
+  nature or city), an optional `hint`, the `place` it is in (shown on the reveal), an optional `fact`,
+  and its real `lat` and `lon` in degrees. `seconds` is the time to place a pin, `points` what a pin
+  right on the spot is worth, and `zeroAt` the kilometres off at which a pin is worth nothing: points
+  ease down smoothly in between. Give a new round its own id, so its translations stay with it.
+  The game runs in the where-in-the-world-room room. Only the host moves it on (stage), removes players
+  (banned) and shows the join link (link); each player writes their own name (player.<id>); each pin
+  (guess.<game>.<round>.<id>, a { lat, lon }) is locked in once. The host's window is the big screen;
+  on a web link, whoever unlocks the editor role hosts. The host works out the distances and points
+  when it reveals a round, and keeps them in stage.
+  The map is drawn in the page (src/land.ts, by hand and coarse), so it needs no network.
+  Changing it for someone who reads it in another language: change the source here (or in data/), then
+  in locales/<lang>.json give the same key the new text and no `from`, so it shows in place of the old.
+*/}
+
+export const WORDS = {
+  summary_one: '{{count}} round',
+  summary_other: '{{count}} rounds',
+  joinAt: 'Join on your phone',
+  shareThisPage: 'Open the link to this page on your phone',
+  pasteLink: 'Paste the link you shared',
+  scanToJoin: 'Scan with your phone camera to join',
+  show: 'Show',
+  clear: 'Clear',
+  players: 'Players',
+  noPlayers: 'Waiting for players…',
+  remove: 'Remove {{name}}',
+  removed: 'The host removed you from this game.',
+  start: 'Start',
+  waitingHost: 'You are in the lobby. The host starts the game.',
+  noHost: 'The host starts the game from Kunobi, or from the link with the host password.',
+  iAmHost: 'I am the host',
+  youCanHost: 'You are the organizer of this game.',
+  runGame: 'Run the game',
+  takeOver: 'Take over the game',
+  claimFailed: 'Could not make you the organizer ({{reason}}). Reload the page and try again.',
+  lostHost: 'Enter the organizer password again to keep running the game.',
+  moveFailed: 'Could not move on ({{reason}}). Press it again.',
+  offline: 'Open this page in Kunobi, or from its link, to play.',
+  yourName: 'Your name',
+  namePlaceholder: 'Your name',
+  join: 'Join',
+  rename: 'Rename',
+  youreIn: 'You are in!',
+  seeYourName: 'Look for your name on the big screen.',
+  roundOf: 'Round {{n}} of {{total}}',
+  whereIs: 'Where is {{clue}}?',
+  kinds: { landmark: 'Landmark', nature: 'Natural wonder', city: 'City' },
+  mapLabel: 'World map',
+  pickLabel: 'World map: tap to drop your pin, drag to move around, or use the arrow keys',
+  revealLabel: 'World map: the pins and the real place of {{clue}}, in {{place}}',
+  zoomIn: 'Zoom in',
+  zoomOut: 'Zoom out',
+  tapToPin: 'Tap the map to drop your pin.',
+  adjust: 'Tap again or use the arrow keys to move it, then lock it in.',
+  lockIn: 'Lock in my pin',
+  locked: 'Pin locked in',
+  waitOthers: 'Waiting for the others…',
+  timeUp: 'Time is up',
+  lockedIn: '{{count}} of {{total}} pins locked in',
+  ready: 'Locked in',
+  thinking: 'Thinking…',
+  revealNow: 'Reveal now',
+  hostMovesOn: 'The host moves on.',
+  km: '{{km}} km',
+  off: '{{km}} off',
+  noPin: 'No pin',
+  closestIs: 'Closest: {{name}}, {{km}} away',
+  youClosest: 'Closest of everyone!',
+  itWas: 'It is in {{place}}.',
+  scoreboard: 'Scoreboard',
+  afterRound: 'After round {{n}} of {{total}}',
+  up_one: 'Up {{count}} place',
+  up_other: 'Up {{count}} places',
+  down_one: 'Down {{count}} place',
+  down_other: 'Down {{count}} places',
+  nextRound: 'Next round',
+  finalResults: 'Final results',
+  andMore_one: 'and {{count}} more player',
+  andMore_other: 'and {{count}} more players',
+  pts_one: '{{count}} point',
+  pts_other: '{{count}} points',
+  yourPlace: 'Place {{place}} of {{total}}',
+  behind: '{{points}} points behind {{name}}',
+  leading: 'You are in the lead!',
+  onPodium: 'You made the podium!',
+  wellPlayed: 'Well played!',
+  winnerIs: 'And the winner is',
+  nobody: 'Nobody this time',
+  playAgain: 'Play again',
+  howTitle: 'How to play.',
+  howBody: 'Put this page on the classroom screen and share its link: everyone opens it on their phone, types a name and joins, with no app needed. Each round names a place; drop a pin where you think it is and lock it in. The closer your pin lands, the more points it wins.',
+  changeTitle: 'Make your own rounds.',
+  changeBody: 'The places, their hints and their coordinates are in',
+  dataFile: 'where-in-the-world/data/rounds.json',
+}
+
+export const Page = () => {
+  const t = useI18n(WORDS, translations)
+  return <WhereInTheWorld data={t.data('rounds', rounds)} words={t.w} locale={t.locale} />
+}
+
+<Page />

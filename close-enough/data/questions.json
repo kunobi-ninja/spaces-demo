@@ -1,0 +1,18 @@
+{
+  "title": "Close Enough",
+  "seconds": 30,
+  "points": 1000,
+  "closestBonus": 250,
+  "tolerance": 0.1,
+  "zeroAt": 3,
+  "questions": [
+    {"id": "steps", "q": "How many steps does an average adult take in a day?", "unit": "steps", "min": 0, "max": 20000, "step": 100, "answer": 5000, "fact": "About 5,000 on a typical day. The famous 10,000 goal began as a round number on a 1960s pedometer, not as a medical rule."},
+    {"id": "heart", "q": "About how many times does your heart beat in one day?", "unit": "beats", "min": 0, "max": 300000, "step": 1000, "answer": 100000, "fact": "About 100,000 beats a day at a resting 70 a minute: some 2.5 billion over a long life."},
+    {"id": "blinks", "q": "How many times a minute does a person blink, on average?", "unit": "blinks a minute", "min": 0, "max": 60, "step": 1, "answer": 15, "tolerance": 0.2, "fact": "About 15 times a minute. Staring at a screen can cut that roughly in half, which is why your eyes feel dry after a long meeting."},
+    {"id": "coffee", "q": "How many cups of coffee does the world drink every day?", "unit": "million cups", "min": 0, "max": 6000, "step": 50, "answer": 2000, "fact": "About 2 billion cups a day: roughly one for every four people on Earth."},
+    {"id": "sleep", "q": "In an 80-year life, how many years does a person spend asleep?", "unit": "years", "min": 0, "max": 60, "step": 1, "answer": 26, "seconds": 20, "fact": "About 26 years, close to a third of a lifetime, plus several more just trying to fall asleep."},
+    {"id": "email", "q": "How many emails are sent around the world every day?", "unit": "billion emails", "min": 0, "max": 1000, "step": 5, "answer": 350, "fact": "About 350 billion a day, and a large share of them is spam that never reaches an inbox."},
+    {"id": "tower", "q": "How tall is the Eiffel Tower, tip of the antenna included?", "unit": "metres", "min": 0, "max": 1000, "step": 5, "answer": 330, "seconds": 20, "fact": "About 330 metres. On a hot summer day the iron expands and the tower grows by around 15 centimetres."},
+    {"id": "shower", "q": "How many litres of water does a 10-minute shower use?", "unit": "litres", "min": 0, "max": 300, "step": 5, "answer": 90, "fact": "About 90 litres with a standard shower head; a water-saving one uses roughly half."}
+  ]
+}

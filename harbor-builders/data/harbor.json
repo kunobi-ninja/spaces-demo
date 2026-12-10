@@ -1,0 +1,23 @@
+{
+  "title": "Harbor Builders",
+  "minutes": 6,
+  "goal": 5,
+  "levels": [
+    { "id": "add10", "name": "Adding up to 10", "kind": "add", "max": 10, "coins": 1 },
+    { "id": "add20", "name": "Adding up to 20", "kind": "add", "max": 20, "coins": 1 },
+    { "id": "sub20", "name": "Taking away up to 20", "kind": "sub", "max": 20, "coins": 1 },
+    { "id": "mix20", "name": "Adding and taking away", "kind": "mix", "max": 20, "coins": 2 },
+    { "id": "times5", "name": "Times tables to 5", "kind": "mul", "max": 5, "coins": 2 },
+    { "id": "times10", "name": "Times tables to 10", "kind": "mul", "max": 10, "coins": 3 }
+  ],
+  "pieces": [
+    { "id": "wall", "name": "Sea wall", "cost": 12, "required": true },
+    { "id": "lighthouse", "name": "Lighthouse", "cost": 10, "required": true },
+    { "id": "dock", "name": "Wooden dock", "cost": 6 },
+    { "id": "boat", "name": "Fishing boat", "cost": 5 },
+    { "id": "crane", "name": "Crane", "cost": 8 },
+    { "id": "warehouse", "name": "Warehouse", "cost": 7 },
+    { "id": "market", "name": "Fish market", "cost": 6 },
+    { "id": "flags", "name": "Bunting", "cost": 3 }
+  ]
+}

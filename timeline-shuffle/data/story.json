@@ -1,0 +1,18 @@
+{
+  "title": "Ana & Tomás",
+  "subtitle": "Five years married, thirteen together. Can the room put their story in order?",
+  "cards": [
+    { "id": "ferry", "date": "2012-03-14", "mark": "⛴️", "title": "The missed ferry", "caption": "Both ran for the 8:40 ferry and missed it. One umbrella, forty minutes and a chat neither wanted to end." },
+    { "id": "churros", "date": "2012-04-02", "mark": "☕", "title": "First date", "caption": "Churros by the harbour. Tomás wore sugar on his only good shirt for an hour and nobody told him." },
+    { "id": "tent", "date": "2012-08-20", "mark": "⛺", "title": "First trip together", "caption": "A borrowed tent, a mountain lake and three days of rain. They still call it their best holiday." },
+    { "id": "flan", "date": "2013-12-25", "mark": "🍮", "title": "Meeting the family", "caption": "Tomás carried a homemade flan to Christmas lunch and dropped it on the doorstep. Ana's dad laughed for ten minutes." },
+    { "id": "pimiento", "date": "2014-06-07", "mark": "🐶", "title": "Pimiento comes home", "caption": "A scruffy red puppy from the shelter, named after the only thing in the fridge that night." },
+    { "id": "flat", "date": "2015-02-01", "mark": "🔑", "title": "Our first flat", "caption": "Fourth floor, no lift, a balcony the size of a doormat. Pimiento took the sofa on day one." },
+    { "id": "passport", "date": "2016-07-10", "mark": "📘", "title": "The passport incident", "caption": "Two days before a trip to the coast, Pimiento ate Tomás's passport. They went by train." },
+    { "id": "move", "date": "2017-09-15", "mark": "🚚", "title": "Moving cities", "caption": "Ana's new job meant a new city: one van, forty boxes and a dog who would not leave the front seat." },
+    { "id": "tomatoes", "date": "2018-05-20", "mark": "🍅", "title": "The balcony garden", "caption": "Their first garden grew exactly four tomatoes. They gave each one a name." },
+    { "id": "proposal", "date": "2019-03-14", "mark": "💍", "title": "The proposal", "caption": "Seven years to the day, back at the ferry stop. The ring was in a bag of churros." },
+    { "id": "wedding", "date": "2020-09-26", "mark": "💐", "title": "The wedding", "caption": "A small wedding in a garden. Pimiento carried the rings and ate one of the flowers." },
+    { "id": "house", "date": "2023-04-29", "mark": "🏡", "title": "A house with a garden", "caption": "Room for Pimiento to run, a kitchen big enough to dance in and a front door that sticks when it rains." }
+  ]
+}
