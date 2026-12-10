@@ -1,0 +1,132 @@
+---
+title: Live Quiz
+description: "A quiz show for a room full of people: the big screen shows the questions and the scoreboard, everyone answers from their phone, and the host decides when the next question starts."
+prompts:
+  - "Make a 10-question quiz about our company's history."
+  - "Give every question 30 seconds and score only right answers, not speed."
+  - "Add five questions about 90s music."
+i18n:
+  data:
+    quiz: [title, "questions[*].q", "questions[*].options", "questions[*].fact"]
+category: play
+players: { min: 2 }
+kunobi:
+  page-layout: wide
+  rooms:
+    live-quiz-room:
+      model: map
+      limits: { participants: 64 }
+      rules:
+        host: [quizmaster, stage, banned, link]
+        own: [player]
+        once: [answer]
+        roles: { editor: host }
+  webEdits: write
+---
+
+import '@fontsource/parkinsans/600.css'
+import '@fontsource/parkinsans/800.css'
+import '@fontsource/figtree/400.css'
+import '@fontsource/figtree/600.css'
+import '@fontsource/figtree/700.css'
+import quiz from './data/quiz.json'
+import { LiveQuiz } from './src/LiveQuiz'
+import { useI18n } from '../lib/i18n'
+import translations from './locales/index'
+
+{/*
+  The questions are in data/quiz.json: up to four options each, `answer` is the index of the right one,
+  and `seconds` overrides the quiz's time for one question. `points` is the most a right answer is worth
+  and `streakBonus` what each right answer in a row adds after the first. Every question has an `id`, so
+  its translations (locales/<lang>.json) stay with it when questions are added, removed or moved: give a
+  new one its own id.
+  The game runs in the live-quiz-room room. Only the host moves it on (stage), removes players (banned)
+  and shows the join link (link); each player writes their own name (player.<id>); each answer is set once.
+  The host's window is the big screen; on a web link, whoever unlocks the editor role hosts. The host
+  times the answers on its own clock and scores them; speed or accuracy is chosen in the lobby.
+  Changing it for someone who reads it in another language: change the source here (or in data/), then in
+  locales/<lang>.json give the same key the new text and no `from`, so it shows in place of the old one.
+*/}
+
+export const WORDS = {
+  summary_one: '{{count}} question',
+  summary_other: '{{count}} questions',
+  joinAt: 'Join on your phone',
+  shareThisPage: 'Open the link to this page on your phone',
+  pasteLink: 'Paste the link you shared',
+  scanToJoin: 'Scan with your phone camera to join',
+  show: 'Show',
+  clear: 'Clear',
+  players: 'Players',
+  noPlayers: 'Waiting for players…',
+  remove: 'Remove {{name}}',
+  removed: 'The host removed you from this game.',
+  scoring: 'Scoring',
+  speed: 'Speed',
+  accuracy: 'Accuracy',
+  speedHint: 'A quicker right answer is worth more',
+  accuracyHint: 'Every right answer is worth the same; speed only breaks ties',
+  start: 'Start',
+  waitingHost: 'You are in the lobby. The host starts the game.',
+  noHost: 'The host starts the game from Kunobi, or from the link with the host password.',
+  iAmHost: 'I am the host',
+  youCanHost: 'You are the organizer of this quiz.',
+  runQuiz: 'Run the quiz',
+  takeOver: 'Take over the quiz',
+  claimFailed: 'Could not make you the organizer ({{reason}}). Reload the page and try again.',
+  lostHost: 'Enter the organizer password again to keep running the quiz.',
+  moveFailed: 'Could not move on ({{reason}}). Press it again.',
+  offline: 'Open this page in Kunobi, or from its link, to play.',
+  yourName: 'Your name',
+  namePlaceholder: 'Your name',
+  join: 'Join',
+  rename: 'Rename',
+  youreIn: 'You are in!',
+  seeYourName: 'Look for your name on the big screen.',
+  questionOf: 'Question {{n}} of {{total}}',
+  getReady: 'Get ready…',
+  answers: 'answers',
+  locked: 'Answer locked in',
+  waitOthers: 'Waiting for the others…',
+  timeUp: 'Time is up',
+  watching: 'Watching',
+  joinFirst: 'Join to play:',
+  correct: 'Correct!',
+  wrong: 'Not this time',
+  noAnswer: 'No answer',
+  rightWas: 'The answer was: {{answer}}',
+  streak_one: '{{count}} in a row',
+  streak_other: '{{count}} in a row',
+  didYouKnow: 'Did you know?',
+  revealNow: 'Skip',
+  hostMovesOn: 'The host moves on.',
+  scoreboard: 'Scoreboard',
+  nextQuestion: 'Next question',
+  finalResults: 'Final results',
+  andMore_one: 'and {{count}} more player',
+  andMore_other: 'and {{count}} more players',
+  yourPlace: 'Place {{place}} of {{total}}',
+  behind: '{{points}} points behind {{name}}',
+  leading: 'You are in the lead!',
+  onPodium: 'You made the podium!',
+  wellPlayed: 'Well played!',
+  winnerIs: 'And the winner is',
+  nobody: 'Nobody this time',
+  playAgain: 'Play again',
+  mute: 'Mute',
+  unmute: 'Turn on sound',
+  howTitle: 'How to play.',
+  howBody: 'Put this page on a screen everyone can see, or share your screen in a call. Share its link: everyone opens it on their phone, types a name and joins, with no app needed. Start when everyone is in; after each question, the scoreboard waits until you go on.',
+  changeTitle: 'Make your own quiz.',
+  changeBody: 'The questions and the time for each are in',
+  dataFile: 'live-quiz/data/quiz.json',
+  askYourAi: 'Edit it, or ask your AI:',
+  prompts: ['A quiz about our team for Friday', 'Ten questions about space, 15 seconds each', 'A quiz for my class about the solar system'],
+}
+
+export const Page = () => {
+  const t = useI18n(WORDS, translations)
+  return <LiveQuiz quiz={t.data('quiz', quiz)} words={t.w} />
+}
+
+<Page />

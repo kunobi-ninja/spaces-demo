@@ -114,6 +114,7 @@
   "words.items.castillos": { "text": ["Castillos", "Levanta un reino loseta a loseta, contra la IA o con amigos."], "from": "a1c329b2" },
   "words.items.kunobitos": { "text": ["Kunobitos", "Pequeños ninjas que andan sin mirar. Tú decides cómo llegan al Dojo."], "from": "d590b43e" },
   "words.items.juego-de-la-oca": { "text": ["Juego de la Oca", "El clásico: tira el dado, salta de oca en oca y llega el primero a la 63."], "from": "17bce2f7" },
+  "words.items.live-quiz": { "text": ["Quiz en vivo", "Un concurso para toda la sala: la pantalla grande pregunta y todos responden desde su móvil."], "from": "cf150a39" },
   "words.items.pasalacabra": { "text": ["Pasalacabra", "Dos ruedas de letras, dos relojes y una cabra. ¿Quién sabe más palabras?"], "from": "32779b7f" },
   "words.items.advent-calendar": { "text": ["Calendario de Adviento en familia", "Un pueblo nevado con 24 ventanas. Cada día de diciembre se abre una más."], "from": "6d6322d9" },
   "words.items.christmas-card": { "text": ["Tarjeta de video familiar", "Tus fotos cuelgan del árbol al ritmo de un villancico. Envíala como enlace o como video."], "from": "c7ba719f" },

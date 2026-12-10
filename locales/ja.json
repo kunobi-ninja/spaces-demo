@@ -104,5 +104,6 @@
   "words.items.castillos": { "text": ["Castillos", "タイルを置いて王国を築こう。AIとも、友だちとも。"], "from": "a1c329b2" },
   "words.items.kunobitos": { "text": ["Kunobitos", "前を見ずに歩く小さな忍者たち。道場へ導くのはあなた。"], "from": "d590b43e" },
   "words.items.juego-de-la-oca": { "text": ["ガチョウのゲーム", "定番のすごろく。サイコロを振り、ガチョウからガチョウへ跳んで、先に63マスへ。"], "from": "17bce2f7" },
+  "words.items.live-quiz": { "text": ["ライブクイズ", "会場みんなで楽しむクイズ番組。大きな画面が出題し、全員がスマホで答えます。"], "from": "cf150a39" },
   "words.items.pasalacabra": { "text": ["Pasalacabra", "文字の輪が2つ、時計が2つ、そしてヤギが1頭。ことばを多く知っているのはどっち？"], "from": "32779b7f" }
 }

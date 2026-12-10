@@ -1,0 +1,18 @@
+{
+  "title": "Friday Live Quiz",
+  "seconds": 20,
+  "points": 1000,
+  "streakBonus": 100,
+  "questions": [
+    {"id": "octopus", "q": "How many hearts does an octopus have?", "options": ["One", "Two", "Three", "Four"], "answer": 2, "fact": "Two hearts pump blood through the gills and one through the rest of the body.", "seconds": 15},
+    {"id": "light", "q": "About how long does sunlight take to reach Earth?", "options": ["8 seconds", "8 minutes", "8 hours", "A whole day"], "answer": 1, "fact": "About 8 minutes and 20 seconds: the sunlight you see left the Sun before you finished your coffee."},
+    {"id": "smallest", "q": "Which is the smallest country in the world?", "options": ["Monaco", "Vatican City", "San Marino", "Malta"], "answer": 1, "fact": "Vatican City covers less than half a square kilometre, smaller than many city parks.", "seconds": 15},
+    {"id": "berry", "q": "Which of these is a berry, botanically speaking?", "options": ["Strawberry", "Raspberry", "Banana", "Cherry"], "answer": 2, "fact": "Botanists call bananas berries. Strawberries and raspberries are not."},
+    {"id": "keys", "q": "Which instrument usually has 88 keys?", "options": ["Organ", "Accordion", "Piano", "Harpsichord"], "answer": 2, "fact": "52 white keys and 36 black ones, covering a little over seven octaves.", "seconds": 15},
+    {"id": "bear", "q": "What colour is a polar bear's skin?", "options": ["White", "Pink", "Black", "Grey"], "answer": 2, "fact": "Its fur is see-through and hollow. The black skin underneath soaks up the sun's warmth."},
+    {"id": "zones", "q": "Counting its overseas territories, which country has the most time zones?", "options": ["Russia", "United States", "France", "China"], "answer": 2, "fact": "From Polynesia to the Indian Ocean, France spans 12 time zones. China uses just one."},
+    {"id": "honey", "q": "Which food can last for thousands of years if it stays sealed?", "options": ["Rice", "Honey", "Bread", "Cheese"], "answer": 1, "fact": "Archaeologists have found pots of honey in ancient Egyptian tombs."},
+    {"id": "moons", "q": "Which planet has the most known moons?", "options": ["Jupiter", "Saturn", "Uranus", "Neptune"], "answer": 1, "fact": "Saturn passed 270 known moons in 2025, far ahead of Jupiter."},
+    {"id": "diamond", "q": "What is the hardest natural material?", "options": ["Quartz", "Diamond", "Granite", "Titanium"], "answer": 1, "fact": "Only a diamond can scratch a diamond: it tops the Mohs scale at 10.", "seconds": 15}
+  ]
+}

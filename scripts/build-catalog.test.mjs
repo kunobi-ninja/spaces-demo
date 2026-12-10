@@ -31,7 +31,7 @@ test('catalog lists the gallery picks first, then every other page in the index 
       ...GALLERY,
       'home-hunt', 'team', 'expenses', 'meals', 'flat-tour', 'this-week', 'monthly-report', 'hiring', 'content-calendar',
       'projects', 'launch-room', 'quarter-goals', 'cluster-dashboard', 'runbook', 'incident', 'blast-radius', 'on-call-handover',
-      'quiz-night', 'music-jam', 'scan-viewer', 'study-group', 'castillos', 'kunobitos', 'juego-de-la-oca', 'pasalacabra',
+      'quiz-night', 'music-jam', 'scan-viewer', 'study-group', 'castillos', 'kunobitos', 'juego-de-la-oca', 'live-quiz', 'pasalacabra',
       'advent-calendar', 'christmas-card', 'santa-letter', 'family-quiz', 'catch-the-presents', 'daisy-birthday',
       'superhero-birthday', 'cat-dollhouse-birthday', 'dino-birthday', 'football-birthday',
     ]
@@ -284,6 +284,7 @@ test('only demos made for several people at once carry players', () => {
     'music-jam': { min: 2 },
     castillos: { min: 2, max: 4 },
     'juego-de-la-oca': { min: 2, max: 4 },
+    'live-quiz': { min: 2 },
     pasalacabra: { min: 2, max: 2 },
     'family-quiz': { min: 2 },
   })
@@ -308,7 +309,7 @@ test('rejects a demo whose category is missing or differs from the index', async
   })
 })
 
-const HOSTED = ['cat-chase', 'event', 'quiz-night', 'castillos', 'pasalacabra', 'juego-de-la-oca', 'dino-snack', 'week-quest', 'kunobitos', 'monthly-report']
+const HOSTED = ['cat-chase', 'event', 'quiz-night', 'castillos', 'pasalacabra', 'juego-de-la-oca', 'dino-snack', 'week-quest', 'kunobitos', 'monthly-report', 'live-quiz']
 
 test('hosted demos carry hosted: true and the others leave it out', () => {
   assert.deepEqual(JSON.parse(readFileSync(join(repo, 'hosted.json'), 'utf8')), HOSTED)

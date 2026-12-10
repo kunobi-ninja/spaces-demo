@@ -104,5 +104,6 @@
   "words.items.castillos": { "text": ["Castillos", "一块一块拼出王国，可以对战 AI，也可以和朋友一起玩。"], "from": "a1c329b2" },
   "words.items.kunobitos": { "text": ["Kunobitos", "小忍者们走路不看路。由你决定他们怎样到达道场。"], "from": "d590b43e" },
   "words.items.juego-de-la-oca": { "text": ["鹅棋", "经典游戏：掷骰子，从一只鹅跳到另一只鹅，先到第 63 格者胜。"], "from": "17bce2f7" },
+  "words.items.live-quiz": { "text": ["现场问答", "全场一起玩的问答节目：大屏幕出题，每个人用手机作答。"], "from": "cf150a39" },
   "words.items.pasalacabra": { "text": ["Pasalacabra", "两个字母轮、两只钟和一只山羊。谁认识的词更多？"], "from": "32779b7f" }
 }
