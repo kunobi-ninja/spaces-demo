@@ -3,7 +3,8 @@ import * as React from 'react'
 /*
  * The harbor, drawn in SVG. Each piece the data knows by id (wall, lighthouse, dock, boat, crane,
  * warehouse, market, flags) has a drawing; until it is finished it shows as a dashed outline that
- * firms up as coins come in. A piece with another id still counts, it just has no drawing here.
+ * firms up as coins come in. A piece with another id gets a market stall with its name on a sign,
+ * set on the sea wall's promenade in the next free spot, so any piece added in the data shows too.
  * Every colour is a theme class in styles.ts, so the scene follows light and dark mode.
  */
 
@@ -85,6 +86,38 @@ const DRAWINGS: Record<string, Draw> = {
   ),
 }
 
+/** Where stalls for pieces without a drawing stand: the middle of their base, on the sea wall. */
+const STALL_SPOTS = [
+  { x: 545, y: 246 },
+  { x: 625, y: 246 },
+  { x: 345, y: 257 },
+  { x: 425, y: 251 },
+]
+/** How much higher each further round of stalls stands, once every spot on the wall is taken. */
+const STALL_STACK = 58
+const MAX_SIGN = 12
+
+/** A stall for a piece the scene has no drawing for: a stand under a striped awning, its name on a sign. */
+function Stall({ name, index }: { name: string; index: number }) {
+  const spot = STALL_SPOTS[index % STALL_SPOTS.length]
+  const x = spot.x
+  const y = spot.y - Math.floor(index / STALL_SPOTS.length) * STALL_STACK
+  const sign = name.length > MAX_SIGN ? `${name.slice(0, MAX_SIGN - 1).trimEnd()}…` : name
+  return (
+    <>
+      <rect className="hb-crate" x={x - 18} y={y - 18} width="36" height="18" rx="2" />
+      <path className="hb-line" d={`M${x - 15} ${y - 18} V${y - 26} M${x + 15} ${y - 18} V${y - 26}`} />
+      <path className="hb-awning" d={`M${x - 22} ${y - 26} L${x - 16} ${y - 36} H${x + 16} L${x + 22} ${y - 26} Z`} />
+      {[0, 1, 2].map((i) => (
+        <path key={i} className="hb-awning alt" d={`M${x - 11 + i * 9} ${y - 36} h4.5 L${x - 13 + i * 11 + 4} ${y - 26} h-6 Z`} />
+      ))}
+      <text className="hb-tag" x={x} y={y - 40} textAnchor="middle">
+        {sign}
+      </text>
+    </>
+  )
+}
+
 export interface SceneProps {
   pieces: { id: string; name: string }[]
   /** Coins in each piece over its cost, 0 to 1. */
@@ -99,6 +132,7 @@ export interface SceneProps {
 export function HarborScene({ pieces, progress, storm, outcome, label }: SceneProps) {
   const over = outcome !== undefined
   const cloud = over ? (outcome ? 0 : 0.35) : storm
+  const stalls = pieces.filter((p) => !DRAWINGS[p.id]).map((p) => p.id)
   return (
     <svg className={`hb-scene${over ? (outcome ? ' won' : ' passed') : ''}`} viewBox="0 0 800 400" role="img" aria-label={label}>
       <rect className="hb-sky" width="800" height="400" />
@@ -117,8 +151,7 @@ export function HarborScene({ pieces, progress, storm, outcome, label }: ScenePr
         <path className="hb-wave slow" d="M-100 350 Q-50 342 0 350 T100 350 T200 350 T300 350 T400 350 T500 350 T600 350 T700 350 T800 350 T900 350" />
       </g>
       {pieces.map((p) => {
-        const draw = DRAWINGS[p.id]
-        if (!draw) return null
+        const draw: Draw = DRAWINGS[p.id] ?? (() => <Stall name={p.name} index={stalls.indexOf(p.id)} />)
         const k = Math.max(0, Math.min(1, progress[p.id] ?? 0))
         const done = k >= 1
         return (

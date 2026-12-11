@@ -4,7 +4,7 @@ description: "A team maths game for kids: everyone answers quick sums on their p
 category: play
 players: { min: 2 }
 prompts:
-  - "Make the sums times tables up to 12, worth 3 coins each."
+  - "Add a level with times tables up to 12, worth 3 coins a sum."
   - "Give us 10 minutes before the storm and make the harbor need 7 pieces."
   - "Add a new piece called Ice cream stand that costs 4 coins each."
   - "Make a level for subtracting up to 50 for the older kids."
@@ -37,16 +37,17 @@ import translations from './locales/index'
 
 {/*
   Everything the game uses is in data/harbor.json:
-  - `minutes`: time before the storm (the host can change it in the lobby and add a minute while playing).
+  - `minutes`: time before the storm, 1 to 30 (the host can change it in the lobby and add a minute while
+    playing). A new value here applies from the next lobby; a game already started keeps its time.
   - `goal`: how many finished pieces make the harbor safe; the `required` pieces always count towards it.
   - `levels`: the sums a player can choose. `kind` is add, sub, mix (adding and taking away) or mul
-    (times tables); `max` is the biggest number (for mul, the biggest table); `coins` is what a right
+    (times tables); `max` is the biggest number (for mul, the biggest table, times 1 up to 10, or up to that table when it is bigger); `coins` is what a right
     answer earns. Questions are made from the game's seed, the player and the question number, so every
     player gets their own and a phone never needs to be told them.
   - `pieces`: what the crew can build. `cost` is coins for each player in the crew (fixed when the host
     starts), `required` marks the pieces the harbor cannot do without. The scene draws the ids wall,
-    lighthouse, dock, boat, crane, warehouse, market and flags; a piece with a new id counts the same but
-    shows only in the lists. Every level and piece has an `id`, so its translations stay with it.
+    lighthouse, dock, boat, crane, warehouse, market and flags; a piece with a new id counts the same and
+    shows as a market stall with its name on the sea wall. Every level and piece has an `id`, so its translations stay with it.
   The game runs in the harbor-builders-room room. Only the host writes `harbormaster` (who hosts),
   `stage` (lobby, building, paused or done, with the storm's clock) and `link` (the join link shown with
   a QR code). Each player writes only their own `player.<id>` (name and level), `earn.<id>` (their next

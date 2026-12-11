@@ -38,7 +38,7 @@ const clock = (ms: number) => {
   return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`
 }
 const stageOf = (state: State, harbor: Harbor): Stage =>
-  state.stage && typeof state.stage === 'object' ? (state.stage as Stage) : game.lobby(1, harbor.minutes)
+  game.settle(state.stage && typeof state.stage === 'object' ? (state.stage as Stage) : game.lobby(1, game.dataMinutes(harbor)), harbor)
 
 /* ---------- Small pieces ---------- */
 

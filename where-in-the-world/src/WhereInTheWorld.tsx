@@ -93,7 +93,7 @@ export function WhereInTheWorld({ data, words: w, locale }: { data: Game; words:
   const controls: HostControls | undefined =
     host && !lostHost
       ? {
-          next: () => move(game.next(data, stage)),
+          next: () => move(game.next(data, stage, Date.now())),
           reveal,
           kick: (id) => {
             void room.apply?.({ type: 'set', key: 'banned', value: [...banned.filter((b) => b !== id), id] })
@@ -116,15 +116,17 @@ export function WhereInTheWorld({ data, words: w, locale }: { data: Game; words:
     setLinkDraft('')
   }
 
-  // The round's clock, from when this window saw the round. The host's clock is the one that ends it.
+  // The round's clock, counted from when the host started the round (see game.elapsedSeconds), so a
+  // reload keeps the time already gone. The host's clock is the one that ends it.
+  const startedAt = stage.startedAt
   React.useEffect(() => {
     if (stage.phase !== 'round') return
-    const t0 = Date.now()
-    const tick = () => setClock({ id: roundId, left: Math.max(0, limit - (Date.now() - t0) / 1000) })
+    const firstSeen = Date.now()
+    const tick = () => setClock({ id: roundId, left: Math.max(0, limit - game.elapsedSeconds(startedAt, firstSeen, Date.now(), limit)) })
     tick()
     const timer = setInterval(tick, 250)
     return () => clearInterval(timer)
-  }, [stage.phase, roundId, limit])
+  }, [stage.phase, roundId, limit, startedAt])
   const left = clock.id === roundId ? clock.left : limit
   const timeUp = stage.phase === 'round' && clock.id === roundId && left <= 0
   const pin = draft?.round === roundId ? draft.at : null
@@ -228,6 +230,7 @@ export function WhereInTheWorld({ data, words: w, locale }: { data: Game; words:
                   zoomIn={w.zoomIn}
                   zoomOut={w.zoomOut}
                   aspect={1.2}
+                  fit={game.startView(data, r)}
                   fallbackWidth={360}
                 />
               </div>

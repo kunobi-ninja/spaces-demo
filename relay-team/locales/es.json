@@ -1,7 +1,7 @@
 {
   "meta.title": { "text": "Equipo de relevos", "from": "f9feeeed" },
   "meta.description": { "text": "Una carrera por equipos para la clase: cada integrante tiene cartas distintas en su teléfono y solo uno tiene la correcta, así que el equipo tiene que hablar para ganar.", "from": "5a3c89ef" },
-  "meta.prompts": { "text": ["Haz que la baraja sean 16 palabras en francés con su significado en español.", "Que los equipos necesiten solo 6 aciertos seguidos para ganar.", "Agrega un set de capitales y sus países.", "Reemplaza las palabras del laboratorio por 16 palabras de nuestra unidad de biología."], "from": "af2e532b" },
+  "meta.prompts": { "text": ["Agrega una baraja de 16 palabras en francés con su significado en español.", "Que los equipos necesiten solo 6 aciertos seguidos para ganar.", "Agrega un set de capitales y sus países.", "Reemplaza las palabras del laboratorio por 16 palabras de nuestra unidad de biología."], "from": "aaddf769" },
   "words.teams": { "text": ["Neón", "Argón", "Kriptón", "Xenón"], "from": "981a077a" },
   "words.team": { "text": "Equipo {{team}}", "from": "336a2ad7" },
   "words.joinAt": { "text": "Únete desde tu teléfono", "from": "62583332" },

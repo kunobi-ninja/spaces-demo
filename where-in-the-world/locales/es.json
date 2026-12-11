@@ -1,7 +1,7 @@
 {
   "meta.title": { "text": "¿Dónde queda?", "from": "f01d0091" },
   "meta.description": { "text": "Un juego de geografía para toda la clase: cada uno pone un pin en un mapa del mundo desde su móvil, y la pantalla grande muestra a cuántos kilómetros cayó cada pin.", "from": "88343fa5" },
-  "meta.prompts": { "text": ["Haz 10 rondas de capitales de América del Sur.", "Añade una ronda de las cataratas Victoria, con una pista que diga que están entre Zambia y Zimbabue.", "Da 30 segundos por ronda y que un pin a 2.000 km no valga nada.", "Escribe para cada ronda un dato curioso que recuerde alguien de 12 años."], "from": "c9567b54" },
+  "meta.prompts": { "text": ["Haz 10 rondas de capitales de América del Sur, y que el mapa empiece mostrando América del Sur.", "Añade una ronda de las cataratas del Iguazú, con una pista que diga que están entre Argentina y Brasil.", "Da 30 segundos por ronda y que un pin a 2.000 km no valga nada.", "Escribe para cada ronda un dato curioso que recuerde alguien de 12 años."], "from": "685ffcc4" },
   "words.summary_one": { "text": "{{count}} ronda", "from": "c73ab790" },
   "words.summary_other": { "text": "{{count}} rondas", "from": "cadd6dcd" },
   "words.joinAt": { "text": "Únete desde tu móvil", "from": "62583332" },
@@ -83,7 +83,7 @@
   "words.changeTitle": { "text": "Crea tus propias rondas.", "from": "8ba33c48" },
   "words.changeBody": { "text": "Los lugares, sus pistas y sus coordenadas están en", "from": "08876b72" },
   "words.dataFile": { "text": "where-in-the-world/data/rounds.json", "from": "094c8054" },
-  "data.rounds.title": { "text": "¿Dónde está en el mundo?", "from": "8dae1854" },
+  "data.rounds.title": { "text": "¿Dónde queda?", "from": "8dae1854" },
   "data.rounds.rounds[colosseum].clue": { "text": "el Coliseo", "from": "698409e6" },
   "data.rounds.rounds[colosseum].hint": { "text": "Un anfiteatro construido hace casi 2.000 años, en una capital.", "from": "f629c605" },
   "data.rounds.rounds[colosseum].place": { "text": "Roma, Italia", "from": "a1798443" },
