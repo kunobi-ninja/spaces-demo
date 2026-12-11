@@ -91,15 +91,21 @@ export const distance = (guess: number, answer: number) => {
   return Math.abs(Math.log(guess / answer))
 }
 
-/** What a guess is worth: full points inside the tolerance, falling off to nothing at `zeroAt` times off. */
+/**
+ * What a guess is worth: full points when it is within the tolerance of the answer either way (0.1 gives
+ * 90 to 110 for an answer of 100), then falling off by ratio to nothing at `zeroAt` times too high or too low.
+ */
 export const pointsFor = (quiz: Quiz, q: Question, guess: number) => {
   const full = quiz.points ?? 1000
-  const inside = Math.log(1 + (q.tolerance ?? quiz.tolerance ?? 0.1))
-  const zero = Math.log(Math.max(1.5, quiz.zeroAt ?? 3))
+  const tolerance = Math.max(0, q.tolerance ?? quiz.tolerance ?? 0.1)
+  // A tiny margin so a guess exactly on the edge still counts after floating-point rounding.
+  if (Math.abs(guess - q.answer) <= tolerance * Math.abs(q.answer) * (1 + 1e-9)) return full
   const d = distance(guess, q.answer)
-  if (d <= inside) return full
+  const zero = Math.log(Math.max(1.5, quiz.zeroAt ?? 3))
   if (d >= zero) return 0
-  return Math.round(full * (1 - (d - inside) / (zero - inside)))
+  // The fall-off starts where full points end on that side, so the score never jumps there.
+  const edge = guess > q.answer ? Math.log(1 + tolerance) : -Math.log(1 - Math.min(tolerance, 0.99))
+  return Math.round(full * Math.min(1, 1 - (d - edge) / (zero - edge)))
 }
 
 export const median = (xs: number[]) => {

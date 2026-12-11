@@ -168,6 +168,8 @@ li.ok .hb-bar i { background: var(--good); }
 .hb-piece.done { animation: hb-build .7s cubic-bezier(.2,1.5,.4,1) both; transform-box: fill-box; transform-origin: bottom; }
 .hb-piece.ghost * { fill: hsl(var(--foreground) / 0.05) !important; stroke: hsl(var(--foreground) / 0.55) !important; stroke-width: 1.5 !important; stroke-dasharray: 5 4; animation: none; }
 .hb-piece.ghost .hb-beam { display: none; }
+.hb-tag { font: 700 11px Figtree, system-ui, sans-serif; fill: var(--ink); stroke: var(--bg); stroke-width: 3; paint-order: stroke; stroke-linejoin: round; }
+.hb-piece.ghost .hb-tag { fill: hsl(var(--foreground) / 0.55) !important; stroke: none !important; }
 .hb-scene.won .hb-sun { animation: hb-glow 3s ease-in-out infinite; }
 
 @keyframes hb-pop { from { transform: scale(.85); opacity: 0; } }

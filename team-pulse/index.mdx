@@ -38,11 +38,11 @@ import translations from './locales/index'
   The slides are in data/pulse.json, shown in order and then a summary of them all. Each slide has an
   `id`, a `kind` and a `prompt`: `words` (each person gives up to `maxWords` short words, which grow a
   word cloud), `poll` (one choice among its `options`) or `points` (each person splits 100 points
-  across its `options`, `step` points per press). `hidden: true` starts a slide with its results
-  covered until the host reveals them. Every slide and option has an `id`, so its translations
+  across its `options`, `step` points per press). `hidden: true` covers a slide's results until the
+  host reveals them, in a pulse already running too. Every slide and option has an `id`, so its translations
   (locales/<lang>.json) stay with it when they are added, removed or moved: give a new one its own id.
   The pulse runs in the team-pulse-room room. Only the host writes `chair` (who hosts), `stage` (the
-  slide shown, which results are hidden, and the frozen results of each locked slide) and `link` (the
+  slide shown, the slides the host hid or revealed, and the frozen results of each locked slide) and `link` (the
   join link on the big screen). Each person writes only their own name (person.<id>) and their own
   answers (vote.<id>: `{ run, answers: { <slide id>: answer } }`); the big screen shows counts, never
   names next to answers. The summary shows every slide's results, hidden or not. Starting again
@@ -93,7 +93,8 @@ export const WORDS = {
   wordCount_other: '{{word}}: {{count}} people',
   pts_one: '{{count}} pt',
   pts_other: '{{count}} pts',
-  hintWords: 'Up to {{count}} words each, from your phone',
+  hintWords_one: 'One word each, from your phone',
+  hintWords_other: 'Up to {{count}} words each, from your phone',
   hintPoll: 'Pick one on your phone. You can change it until the slide is locked.',
   hintPoints: 'Split 100 points on your phone',
   slideOf: 'Slide {{n}} of {{total}}',

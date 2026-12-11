@@ -167,9 +167,11 @@ export const pairAt = (set: DeckSet, s: Stage, step: number) => {
 }
 
 /**
- * The cards each teammate holds for one clue. Every teammate gets a different handful of wrong
- * answers and exactly one of them also holds the right card, so the team has to talk. Hands are
- * 2 to 4 cards: a big team gets smaller hands, so the deck still covers them.
+ * The cards each teammate holds for one clue. Exactly one teammate holds the right card, and no hand
+ * holds a card twice, whatever the team's size. Hands are 2 to 4 cards (fewer only when the set has
+ * fewer wrong answers than that): a big team gets smaller hands. Wrong cards go round the team in turn,
+ * so teammates hold different ones while the team's hands fit in the set (with 16 pairs, a team of up to
+ * 8); in a bigger team some wrong cards are in two teammates' hands, each card as often as the others.
  */
 export const deal = (set: DeckSet, s: Stage, team: number, step: number, members: string[]): Record<string, Pair[]> => {
   const hands: Record<string, Pair[]> = {}
@@ -180,14 +182,16 @@ export const deal = (set: DeckSet, s: Stage, team: number, step: number, members
     set.pairs.filter((p) => p.id !== right.id),
     seed,
   )
-  const size = Math.max(2, Math.min(4, Math.floor(set.pairs.length / members.length)))
+  const size = Math.min(Math.max(2, Math.min(4, Math.floor(set.pairs.length / members.length))), Math.max(1, wrong.length))
   const r = rng(seed ^ 0x9e3779b9)
   const holder = Math.floor(r() * members.length)
   const slot = Math.floor(r() * size)
-  // Wrong cards are dealt in turn, so a team of up to 16 cards in all never sees one twice.
+  // A hand takes the next wrong cards round the shuffled list; it never takes more than the list holds,
+  // so its own cards are all different.
   let next = 0
   members.forEach((id, m) => {
-    hands[id] = Array.from({ length: size }, (_, i) => (m === holder && i === slot ? right : wrong[next++ % wrong.length]))
+    const count = m === holder ? size : Math.min(size, wrong.length)
+    hands[id] = Array.from({ length: count }, (_, i) => (m === holder && i === slot ? right : wrong[next++ % wrong.length]))
   })
   return hands
 }

@@ -4,10 +4,10 @@ description: "A party game for the whole room: everyone gets a few moments of th
 prompts:
   - "Make the 12 cards about our own story, from how we met to the wedding, with the real dates."
   - "Turn it into a game about our company's history for the year-end party."
-  - "Add four more cards about the honeymoon and deal two cards to every guest."
+  - "Add four more cards and deal two cards to every guest."
 i18n:
   data:
-    story: [title, subtitle, "cards[*].title", "cards[*].caption"]
+    story: [title, subtitle, heading, "verdicts.*", "cards[*].title", "cards[*].caption"]
 category: play
 players: { min: 2 }
 kunobi:
@@ -38,11 +38,14 @@ import { useI18n } from '../lib/i18n'
 import translations from './locales/index'
 
 {/*
-  The story is in data/story.json: a title, a subtitle and the cards. Each card has an `id`, a `date`
+  The story is in data/story.json: a title, a subtitle, the `heading` over the timeline while guests
+  place their cards, the `verdicts` under the final score (`perfect`, `great` from three quarters in
+  place, `good` from 40%, `low` below), and the cards. Each card has an `id`, a `date`
   (YYYY-MM-DD, the truth the reveal shows), a `title`, a short `caption` and a `mark` (an emoji). The
   ids keep translations (locales/<lang>.json) and placements with their card: give a new card its own id.
   When the host deals, one card from the middle of the story goes face up into the timeline, and the
-  rest are dealt round the guests in turn.
+  rest are dealt round the guests in turn. `perGuest` (optional) is how many cards each guest gets:
+  the cards left over sit out that game, and when there are too few, some guests get fewer.
   The game runs in the timeline-shuffle-room room. Only the host deals, locks and moves on (stage),
   removes guests (banned) and shows the join link (link); quizmaster names the host's window. Each guest
   writes only their own name (player.<id>) and where their own cards sit (place.<id>: the game number
@@ -66,6 +69,10 @@ export const WORDS = {
   removed: 'The host removed you from this game.',
   dealHint_one: 'One moment goes face up to start the timeline; the other {{count}} is dealt to the guests.',
   dealHint_other: 'One moment goes face up to start the timeline; the other {{count}} are dealt round the guests.',
+  dealEach_one: 'One moment goes face up to start the timeline; every guest gets one card.',
+  dealEach_other: 'One moment goes face up to start the timeline; every guest gets {{count}} cards.',
+  dealShort_one: 'One moment goes face up to start the timeline. The other {{count}} is not enough for {{each}} each, so some guests get fewer.',
+  dealShort_other: 'One moment goes face up to start the timeline. The other {{count}} are not enough for {{each}} each, so some guests get fewer.',
   deal: 'Deal the cards',
   waitingHost: 'You are in the lobby. The host deals the cards.',
   noHost: 'The host starts the game from Kunobi, or from the link with the host password.',
@@ -85,7 +92,6 @@ export const WORDS = {
   youreIn: 'You are in!',
   seeYourName: 'Look for your name on the big screen.',
   joinToHelp: 'Join to help the room decide:',
-  buildTitle: 'Put their story in order',
   placedOf: '{{placed}} of {{total}} placed',
   earlier: 'Earlier',
   later: 'Later',
@@ -104,10 +110,6 @@ export const WORDS = {
   scoreLine: 'The room got {{got}} of {{total}} in place. The others have slid to where they belong.',
   seeCredits: 'Who placed what',
   theRoomGot: 'The room got',
-  verdictPerfect: 'Every single one. Are you sure you are not Ana and Tomás?',
-  verdictGreat: 'You clearly listen at dinner parties.',
-  verdictGood: 'Not bad. The story is in good hands.',
-  verdictLow: 'Plenty of stories left to hear tonight.',
   fairNote: 'A card is in place when it can stay put while the fewest others move, so one card far off costs one card, not the whole timeline.',
   credit: '{{right}} of {{placed}} in place',
   playAgain: 'Play again',

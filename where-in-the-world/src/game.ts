@@ -14,6 +14,16 @@ export interface Round {
   fact?: string
   lat: number
   lon: number
+  /** The part of the map this round opens on, in place of the game's `view`. */
+  view?: View
+}
+
+/** A part of the map, as its edges in degrees: west and east longitude, south and north latitude. */
+export interface View {
+  west: number
+  south: number
+  east: number
+  north: number
 }
 
 export interface Game {
@@ -24,6 +34,8 @@ export interface Game {
   points?: number
   /** Kilometres off at which a pin is worth nothing. */
   zeroAt?: number
+  /** The part of the map every round opens on; the whole world when there is none. */
+  view?: View
   rounds: Round[]
 }
 
@@ -61,6 +73,8 @@ export interface Stage {
   totalKm?: Points
   /** Whoever was closest on the round just revealed. */
   closest?: string
+  /** When the round began, by the host's clock (milliseconds): every window counts its time from it. */
+  startedAt?: number
 }
 
 export const ROOM = 'where-in-the-world-room'
@@ -72,6 +86,29 @@ export const lobby = (game = 1): Stage => ({ game, phase: 'lobby', round: 0 })
 export const current = (g: Game, s: Stage) => g.rounds[s.round] ?? g.rounds[0]
 
 export const secondsFor = (g: Game) => g.seconds ?? 60
+
+/** How far a window's clock may run ahead of the host's before the window counts from when it saw the round. */
+export const SKEW_SECONDS = 5
+
+/**
+ * Seconds gone in the round, counted from the host's `startedAt`, so a reload neither restarts the round
+ * nor gives a player the full time again. `firstSeen` is when this window first saw the round, by its own
+ * clock: a window whose clock is behind the host's still counts at least from then, and one so far ahead
+ * that the round would already be over when it opened counts only from then.
+ */
+export const elapsedSeconds = (startedAt: number | undefined, firstSeen: number, now: number, limit: number) => {
+  const local = Math.max(0, (now - firstSeen) / 1000)
+  if (typeof startedAt !== 'number' || !Number.isFinite(startedAt)) return local
+  if ((firstSeen - startedAt) / 1000 > limit + SKEW_SECONDS) return local
+  return Math.max(local, (now - startedAt) / 1000)
+}
+
+/** The corners of the part of the map a round opens on (its own view, else the game's), or none for the whole world. */
+export const startView = (g: Game, r?: Round) => {
+  const v = r?.view ?? g.view
+  const ok = !!v && [v.west, v.south, v.east, v.north].every(Number.isFinite) && v.west < v.east && v.south < v.north
+  return ok ? [{ lat: v.south, lon: v.west }, { lat: v.north, lon: v.east }] : undefined
+}
 
 /** The room key of one player's pin for one round: set once, then fixed. */
 export const guessKey = (s: Stage, id: string) => `guess.${s.game}.${s.round}.${id}`
@@ -152,12 +189,12 @@ export const revealed = (g: Game, s: Stage, players: Player[], guesses: Record<s
   return { ...s, phase: 'reveal', points, before: s.points ?? {}, gained, km, totalKm, closest }
 }
 
-/** The stage after `s` when the host moves on (a round moves on through `revealed`). */
-export const next = (g: Game, s: Stage): Stage => {
-  if (s.phase === 'lobby') return { game: s.game, phase: 'round', round: 0, points: {}, totalKm: {}, before: {} }
+/** The stage after `s` when the host moves on (a round moves on through `revealed`); `now` starts a new round's clock. */
+export const next = (g: Game, s: Stage, now: number): Stage => {
+  if (s.phase === 'lobby') return { game: s.game, phase: 'round', round: 0, points: {}, totalKm: {}, before: {}, startedAt: now }
   if (s.phase === 'reveal') return { ...s, phase: 'board' }
   if (s.phase === 'board') {
-    if (s.round + 1 < g.rounds.length) return { ...s, phase: 'round', round: s.round + 1, gained: {}, km: {}, closest: undefined }
+    if (s.round + 1 < g.rounds.length) return { ...s, phase: 'round', round: s.round + 1, gained: {}, km: {}, closest: undefined, startedAt: now }
     return { ...s, phase: 'final' }
   }
   if (s.phase === 'final') return lobby(s.game + 1)
