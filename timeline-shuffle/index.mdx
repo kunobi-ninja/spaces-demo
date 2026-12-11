@@ -1,0 +1,141 @@
+---
+title: Timeline Shuffle
+description: "A party game for the whole room: everyone gets a few moments of the couple's story on their phone, places them in one shared timeline on the big screen, and the reveal shows how close you got."
+prompts:
+  - "Make the 12 cards about our own story, from how we met to the wedding, with the real dates."
+  - "Turn it into a game about our company's history for the year-end party."
+  - "Add four more cards about the honeymoon and deal two cards to every guest."
+i18n:
+  data:
+    story: [title, subtitle, "cards[*].title", "cards[*].caption"]
+category: play
+players: { min: 2 }
+kunobi:
+  page-layout: wide
+  rooms:
+    timeline-shuffle-room:
+      model: map
+      limits: { participants: 64 }
+      rules:
+        host: [quizmaster, stage, banned, link]
+        own: [player, place]
+        roles: { editor: host }
+  webEdits: write
+---
+
+import '@fontsource/fraunces/600.css'
+import '@fontsource/fraunces/700.css'
+import '@fontsource/fraunces/600-italic.css'
+import '@fontsource/fraunces/700-italic.css'
+import '@fontsource/fraunces/800-italic.css'
+import '@fontsource/figtree/400.css'
+import '@fontsource/figtree/600.css'
+import '@fontsource/figtree/700.css'
+import '@fontsource/figtree/800.css'
+import story from './data/story.json'
+import { TimelineShuffle } from './src/TimelineShuffle'
+import { useI18n } from '../lib/i18n'
+import translations from './locales/index'
+
+{/*
+  The story is in data/story.json: a title, a subtitle and the cards. Each card has an `id`, a `date`
+  (YYYY-MM-DD, the truth the reveal shows), a `title`, a short `caption` and a `mark` (an emoji). The
+  ids keep translations (locales/<lang>.json) and placements with their card: give a new card its own id.
+  When the host deals, one card from the middle of the story goes face up into the timeline, and the
+  rest are dealt round the guests in turn.
+  The game runs in the timeline-shuffle-room room. Only the host deals, locks and moves on (stage),
+  removes guests (banned) and shows the join link (link); quizmaster names the host's window. Each guest
+  writes only their own name (player.<id>) and where their own cards sit (place.<id>: the game number
+  and a position per card), so nobody can move a card that is not theirs. The room's score counts the
+  most cards that can stay where they are while the others move (a longest increasing run), so one card
+  far off costs one card, not every card after it.
+  Changing it for someone who reads it in another language: change the source here (or in data/), then
+  in locales/<lang>.json give the same key the new text and no `from`, so it shows in place of the old one.
+*/}
+
+export const WORDS = {
+  joinAt: 'Join on your phone',
+  shareThisPage: 'Open the link to this page on your phone',
+  pasteLink: 'Paste the link you shared',
+  scanToJoin: 'Scan with your phone camera to join',
+  show: 'Show',
+  clear: 'Clear',
+  guests: 'Guests',
+  noPlayers: 'Waiting for guests…',
+  remove: 'Remove {{name}}',
+  removed: 'The host removed you from this game.',
+  dealHint_one: 'One moment goes face up to start the timeline; the other {{count}} is dealt to the guests.',
+  dealHint_other: 'One moment goes face up to start the timeline; the other {{count}} are dealt round the guests.',
+  deal: 'Deal the cards',
+  waitingHost: 'You are in the lobby. The host deals the cards.',
+  noHost: 'The host starts the game from Kunobi, or from the link with the host password.',
+  iAmHost: 'I am the host',
+  youCanHost: 'You can run this game on this screen.',
+  runGame: 'Run the game',
+  takeOver: 'Take over the game',
+  claimFailed: 'Could not make you the host ({{reason}}). Reload the page and try again.',
+  lostHost: 'Enter the host password again to keep running the game.',
+  moveFailed: 'Could not move on ({{reason}}). Press it again.',
+  stale: 'Someone changed the timeline just now. Press it again.',
+  offline: 'Open this page in Kunobi, or from its link, to play.',
+  yourName: 'Your name',
+  namePlaceholder: 'Your name',
+  join: 'Join',
+  rename: 'Rename',
+  youreIn: 'You are in!',
+  seeYourName: 'Look for your name on the big screen.',
+  joinToHelp: 'Join to help the room decide:',
+  buildTitle: 'Put their story in order',
+  placedOf: '{{placed}} of {{total}} placed',
+  earlier: 'Earlier',
+  later: 'Later',
+  noCards: 'no cards',
+  allPlaced: 'Every card is in. Talk it over, then lock it in.',
+  talkItOver: 'Place your cards from your phone. Argue a little.',
+  lockIt: 'Lock the timeline',
+  given: 'Given',
+  inPlace: 'In place',
+  moves: 'Moves',
+  notPlaced: 'Not placed',
+  theReveal: 'The reveal',
+  trueStory: 'How it really happened',
+  turning: 'Turning the cards over…',
+  roomGot: 'The room got {{got}} of {{total}} in place',
+  scoreLine: 'The room got {{got}} of {{total}} in place. The others have slid to where they belong.',
+  seeCredits: 'Who placed what',
+  theRoomGot: 'The room got',
+  verdictPerfect: 'Every single one. Are you sure you are not Ana and Tomás?',
+  verdictGreat: 'You clearly listen at dinner parties.',
+  verdictGood: 'Not bad. The story is in good hands.',
+  verdictLow: 'Plenty of stories left to hear tonight.',
+  fairNote: 'A card is in place when it can stay put while the fewest others move, so one card far off costs one card, not the whole timeline.',
+  credit: '{{right}} of {{placed}} in place',
+  playAgain: 'Play again',
+  lateJoin: 'You joined after the deal. Help the others decide where theirs go.',
+  yourCards: 'Your cards',
+  allYours: 'All your cards are in',
+  pickACard: 'Tap a card, then tap where it goes.',
+  nowPickSpot: 'Now tap where “{{title}}” goes.',
+  canStillMove: 'You can still move or take back your cards until the host locks the timeline.',
+  theTimeline: 'The timeline',
+  earliestTop: 'earliest at the top',
+  putHere: 'Put it here',
+  putHereLabel: 'Put “{{title}}” here',
+  yours: 'Yours',
+  move: 'Move',
+  takeBack: 'Take back',
+  eyesUp: 'Eyes on the big screen',
+  eyesUpBody: 'The cards are turning over, one by one.',
+  thanks: 'Thanks for playing!',
+  mute: 'Mute',
+  unmute: 'Turn on sound',
+  howTitle: 'How to play.',
+  howBody: 'Put this page on a screen everyone can see and share its link. Guests open it on their phones, type a name and join. Deal the cards: each guest places theirs into the one shared timeline, and can move them until you lock it. Then the reveal turns every date over.',
+}
+
+export const Page = () => {
+  const t = useI18n(WORDS, translations)
+  return <TimelineShuffle story={t.data('story', story)} words={t.w} locale={t.locale} />
+}
+
+<Page />

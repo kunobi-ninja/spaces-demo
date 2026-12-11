@@ -45,6 +45,13 @@ import castillosCover from './assets/covers/castillos.jpg'
 import kunobitosCover from './assets/covers/kunobitos.jpg'
 import ocaCover from './assets/covers/juego-de-la-oca.jpg'
 import liveQuizCover from './assets/covers/live-quiz.jpg'
+import closeEnoughCover from './assets/covers/close-enough.jpg'
+import makeBelieveCover from './assets/covers/make-believe.jpg'
+import whereWorldCover from './assets/covers/where-in-the-world.jpg'
+import relayTeamCover from './assets/covers/relay-team.jpg'
+import timelineShuffleCover from './assets/covers/timeline-shuffle.jpg'
+import teamPulseCover from './assets/covers/team-pulse.jpg'
+import harborBuildersCover from './assets/covers/harbor-builders.jpg'
 import pasalacabraCover from './assets/covers/pasalacabra.jpg'
 import adventCover from './assets/covers/advent-calendar.jpg'
 import xmasCardCover from './assets/covers/christmas-card.jpg'
@@ -79,6 +86,7 @@ export const WORDS = {
     'Acks': 'Acks',
     'Animated': 'Animated',
     'Assignments': 'Assignments',
+    'Bluffing': 'Bluffing',
     'Board': 'Board',
     'Board game': 'Board game',
     'Budget': 'Budget',
@@ -88,17 +96,22 @@ export const WORDS = {
     'Checklist': 'Checklist',
     'Checks': 'Checks',
     'Christmas': 'Christmas',
+    'Classroom': 'Classroom',
+    'Co-op': 'Co-op',
     'Daily surprise': 'Daily surprise',
     'Decisions': 'Decisions',
     'Dependencies': 'Dependencies',
+    'Estimate': 'Estimate',
     'Flatmates': 'Flatmates',
     'Flux': 'Flux',
+    'Geography': 'Geography',
     'GLSL': 'GLSL',
     'Goals': 'Goals',
     'Health': 'Health',
     'Host view': 'Host view',
     'Invitation': 'Invitation',
     'Itinerary': 'Itinerary',
+    'Kids': 'Kids',
     'KPIs': 'KPIs',
     'Kubernetes': 'Kubernetes',
     'Leaderboard': 'Leaderboard',
@@ -110,10 +123,12 @@ export const WORDS = {
     'Music': 'Music',
     'On-call': 'On-call',
     'Orbit': 'Orbit',
+    'Party': 'Party',
     'Photos': 'Photos',
     'Pins': 'Pins',
     'Pipeline': 'Pipeline',
     'Pixel art': 'Pixel art',
+    'Poll': 'Poll',
     'Postmortem': 'Postmortem',
     'Progress': 'Progress',
     'RSVP': 'RSVP',
@@ -138,6 +153,7 @@ export const WORDS = {
     'Video': 'Video',
     'vs AI': 'vs AI',
     'Wiki': 'Wiki',
+    'Word cloud': 'Word cloud',
     'Word game': 'Word game',
     'Zoom': 'Zoom',
   },
@@ -176,6 +192,13 @@ export const WORDS = {
     'juego-de-la-oca': ['Game of the Goose', 'The classic: roll the die, hop from goose to goose and reach square 63 first.'],
     'live-quiz': ['Live Quiz', 'A quiz show for the whole room: the big screen asks, everyone answers from their phone.'],
     'pasalacabra': ['Pasalacabra', 'Two letter wheels, two clocks and a goat. Who knows more words?'],
+    'close-enough': ['Close Enough', 'Everyone guesses a number from their phone. The closest guess wins, not the fastest.'],
+    'make-believe': ['Make Believe', 'Invent a fake answer, then find the real one. You score when your friends fall for yours.'],
+    'where-in-the-world': ['Where in the World', 'Drop a pin on the map. The closer you land, the more you score.'],
+    'relay-team': ['Relay Team', 'Only one teammate holds the right card, so the team has to talk. One wrong tap, back to zero.'],
+    'timeline-shuffle': ['Timeline Shuffle', "Guests put a couple's story in order on one shared timeline, then see how close they got."],
+    'team-pulse': ['Team Pulse', 'A word cloud, a poll and 100 points to share, answered from every phone in the room.'],
+    'harbor-builders': ['Harbor Builders', 'Right answers earn coins, and the class spends them together on a harbor before the storm.'],
     'advent-calendar': ['Family Advent calendar', 'A snowy village with 24 windows. Every day of December, one more opens.'],
     'christmas-card': ['Family video card', 'Your photos hang on the tree to a carol. Send it as a link or a video.'],
     'santa-letter': ['Santa writes back', 'A child writes to Santa and gets a personal reply to share with the family.'],
@@ -209,6 +232,7 @@ export const EXAMPLES = [
   { id: 'projects', href: 'team/projects.mdx', cover: projectsCover, kind: 'work', size: 'half', tags: ['Board', 'Timeline'] },
   { id: 'launch-room', href: 'launch-room/', cover: launchCover, kind: 'work', size: 'half', tags: ['Two people', 'Checklist', 'Decisions'] },
   { id: 'quarter-goals', href: 'quarter-goals/', cover: goalsCover, kind: 'work', size: 'half', tags: ['Goals', 'Progress'] },
+  { id: 'team-pulse', href: 'team-pulse/', cover: teamPulseCover, kind: 'work', size: 'half', tags: ['Word cloud', 'Poll', 'Multiplayer'] },
   { id: 'cluster-dashboard', href: 'cluster-dashboard/', cover: dashboardCover, kind: 'ninja', size: 'feature', tags: ['Kubernetes', 'Health', 'Read-only'] },
   { id: 'runbook', href: 'runbook/', cover: runbookCover, kind: 'ninja', size: 'tall', tags: ['Flux', 'Checks', 'Run log'] },
   { id: 'incident', href: 'incident/', cover: incidentCover, kind: 'ninja', size: 'half', tags: ['Timeline', 'Postmortem'] },
@@ -226,6 +250,12 @@ export const EXAMPLES = [
   { id: 'juego-de-la-oca', href: 'juego-de-la-oca/', cover: ocaCover, kind: 'play', size: 'half', tags: ['3D', 'vs AI', 'Multiplayer'] },
   { id: 'live-quiz', href: 'live-quiz/', cover: liveQuizCover, kind: 'play', size: 'half', tags: ['Live round', 'Multiplayer', 'Sound'] },
   { id: 'pasalacabra', href: 'pasalacabra/', cover: pasalacabraCover, kind: 'play', size: 'half', tags: ['Word game', 'Two players', 'Multiplayer'] },
+  { id: 'close-enough', href: 'close-enough/', cover: closeEnoughCover, kind: 'play', size: 'half', tags: ['Estimate', 'Multiplayer', 'Sound'] },
+  { id: 'make-believe', href: 'make-believe/', cover: makeBelieveCover, kind: 'play', size: 'half', tags: ['Bluffing', 'Multiplayer', 'Sound'] },
+  { id: 'where-in-the-world', href: 'where-in-the-world/', cover: whereWorldCover, kind: 'play', size: 'half', tags: ['Map', 'Multiplayer', 'Geography'] },
+  { id: 'relay-team', href: 'relay-team/', cover: relayTeamCover, kind: 'play', size: 'half', tags: ['Teams', 'Multiplayer', 'Classroom'] },
+  { id: 'timeline-shuffle', href: 'timeline-shuffle/', cover: timelineShuffleCover, kind: 'play', size: 'half', tags: ['Timeline', 'Multiplayer', 'Party'] },
+  { id: 'harbor-builders', href: 'harbor-builders/', cover: harborBuildersCover, kind: 'play', size: 'half', tags: ['Co-op', 'Multiplayer', 'Kids'] },
   { id: 'advent-calendar', href: 'advent-calendar/', cover: adventCover, kind: 'christmas', size: 'half', tags: ['Christmas', 'Daily surprise', 'Sound'] },
   { id: 'christmas-card', href: 'christmas-card/', cover: xmasCardCover, kind: 'christmas', size: 'half', tags: ['Christmas', 'Photos', 'Video'] },
   { id: 'santa-letter', href: 'santa-letter/', cover: santaCover, kind: 'christmas', size: 'half', tags: ['Christmas', 'Video', 'Sound'] },

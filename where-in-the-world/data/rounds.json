@@ -1,0 +1,88 @@
+{
+  "title": "Where in the World?",
+  "seconds": 60,
+  "points": 1000,
+  "zeroAt": 5000,
+  "rounds": [
+    {
+      "id": "colosseum",
+      "clue": "the Colosseum",
+      "kind": "landmark",
+      "hint": "An amphitheatre built almost 2,000 years ago, in a capital city.",
+      "place": "Rome, Italy",
+      "fact": "It could hold around 50,000 people, who came in through 80 numbered entrances.",
+      "lat": 41.8902,
+      "lon": 12.4922
+    },
+    {
+      "id": "kilimanjaro",
+      "clue": "Mount Kilimanjaro",
+      "kind": "nature",
+      "hint": "Africa's highest mountain, a few hundred kilometres south of the equator.",
+      "place": "Tanzania, near the border with Kenya",
+      "fact": "It is a dormant volcano, and there is snow on its summit even though it stands so close to the equator.",
+      "lat": -3.0674,
+      "lon": 37.3556
+    },
+    {
+      "id": "grand-canyon",
+      "clue": "the Grand Canyon",
+      "kind": "nature",
+      "hint": "A river carved it through desert rock in the south-west of a large country.",
+      "place": "Arizona, United States",
+      "fact": "The Colorado River took millions of years to cut it, and in places it is more than 1.8 km deep.",
+      "lat": 36.1069,
+      "lon": -112.1129
+    },
+    {
+      "id": "taj-mahal",
+      "clue": "the Taj Mahal",
+      "kind": "landmark",
+      "hint": "A white marble tomb on the banks of the Yamuna river.",
+      "place": "Agra, India",
+      "fact": "Building it took about 20,000 workers more than 20 years, and its marble seems to change colour through the day.",
+      "lat": 27.1751,
+      "lon": 78.0421
+    },
+    {
+      "id": "barrier-reef",
+      "clue": "the Great Barrier Reef",
+      "kind": "nature",
+      "hint": "The largest coral reef system on Earth, off the coast of a continent that is also a country.",
+      "place": "Coral Sea, off Queensland, Australia",
+      "fact": "It is made of nearly 3,000 separate reefs and can be seen from space.",
+      "lat": -18.2871,
+      "lon": 147.6992
+    },
+    {
+      "id": "machu-picchu",
+      "clue": "Machu Picchu",
+      "kind": "landmark",
+      "hint": "A stone city built by the Inca, high on a ridge in the Andes.",
+      "place": "Cusco Region, Peru",
+      "fact": "It sits about 2,400 m above sea level, and its walls were built without mortar.",
+      "lat": -13.1631,
+      "lon": -72.545
+    },
+    {
+      "id": "reykjavik",
+      "clue": "Reykjavík",
+      "kind": "city",
+      "hint": "The world's northernmost capital city, on an island in the North Atlantic.",
+      "place": "Iceland",
+      "fact": "Many of its homes are heated with hot water that comes straight from underground.",
+      "lat": 64.1466,
+      "lon": -21.9426
+    },
+    {
+      "id": "fuji",
+      "clue": "Mount Fuji",
+      "kind": "nature",
+      "hint": "A snow-capped volcano on the largest island of an island nation in East Asia.",
+      "place": "Honshu, Japan",
+      "fact": "At 3,776 m it is the country's highest mountain, and on a clear day you can see it from Tokyo.",
+      "lat": 35.3606,
+      "lon": 138.7274
+    }
+  ]
+}

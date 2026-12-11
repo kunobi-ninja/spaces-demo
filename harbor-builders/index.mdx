@@ -1,0 +1,147 @@
+---
+title: Harbor Builders
+description: "A team maths game for kids: everyone answers quick sums on their phone to earn coins, and the crew spends them together to build a harbor on the big screen before the storm arrives."
+category: play
+players: { min: 2 }
+prompts:
+  - "Make the sums times tables up to 12, worth 3 coins each."
+  - "Give us 10 minutes before the storm and make the harbor need 7 pieces."
+  - "Add a new piece called Ice cream stand that costs 4 coins each."
+  - "Make a level for subtracting up to 50 for the older kids."
+i18n:
+  data:
+    harbor: [title, "levels[*].name", "pieces[*].name"]
+kunobi:
+  page-layout: wide
+  rooms:
+    harbor-builders-room:
+      model: map
+      limits: { participants: 40 }
+      rules:
+        host: [harbormaster, stage, link]
+        own: [player, earn, give]
+        roles: { editor: host }
+  webEdits: write
+---
+
+import '@fontsource/fredoka/500.css'
+import '@fontsource/fredoka/600.css'
+import '@fontsource/fredoka/700.css'
+import '@fontsource/figtree/400.css'
+import '@fontsource/figtree/600.css'
+import '@fontsource/figtree/700.css'
+import harbor from './data/harbor.json'
+import { HarborBuilders } from './src/Harbor'
+import { useI18n } from '../lib/i18n'
+import translations from './locales/index'
+
+{/*
+  Everything the game uses is in data/harbor.json:
+  - `minutes`: time before the storm (the host can change it in the lobby and add a minute while playing).
+  - `goal`: how many finished pieces make the harbor safe; the `required` pieces always count towards it.
+  - `levels`: the sums a player can choose. `kind` is add, sub, mix (adding and taking away) or mul
+    (times tables); `max` is the biggest number (for mul, the biggest table); `coins` is what a right
+    answer earns. Questions are made from the game's seed, the player and the question number, so every
+    player gets their own and a phone never needs to be told them.
+  - `pieces`: what the crew can build. `cost` is coins for each player in the crew (fixed when the host
+    starts), `required` marks the pieces the harbor cannot do without. The scene draws the ids wall,
+    lighthouse, dock, boat, crane, warehouse, market and flags; a piece with a new id counts the same but
+    shows only in the lists. Every level and piece has an `id`, so its translations stay with it.
+  The game runs in the harbor-builders-room room. Only the host writes `harbormaster` (who hosts),
+  `stage` (lobby, building, paused or done, with the storm's clock) and `link` (the join link shown with
+  a QR code). Each player writes only their own `player.<id>` (name and level), `earn.<id>` (their next
+  question, coins earned, right answers) and `give.<id>` (the list of coins they gave, which only grows).
+  What each piece holds and what each player still has is worked out from those on every screen, in time
+  order, so two players finishing the same piece never pay twice. The host's window is the big screen.
+  Changing it for someone who reads it in another language: change the source here (or in data/), then in
+  locales/<lang>.json give the same key the new text and no `from`, so it shows in place of the old one.
+*/}
+
+export const WORDS = {
+  joinAt: 'Join on your phone',
+  shareThisPage: 'Open the link to this page on your phone',
+  pasteLink: 'Paste the link you shared',
+  scanToJoin: 'Scan with your phone camera to join',
+  show: 'Show',
+  clear: 'Clear',
+  mission: 'Answer sums to earn coins, then build the harbor together: at least {{goal}} pieces before the storm, in {{minutes}} minutes.',
+  crew: 'Crew',
+  noPlayers: 'Waiting for builders…',
+  stormIn: 'Storm in',
+  minutes_one: '{{count}} minute',
+  minutes_other: '{{count}} minutes',
+  fewerMinutes: 'One minute less',
+  moreMinutes: 'One minute more',
+  start: 'Start building',
+  yourName: 'Your name',
+  namePlaceholder: 'Your name',
+  join: 'Join the crew',
+  offline: 'Open this page in Kunobi, or from its link, to play.',
+  waitingHost: 'The host starts the game when everyone is in.',
+  noHost: 'The host starts the game from Kunobi, or from the link with the host password.',
+  youCanHost: 'You can run this game.',
+  runGame: 'Run the game',
+  takeOver: 'Take over the game',
+  iAmHost: 'I am the host',
+  claimFailed: 'Could not make you the host ({{reason}}). Reload the page and try again.',
+  moveFailed: 'That did not work ({{reason}}). Press it again.',
+  stormComing: 'Storm coming',
+  paused: 'Paused',
+  timeLeft: 'Time before the storm',
+  pause: 'Pause',
+  resume: 'Go on',
+  addMinute: '+1 minute',
+  breakTime: 'Little break!',
+  harborSafe: 'Harbor safe',
+  stormPassed: 'The storm passed',
+  wonTitle: 'The harbor is ready!',
+  wonBody_one: 'You built {{count}} piece together before the storm. The boats are safe and the lighthouse is shining.',
+  wonBody_other: 'You built {{count}} pieces together before the storm. The boats are safe and the lighthouse is shining.',
+  calmTitle: 'The storm has passed',
+  calmBody_one: 'Everyone stayed warm and dry. You built {{count}} piece; tomorrow the crew finishes the rest.',
+  calmBody_other: 'Everyone stayed warm and dry. You built {{count}} pieces; tomorrow the crew finishes the rest.',
+  playAgain: 'Build again',
+  sceneLabel_one: 'The harbor, with {{count}} piece built',
+  sceneLabel_other: 'The harbor, with {{count}} pieces built',
+  goal: 'To be safe',
+  piecesOf: '{{done}} of {{goal}} pieces built',
+  pieces: 'Pieces',
+  needed: 'needed',
+  built: 'Built',
+  gave_one: 'gave {{count}} coin',
+  gave_other: 'gave {{count}} coins',
+  right_one: '{{count}} right',
+  right_other: '{{count}} right',
+  youreIn: 'Welcome aboard, {{name}}!',
+  pickLevel: 'Pick your sums:',
+  yourLevel: 'Your sums',
+  coinsEach_one: '{{count}} coin each',
+  coinsEach_other: '{{count}} coins each',
+  coinsWord_one: 'coin',
+  coinsWord_other: 'coins',
+  tapAnswer: 'Tap the answer',
+  correct_one: 'Right! +{{count}} coin',
+  correct_other: 'Right! +{{count}} coins',
+  answerWas: 'Good try! It is {{answer}}.',
+  spend: 'Build with your coins',
+  stillNeeds_one: 'needs {{count}} more',
+  stillNeeds_other: 'needs {{count}} more',
+  giveTo_one: 'Give {{count}} coin to {{piece}}',
+  giveTo_other: 'Give {{count}} coins to {{piece}}',
+  changeLevel: 'Change my sums',
+  youGave_one: 'You gave {{count}} coin to the harbor. Thank you, builder!',
+  youGave_other: 'You gave {{count}} coins to the harbor. Thank you, builder!',
+  lookUp: 'Look at the big screen.',
+  howTitle: 'How to play.',
+  howBody: 'Put this page on a screen everyone can see and share its link. Each child opens it on a phone or tablet, types a name and picks their sums. Every right answer earns coins; a wrong one costs nothing. Spend coins on any piece, together, and finish the sea wall and the lighthouse before the storm.',
+  changeTitle: 'Make it your own.',
+  changeBody: 'The sums, the pieces, their prices and the time are in',
+  dataFile: 'harbor-builders/data/harbor.json',
+}
+
+export const Page = () => {
+  const t = useI18n(WORDS, translations)
+  return <HarborBuilders harbor={t.data('harbor', harbor)} words={t.w} />
+}
+
+<Page />

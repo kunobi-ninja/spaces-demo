@@ -1,0 +1,126 @@
+---
+title: Relay Team
+description: "A classroom team race: everyone on a team holds different cards on their phone, only one holds the match, so the team has to talk to win."
+category: play
+players: { min: 2 }
+prompts:
+  - "Make the deck 16 French words and their English meanings."
+  - "Teams need only 6 right matches in a row to win."
+  - "Add a set of capital cities and their countries."
+  - "Replace the lab words with 16 words from our biology unit."
+i18n:
+  data:
+    deck: [title, "sets[*].title", "sets[*].ask", "sets[*].pairs[*].clue", "sets[*].pairs[*].answer"]
+kunobi:
+  page-layout: wide
+  rooms:
+    relay-team-room:
+      model: map
+      limits: { participants: 64 }
+      rules:
+        host: [referee, stage, banned, link]
+        own: [player]
+        once: [tap]
+        roles: { editor: host }
+  webEdits: write
+---
+
+import '@fontsource/fredoka/500.css'
+import '@fontsource/fredoka/600.css'
+import '@fontsource/fredoka/700.css'
+import '@fontsource/figtree/400.css'
+import '@fontsource/figtree/600.css'
+import '@fontsource/figtree/700.css'
+import '@fontsource/figtree/800.css'
+import deck from './data/deck.json'
+import { RelayTeam } from './src/RelayTeam'
+import { useI18n } from '../lib/i18n'
+import translations from './locales/index'
+
+{/*
+  The cards are in data/deck.json: `target` is how many right matches in a row win, and each set has a
+  question (`ask`) and 16 pairs. A pair shows a `symbol` (kept as is in every language, with an optional
+  `number` in the tile's corner) or a `clue` in words, and its `answer` is the card that matches it. A set
+  needs at least 5 pairs; 16 lets a team of four see 16 different cards. Every set and pair has an `id`,
+  so its translations (locales/<lang>.json) stay with it when pairs move: give a new one its own id.
+  The game runs in the relay-team-room room. Only the host moves it on (stage: the phase, the set, the
+  number of teams, strict or gentle mistakes and who is in which team), removes players (banned) and shows
+  the join link (link); the host is whoever claimed `referee`. Each player writes their own name
+  (player.<id>). Each step of a team's run is a key set once (tap.<game>.<team>.<step>, holding the card
+  and who tapped it), so the first teammate to tap decides it. Every window works out the teams' runs,
+  who holds which cards and the winner from those keys alone; nothing needs resetting between games.
+  Changing it for someone who reads it in another language: change the source here (or in data/), then in
+  locales/<lang>.json give the same key the new text and no `from`, so it shows in place of the old one.
+*/}
+
+export const WORDS = {
+  teams: ['Neon', 'Argon', 'Krypton', 'Xenon'],
+  team: 'Team {{team}}',
+  joinAt: 'Join on your phone',
+  shareThisPage: 'Open the link to this page on your phone',
+  pasteLink: 'Paste the link you shared',
+  scanToJoin: 'Scan with your phone camera to join',
+  show: 'Show',
+  clear: 'Clear',
+  rules: 'Everyone on a team sees the same clue, but different cards. Only one of you holds the match, so talk before you tap! The first team to {{target}} right in a row wins.',
+  deck: 'Deck',
+  teamCount: 'Teams',
+  mistakes: 'Wrong card',
+  strict: 'Strict',
+  gentle: 'Gentle',
+  strictHint: 'Strict: a wrong card sends the team back to zero.',
+  gentleHint: 'Gentle: a wrong card costs the team one step.',
+  noPlayers: 'Waiting for players…',
+  remove: 'Remove {{name}}',
+  removed: 'The host removed you from this game.',
+  shuffle: 'Shuffle teams',
+  start: 'Start the race',
+  moveFailed: 'Could not move on ({{reason}}). Press it again.',
+  firstTo: 'First to {{target}} in a row',
+  now: 'Now',
+  best_one: 'Best run: {{count}}',
+  best_other: 'Best run: {{count}}',
+  resets_one: '{{count}} reset',
+  resets_other: '{{count}} resets',
+  backToZero: 'Wrong card! Back to 0',
+  stepBack: 'Wrong card! One step back',
+  finished: 'Finished!',
+  endRace: 'End the race',
+  winnerIs: 'The winning team is',
+  raceOver: 'The race is over',
+  summary: '{{streak}} of {{target}} · best run {{best}}',
+  playAgain: 'Play again',
+  yourName: 'Your name',
+  namePlaceholder: 'Your name',
+  join: 'Join',
+  rename: 'Rename',
+  offline: 'Open this page in Kunobi, or from its link, to play.',
+  youCanHost: 'You are the organizer of this race.',
+  waitingHost: 'The host starts the race.',
+  noHost: 'The host starts the race from Kunobi, or from the link with the host password.',
+  runIt: 'Run the race',
+  takeOver: 'Take over the race',
+  iAmHost: 'I am the host',
+  claimFailed: 'Could not make you the organizer ({{reason}}). Reload the page and try again.',
+  lostHost: 'Enter the organizer password again to keep running the race.',
+  youreIn: 'You are in!',
+  withMates: 'Your team: {{names}}',
+  seeYourName: 'Look for your name on the big screen.',
+  joiningTeam: 'Finding you a team…',
+  hostMovesOn: 'Wait for the other teams.',
+  youWon: 'Your team won!',
+  wellPlayed: 'Well played!',
+  talk: 'One of your team holds the match. Talk, then tap!',
+  rightBy: '{{name}} got it right!',
+  wrongStrict: '{{name}} tapped a wrong card. Back to 0!',
+  wrongGentle: '{{name}} tapped a wrong card. One step back.',
+  mute: 'Sound on',
+  unmute: 'Sound off',
+}
+
+export const Page = () => {
+  const t = useI18n(WORDS, translations)
+  return <RelayTeam deck={t.data('deck', deck)} words={t.w} />
+}
+
+<Page />

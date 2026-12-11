@@ -1,0 +1,52 @@
+{
+  "title": "Relay Team",
+  "target": 10,
+  "sets": [
+    {
+      "id": "elements",
+      "title": "Element symbols",
+      "ask": "Which element is this?",
+      "pairs": [
+        { "id": "h", "symbol": "H", "number": 1, "answer": "Hydrogen" },
+        { "id": "he", "symbol": "He", "number": 2, "answer": "Helium" },
+        { "id": "c", "symbol": "C", "number": 6, "answer": "Carbon" },
+        { "id": "n", "symbol": "N", "number": 7, "answer": "Nitrogen" },
+        { "id": "o", "symbol": "O", "number": 8, "answer": "Oxygen" },
+        { "id": "na", "symbol": "Na", "number": 11, "answer": "Sodium" },
+        { "id": "mg", "symbol": "Mg", "number": 12, "answer": "Magnesium" },
+        { "id": "s", "symbol": "S", "number": 16, "answer": "Sulfur" },
+        { "id": "cl", "symbol": "Cl", "number": 17, "answer": "Chlorine" },
+        { "id": "k", "symbol": "K", "number": 19, "answer": "Potassium" },
+        { "id": "ca", "symbol": "Ca", "number": 20, "answer": "Calcium" },
+        { "id": "fe", "symbol": "Fe", "number": 26, "answer": "Iron" },
+        { "id": "cu", "symbol": "Cu", "number": 29, "answer": "Copper" },
+        { "id": "ag", "symbol": "Ag", "number": 47, "answer": "Silver" },
+        { "id": "au", "symbol": "Au", "number": 79, "answer": "Gold" },
+        { "id": "pb", "symbol": "Pb", "number": 82, "answer": "Lead" }
+      ]
+    },
+    {
+      "id": "lab",
+      "title": "Lab words",
+      "ask": "Which word fits?",
+      "pairs": [
+        { "id": "beaker", "clue": "A glass cup with a lip for pouring", "answer": "Beaker" },
+        { "id": "flask", "clue": "A glass bottle with a wide bottom and a narrow neck", "answer": "Flask" },
+        { "id": "pipette", "clue": "A thin tube that moves a few drops", "answer": "Pipette" },
+        { "id": "burner", "clue": "It makes a small flame to heat things", "answer": "Burner" },
+        { "id": "goggles", "clue": "They keep splashes out of your eyes", "answer": "Goggles" },
+        { "id": "funnel", "clue": "A cone that guides liquid into a narrow opening", "answer": "Funnel" },
+        { "id": "filter", "clue": "Paper that lets liquid through but keeps solids back", "answer": "Filter" },
+        { "id": "solute", "clue": "What dissolves in a solution, like salt in water", "answer": "Solute" },
+        { "id": "solvent", "clue": "What does the dissolving, like the water", "answer": "Solvent" },
+        { "id": "atom", "clue": "The smallest piece of an element", "answer": "Atom" },
+        { "id": "molecule", "clue": "Two or more atoms joined together", "answer": "Molecule" },
+        { "id": "proton", "clue": "A positive particle in the nucleus", "answer": "Proton" },
+        { "id": "electron", "clue": "A tiny negative particle around the nucleus", "answer": "Electron" },
+        { "id": "acid", "clue": "Lemon juice and vinegar are one", "answer": "Acid" },
+        { "id": "melting", "clue": "When a solid turns into a liquid", "answer": "Melting" },
+        { "id": "condensation", "clue": "When a gas turns into a liquid", "answer": "Condensation" }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,54 @@
+{
+  "title": "Make Believe",
+  "points": { "truth": 1000, "fooled": 500 },
+  "rounds": [
+    {
+      "id": "snollygoster",
+      "kind": "word",
+      "term": "Snollygoster",
+      "prompt": "A snollygoster is…",
+      "answer": "a clever person, often a politician, who has no principles at all",
+      "note": "American slang from the 1800s, and still in the dictionary today."
+    },
+    {
+      "id": "gongoozler",
+      "kind": "word",
+      "term": "Gongoozler",
+      "prompt": "A gongoozler is…",
+      "answer": "someone who stands on a canal bank idly watching the boats go by",
+      "note": "British canal slang from around 1900. Now it means anyone who stops to stare at something going on."
+    },
+    {
+      "id": "borborygmus",
+      "kind": "word",
+      "term": "Borborygmus",
+      "prompt": "A borborygmus is…",
+      "answer": "the rumbling noise of gas moving through your stomach and gut",
+      "note": "The plural is borborygmi. Even the word sounds like a rumbling tummy."
+    },
+    {
+      "id": "lethologica",
+      "kind": "word",
+      "term": "Lethologica",
+      "prompt": "Lethologica is…",
+      "answer": "not being able to remember the word you want to say",
+      "note": "From the Greek for forgetting (lethe) and word (logos). Handy, if you can remember it."
+    },
+    {
+      "id": "up-helly-aa",
+      "kind": "custom",
+      "term": "Up Helly Aa",
+      "prompt": "Every January in Lerwick, Shetland, at Up Helly Aa, people…",
+      "answer": "march through town by torchlight and set fire to a full-size Viking longship",
+      "note": "A squad dressed as Vikings, led by the Guizer Jarl, pulls the ship through the streets before it burns."
+    },
+    {
+      "id": "tio-de-nadal",
+      "kind": "custom",
+      "term": "Tió de Nadal",
+      "prompt": "At Christmas in Catalonia, children with a log called the Tió…",
+      "answer": "feed it for weeks, then hit it with sticks until it “poops” sweets",
+      "note": "The log wears a blanket and a painted smile, and the children sing a song while they hit it."
+    }
+  ]
+}
