@@ -330,6 +330,8 @@ async function buildHosted(hosted, change = async () => {}) {
   try {
     await cp(repo, copy, { recursive: true, filter: (src) => !src.includes(`${repo}/out`) })
     await writeFile(join(copy, 'hosted.json'), JSON.stringify(hosted))
+    // A demo made hosted here leaves embedded.json: a demo is in one list or the other.
+    await writeFile(join(copy, 'embedded.json'), JSON.stringify(EMBEDDED.filter((id) => !hosted.includes(id))))
     await change(copy)
     return await buildCatalog({ repo: copy, out: join(copy, 'out'), release: 'x' })
   } finally {
@@ -341,6 +343,41 @@ const edit = (path, change) => async (copy) => {
   const file = join(copy, path)
   await writeFile(file, change(await readFile(file, 'utf8')))
 }
+
+const EMBEDDED = JSON.parse(readFileSync(join(repo, 'embedded.json'), 'utf8'))
+
+test('embedded demos carry embedded: true, are not hosted, and the others leave it out', () => {
+  for (const d of catalog.demos) {
+    assert.equal(d.embedded, EMBEDDED.includes(d.id) ? true : undefined, d.id)
+    if (d.embedded) assert.equal(d.hosted, undefined, d.id)
+  }
+})
+
+test('rejects an embedded id that is not in the catalog, or one also hosted', async () => {
+  await assert.rejects(buildHosted(HOSTED, async (copy) => writeFile(join(copy, 'embedded.json'), '["nope"]')), /embedded\.json: nope is not a demo in the catalog/)
+  await assert.rejects(
+    buildHosted([...HOSTED, 'daisy-birthday'], async (copy) => writeFile(join(copy, 'embedded.json'), '["daisy-birthday"]')),
+    /daisy-birthday is in both hosted\.json and embedded\.json/
+  )
+})
+
+test('an embedded demo needs webEdits, and no camera or store file import', async () => {
+  await assert.rejects(
+    buildHosted(HOSTED, edit('daisy-birthday/index.mdx', (s) => s.replace('  webEdits: write\n', ''))),
+    /daisy-birthday: an embedded demo needs kunobi.webEdits: try/
+  )
+  await assert.rejects(
+    buildHosted(HOSTED, edit('daisy-birthday/index.mdx', (s) => `${s}\n{/* */}\nexport const cam = () => useCamera({ facing: 'user' })\n`)),
+    /daisy-birthday: an embedded demo uses a desktop-only API \(useCamera\)/
+  )
+})
+
+test('an embedded demo needs no store rules, and may read a cluster it shows a sample of', async () => {
+  const catalog = await buildHosted(HOSTED, async (copy) => {
+    await writeFile(join(copy, 'embedded.json'), JSON.stringify(['trip', 'on-call-handover']))
+  })
+  for (const id of ['trip', 'on-call-handover']) assert.equal(catalog.demos.find((d) => d.id === id).embedded, true, id)
+})
 
 test('rejects a hosted id that is not in the catalog', async () => {
   await assert.rejects(buildHosted(['nope']), /hosted\.json: nope is not a demo in the catalog/)

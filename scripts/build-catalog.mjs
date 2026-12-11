@@ -236,7 +236,8 @@ function recorder(objects) {
 async function listDemos(repo) {
   const picks = JSON.parse(await readFile(join(repo, 'gallery.json'), 'utf8'))
   if (!Array.isArray(picks) || picks.length === 0) throw new Error('gallery.json must list at least one demo id')
-  const hosted = await readHosted(repo)
+  const hosted = await readIds(repo, 'hosted.json')
+  const embedded = await readIds(repo, 'embedded.json')
   const demos = picks.map((id) => ({ id, entry: `${id}/index.mdx`, gallery: true }))
   const index = await readFile(join(repo, 'index.mdx'), 'utf8')
   for (const [, id, href, rest] of index.matchAll(EXAMPLE)) {
@@ -246,24 +247,32 @@ async function listDemos(repo) {
     if (known || href.endsWith('.mdx/')) continue
     demos.push({ id, entry: href.endsWith('/') ? `${href}index.mdx` : href, gallery: false, kind })
   }
-  for (const id of hosted) {
-    if (!demos.some((demo) => demo.id === id)) throw new Error(`hosted.json: ${id} is not a demo in the catalog`)
+  for (const [file, ids] of [['hosted.json', hosted], ['embedded.json', embedded]]) {
+    for (const id of ids) if (!demos.some((demo) => demo.id === id)) throw new Error(`${file}: ${id} is not a demo in the catalog`)
   }
-  for (const demo of demos) demo.hosted = hosted.includes(demo.id)
+  const both = embedded.find((id) => hosted.includes(id))
+  if (both) throw new Error(`${both} is in both hosted.json and embedded.json: a hosted demo can already be embedded`)
+  for (const demo of demos) {
+    demo.hosted = hosted.includes(demo.id)
+    demo.embedded = embedded.includes(demo.id)
+  }
   return demos
 }
 
-/** The demo ids in `hosted.json`: the ones that also have a hosted web version. */
-async function readHosted(repo) {
-  const text = await readFile(join(repo, 'hosted.json'), 'utf8').catch(() => '[]')
+/**
+ * The demo ids a list file names: `hosted.json` (a hosted web version, played in a session) or
+ * `embedded.json` (played inside another site's page, such as kunobi.com's ideas); none when absent.
+ */
+async function readIds(repo, file) {
+  const text = await readFile(join(repo, file), 'utf8').catch(() => '[]')
   let ids
   try {
     ids = JSON.parse(text)
   } catch (error) {
-    throw new Error(`hosted.json is not valid JSON: ${error.message}`)
+    throw new Error(`${file} is not valid JSON: ${error.message}`)
   }
   if (!Array.isArray(ids) || ids.some((id) => typeof id !== 'string') || new Set(ids).size !== ids.length) {
-    throw new Error('hosted.json must be a list of distinct demo ids')
+    throw new Error(`${file} must be a list of distinct demo ids`)
   }
   return ids
 }
@@ -318,12 +327,36 @@ async function checkHosted(repo, id, meta, contents) {
   for (const store of stores) {
     if (!storeRulesGrant(JSON.parse(contents.get(`.kunobi/stores/${store}/store.json`).toString('utf8')).rules)) fail(`has store ${store} without rules that let a visitor write (own)`)
   }
+  await checkPageCode(repo, contents, fail, DESKTOP_ONLY)
+}
+
+/** `useCamera`: a camera only the desktop has, with nothing to show in its place on the web. */
+const CAMERA = /\buseCamera\s*\(|\bimport\s*\{[^}]*\buseCamera\b[^}]*\}/
+
+/**
+ * Why a demo cannot be embedded in another site's page (kunobi.com's ideas), or nothing. Embedded,
+ * it runs in one visitor's browser only: an edit changes that browser's copy of a store, checked
+ * against the store's fields, and is gone on reload, so no store or room needs rules. A live source
+ * (`useSource`, a Ninja page's cluster) answers blocked, and the page shows its sample instead, as
+ * on a web link. The camera has no stand-in, and a page still never imports a store's files.
+ */
+async function checkEmbedded(repo, id, meta, contents) {
+  const fail = (why) => {
+    throw new Error(`${id}: an embedded demo ${why}`)
+  }
+  if (meta.presentation === 'timeline') fail('cannot be a timeline')
+  if (!['try', 'write'].includes(meta.kunobi?.webEdits)) fail('needs kunobi.webEdits: try (or write)')
+  await checkPageCode(repo, contents, fail, CAMERA)
+}
+
+/** Fails a page whose code calls a hook `desktopOnly` names, or imports a store file Kunobi refuses to open in a page. */
+async function checkPageCode(repo, contents, fail, desktopOnly) {
   const protectedFiles = await storeFiles(repo)
   for (const [path, bytes] of contents) {
     if (!/\.(tsx?|jsx?|mdx)$/.test(path)) continue
     const text = bytes.toString('utf8')
     const code = importingCode(path, text)
-    if (DESKTOP_ONLY.test(code)) fail(`uses a desktop-only API (useCamera or useSource) in ${path}`)
+    if (desktopOnly.test(code)) fail(`uses a desktop-only API (${desktopOnly === CAMERA ? 'useCamera' : 'useCamera or useSource'}) in ${path}`)
     for (const [, specifier] of code.matchAll(RELATIVE_IMPORT)) {
       const target = await resolveImport(repo, path, specifier.replace(/\?raw$/, ''))
       if (target && (protectedFiles.has(target) || target.split('/').includes('.kunobi'))) {
@@ -344,7 +377,7 @@ export function readPlayers(players, id) {
   return max === undefined ? { min } : { min, max }
 }
 
-async function buildDemo(repo, { id, entry, gallery, kind, hosted }, objects) {
+async function buildDemo(repo, { id, entry, gallery, kind, hosted, embedded }, objects) {
   const folder = join(repo, dirname(entry))
   const entryPath = join(repo, entry)
   if (!entry.endsWith('.mdx') || dirname(entry).endsWith('.mdx') || !(await stat(entryPath).catch(() => null))?.isFile()) {
@@ -386,6 +419,7 @@ async function buildDemo(repo, { id, entry, gallery, kind, hosted }, objects) {
   const own = new Set(contents.keys())
   await addImports(repo, contents)
   if (hosted) await checkHosted(repo, id, meta, contents)
+  if (embedded) await checkEmbedded(repo, id, meta, contents)
   await placeShared(repo, id, posix(relative(repo, folder)), contents, [...contents.keys()].filter((path) => !own.has(path)))
   await addFonts(repo, contents)
 
@@ -420,6 +454,7 @@ async function buildDemo(repo, { id, entry, gallery, kind, hosted }, objects) {
     entry,
     gallery,
     ...(hosted && { hosted: true }),
+    ...(embedded && { embedded: true }),
     cover: coverFile,
     files,
     minAppVersion: MIN_APP_VERSION,
