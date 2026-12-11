@@ -8,7 +8,7 @@ In a Kunobi build with Git import (local, dev or unstable), add a space with **F
 
 ## Try on the web
 
-Some demos can be tried in a browser, with no Kunobi installed. `hosted.json` lists which. Open one from the gallery in Kunobi and choose **Try on the web**. A session lasts 30 minutes, and nothing is kept when it ends.
+Some demos can be tried in a browser, with no Kunobi installed. `hosted.json` lists which. Open one from the gallery in Kunobi and choose **Try on the web**. A session lasts 30 minutes, and nothing is kept when it ends. The demos in `embedded.json` play right inside the ideas page on kunobi.com.
 
 ## Make one yours
 
