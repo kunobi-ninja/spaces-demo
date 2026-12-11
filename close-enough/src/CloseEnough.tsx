@@ -73,7 +73,7 @@ export function CloseEnough({ quiz, words: w, locale }: { quiz: Quiz; words: Wor
     if (!mayHost || !me || !room.apply) return
     setError('')
     room.apply({ type: 'set', key: 'quizmaster', value: me }).then(
-      (r) => setError(r.status === 'applied' || r.status === 'duplicate' ? '' : w.claimFailed({ reason: r.status })),
+      (r) => setError(r.status === 'applied' || r.status === 'duplicate' ? '' : w.claimFailed({ reason: 'reason' in r && r.reason ? `${r.status}: ${r.reason}` : r.status })),
       (e) => setError(w.claimFailed({ reason: String(e?.message ?? e) })),
     )
   }
