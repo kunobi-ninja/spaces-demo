@@ -15,6 +15,8 @@ export interface Round {
   answer: string
   /** A line about it, shown with the truth. */
   note?: string
+  /** Made-up endings the bots write when someone plays against them. */
+  fakes?: string[]
 }
 
 export interface Deck {

@@ -148,6 +148,10 @@ export const CSS = `
 .mb-choice:disabled { cursor: default; opacity: .55; }
 .mb-choice.chosen { opacity: 1; border: 3px solid var(--brand); }
 .mb-choice.chosen em { color: var(--brand); }
+.mb-pick { display: flex; }
+.mb-pick .mb-choice { flex: 1; font-size: clamp(17px, 2cqw, 22px); }
+.mb-pad { flex: 1 1 360px; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.mb-pad .mb-textarea { flex: 1 1 260px; width: auto; font-size: 17px; }
 .mb-phone-card { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; text-align: center; padding: 28px 18px; border-radius: 22px; animation: mb-pop .45s cubic-bezier(.2,1.4,.4,1) both; }
 .mb-phone-card h1 { margin: 0; font: 400 clamp(28px, 7cqw, 42px)/1.15 var(--display); }
 .mb-phone-card p { margin: 0; color: var(--soft); font-weight: 600; font-size: 17px; }

@@ -7,7 +7,21 @@
     {
       "id": "one-word",
       "kind": "words",
-      "prompt": "One word for this quarter"
+      "prompt": "One word for this quarter",
+      "botWords": [
+        "busy",
+        "proud",
+        "tired",
+        "warm",
+        "flour",
+        "growing",
+        "hectic",
+        "sweet",
+        "crusty",
+        "teamwork",
+        "new",
+        "early"
+      ]
     },
     {
       "id": "try-first",

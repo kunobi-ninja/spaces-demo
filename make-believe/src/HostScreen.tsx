@@ -80,6 +80,18 @@ export function PromptCard({ deck, stage, words: w, small }: { deck: Deck; stage
   )
 }
 
+/** One answer a player can pick: never their own fake, and only one pick a round. */
+export function Choice({ index, text, own, chosen, locked, onPick, words: w }: { index: number; text: string; own: boolean; chosen: boolean; locked: boolean; onPick: () => void; words: Words }) {
+  return (
+    <button className={`mb-choice${chosen ? ' chosen' : ''}`} disabled={own || locked} aria-pressed={chosen} onClick={onPick}>
+      <b className="mb-letter">{letter(index)}</b>
+      <span>{text}</span>
+      {own && <em>{w.yours}</em>}
+      {chosen && <em><Check /> {w.yourPick}</em>}
+    </button>
+  )
+}
+
 /** Who has done this phase's part (written a fake, picked an answer): a tick or a quill, and words. */
 function Progress({ players, done, words: w, label }: { players: Player[]; done: (id: string) => boolean; words: Words; label: string }) {
   const count = players.filter((p) => done(p.id)).length
@@ -146,9 +158,13 @@ export interface HostScreenProps {
   linkEditor?: React.ReactNode
   /** The host removes a player. */
   onKick?: (id: string) => void
+  /** One person against bots, in a room kept in the page: nobody joins from a phone. */
+  practice?: boolean
+  /** Against bots, the visitor picks on this screen: who picks, their pick so far, and how to pick. */
+  picker?: { id: string; chosen?: string; onPick: (option: string) => void }
 }
 
-export function HostScreen({ state, deck, words: w, me, controls, lobbyExtra, linkEditor, onKick }: HostScreenProps) {
+export function HostScreen({ state, deck, words: w, me, controls, lobbyExtra, linkEditor, onKick, practice, picker }: HostScreenProps) {
   const stage: Stage = (state.stage as Stage) ?? game.lobby()
   const players = game.playersIn(state)
   const points = stage.points ?? {}
@@ -159,9 +175,18 @@ export function HostScreen({ state, deck, words: w, me, controls, lobbyExtra, li
     return (
       <section className="mb-lobby">
         <div className="mb-join">
-          <span className="mb-kicker">{w.joinAt}</span>
-          {link ? <b className="mb-link">{link}</b> : <b className="mb-link soft">{w.shareThisPage}</b>}
-          {link && <QrCode text={link} label={w.scanToJoin} />}
+          {practice ? (
+            <>
+              <span className="mb-kicker">{w.practiceKicker}</span>
+              <b className="mb-link soft">{w.practiceNote}</b>
+            </>
+          ) : (
+            <>
+              <span className="mb-kicker">{w.joinAt}</span>
+              {link ? <b className="mb-link">{link}</b> : <b className="mb-link soft">{w.shareThisPage}</b>}
+              {link && <QrCode text={link} label={w.scanToJoin} />}
+            </>
+          )}
           {linkEditor}
           <h1 className="mb-title">{deck.title}</h1>
           <p className="mb-sub">{w.summary({ count: deck.rounds.length })}</p>
@@ -195,7 +220,7 @@ export function HostScreen({ state, deck, words: w, me, controls, lobbyExtra, li
     return (
       <section className="mb-play">
         <PromptCard deck={deck} stage={stage} words={w} />
-        <p className="mb-hint">{w.writeHint}</p>
+        <p className="mb-hint">{practice ? w.practiceHint : w.writeHint}</p>
         <Progress players={players} words={w} label={w.fakesIn} done={(id) => !!game.entryFor(state, stage, 'fake', id)} />
         {foot}
       </section>
@@ -206,12 +231,18 @@ export function HostScreen({ state, deck, words: w, me, controls, lobbyExtra, li
       <section className="mb-play">
         <PromptCard deck={deck} stage={stage} words={w} small />
         <ol className="mb-options">
-          {(stage.options ?? []).map((o, i) => (
-            <li key={o.id} className="mb-option" style={{ animationDelay: `${i * 0.08}s` }}>
-              <b className="mb-letter">{letter(i)}</b>
-              <span>{game.optionText(deck, stage, o)}</span>
-            </li>
-          ))}
+          {(stage.options ?? []).map((o, i) =>
+            picker ? (
+              <li key={o.id} className="mb-pick">
+                <Choice index={i} text={game.optionText(deck, stage, o)} own={!game.canPick(o, picker.id)} chosen={picker.chosen === o.id} locked={!!picker.chosen} onPick={() => picker.onPick(o.id)} words={w} />
+              </li>
+            ) : (
+              <li key={o.id} className="mb-option" style={{ animationDelay: `${i * 0.08}s` }}>
+                <b className="mb-letter">{letter(i)}</b>
+                <span>{game.optionText(deck, stage, o)}</span>
+              </li>
+            ),
+          )}
         </ol>
         <Progress players={players} words={w} label={w.votesIn} done={(id) => !!game.entryFor(state, stage, 'pick', id)} />
         {foot}

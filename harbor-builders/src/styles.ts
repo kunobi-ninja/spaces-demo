@@ -70,6 +70,14 @@ export const CSS = `
 .hb-storm.urgent .hb-time { color: var(--bad); animation: hb-beat 1s ease-in-out infinite; }
 .hb-tools { display: inline-flex; gap: 8px; }
 .hb-main { display: grid; grid-template-columns: 1fr 300px; gap: 14px; }
+/* With bots there is no phone: the child's sums and coins sit beside the big screen. The board is its
+   own container, so the harbor and its piece list stack when the board is narrow. */
+.hb-practice { flex: 1; display: grid; grid-template-columns: minmax(0, 1fr) minmax(300px, 360px); gap: 16px; align-items: start; }
+@container (max-width: 900px) { .hb-practice { grid-template-columns: 1fr; } }
+.hb-board { container-type: inline-size; min-width: 0; display: flex; flex-direction: column; }
+.hb-pad { padding: 14px; border-radius: 20px; background: var(--glass); border: 1px solid var(--line); }
+.hb-pick { display: flex; flex-direction: column; gap: 8px; }
+.hb-pick .hb-levels { justify-content: flex-start; }
 @container (max-width: 860px) { .hb-main { grid-template-columns: 1fr; } }
 .hb-view { position: relative; border-radius: 20px; overflow: hidden; border: 1px solid var(--line); align-self: start; }
 .hb-banner { position: absolute; left: 50%; top: 6%; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; padding: 18px 26px; border-radius: 20px; background: color-mix(in oklab, var(--paper) 92%, transparent); border: 1px solid var(--line); box-shadow: 0 16px 40px var(--shadow); font: 600 26px var(--display); animation: hb-pop .5s cubic-bezier(.2,1.4,.4,1) both; max-width: 80%; }

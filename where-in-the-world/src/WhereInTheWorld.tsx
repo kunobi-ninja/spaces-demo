@@ -6,12 +6,15 @@ import type { Game, Guess, Stage } from './game'
 import { WorldMap } from './WorldMap'
 import { Arrow, Avatar, HostScreen, KindBadge, Timer, kmText, tone } from './HostScreen'
 import type { HostControls, Words } from './HostScreen'
+import { BOTS, botPin, pinTime } from './bots'
+import { YOU, usePracticeRoom } from '../../lib/practice-room'
 
 /*
  * A geography game for a room full of people: the host's screen (a projector, a shared screen) shows
  * the clue; everyone drops a pin on the world map on their phone and locks it in; the reveal shows every
  * pin, then the real spot, with the distance from each. This file joins the room and runs the host's
- * clock; HostScreen draws the big screen from the room's state alone.
+ * clock; HostScreen draws the big screen from the room's state alone. Anyone can instead play alone
+ * against bots, in a room kept in the page: the only way to play where there is no room to share.
  */
 
 interface Room {
@@ -28,7 +31,13 @@ const useRoom: (name: string) => Room = typeof K.useSession === 'function' ? K.u
 const ok = (r: { status: string }) => r.status === 'applied' || r.status === 'duplicate'
 
 export function WhereInTheWorld({ data, words: w, locale }: { data: Game; words: Words; locale?: string }) {
-  const room = useRoom(game.ROOM)
+  const shared = useRoom(game.ROOM)
+  const practice = usePracticeRoom(BOTS)
+  // Against bots: chosen from the lobby, or the only way to play where there is no room to share.
+  const noRoom = shared.status === 'refused'
+  const [chosePractice, setChosePractice] = React.useState(false)
+  const practicing = noRoom || chosePractice
+  const room: Room = practicing ? practice : shared
   const live = room.status === 'open'
   const st = (live && room.state ? room.state : {}) as Record<string, unknown>
   const me = live ? room.actor?.id : undefined
@@ -145,6 +154,40 @@ export function WhereInTheWorld({ data, words: w, locale }: { data: Game; words:
     return () => clearTimeout(t)
   }, [host, stage.phase, timeUp, allIn, room.revision]) // eslint-disable-line react-hooks/exhaustive-deps
 
+  // Practice: the visitor hosts and plays; the bots join one after another, then drop a pin each round.
+  React.useEffect(() => {
+    if (!practicing || stage.phase !== 'lobby') return
+    if (!practice.state[`player.${YOU}`]) void practice.apply({ type: 'set', key: `player.${YOU}`, value: { name: w.you, joined: Date.now() } })
+    const timers = BOTS.filter((b) => !practice.state[`player.${b.id}`]).map((b, i) =>
+      setTimeout(() => void practice.apply({ type: 'set', key: `player.${b.id}`, value: { name: b.name, joined: Date.now() } }), 700 * (i + 1)),
+    )
+    return () => timers.forEach(clearTimeout)
+  }, [practicing, stage.phase]) // eslint-disable-line react-hooks/exhaustive-deps
+  React.useEffect(() => {
+    if (!practicing || stage.phase !== 'round') return
+    const timers = BOTS.map((b) =>
+      setTimeout(() => void practice.apply({ type: 'set', key: game.guessKey(stage, b.id), value: botPin(data, r, b.spread) }), pinTime(limit) * 1000),
+    )
+    return () => timers.forEach(clearTimeout)
+  }, [practicing, stage.phase, roundId]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  // In the lobby, anyone can play alone against bots instead, and come back to the room after. During a
+  // game against bots, the start is one press away: back to the lobby, with the points cleared.
+  const toStart = () => void practice.apply({ type: 'set', key: 'stage', value: game.lobby(stage.game + 1) })
+  const botsButton =
+    practicing && stage.phase !== 'lobby' && stage.phase !== 'final' ? (
+      <button className="ww-btn ghost" onClick={toStart}>{w.backToStart}</button>
+    ) : stage.phase !== 'lobby' || (practicing && noRoom) ? null : practicing ? (
+      <button className="ww-btn ghost" onClick={() => setChosePractice(false)}>{w.backToRoom}</button>
+    ) : (
+      <button className="ww-btn ghost" onClick={() => setChosePractice(true)}>{w.playBots}</button>
+    )
+  // Practicing, the visitor is the big screen and a player at once: the big map takes their pin.
+  const practicePin =
+    practicing && host && mine && stage.phase === 'round'
+      ? { onPick: canGuess ? (at: Guess) => setDraft({ round: roundId, at }) : undefined, at: myGuess ?? pin, tone: tone(mine.seat), letter: mine.name.slice(0, 1).toUpperCase() }
+      : undefined
+
   const joinBox = canAct && !removed && (
     <div className="ww-field">
       <input value={name} maxLength={game.MAX_NAME} placeholder={mine?.name || selfName || w.namePlaceholder} onChange={(e) => setName(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && join()} aria-label={w.yourName} />
@@ -155,14 +198,23 @@ export function WhereInTheWorld({ data, words: w, locale }: { data: Game; words:
   )
 
   const hostBits = (
-    <>
+    <div className="ww-host-bits">
+      {practicePin && (myGuess || timeUp ? (
+        <span className="ww-status">{myGuess ? w.locked : w.timeUp}</span>
+      ) : (
+        <>
+          <span className="ww-status">{pin ? w.adjust : w.tapToPin}</span>
+          <button className="ww-btn" onClick={lockIn} disabled={!pin}>{w.lockIn}</button>
+        </>
+      ))}
+      {botsButton}
       {lostHost && typeof K.requestRole === 'function' && (
         <button className="ww-btn ghost" onClick={() => K.requestRole('editor')}>
           {w.iAmHost}
         </button>
       )}
       {error && <span className="ww-status bad">{error}</span>}
-    </>
+    </div>
   )
 
   const lobbyExtra = host ? null : (
@@ -179,9 +231,10 @@ export function WhereInTheWorld({ data, words: w, locale }: { data: Game; words:
           {w.iAmHost}
         </button>
       )}
+      {botsButton}
     </div>
   )
-  const linkExtra = host && (
+  const linkExtra = host && !practicing && (
     <div className="ww-field small">
       <input value={linkDraft} placeholder={w.pasteLink} onChange={(e) => setLinkDraft(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && saveLink()} aria-label={w.pasteLink} />
       <button className="ww-btn ghost" onClick={saveLink}>{st.link && !linkDraft.trim() ? w.clear : w.show}</button>
@@ -319,6 +372,8 @@ export function WhereInTheWorld({ data, words: w, locale }: { data: Game; words:
               lobbyExtra={lobbyExtra}
               linkExtra={linkExtra}
               status={host ? hostBits : null}
+              practice={practicing}
+              pick={practicePin}
             />
           )}
         </div>

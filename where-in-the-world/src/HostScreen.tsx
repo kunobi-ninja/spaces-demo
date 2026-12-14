@@ -38,6 +38,10 @@ export interface HostScreenProps {
   linkExtra?: React.ReactNode
   /** A line by the host's buttons: why a move did not go through. */
   status?: React.ReactNode
+  /** One person against bots, in a room kept in the page: nobody joins from a phone. */
+  practice?: boolean
+  /** Practicing, the host is a player too: the round's map takes their pin (no `onPick` once it is locked in). */
+  pick?: { onPick?: (at: game.Guess) => void; at: game.Guess | null; tone: string; letter: string }
 }
 
 export const tone = (seat: number) => `hsl(var(--chart-${(seat % 8) + 1}))`
@@ -118,7 +122,7 @@ function QrCode({ text, label }: { text: string; label: string }) {
 /** "1,234 km" in the reader's number format. */
 export const kmText = (w: Words, km: number, locale?: string) => w.km({ km: km.toLocaleString(locale) })
 
-export function HostScreen({ state, data, words: w, locale, me, secondsLeft, host, lobbyExtra, linkExtra, status }: HostScreenProps) {
+export function HostScreen({ state, data, words: w, locale, me, secondsLeft, host, lobbyExtra, linkExtra, status, practice, pick }: HostScreenProps) {
   const stage: Stage = game.stageIn(state)
   const players = game.playersIn(state)
   const round = game.current(data, stage)
@@ -147,10 +151,19 @@ export function HostScreen({ state, data, words: w, locale, me, secondsLeft, hos
     return (
       <section className="ww-lobby">
         <div className="ww-join">
-          <span className="ww-kicker">{w.joinAt}</span>
-          {link ? <b className="ww-link">{link}</b> : <b className="ww-link soft">{w.shareThisPage}</b>}
-          {link && <QrCode text={link} label={w.scanToJoin} />}
-          {linkExtra}
+          {practice ? (
+            <>
+              <span className="ww-kicker">{w.practiceKicker}</span>
+              <b className="ww-link soft">{w.practiceNote}</b>
+            </>
+          ) : (
+            <>
+              <span className="ww-kicker">{w.joinAt}</span>
+              {link ? <b className="ww-link">{link}</b> : <b className="ww-link soft">{w.shareThisPage}</b>}
+              {link && <QrCode text={link} label={w.scanToJoin} />}
+              {linkExtra}
+            </>
+          )}
           <h1 className="ww-title">{data.title}</h1>
           <p className="ww-sub">{w.summary({ count: total })}</p>
           <div className="ww-lobby-map" aria-hidden="true">
@@ -168,7 +181,7 @@ export function HostScreen({ state, data, words: w, locale, me, secondsLeft, hos
               <span key={p.id} className={`ww-person${p.id === me ? ' me' : ''}`} style={css({ '--c': tone(p.seat) })}>
                 <Avatar name={p.name} seat={p.seat} size={24} />
                 {p.name}
-                {host && (
+                {host && !practice && (
                   <button className="ww-x" onClick={() => host.kick(p.id)} aria-label={w.remove({ name: p.name })} title={w.remove({ name: p.name })}>
                     <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
                   </button>
@@ -203,7 +216,18 @@ export function HostScreen({ state, data, words: w, locale, me, secondsLeft, hos
           {round.hint && <p className="ww-hint">{round.hint}</p>}
         </div>
         <div className="ww-map-frame ww-round-map">
-          <WorldMap label={w.mapLabel} fit={game.startView(data, round)} fallbackWidth={1100} />
+          <WorldMap
+            label={pick?.onPick ? w.pickLabel : w.mapLabel}
+            fit={game.startView(data, round)}
+            fallbackWidth={1100}
+            onPick={pick?.onPick}
+            draft={pick?.at}
+            draftTone={pick?.tone}
+            draftLetter={pick?.letter}
+            zoomIn={w.zoomIn}
+            zoomOut={w.zoomOut}
+            pinSize={1.35}
+          />
           <div className="ww-over">
             {secondsLeft !== undefined && <Timer left={secondsLeft} limit={limit} />}
             <div className="ww-locked">

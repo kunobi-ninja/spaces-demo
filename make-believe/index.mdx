@@ -7,7 +7,7 @@ prompts:
   - "Give 1500 points for spotting the truth and 300 for each friend your fake fools."
 i18n:
   data:
-    rounds: [title, "rounds[*].term", "rounds[*].prompt", "rounds[*].answer", "rounds[*].note"]
+    rounds: [title, "rounds[*].term", "rounds[*].prompt", "rounds[*].answer", "rounds[*].note", "rounds[*].fakes"]
 category: play
 players: { min: 2 }
 kunobi:
@@ -36,8 +36,10 @@ import translations from './locales/index'
 {/*
   The rounds are in data/rounds.json: each has a `term` (the real word or custom, shown large, and
   translated only where another language spells it its own way), a `prompt` that everyone finishes,
-  the true `answer` and a `note` shown with the truth. Each window shows the truth from its own copy
-  of the rounds, so a room of mixed languages sees it in each reader's language. `kind` is
+  the true `answer` and a `note` shown with the truth. `fakes` (optional) are made-up endings the bots
+  write when someone plays against them: give each round at least three, one per bot. Each window
+  shows the truth from its own copy of the rounds, so a room of mixed languages sees it in each
+  reader's language. `kind` is
   `word` or `custom` and picks the card's label. `points.truth` is what spotting the truth is worth
   and `points.fooled` what you get for each friend who falls for your fake. Every round has an `id`,
   so its translations (locales/<lang>.json) stay with it when rounds move: give a new one its own id.
@@ -57,6 +59,12 @@ export const WORDS = {
   summary_other: '{{count}} rounds of bluffing',
   kinds: { word: 'Odd word', custom: 'Curious custom' },
   joinAt: 'Join on your phone',
+  practiceKicker: 'Practice against bots',
+  practiceNote: 'Ada, Leo and Mia play with you.',
+  you: 'You',
+  playBots: 'Play against bots',
+  backToRoom: 'Back to the room',
+  backToStart: 'Back to the start',
   shareThisPage: 'Open the link to this page on your phone',
   pasteLink: 'Paste the link you shared',
   scanToJoin: 'Scan with your phone camera to join',
@@ -85,6 +93,7 @@ export const WORDS = {
   seeYourName: 'Look for your name on the big screen.',
   roundOf: 'Round {{n}} of {{total}}',
   writeHint: 'Finish the sentence on your phone with a fake so good your friends believe it.',
+  practiceHint: 'Finish the sentence below with a fake so good the bots believe it.',
   progress: '{{done}} of {{total}} {{what}}',
   fakesIn: 'fakes are in',
   votesIn: 'have picked',

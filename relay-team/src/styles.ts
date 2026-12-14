@@ -75,6 +75,8 @@ export const CSS = `
 .rt-panel { display: flex; flex-direction: column; gap: 12px; padding: clamp(16px, 2.4cqw, 26px); border-radius: 22px; background: var(--glass); border: 1px solid var(--line); }
 .rt-link { font: 600 clamp(20px, 3cqw, 34px)/1.15 var(--display); color: var(--brand); word-break: break-all; }
 .rt-link.soft { color: var(--ink); word-break: normal; }
+/* The practice note is a sentence, not a link: it reads at body size. */
+.rt-link.note { font: 600 clamp(18px, 2.2cqw, 24px)/1.3 Figtree, sans-serif; color: var(--soft); }
 .rt-qr { margin: 0; display: flex; align-items: center; gap: 14px; }
 .rt-qr svg { width: clamp(110px, 15cqw, 170px); height: auto; border-radius: 12px; }
 .rt-qr-bg { fill: var(--bg); } .rt-qr-dots { fill: var(--ink); }
@@ -148,6 +150,22 @@ export const CSS = `
 .rt-toast { text-align: center; padding: 10px 14px; border-radius: 14px; font-weight: 800; font-size: 17px; animation: rt-pop .3s both; }
 .rt-toast.good { background: color-mix(in oklab, var(--good) 22%, transparent); }
 .rt-toast.bad { background: color-mix(in oklab, var(--bad) 18%, transparent); }
+
+/* Practicing: the visitor's clue, what their bot teammates say, and their cards, under the lanes */
+.rt-pad { display: grid; grid-template-columns: auto minmax(0, 1fr) minmax(0, 1.4fr); align-items: center; gap: 14px 20px; padding: 14px 18px; border-radius: 20px;
+  background: color-mix(in oklab, var(--c) 8%, var(--paper)); border: 2px dashed color-mix(in oklab, var(--c) 55%, transparent); }
+@container (max-width: 820px) { .rt-pad { grid-template-columns: auto minmax(0, 1fr); } .rt-hand.pad { grid-column: 1 / -1; } }
+.rt-pad-clue { display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; animation: rt-pop .3s both; }
+.rt-pad-clue .rt-clue-text { font-size: 18px; }
+.rt-pad-talk { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.rt-pad .rt-talk { text-align: left; }
+.rt-talk.yours { color: var(--ink); }
+.rt-mates { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.rt-mates li { display: inline-flex; align-items: baseline; gap: 6px; padding: 6px 12px; border-radius: 14px 14px 14px 4px; background: var(--paper); border: 1px solid var(--line); font-weight: 600; animation: rt-pop .3s both; }
+.rt-mates li.thinking { color: var(--soft); }
+.rt-mates li.mine { border: 2px solid var(--good); background: color-mix(in oklab, var(--good) 16%, var(--paper)); }
+.rt-hand.pad { grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); }
+.rt-hand.pad .rt-card { min-height: 72px; font-size: 19px; }
 
 @media (max-width: 480px) { .rt-wrap { padding: 8px 8px 24px; } .rt-stage { border-radius: 20px; } }
 @keyframes rt-pop { from { opacity: 0; transform: scale(.85); } to { opacity: 1; transform: none; } }

@@ -59,6 +59,7 @@ export const CSS = `
 .ww-field.small .ww-btn { min-height: 40px; padding: 8px 14px; }
 .ww-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-top: auto; }
 .ww-foot.center { justify-content: center; }
+.ww-host-bits { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 .ww-avatar { flex: none; display: inline-grid; place-items: center; border-radius: 999px; background: color-mix(in oklch, var(--c) 86%, hsl(var(--foreground))); color: var(--bg); font-family: var(--display); font-weight: 700; line-height: 1; }
 .ww-pill { display: inline-grid; place-items: center; min-width: 30px; height: 30px; padding: 0 8px; box-sizing: border-box; border-radius: 99px; background: var(--brand); color: var(--bg); font: 700 16px var(--display); margin-left: 10px; }
 .ww-kind { display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px; border-radius: 99px; background: hsl(var(--chart-2) / 0.16); border: 1px solid hsl(var(--chart-2) / 0.45); font-weight: 700; font-size: 14px; }

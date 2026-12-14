@@ -6,6 +6,8 @@ import { CSS } from './styles'
 import { qrModules } from './qr'
 import * as game from './game'
 import type { Card, Placement, Player, Slot, Stage, Story } from './game'
+import { BOTS, botGap, placingTime } from './bots'
+import { YOU, usePracticeRoom } from '../../lib/practice-room'
 
 /*
  * A party game for a room: the big screen shows one shared timeline of a story, every guest
@@ -13,7 +15,8 @@ import type { Card, Placement, Player, Slot, Stage, Story } from './game'
  * and the reveal turns each card's date over, one by one, then slides the misplaced ones home.
  * The game lives in a room (`timeline-shuffle-room`): only the host deals, locks and moves on; each
  * guest writes their own name (player.<id>) and their own cards' positions (place.<id>), so nobody
- * can move a card that is not theirs.
+ * can move a card that is not theirs. Anyone can also play alone against bots, in a room kept in the
+ * page: the only way to play where there is no room to share (a page framed in another site).
  */
 
 type Words = Record<string, any>
@@ -120,7 +123,7 @@ function useSlide(key: string) {
 type Mark = 'anchor' | 'right' | 'wrong' | 'unplaced'
 
 /** One moment on the big screen: its picture, title and caption, who placed it, and a date plaque that turns over. */
-function MomentCard({ card, n, owner, open, mark, locale, w, slide }: { card: Card; n: number; owner?: Player; open: boolean; mark?: Mark; locale: string; w: Words; slide?: (el: HTMLElement | null) => void }) {
+function MomentCard({ card, n, owner, open, mark, locale, w, slide, tools }: { card: Card; n: number; owner?: Player; open: boolean; mark?: Mark; locale: string; w: Words; slide?: (el: HTMLElement | null) => void; tools?: React.ReactNode }) {
   const label = mark === 'anchor' ? w.given : mark === 'right' ? w.inPlace : mark === 'wrong' ? w.moves : mark === 'unplaced' ? w.notPlaced : ''
   return (
     <li ref={slide} className={`ts-card${mark ? ` ${mark}` : ''}${open ? ' open' : ''}`} style={owner ? css({ '--c': tone(owner.seat) }) : undefined}>
@@ -148,6 +151,7 @@ function MomentCard({ card, n, owner, open, mark, locale, w, slide }: { card: Ca
             {label}
           </span>
         )}
+        {tools}
       </span>
     </li>
   )
@@ -175,10 +179,16 @@ export interface HostScreenProps {
   onKick?: (id: string) => void
   onLink?: (link: string) => void
   sfx?: Pick<Sfx, 'play'>
+  /** One person against bots, in a room kept in the page: nobody joins from a phone. */
+  practice?: boolean
+  /** Practicing, the visitor's own hand, shown over the timeline while the cards are placed. */
+  pad?: React.ReactNode
+  /** Practicing, the visitor places on this screen: a card picked from the hand, and the tools for their own cards. */
+  placing?: { picked?: Card; drop: (gap: number) => void; tools: (slot: Slot) => React.ReactNode }
 }
 
 /** The big screen, from the room's state alone: lobby, the timeline being built, the reveal, the credits. */
-export function HostScreen({ state, story, words: w, locale, me, host = false, revealStep, lobbyFoot, next, onKick, onLink, sfx }: HostScreenProps) {
+export function HostScreen({ state, story, words: w, locale, me, host = false, revealStep, lobbyFoot, next, onKick, onLink, sfx, practice, pad, placing }: HostScreenProps) {
   const stage = stageOf(state)
   const players = game.playersIn(state)
   const byId = new Map(players.map((p) => [p.id, p]))
@@ -229,9 +239,18 @@ export function HostScreen({ state, story, words: w, locale, me, host = false, r
   const lobbyView = () => (
     <section className="ts-lobby">
       <div className="ts-join">
-        <span className="ts-kicker">{w.joinAt}</span>
-        {link ? <b className="ts-link">{link}</b> : <b className="ts-link soft">{w.shareThisPage}</b>}
-        {link && <QrCode text={link} label={w.scanToJoin} />}
+        {practice ? (
+          <>
+            <span className="ts-kicker">{w.practiceKicker}</span>
+            <b className="ts-link soft">{w.practiceNote}</b>
+          </>
+        ) : (
+          <>
+            <span className="ts-kicker">{w.joinAt}</span>
+            {link ? <b className="ts-link">{link}</b> : <b className="ts-link soft">{w.shareThisPage}</b>}
+            {link && <QrCode text={link} label={w.scanToJoin} />}
+          </>
+        )}
         {host && onLink && (
           <div className="ts-field small">
             <input value={linkDraft} placeholder={w.pasteLink} onChange={(e) => setLinkDraft(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && (onLink(linkDraft.trim().slice(0, 200)), setLinkDraft(''))} aria-label={w.pasteLink} />
@@ -276,6 +295,16 @@ export function HostScreen({ state, story, words: w, locale, me, host = false, r
     </section>
   )
 
+  // Practicing with a card picked, every gap in the timeline is a place to put it.
+  const gapAt = (gap: number) =>
+    placing?.picked && (
+      <li className="ts-gap-cell">
+        <button className="ts-gap" onClick={() => placing.drop(gap)} aria-label={w.putHereLabel({ title: placing.picked.title })}>
+          <Icon d="M12 5v14M5 12h14" size={16} /> {w.putHere}
+        </button>
+      </li>
+    )
+
   const placeView = () => (
     <section className="ts-play">
       <div className="ts-heading">
@@ -287,9 +316,14 @@ export function HostScreen({ state, story, words: w, locale, me, host = false, r
         <i />
         <span>{w.later}</span>
       </div>
+      {pad}
       <ol className="ts-line" aria-label={story.heading}>
+        {gapAt(0)}
         {slots.map((s, i) => (
-          <MomentCard key={s.id} card={cards.get(s.id)!} n={i + 1} owner={byId.get(s.owner)} open={s.id === stage.anchor} mark={s.id === stage.anchor ? 'anchor' : undefined} locale={locale} w={w} slide={slide(s.id)} />
+          <React.Fragment key={s.id}>
+            <MomentCard card={cards.get(s.id)!} n={i + 1} owner={byId.get(s.owner)} open={s.id === stage.anchor} mark={s.id === stage.anchor ? 'anchor' : undefined} locale={locale} w={w} slide={slide(s.id)} tools={placing?.tools(s)} />
+            {gapAt(i + 1)}
+          </React.Fragment>
         ))}
       </ol>
       <ul className="ts-hands">
@@ -307,7 +341,7 @@ export function HostScreen({ state, story, words: w, locale, me, host = false, r
         })}
       </ul>
       <div className="ts-foot">
-        <span className="ts-status">{placedCount === total ? w.allPlaced : w.talkItOver}</span>
+        <span className="ts-status">{placedCount === total ? w.allPlaced : practice ? w.practicePlacing : w.talkItOver}</span>
         {host && next?.(w.lockIt)}
       </div>
     </section>
@@ -389,7 +423,13 @@ export function HostScreen({ state, story, words: w, locale, me, host = false, r
 /* ---------- The page: the room, the host's moves and the phone ---------- */
 
 export function TimelineShuffle({ story, words: w, locale }: { story: Story; words: Words; locale: string }) {
-  const room = useRoom(game.ROOM)
+  const shared = useRoom(game.ROOM)
+  const practice = usePracticeRoom(BOTS)
+  // Against bots: chosen from the lobby, or the only way to play where there is no room to share.
+  const noRoom = shared.status === 'refused'
+  const [chosePractice, setChosePractice] = React.useState(false)
+  const practicing = noRoom || chosePractice
+  const room: Room = practicing ? practice : shared
   const live = room.status === 'open'
   const st = (live && room.state ? room.state : {}) as Record<string, any>
   const me = live ? room.actor?.id : undefined
@@ -432,6 +472,42 @@ export function TimelineShuffle({ story, words: w, locale }: { story: Story; wor
     claimed.current = attempt
     claim()
   }, [mayHost, me, hostHere, roles?.join(',')]) // eslint-disable-line react-hooks/exhaustive-deps
+  // Practice: the visitor hosts and plays; the bots join one after another, then place the cards dealt
+  // to them, one at a time, each against the timeline as it is when they put it down.
+  React.useEffect(() => {
+    if (!practicing || stage.phase !== 'lobby') return
+    if (!practice.state[`player.${YOU}`]) void practice.apply({ type: 'set', key: `player.${YOU}`, value: { name: w.you, joined: Date.now() } })
+    const timers = BOTS.filter((b) => !practice.state[`player.${b.id}`]).map((b, i) =>
+      setTimeout(() => void practice.apply({ type: 'set', key: `player.${b.id}`, value: { name: b.name, joined: Date.now() } }), 700 * (i + 1)),
+    )
+    return () => timers.forEach(clearTimeout)
+  }, [practicing, stage.phase]) // eslint-disable-line react-hooks/exhaustive-deps
+  const latest = React.useRef(practice.state)
+  latest.current = practice.state
+  React.useEffect(() => {
+    if (!practicing || stage.phase !== 'place') return
+    const dates = new Map(story.cards.map((c) => [c.id, c.date]))
+    const place = (bot: (typeof BOTS)[number], card: Card) => {
+      const now = latest.current
+      const s = stageOf(now)
+      if (s.phase !== 'place' || s.game !== stage.game) return
+      const slots = game.timeline(s, placementOf(now)).filter((x) => x.id !== card.id && dates.has(x.id))
+      const own = now[`place.${bot.id}`] as Placement | undefined
+      const at = { ...(own?.game === s.game ? own.at : {}), [card.id]: game.positionAt(slots, botGap(slots, card, dates, bot.skill), card.id) }
+      void practice.apply({ type: 'set', key: `place.${bot.id}`, value: { game: s.game, at } })
+    }
+    const timers = BOTS.flatMap((bot) => {
+      let at = 0
+      return (stage.hands?.[bot.id] ?? []).flatMap((id) => {
+        const card = cards.get(id)
+        if (!card) return []
+        at += placingTime()
+        return [setTimeout(() => place(bot, card), at * 1000)]
+      })
+    })
+    return () => timers.forEach(clearTimeout)
+  }, [practicing, stage.phase, stage.game]) // eslint-disable-line react-hooks/exhaustive-deps
+
   const canUnlockHost = live && !!roles && !roles.includes('editor') && !hostHere && typeof K.requestRole === 'function'
   const lostHost = host && !!roles && !roles.includes('editor')
 
@@ -471,10 +547,29 @@ export function TimelineShuffle({ story, words: w, locale }: { story: Story; wor
     ) : (
       <>
         {moveError && <span className="ts-status bad">{moveError === 'stale' ? w.stale : w.moveFailed({ reason: moveError })}</span>}
+        {botsButton}
         <button className="ts-btn big" onClick={go} disabled={disabled}>
           {label} <Icon d={ARROW} size={18} />
         </button>
       </>
+    )
+
+  // In the lobby, anyone can play alone against bots instead, and come back to the room after. During a
+  // game against bots, the start is one press away: back to the lobby, with a new game number.
+  const toStart = () => void practice.apply({ type: 'set', key: 'stage', value: game.lobby(stage.game + 1) })
+  const botsButton =
+    practicing && stage.phase !== 'lobby' && stage.phase !== 'final' ? (
+      <button className="ts-btn ghost" onClick={toStart}>
+        {w.backToStart}
+      </button>
+    ) : stage.phase !== 'lobby' || (practicing && noRoom) ? null : practicing ? (
+      <button className="ts-btn ghost" onClick={() => setChosePractice(false)}>
+        {w.backToRoom}
+      </button>
+    ) : (
+      <button className="ts-btn ghost" onClick={() => setChosePractice(true)}>
+        {w.playBots}
+      </button>
     )
 
   const join = () => {
@@ -549,6 +644,46 @@ export function TimelineShuffle({ story, words: w, locale }: { story: Story; wor
           {w.iAmHost}
         </button>
       )}
+      {botsButton}
+    </div>
+  )
+
+  // The cards still in hand, to pick one and then a gap for it: on the phone, or practicing on the big screen.
+  const pickedCard = cards.get(picked)
+  const handView = () => (
+    <>
+      <div className="ts-hand">
+        {waiting.map((id) => {
+          const c = cards.get(id)!
+          return (
+            <button key={id} className={`ts-hand-card${picked === id ? ' picked' : ''}`} aria-pressed={picked === id} onClick={() => setPicked(picked === id ? '' : id)}>
+              <span aria-hidden="true">{c.mark}</span>
+              <b>{c.title}</b>
+              <small>{c.caption}</small>
+            </button>
+          )
+        })}
+      </div>
+      <p className="ts-phone-note">{pickedCard ? w.nowPickSpot({ title: pickedCard.title }) : waiting.length ? w.pickACard : w.canStillMove}</p>
+    </>
+  )
+  const ownTools = (s: Slot) =>
+    s.owner === me && (
+      <span className="ts-row-tools">
+        <button className="ts-btn ghost small" aria-pressed={picked === s.id} onClick={() => setPicked(picked === s.id ? '' : s.id)}>
+          {w.move}
+        </button>
+        <button className="ts-btn ghost small" onClick={() => takeBack(s.id)}>
+          {w.takeBack}
+        </button>
+      </span>
+    )
+  // Practicing, the visitor is the big screen and a guest at once: their hand sits over the timeline.
+  const placingHere = practicing && host && stage.phase === 'place' && hand.length > 0
+  const pad = placingHere && (
+    <div className="ts-pad">
+      <h2>{waiting.length ? w.yourCards : w.allYours}</h2>
+      {handView()}
     </div>
   )
 
@@ -565,7 +700,6 @@ export function TimelineShuffle({ story, words: w, locale }: { story: Story; wor
         </section>
       )
     if (stage.phase === 'place') {
-      const pickedCard = cards.get(picked)
       const gap = (i: number) =>
         pickedCard && (
           <li className="ts-gap-row">
@@ -581,19 +715,7 @@ export function TimelineShuffle({ story, words: w, locale }: { story: Story; wor
           ) : (
             <>
               <h2>{waiting.length ? w.yourCards : w.allYours}</h2>
-              <div className="ts-hand">
-                {waiting.map((id) => {
-                  const c = cards.get(id)!
-                  return (
-                    <button key={id} className={`ts-hand-card${picked === id ? ' picked' : ''}`} aria-pressed={picked === id} onClick={() => setPicked(picked === id ? '' : id)}>
-                      <span aria-hidden="true">{c.mark}</span>
-                      <b>{c.title}</b>
-                      <small>{c.caption}</small>
-                    </button>
-                  )
-                })}
-              </div>
-              <p className="ts-phone-note">{pickedCard ? w.nowPickSpot({ title: pickedCard.title }) : waiting.length ? w.pickACard : w.canStillMove}</p>
+              {handView()}
             </>
           )}
           <h2>
@@ -613,16 +735,7 @@ export function TimelineShuffle({ story, words: w, locale }: { story: Story; wor
                       <b>{c.title}</b>
                       <small>{s.id === stage.anchor ? `${w.given} · ${when(c.date, locale)}` : isMine ? w.yours : owner?.name}</small>
                     </span>
-                    {isMine && (
-                      <span className="ts-row-tools">
-                        <button className="ts-btn ghost small" aria-pressed={picked === s.id} onClick={() => setPicked(picked === s.id ? '' : s.id)}>
-                          {w.move}
-                        </button>
-                        <button className="ts-btn ghost small" onClick={() => takeBack(s.id)}>
-                          {w.takeBack}
-                        </button>
-                      </span>
-                    )}
+                    {ownTools(s)}
                   </li>
                   {gap(i + 1)}
                 </React.Fragment>
@@ -696,7 +809,22 @@ export function TimelineShuffle({ story, words: w, locale }: { story: Story; wor
           ) : phone ? (
             phoneView()
           ) : (
-            <HostScreen state={st} story={story} words={w} locale={locale} me={me} host={host} lobbyFoot={lobbyFoot} next={next} onKick={kick} onLink={saveLink} sfx={sfx} />
+            <HostScreen
+              state={st}
+              story={story}
+              words={w}
+              locale={locale}
+              me={me}
+              host={host}
+              lobbyFoot={lobbyFoot}
+              next={next}
+              onKick={practicing ? undefined : kick}
+              onLink={practicing ? undefined : saveLink}
+              sfx={sfx}
+              practice={practicing}
+              pad={pad}
+              placing={placingHere ? { picked: pickedCard, drop, tools: ownTools } : undefined}
+            />
           )}
           {!phone && !host && stage.phase !== 'lobby' && canAct && !removed && !mine && (
             <div className="ts-foot">

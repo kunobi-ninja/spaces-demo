@@ -172,6 +172,12 @@ export const CSS = `
 .ts-row-tools { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
 .ts-gap { all: unset; box-sizing: border-box; cursor: pointer; width: 100%; min-height: 48px; display: flex; align-items: center; justify-content: center; gap: 6px; border-radius: 12px; border: 2px dashed var(--ts-brand); color: var(--ts-ink); font-weight: 800; background: color-mix(in oklab, var(--ts-brand) 8%, transparent); animation: ts-pop .3s both; }
 .ts-gap:hover { background: color-mix(in oklab, var(--ts-brand) 18%, transparent); }
+/* Practicing on the big screen: the hand over the timeline, and each gap a whole cell to drop into. */
+.ts-pad { display: flex; flex-direction: column; gap: 8px; padding: 12px 14px; border-radius: 18px; background: var(--ts-glass); border: 1px solid var(--ts-line); }
+.ts-pad h2 { margin: 0; font: italic 700 20px var(--ts-display); }
+.ts-gap-cell { display: flex; min-height: 176px; }
+.ts-gap-cell .ts-gap { min-height: 100%; }
+.ts-card .ts-row-tools { width: 100%; justify-content: flex-start; }
 .ts-phone-card { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; text-align: center; padding: 28px 18px; animation: ts-pop .45s cubic-bezier(.2,1.4,.4,1) both; }
 .ts-phone-card h1 { margin: 0; font: italic 800 clamp(28px, 7cqw, 42px)/1.1 var(--ts-display); }
 .ts-phone-card p { margin: 0; color: var(--ts-soft); font-weight: 600; font-size: 17px; }
