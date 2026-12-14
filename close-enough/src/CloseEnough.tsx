@@ -245,9 +245,13 @@ export function CloseEnough({ quiz, words: w, locale }: { quiz: Quiz; words: Wor
       </div>
     )
 
-  // In the lobby, anyone can play alone against bots instead, and come back to the room after.
+  // In the lobby, anyone can play alone against bots instead, and come back to the room after. During a
+  // game against bots, the start is one press away: back to the lobby, with the points cleared.
+  const toStart = () => void practice.apply({ type: 'set', key: 'stage', value: game.lobby(stage.game + 1) })
   const botsButton =
-    stage.phase !== 'lobby' || (practicing && noRoom) ? null : practicing ? (
+    practicing && stage.phase !== 'lobby' && stage.phase !== 'final' ? (
+      <button className="ce-btn ghost" onClick={toStart}>{w.backToStart}</button>
+    ) : stage.phase !== 'lobby' || (practicing && noRoom) ? null : practicing ? (
       <button className="ce-btn ghost" onClick={() => setChosePractice(false)}>{w.backToRoom}</button>
     ) : (
       <button className="ce-btn ghost" onClick={() => setChosePractice(true)}>{w.playBots}</button>
