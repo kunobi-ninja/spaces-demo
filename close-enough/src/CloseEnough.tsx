@@ -33,7 +33,10 @@ const useRoom: (name: string) => Room = typeof K.useSession === 'function' ? K.u
 export function CloseEnough({ quiz, words: w, locale }: { quiz: Quiz; words: Words; locale: string }) {
   const shared = useRoom(game.ROOM)
   const practice = usePracticeRoom(BOTS)
-  const practicing = shared.status === 'refused'
+  // Against bots: chosen from the lobby, or the only way to play where there is no room to share.
+  const noRoom = shared.status === 'refused'
+  const [chosePractice, setChosePractice] = React.useState(false)
+  const practicing = noRoom || chosePractice
   const room: Room = practicing ? practice : shared
   const live = room.status === 'open'
   const st = (live && room.state ? room.state : {}) as Record<string, any>
@@ -242,6 +245,14 @@ export function CloseEnough({ quiz, words: w, locale }: { quiz: Quiz; words: Wor
       </div>
     )
 
+  // In the lobby, anyone can play alone against bots instead, and come back to the room after.
+  const botsButton =
+    stage.phase !== 'lobby' || (practicing && noRoom) ? null : practicing ? (
+      <button className="ce-btn ghost" onClick={() => setChosePractice(false)}>{w.backToRoom}</button>
+    ) : (
+      <button className="ce-btn ghost" onClick={() => setChosePractice(true)}>{w.playBots}</button>
+    )
+
   const nextLabel = { lobby: w.start, question: w.revealNow, reveal: w.scoreboard, board: stage.question + 1 < quiz.questions.length ? w.nextQuestion : w.finalResults, final: w.playAgain }[stage.phase]
   const actions = lostHost ? (
     <>
@@ -257,6 +268,7 @@ export function CloseEnough({ quiz, words: w, locale }: { quiz: Quiz; words: Wor
           <button className="ce-btn ghost" onClick={saveLink}>{st.link && !linkDraft.trim() ? w.clear : w.show}</button>
         </div>
       )}
+      {botsButton}
       {error && <span className="ce-status bad">{error}</span>}
       <button className={`ce-btn${stage.phase === 'question' ? ' ghost' : ''}`} onClick={go} disabled={stage.phase === 'lobby' && players.length === 0}>
         {nextLabel} <Arrow />
@@ -268,6 +280,7 @@ export function CloseEnough({ quiz, words: w, locale }: { quiz: Quiz; words: Wor
       <p className="ce-status">{!live ? w.offline : mayHost ? w.youCanHost : hostHere ? w.waitingHost : w.noHost}</p>
       {mayHost && <button className="ce-btn" onClick={claim}>{hostHere ? w.takeOver : w.runGame} <Arrow /></button>}
       {canUnlockHost && <button className="ce-btn ghost" onClick={() => K.requestRole('editor')}>{w.iAmHost}</button>}
+      {botsButton}
       {error && <span className="ce-status bad">{error}</span>}
     </>
   ) : (
