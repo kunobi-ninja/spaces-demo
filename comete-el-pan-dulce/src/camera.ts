@@ -12,7 +12,7 @@ import { baseline, bestFace, isOpen, measureMouth, openness, smoothFace, steer, 
  * camera frame. Nothing is saved: the pictures live in two small canvases on this device.
  *
  * Where Kunobi has no camera for this page (an older Kunobi, the web, a shared Space), `useCamera`
- * says `unsupported` and the game is played with a finger.
+ * says `unsupported` and the page says the game needs a camera.
  */
 
 export type CameraStatus = 'stopped' | 'unsupported' | 'permission' | 'starting' | 'ready' | 'error'
@@ -213,7 +213,6 @@ export function useFaceControl() {
   return {
     status: camera.status,
     reason: camera.reason,
-    available: camera !== NO_CAMERA && camera.status !== 'unsupported',
     start: camera.start,
     stop: camera.stop,
     calibrate,

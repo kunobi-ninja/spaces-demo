@@ -5,8 +5,7 @@ import { sfxBounce, sfxChomp, sfxCoal, sfxEnd, sfxStar } from './sound'
 
 /*
  * The game, on one 2D canvas: treats and coal fall over a Christmas table, and a big hungry face
- * at the bottom eats them. With a finger (or the keys) the face follows you and its mouth is always
- * open, so you dodge the coal. With the camera, it is your face: lean to move, open your mouth to
+ * at the bottom eats them. It is your own face, from the camera: lean to move, open your mouth to
  * eat, and keep it shut when coal comes. A round lasts ROUND seconds or LIVES lumps of coal.
  * Between rounds the table plays by itself behind the menus. React owns the menus; this file owns
  * everything that moves and reports the HUD and the result.
@@ -21,7 +20,6 @@ const STREAK_STEP = 5
 const MAX_MULT = 4
 const READY = 1.3
 
-export type Control = 'finger' | 'camera'
 export interface Result {
   score: number
   eaten: number
@@ -162,7 +160,6 @@ export function createEngine({ canvas, host, face, words, onHud, onEnd }: Engine
   let eaterY = 600
 
   let mode: 'attract' | 'play' | 'paused' | 'over' = 'attract'
-  let control: Control = 'finger'
   let t = 0
   let score = 0
   let streak = 0
@@ -178,7 +175,7 @@ export function createEngine({ canvas, host, face, words, onHud, onEnd }: Engine
   let saidFaster = false
   let shotAmount = -1
 
-  const eater = { x: 200, target: null as number | null, mouth: 1, chew: 0, sad: 0, keys: { left: false, right: false } }
+  const eater = { x: 200, target: null as number | null, mouth: 1, chew: 0, sad: 0 }
   let falling: Falling[] = []
   let bits: Bit[] = []
   let lastHud = ''
@@ -288,7 +285,8 @@ export function createEngine({ canvas, host, face, words, onHud, onEnd }: Engine
   }
 
   const mult = () => Math.min(MAX_MULT, 1 + Math.floor(streak / STREAK_STEP))
-  const mouthOpen = () => (control === 'camera' && mode === 'play' ? face.seen && face.open : true)
+  /** Between rounds the table's own face is always hungry; in a round, it is the player's mouth. */
+  const mouthOpen = () => (mode === 'play' ? face.seen && face.open : true)
 
   function eat(f: Falling) {
     const def = item(f.kind)
@@ -335,9 +333,9 @@ export function createEngine({ canvas, host, face, words, onHud, onEnd }: Engine
     }
   }
 
-  /** In camera mode, keep the picture of the widest-open mouth of the round for the end card. */
+  /** Keeps the picture of the widest-open mouth of the round for the end card. */
   function keepShot() {
-    if (control !== 'camera' || !face.seen || !face.picture || !face.face) return
+    if (!face.seen || !face.picture || !face.face) return
     if (face.amount <= shotAmount + 0.01) return
     shotAmount = face.amount
     const size = 320
@@ -363,7 +361,7 @@ export function createEngine({ canvas, host, face, words, onHud, onEnd }: Engine
       lives,
       left: Math.max(0, ROUND - Math.max(0, t)),
       double: t < doubleUntil,
-      faceSeen: control !== 'camera' || face.seen,
+      faceSeen: face.seen,
       mouthOpen: mouthOpen(),
     }
     const key = `${hud.score}|${hud.streak}|${hud.lives}|${Math.ceil(hud.left * 4)}|${hud.double}|${hud.faceSeen}|${hud.mouthOpen}`
@@ -384,13 +382,12 @@ export function createEngine({ canvas, host, face, words, onHud, onEnd }: Engine
       }
     }
     // Where the eater goes.
-    if (playing && control === 'camera' && face.seen) eater.target = face.x * W
-    else if (eater.keys.left || eater.keys.right) eater.target = eater.x + (eater.keys.right ? 1 : -1) * W * 0.9 * dt * 2
+    if (playing && face.seen) eater.target = face.x * W
     else if (mode === 'attract') {
       const next = falling.filter((f) => item(f.kind).effect !== 'coal' && !f.bounced).sort((a, b) => b.y - a.y)[0]
       eater.target = next ? next.x : W / 2 + Math.sin(now / 1500) * W * 0.25
     }
-    if (eater.target != null) eater.x = lerp(eater.x, clamp(eater.target, R, W - R), clamp(dt * (control === 'camera' ? 10 : 16), 0, 1))
+    if (eater.target != null) eater.x = lerp(eater.x, clamp(eater.target, R, W - R), clamp(dt * 10, 0, 1))
     const open = mouthOpen()
     eater.mouth = lerp(eater.mouth, open ? 1 : 0, clamp(dt * 14, 0, 1))
     eater.chew = Math.max(0, eater.chew - dt * 4)
@@ -515,7 +512,7 @@ export function createEngine({ canvas, host, face, words, onHud, onEnd }: Engine
     ctx.beginPath()
     ctx.ellipse(eater.x, eaterY + R * 0.98, R * 0.9, R * 0.18, 0, 0, Math.PI * 2)
     ctx.fill()
-    const live = control === 'camera' && mode !== 'attract' && drawCameraFace(ctx, face, eater.x, eaterY + bob, R, pal, eater.mouth > 0.5)
+    const live = mode !== 'attract' && drawCameraFace(ctx, face, eater.x, eaterY + bob, R, pal, eater.mouth > 0.5)
     if (!live) drawCartoonFace(eater.x, eaterY + bob, R)
 
     for (const b of bits) {
@@ -572,8 +569,7 @@ export function createEngine({ canvas, host, face, words, onHud, onEnd }: Engine
     get palette() {
       return pal
     },
-    play(how: Control) {
-      control = how
+    play() {
       mode = 'play'
       t = -READY
       score = streak = bestStreak = eaten = stars = 0
@@ -595,17 +591,9 @@ export function createEngine({ canvas, host, face, words, onHud, onEnd }: Engine
     },
     toMenu() {
       mode = 'attract'
-      control = 'finger'
       falling = []
     },
-    pointTo(clientX: number) {
-      if (mode !== 'play' || control === 'camera') return
-      eater.target = clientX - host.getBoundingClientRect().left
-    },
-    key(dir: 'left' | 'right', down: boolean) {
-      eater.keys[dir] = down
-    },
-    /** The widest-open face of the round as a picture (camera rounds only); it never leaves this device. */
+    /** The widest-open face of the round as a picture; it never leaves this device. */
     snapshot(): string | null {
       return shotAmount >= 0 && shot.width ? shot.toDataURL('image/jpeg', 0.85) : null
     },

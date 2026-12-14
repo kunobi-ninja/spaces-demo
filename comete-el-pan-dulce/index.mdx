@@ -50,8 +50,9 @@ import translations from './locales/index'
   fila nueva ahí y su nombre en `items` acá abajo. Lo que dura una ronda (ROUND) y las vidas (LIVES)
   están arriba de src/engine.ts.
 
-  Con la cámara, la cara se busca con pico.js (src/pico.ts, con assets/facefinder.bin) y
-  src/tracking.ts mira si la boca está abierta. Las fotos no se guardan en ningún lado: la cara
+  Se juega solo con la cámara: la cara se busca con pico.js (src/pico.ts, con
+  assets/facefinder.bin) y src/tracking.ts mira si la boca está abierta. Si no hay cámara o la
+  persona no da permiso, la página lo dice y deja probar de nuevo; la tabla se sigue viendo. Las fotos no se guardan en ningún lado: la cara
   más graciosa de la ronda se muestra al final y se queda en este dispositivo.
 
   Para cambiar un texto para quien lo lee en otro idioma: cambiá el original acá (o en data/) y, en
@@ -63,11 +64,9 @@ export const WORDS = {
   title: 'Comete el pan dulce',
   tagline: 'Abrí la boca para comer pan dulce, turrones y galletitas. ¡Cerrala cuando venga el carbón!',
   playFace: 'Jugar con tu cara',
-  playFinger: 'Jugar con el dedo',
-  play: '¡Jugar!',
   faceNote: 'La cámara no guarda nada: tu cara se queda en tu teléfono.',
   faceHow: 'Después mové la cabeza para moverte y abrí la boca para comer.',
-  keys: 'En la compu: ← → para moverte · P para pausar · M para el sonido',
+  keys: 'En la compu: P para pausar · M para el sonido',
   items: {
     galletita: 'Galletita',
     turron: 'Turrón',
@@ -78,12 +77,12 @@ export const WORDS = {
   points: '{{n}} pts',
   camAsk: 'Tocá «Permitir» para usar la cámara',
   camStarting: 'Prendiendo la cámara…',
-  camSlow: '¿No aparece el aviso? Jugá con el dedo, es igual de divertido.',
+  camSlow: '¿No aparece la pregunta? Fijate si te pide permiso para usar la cámara y tocá «Permitir». A veces pregunta dos veces.',
   calibrate: 'Cerrá la boca un segundo 😶',
   noFace: 'No te encontramos. Poné la cara frente a la cámara, con luz.',
   tryAgain: 'Probar de nuevo',
-  useFinger: 'Mejor con el dedo',
-  camFallback: 'La cámara no anduvo: jugás con el dedo.',
+  cameraDenied: 'El juego se juega con la cámara. Dale permiso para jugar.',
+  cameraUnavailable: 'Acá no podemos abrir la cámara. Abrí el link en tu celu o compu con cámara.',
   ready: '¿Listos?',
   go: '¡A comer!',
   yum: '¡Ñam ñam!',

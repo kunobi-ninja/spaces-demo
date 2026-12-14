@@ -2,7 +2,7 @@ import * as React from 'react'
 import * as kunobi from 'kunobi'
 import { useFaceControl, type FaceState } from './camera'
 import { afterRound, dayKey, rankOf, ranking, timeLeft, whoPassed, winnerOf, withName, type Player, type Row } from './contest'
-import { createEngine, drawCameraFace, LIVES, ROUND, type Control, type Engine, type Hud, type Result } from './engine'
+import { createEngine, drawCameraFace, LIVES, ROUND, type Engine, type Hud, type Result } from './engine'
 import { item, KINDS, type Kind } from './items'
 import { css, type Palette } from './palette'
 import { closeAudio, setSound } from './sound'
@@ -37,7 +37,9 @@ export interface Contest {
 }
 
 type Words = Record<string, any>
-type Screen = 'title' | 'camera' | 'play' | 'over'
+type Screen = 'title' | 'camera' | 'blocked' | 'play' | 'over'
+/** Why the camera cannot be used: the person said no, or this device or app has none for the page. */
+type Blocked = 'denied' | 'unavailable'
 type CameraStep = 'asking' | 'calibrating' | 'noFace'
 
 const K = kunobi as Record<string, any>
@@ -199,9 +201,8 @@ export function Game({ w, locale, contest, prizeText }: { w: Words; locale: stri
   const me = players[myId]
 
   const [screen, setScreen] = React.useState<Screen>('title')
-  const [control, setControl] = React.useState<Control>('finger')
   const [camStep, setCamStep] = React.useState<CameraStep>('asking')
-  const [camNote, setCamNote] = React.useState(false)
+  const [blocked, setBlocked] = React.useState<Blocked>('unavailable')
   const [paused, setPaused] = React.useState(false)
   const [sound, setSoundOn] = React.useState(false)
   const [hud, setHud] = React.useState<Hud>({ score: 0, streak: 0, mult: 1, lives: LIVES, left: ROUND, double: false, faceSeen: true, mouthOpen: true })
@@ -309,67 +310,59 @@ export function Game({ w, locale, contest, prizeText }: { w: Words; locale: stri
 
   React.useEffect(() => engine.current?.setWords(engineWords), [engineWords])
 
-  const begin = React.useCallback((how: Control) => {
-    setControl(how)
+  const begin = React.useCallback(() => {
     setResult(null)
     setRecord(null)
     setSnapshot(null)
     setPaused(false)
     setScreen('play')
-    engine.current?.play(how)
+    engine.current?.play()
     host.current?.focus({ preventScroll: true })
   }, [])
 
-  /** Plays with a finger, saying so when the camera did not work out. */
-  const fallBack = React.useCallback(
-    (note: boolean) => {
-      setCamNote(note)
-      begin('finger')
-    },
-    [begin],
-  )
-
-  // The camera: ask, wait for a picture, learn the closed mouth, play. Kunobi asks the person
-  // first; while it waits the status is `permission`. Back at `permission` after starting, or with
-  // a new reason, means the person said no (or the camera could not start): play with a finger.
+  // The game is played with the camera, or not at all. Ask, wait for a picture, learn the closed
+  // mouth, play. Kunobi asks the person first; while it waits the status is `permission`. Back at
+  // `permission` after starting, or with a new reason, means the person said no; `unsupported` or
+  // `error` means there is no camera for this page here. Either shows a screen saying so, with a
+  // way to try again; the cup beside it stays readable.
   const asked = React.useRef<{ reason?: string; started: boolean }>({ started: false })
   const [slow, setSlow] = React.useState(false)
   const playWithFace = () => {
-    setCamNote(false)
     setCamStep('asking')
     setSlow(false)
     setScreen('camera')
     asked.current = { reason: face.reason, started: false }
     face.start()
   }
+  const block = React.useCallback((why: Blocked) => {
+    setBlocked(why)
+    setScreen('blocked')
+  }, [])
   React.useEffect(() => {
     if (screen !== 'camera' || camStep !== 'asking') return
     const id = setTimeout(() => setSlow(true), 6000)
     return () => clearTimeout(id)
   }, [screen, camStep])
-  // The note that the camera did not work out goes away once the round is under way.
-  React.useEffect(() => {
-    if (screen !== 'play' || !camNote) return
-    const id = setTimeout(() => setCamNote(false), 4000)
-    return () => clearTimeout(id)
-  }, [screen, camNote])
   const calibrating = React.useRef(false)
   React.useEffect(() => {
     if (screen !== 'camera') return
     const s = face.status
     if (s === 'starting' || s === 'ready') asked.current.started = true
-    if (s === 'unsupported' || s === 'error') return fallBack(true)
-    if (s === 'permission' && (asked.current.started || face.reason !== asked.current.reason)) return fallBack(true)
+    if (s === 'unsupported' || s === 'error') return block('unavailable')
+    if (s === 'permission' && (asked.current.started || face.reason !== asked.current.reason)) return block('denied')
     if (s !== 'ready' || camStep !== 'asking' || calibrating.current) return
     calibrating.current = true
     setCamStep('calibrating')
     face.calibrate().then((res) => {
       calibrating.current = false
       if (latest.current.screen !== 'camera') return
-      if (res === 'ok') begin('camera')
+      if (res === 'ok') begin()
       else setCamStep('noFace')
     })
-  }, [screen, face.status, face.reason, camStep, fallBack, begin])
+  }, [screen, face.status, face.reason, camStep, block, begin])
+
+  /** Another round: straight in while the camera is on, else through the camera's questions again. */
+  const playAgain = () => (face.status === 'ready' ? begin() : playWithFace())
 
   const togglePause = React.useCallback((on?: boolean) => {
     if (latest.current.screen !== 'play') return
@@ -390,44 +383,19 @@ export function Game({ w, locale, contest, prizeText }: { w: Words; locale: stri
     setSound(next)
   }, [])
 
-  // Keys: arrows or A/D move; P or Esc pauses; M is the sound.
+  // Keys: P or Esc pauses; M is the sound.
   React.useEffect(() => {
-    const dirOf = (e: KeyboardEvent) => {
-      const k = e.key.length === 1 ? e.key.toLowerCase() : e.key
-      return k === 'ArrowLeft' || k === 'a' ? 'left' : k === 'ArrowRight' || k === 'd' ? 'right' : null
-    }
     const down = (e: KeyboardEvent) => {
       if ((e.target as HTMLElement)?.closest?.('input, textarea, [contenteditable="true"]')) return
-      const { screen } = latest.current
-      const dir = dirOf(e)
-      if (dir && screen === 'play') {
-        e.preventDefault()
-        engine.current?.key(dir, true)
-        return
-      }
       const k = e.key.toLowerCase()
-      if ((k === 'p' || k === 'escape') && screen === 'play') {
+      if ((k === 'p' || k === 'escape') && latest.current.screen === 'play') {
         e.preventDefault()
         togglePause()
       } else if (k === 'm' && !e.repeat) toggleSound()
     }
-    const up = (e: KeyboardEvent) => {
-      const dir = dirOf(e)
-      if (dir) engine.current?.key(dir, false)
-    }
     window.addEventListener('keydown', down)
-    window.addEventListener('keyup', up)
-    return () => {
-      window.removeEventListener('keydown', down)
-      window.removeEventListener('keyup', up)
-    }
+    return () => window.removeEventListener('keydown', down)
   }, [togglePause, toggleSound])
-
-  const lead = (e: React.PointerEvent) => {
-    if (latest.current.screen !== 'play' || latest.current.paused) return
-    if (e.pointerType !== 'mouse' && e.buttons === 0 && e.type === 'pointermove') return
-    engine.current?.pointTo(e.clientX)
-  }
 
   const share = async () => {
     if (!result) return
@@ -464,8 +432,6 @@ export function Game({ w, locale, contest, prizeText }: { w: Words; locale: stri
           className={`cpd-stage is-${screen}${paused ? ' is-paused' : ''}`}
           ref={host}
           tabIndex={-1}
-          onPointerDown={lead}
-          onPointerMove={lead}
           aria-label={w.title}
         >
           <canvas ref={canvas} className="cpd-canvas" />
@@ -491,12 +457,9 @@ export function Game({ w, locale, contest, prizeText }: { w: Words; locale: stri
               <div className={`cpd-time${secs <= 10 ? ' urgent' : ''}`} role="timer" aria-label={w.secondsLeft({ count: secs })}>
                 <i style={{ transform: `scaleX(${hud.left / ROUND})` }} />
               </div>
-              {control === 'camera' && (
-                <div className={`cpd-mouth${hud.mouthOpen ? ' open' : ''}${hud.faceSeen ? '' : ' lost'}`}>
-                  {!hud.faceSeen ? w.whereAreYou : hud.mouthOpen ? `😮 ${w.mouthOpen}` : `😶 ${w.mouthClosed}`}
-                </div>
-              )}
-              {camNote && control === 'finger' && <div className="cpd-mouth">{w.camFallback}</div>}
+              <div className={`cpd-mouth${hud.mouthOpen ? ' open' : ''}${hud.faceSeen ? '' : ' lost'}`}>
+                {!hud.faceSeen ? w.whereAreYou : hud.mouthOpen ? `😮 ${w.mouthOpen}` : `😶 ${w.mouthClosed}`}
+              </div>
             </div>
           )}
 
@@ -524,7 +487,7 @@ export function Game({ w, locale, contest, prizeText }: { w: Words; locale: stri
               )}
               {prize && <p className="cpd-prize">{w.prizeWas({ prize })}</p>}
               {winner && winner.id !== myId && <p className="cpd-kind">{w.nextYear}</p>}
-              <button className="cpd-btn" onClick={() => begin('finger')}>{w.playAnyway}</button>
+              <button className="cpd-btn" onClick={playWithFace}>📸 {w.playAnyway}</button>
             </div>
           )}
 
@@ -544,21 +507,10 @@ export function Game({ w, locale, contest, prizeText }: { w: Words; locale: stri
               </h1>
               <p className="cpd-tagline">{w.tagline}</p>
               <div className="cpd-start">
-                {face.available ? (
-                  <>
-                    <button className="cpd-btn" onClick={playWithFace}>
-                      📸 {w.playFace}
-                    </button>
-                    <button className="cpd-ghost" onClick={() => fallBack(false)}>
-                      👆 {w.playFinger}
-                    </button>
-                    <p className="cpd-small">{w.faceNote}</p>
-                  </>
-                ) : (
-                  <button className="cpd-btn" onClick={() => fallBack(false)}>
-                    {w.play}
-                  </button>
-                )}
+                <button className="cpd-btn" onClick={playWithFace}>
+                  📸 {w.playFace}
+                </button>
+                <p className="cpd-small">{w.faceNote}</p>
               </div>
               <ul className="cpd-legend">
                 {legend.map(({ kind, def }) => (
@@ -588,15 +540,28 @@ export function Game({ w, locale, contest, prizeText }: { w: Words; locale: stri
               {camStep === 'calibrating' && <p className="cpd-small">{w.faceHow}</p>}
               {camStep === 'asking' && slow && <p className="cpd-small">{w.camSlow}</p>}
               <div className="cpd-actions">
-                {camStep === 'noFace' && (
-                  <button className="cpd-btn" onClick={() => setCamStep('asking')}>
+                {(camStep === 'noFace' || slow) && (
+                  <button className="cpd-btn" onClick={playWithFace}>
                     {w.tryAgain}
                   </button>
                 )}
-                <button className="cpd-ghost" onClick={() => fallBack(false)}>
-                  👆 {w.useFinger}
-                </button>
               </div>
+              <button className="cpd-link" onClick={toMenu}>
+                {w.menu}
+              </button>
+            </div>
+          )}
+
+          {screen === 'blocked' && (
+            <div className="cpd-overlay cpd-camera cpd-blocked" role="alert">
+              <span className="cpd-blocked-icon" aria-hidden="true">📷</span>
+              <h2>{blocked === 'denied' ? w.cameraDenied : w.cameraUnavailable}</h2>
+              <button className="cpd-btn" onClick={playWithFace}>
+                {w.tryAgain}
+              </button>
+              <button className="cpd-link" onClick={toMenu}>
+                {w.menu}
+              </button>
             </div>
           )}
 
@@ -647,7 +612,7 @@ export function Game({ w, locale, contest, prizeText }: { w: Words; locale: stri
               )}
 
               <div className="cpd-actions">
-                <button className="cpd-btn" onClick={() => (control === 'camera' && face.status === 'ready' ? begin('camera') : begin('finger'))}>
+                <button className="cpd-btn" onClick={playAgain}>
                   {w.playAgain}
                 </button>
                 <button className="cpd-ghost" onClick={share}>
@@ -812,6 +777,7 @@ const CSS = `
 .cpd-pause { justify-content: center; background: color-mix(in oklab, var(--cpd-night) 55%, transparent); }
 .cpd-pause h2, .cpd-camera h2 { margin: 0; font: 800 28px Parkinsans, system-ui, sans-serif; color: var(--cpd-snow); max-width: 14em; text-shadow: 0 2px 0 color-mix(in oklab, var(--cpd-night) 50%, transparent); }
 .cpd-camera { justify-content: center; background: color-mix(in oklab, var(--cpd-night) 55%, transparent); }
+.cpd-blocked-icon { font-size: 64px; line-height: 1; }
 .cpd-preview { border-radius: 24px; background: color-mix(in oklab, var(--cpd-night) 40%, transparent); }
 .cpd-actions { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
 
