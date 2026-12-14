@@ -1,0 +1,97 @@
+{
+  "guests": {
+    "g01": {
+      "adults": 2,
+      "at": "2026-12-02T19:10:00-03:00",
+      "brings": "meat,sausages",
+      "first": "Rodrigo",
+      "kids": 1,
+      "name": "Rodrigo Funes",
+      "note": "I'll get there early to help with the fire.",
+      "rsvp": "yes",
+      "veg": 0
+    },
+    "g02": {
+      "adults": 2,
+      "at": "2026-12-03T10:42:00-03:00",
+      "brings": "salads,meat",
+      "first": "Carolina",
+      "kids": 0,
+      "name": "Carolina Vidal",
+      "note": "Leo is vegetarian, so one grilled provoleta for him please!",
+      "rsvp": "yes",
+      "veg": 1
+    },
+    "g03": {
+      "adults": 1,
+      "at": "2026-12-04T21:05:00-03:00",
+      "brings": "bread,salads",
+      "first": "Lucía",
+      "kids": 2,
+      "name": "Lucía Ferrari",
+      "note": "",
+      "rsvp": "yes",
+      "veg": 0
+    },
+    "g04": {
+      "adults": 2,
+      "at": "2026-12-05T08:30:00-03:00",
+      "brings": "drinks",
+      "first": "Patricio",
+      "kids": 0,
+      "name": "Patricio Olmos",
+      "note": "Working until noon, I'll try to make it for dessert at least.",
+      "rsvp": "maybe",
+      "veg": 0
+    },
+    "g05": {
+      "adults": 0,
+      "at": "2026-12-06T13:15:00-03:00",
+      "brings": "",
+      "first": "Mariela",
+      "kids": 0,
+      "name": "Mariela Quiroga",
+      "note": "We're away that weekend. Save me a choripán!",
+      "rsvp": "no",
+      "veg": 0
+    }
+  },
+  "invited": {
+    "i01": {
+      "name": "Rodrigo Funes"
+    },
+    "i02": {
+      "name": "Carolina Vidal"
+    },
+    "i03": {
+      "name": "Lucía Ferrari"
+    },
+    "i04": {
+      "name": "Patricio Olmos"
+    },
+    "i05": {
+      "name": "Mariela Quiroga"
+    },
+    "i06": {
+      "name": "Gastón Ibarra"
+    },
+    "i07": {
+      "name": "Sofía Leiva"
+    },
+    "i08": {
+      "name": "Tomás Aguirre"
+    },
+    "i09": {
+      "name": "Valeria Correa"
+    },
+    "i10": {
+      "name": "Ezequiel Rojas"
+    },
+    "i11": {
+      "name": "Natalia Bustos"
+    },
+    "i12": {
+      "name": "Julián Moreira"
+    }
+  }
+}

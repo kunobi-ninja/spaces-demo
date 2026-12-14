@@ -1,0 +1,32 @@
+{
+  "cup": "Copper Cup Final",
+  "hosts": "Nico & Vale",
+  "home": { "id": "home", "name": "Lantern Bay Rovers", "short": "ROV", "nickname": "the Rovers" },
+  "away": { "id": "away", "name": "Redmoor Foxes", "short": "FOX", "nickname": "the Foxes" },
+  "players": [
+    { "id": "rov-9", "team": "home", "name": "Tomi Arce", "number": 9 },
+    { "id": "rov-10", "team": "home", "name": "Lalo Vidal", "number": 10 },
+    { "id": "rov-7", "team": "home", "name": "Benja Ruiz", "number": 7 },
+    { "id": "rov-4", "team": "home", "name": "Gus Paredes", "number": 4 },
+    { "id": "fox-11", "team": "away", "name": "Iker Montes", "number": 11 },
+    { "id": "fox-9", "team": "away", "name": "Dani Soler", "number": 9 },
+    { "id": "fox-8", "team": "away", "name": "Mati Ferro", "number": 8 },
+    { "id": "fox-5", "team": "away", "name": "Pato Leiva", "number": 5 }
+  ],
+  "start": "2027-01-16T16:15:00-03:00",
+  "kickoff": "2027-01-16T17:00:00-03:00",
+  "end": "2027-01-16T19:30:00-03:00",
+  "timeZone": "America/Argentina/Buenos_Aires",
+  "rsvpBy": "2027-01-13T23:59:00-03:00",
+  "venue": "Nico & Vale's living room",
+  "address": "Pasaje Las Glicinas 742, Barrio Norte",
+  "welcome": "Big screen, loud sofa, too much popcorn. Come and watch the final with us, and call the score before kickoff.",
+  "details": [
+    { "id": "colours", "title": "Wear your colours", "text": "Rovers in teal, Foxes in red. Neutral? Come in whatever is comfy for jumping off the sofa." },
+    { "id": "screen", "title": "The screen", "text": "The big TV, the good speakers and the pre-match show from 4:15. Doors open early so nobody misses the walkout." },
+    { "id": "food", "title": "Food and drinks", "text": "We make the popcorn and the pizza. Bring a snack to share if you like, and tell us what so we don't end up with five bags of crisps." },
+    { "id": "game", "title": "The prediction game", "text": "Call the final score before kickoff. Exact score is 3 points, the right winner (or a draw) is 1. The winner picks the next match we watch." }
+  ],
+  "inviteLink": "",
+  "whatsapp": ""
+}

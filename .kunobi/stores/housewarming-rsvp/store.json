@@ -1,0 +1,127 @@
+{
+  "data": "housewarming/data/rsvp.start.json",
+  "fields": {
+    "guests": {
+      "fields": {
+        "at": {
+          "kind": "text"
+        },
+        "color": {
+          "kind": "enum",
+          "values": [
+            "peach",
+            "mint",
+            "lilac",
+            "sky",
+            "butter"
+          ]
+        },
+        "coming": {
+          "kind": "enum",
+          "values": [
+            "yes",
+            "maybe",
+            "no"
+          ]
+        },
+        "first": {
+          "kind": "text"
+        },
+        "gift": {
+          "kind": "text"
+        },
+        "name": {
+          "kind": "text"
+        },
+        "note": {
+          "kind": "text"
+        },
+        "people": {
+          "kind": "int",
+          "max": 12,
+          "min": 0
+        },
+        "plant": {
+          "kind": "enum",
+          "values": [
+            "yes",
+            "no"
+          ]
+        }
+      },
+      "kind": "rows"
+    },
+    "invited": {
+      "fields": {
+        "name": {
+          "kind": "text"
+        }
+      },
+      "kind": "rows"
+    }
+  },
+  "rules": {
+    "own": [
+      "guests"
+    ],
+    "read": {
+      "guests": {
+        "others": [
+          "coming",
+          "gift",
+          "plant",
+          "color"
+        ]
+      },
+      "invited": {}
+    },
+    "roles": {
+      "editor": true
+    },
+    "totals": {
+      "maybe": {
+        "count": "guests",
+        "where": {
+          "coming": "maybe"
+        }
+      },
+      "maybePeople": {
+        "sum": "guests.people",
+        "where": {
+          "coming": "maybe"
+        }
+      },
+      "no": {
+        "count": "guests",
+        "where": {
+          "coming": "no"
+        }
+      },
+      "people": {
+        "sum": "guests.people",
+        "where": {
+          "coming": "yes"
+        }
+      },
+      "plants": {
+        "count": "guests",
+        "where": {
+          "coming": [
+            "yes",
+            "maybe"
+          ],
+          "plant": "yes"
+        }
+      },
+      "yes": {
+        "count": "guests",
+        "where": {
+          "coming": "yes"
+        }
+      }
+    }
+  },
+  "types": "housewarming/types/housewarming-rsvp.store.d.ts",
+  "version": 1,
+  "view": "housewarming/data/rsvp.json"
+}

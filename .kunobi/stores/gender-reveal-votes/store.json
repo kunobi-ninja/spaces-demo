@@ -1,0 +1,154 @@
+{
+  "data": "gender-reveal/data/votes.start.json",
+  "fields": {
+    "answer": {
+      "kind": "enum",
+      "values": [
+        "none",
+        "a",
+        "b"
+      ]
+    },
+    "guests": {
+      "fields": {
+        "at": {
+          "kind": "text"
+        },
+        "babyName": {
+          "kind": "text"
+        },
+        "first": {
+          "kind": "text"
+        },
+        "hunch": {
+          "kind": "text"
+        },
+        "message": {
+          "kind": "text"
+        },
+        "name": {
+          "kind": "text"
+        },
+        "people": {
+          "kind": "int",
+          "max": 20,
+          "min": 0
+        },
+        "rsvp": {
+          "kind": "enum",
+          "values": [
+            "yes",
+            "maybe",
+            "no"
+          ]
+        },
+        "sign": {
+          "kind": "enum",
+          "values": [
+            "cravings",
+            "belly",
+            "heartbeat",
+            "ring",
+            "dream",
+            "glow",
+            "gut"
+          ]
+        },
+        "team": {
+          "kind": "enum",
+          "values": [
+            "a",
+            "b"
+          ]
+        }
+      },
+      "kind": "rows"
+    },
+    "invited": {
+      "fields": {
+        "name": {
+          "kind": "text"
+        }
+      },
+      "kind": "rows"
+    },
+    "revealed": {
+      "kind": "enum",
+      "values": [
+        "no",
+        "yes"
+      ]
+    },
+    "revealedAt": {
+      "kind": "text"
+    }
+  },
+  "rules": {
+    "own": [
+      "guests"
+    ],
+    "read": {
+      "guests": {
+        "others": [
+          "first",
+          "rsvp",
+          "team",
+          "sign",
+          "hunch",
+          "babyName"
+        ]
+      },
+      "invited": {}
+    },
+    "roles": {
+      "editor": true
+    },
+    "totals": {
+      "coming": {
+        "count": "guests",
+        "where": {
+          "rsvp": "yes"
+        }
+      },
+      "maybe": {
+        "count": "guests",
+        "where": {
+          "rsvp": "maybe"
+        }
+      },
+      "maybePeople": {
+        "sum": "guests.people",
+        "where": {
+          "rsvp": "maybe"
+        }
+      },
+      "no": {
+        "count": "guests",
+        "where": {
+          "rsvp": "no"
+        }
+      },
+      "people": {
+        "sum": "guests.people",
+        "where": {
+          "rsvp": "yes"
+        }
+      },
+      "teamA": {
+        "count": "guests",
+        "where": {
+          "team": "a"
+        }
+      },
+      "teamB": {
+        "count": "guests",
+        "where": {
+          "team": "b"
+        }
+      }
+    }
+  },
+  "types": "gender-reveal/types/gender-reveal-votes.store.d.ts",
+  "version": 1,
+  "view": "gender-reveal/data/votes.json"
+}

@@ -1,0 +1,45 @@
+{
+  "partnerA": "Clara",
+  "partnerB": "Tomás",
+  "start": "2027-03-20T17:00:00-03:00",
+  "end": "2027-03-21T04:00:00-03:00",
+  "timeZone": "America/Argentina/Buenos_Aires",
+  "rsvpBy": "2027-02-15T23:59:00-03:00",
+  "venue": "Estancia La Olivera",
+  "address": "Camino de los Olivos km 7, Villa Laurel, Buenos Aires",
+  "welcome": "After nine years, two cities and one very stubborn olive tree, we are getting married. We would love you to be there.",
+  "story": [
+    { "id": "met", "year": "2018", "title": "A borrowed umbrella", "text": "A rainy Tuesday in Rosario, one umbrella and two people going the same way. Clara never gave it back." },
+    { "id": "tree", "year": "2021", "title": "The olive tree", "text": "Our first home had a tiny balcony and a potted olive tree that refused to die. We took it as a sign." },
+    { "id": "yes", "year": "2026", "title": "The question", "text": "Under that same tree, now planted in the ground at the estancia, Tomás asked. Clara said yes before he finished." }
+  ],
+  "events": [
+    { "id": "ceremony", "title": "Ceremony", "start": "2027-03-20T17:00:00-03:00", "end": "2027-03-20T18:00:00-03:00", "place": "Under the old olive grove", "text": "Short, outdoors and in the golden hour. Please arrive by 4:30 pm." },
+    { "id": "dinner", "title": "Dinner", "start": "2027-03-20T20:30:00-03:00", "end": "2027-03-20T23:30:00-03:00", "place": "The long table in the gallery", "text": "A slow dinner with wine from the region and many speeches we promise to keep short." },
+    { "id": "party", "title": "Party", "start": "2027-03-20T23:30:00-03:00", "end": "2027-03-21T04:00:00-03:00", "place": "The old barn", "text": "Dancing until late. Shuttles back to town leave at 2 am and 4 am." },
+    { "id": "brunch", "title": "Brunch", "start": "2027-03-21T12:00:00-03:00", "end": "2027-03-21T15:00:00-03:00", "place": "The garden by the pool", "text": "The morning after: coffee, medialunas and stories from the night before." }
+  ],
+  "travel": [
+    { "id": "car", "title": "By car", "text": "About 90 minutes from the city. Take the highway west, exit at Villa Laurel and follow the olive signs for 7 km of gravel road." },
+    { "id": "shuttle", "title": "Shuttle", "text": "A free shuttle leaves Plaza Mayor in Villa Laurel at 3:45 pm, and brings you back at 2 am and 4 am." },
+    { "id": "parking", "title": "Parking", "text": "There is plenty of space by the main gate. You can leave your car overnight." }
+  ],
+  "stays": [
+    { "id": "posada", "name": "Posada del Aljibe", "distance": "At the estancia", "text": "Eight rooms in the old house, kept for family. Ask us first." },
+    { "id": "hotel", "name": "Hotel Plaza Laurel", "distance": "10 minutes away", "text": "On the main square, next to the shuttle stop. Mention our names for a better rate." },
+    { "id": "cabins", "name": "Cabañas El Tala", "distance": "15 minutes away", "text": "Small cabins among the trees. Great for groups of friends." }
+  ],
+  "dressCode": "Garden formal",
+  "dressText": "Think summer evening in the countryside: light suits, long or midi dresses, colours of the land.",
+  "dressTips": [
+    "The ceremony is on grass: block heels or flat shoes will thank you.",
+    "Nights get cool in March. Bring a shawl or a jacket.",
+    "Olive, sand, terracotta and soft blues look lovely here. White is for the bride."
+  ],
+  "details": [
+    { "id": "gifts", "title": "Gifts", "text": "Having you there is the gift. If you would like to give something, there will be a small box at the gallery for our honeymoon." },
+    { "id": "kids", "title": "Children", "text": "We love your little ones, but this time the celebration is for grown-ups. Babies in arms are welcome." }
+  ],
+  "inviteLink": "",
+  "whatsapp": ""
+}

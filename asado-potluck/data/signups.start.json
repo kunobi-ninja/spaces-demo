@@ -1,0 +1,23 @@
+{
+  "guests": {
+    "g01": { "name": "Rodrigo Funes", "first": "Rodrigo", "rsvp": "yes", "adults": 2, "kids": 1, "veg": 0, "brings": "meat,sausages", "note": "I'll get there early to help with the fire.", "at": "2026-12-02T19:10:00-03:00" },
+    "g02": { "name": "Carolina Vidal", "first": "Carolina", "rsvp": "yes", "adults": 2, "kids": 0, "veg": 1, "brings": "salads,meat", "note": "Leo is vegetarian, so one grilled provoleta for him please!", "at": "2026-12-03T10:42:00-03:00" },
+    "g03": { "name": "Lucía Ferrari", "first": "Lucía", "rsvp": "yes", "adults": 1, "kids": 2, "veg": 0, "brings": "bread,salads", "note": "", "at": "2026-12-04T21:05:00-03:00" },
+    "g04": { "name": "Patricio Olmos", "first": "Patricio", "rsvp": "maybe", "adults": 2, "kids": 0, "veg": 0, "brings": "drinks", "note": "Working until noon, I'll try to make it for dessert at least.", "at": "2026-12-05T08:30:00-03:00" },
+    "g05": { "name": "Mariela Quiroga", "first": "Mariela", "rsvp": "no", "adults": 0, "kids": 0, "veg": 0, "brings": "", "note": "We're away that weekend. Save me a choripán!", "at": "2026-12-06T13:15:00-03:00" }
+  },
+  "invited": {
+    "i01": { "name": "Rodrigo Funes" },
+    "i02": { "name": "Carolina Vidal" },
+    "i03": { "name": "Lucía Ferrari" },
+    "i04": { "name": "Patricio Olmos" },
+    "i05": { "name": "Mariela Quiroga" },
+    "i06": { "name": "Gastón Ibarra" },
+    "i07": { "name": "Sofía Leiva" },
+    "i08": { "name": "Tomás Aguirre" },
+    "i09": { "name": "Valeria Correa" },
+    "i10": { "name": "Ezequiel Rojas" },
+    "i11": { "name": "Natalia Bustos" },
+    "i12": { "name": "Julián Moreira" }
+  }
+}

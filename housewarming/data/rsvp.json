@@ -1,0 +1,85 @@
+{
+  "guests": {
+    "g01": {
+      "at": "2027-01-18T10:12:00-03:00",
+      "color": "peach",
+      "coming": "yes",
+      "first": "Lola",
+      "gift": "glasses",
+      "name": "Lola Ferrán",
+      "note": "New home, new memories. We'll bring the first bottle to open those glasses!",
+      "people": 2,
+      "plant": "yes"
+    },
+    "g02": {
+      "at": "2027-01-18T21:40:00-03:00",
+      "color": "mint",
+      "coming": "yes",
+      "first": "Bruno",
+      "gift": "",
+      "name": "Bruno Iriarte",
+      "note": "Finally a balcony for the barbecue debates.",
+      "people": 1,
+      "plant": "no"
+    },
+    "g03": {
+      "at": "2027-01-20T09:05:00-03:00",
+      "color": null,
+      "coming": "maybe",
+      "first": "Mía",
+      "gift": "throw",
+      "name": "Mía Quiroga",
+      "note": "",
+      "people": 2,
+      "plant": "yes"
+    },
+    "g04": {
+      "at": "2027-01-22T18:30:00-03:00",
+      "color": "lilac",
+      "coming": "yes",
+      "first": "Ezequiel",
+      "gift": "mat",
+      "name": "Ezequiel Toledo",
+      "note": "Congrats you two! Counting the days to see the place.",
+      "people": 3,
+      "plant": "no"
+    },
+    "g05": {
+      "at": "2027-01-24T12:44:00-03:00",
+      "color": "butter",
+      "coming": "no",
+      "first": "Renata",
+      "gift": "",
+      "name": "Renata Solís",
+      "note": "So sad to miss it. I owe you a housewarming dinner!",
+      "people": 0,
+      "plant": "no"
+    }
+  },
+  "invited": {
+    "i01": {
+      "name": "Lola Ferrán"
+    },
+    "i02": {
+      "name": "Bruno Iriarte"
+    },
+    "i03": {
+      "name": "Mía Quiroga"
+    },
+    "i04": {
+      "name": "Ezequiel Toledo"
+    },
+    "i05": {
+      "name": "Renata Solís"
+    },
+    "i06": {
+      "name": "Tobías Arce"
+    },
+    "i07": {
+      "name": "Julia Bermúdez"
+    },
+    "i08": {
+      "name": "Simón Ledesma"
+    }
+  }
+}

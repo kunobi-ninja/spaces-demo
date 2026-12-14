@@ -1,0 +1,132 @@
+{
+  "data": "reunion-boarding/data/votes.start.json",
+  "fields": {
+    "guests": {
+      "fields": {
+        "at": {
+          "kind": "text"
+        },
+        "d1": {
+          "kind": "enum",
+          "values": [
+            "yes",
+            "ifneeded",
+            "no"
+          ]
+        },
+        "d2": {
+          "kind": "enum",
+          "values": [
+            "yes",
+            "ifneeded",
+            "no"
+          ]
+        },
+        "d3": {
+          "kind": "enum",
+          "values": [
+            "yes",
+            "ifneeded",
+            "no"
+          ]
+        },
+        "d4": {
+          "kind": "enum",
+          "values": [
+            "yes",
+            "ifneeded",
+            "no"
+          ]
+        },
+        "first": {
+          "kind": "text"
+        },
+        "memory": {
+          "kind": "text"
+        },
+        "name": {
+          "kind": "text"
+        },
+        "now": {
+          "kind": "text"
+        },
+        "plusOne": {
+          "kind": "int",
+          "max": 1,
+          "min": 0
+        },
+        "rsvp": {
+          "kind": "enum",
+          "values": [
+            "yes",
+            "maybe",
+            "no"
+          ]
+        }
+      },
+      "kind": "rows"
+    },
+    "invited": {
+      "fields": {
+        "name": {
+          "kind": "text"
+        }
+      },
+      "kind": "rows"
+    },
+    "locked": {
+      "kind": "text"
+    }
+  },
+  "rules": {
+    "own": [
+      "guests"
+    ],
+    "read": {
+      "guests": {
+        "others": [
+          "first",
+          "d1",
+          "d2",
+          "d3",
+          "d4",
+          "rsvp",
+          "now"
+        ]
+      },
+      "invited": {}
+    },
+    "roles": {
+      "editor": true
+    },
+    "totals": {
+      "coming": {
+        "count": "guests",
+        "where": {
+          "rsvp": "yes"
+        }
+      },
+      "maybe": {
+        "count": "guests",
+        "where": {
+          "rsvp": "maybe"
+        }
+      },
+      "no": {
+        "count": "guests",
+        "where": {
+          "rsvp": "no"
+        }
+      },
+      "plusOnes": {
+        "sum": "guests.plusOne",
+        "where": {
+          "rsvp": "yes"
+        }
+      }
+    }
+  },
+  "types": "reunion-boarding/types/reunion-boarding-votes.store.d.ts",
+  "version": 1,
+  "view": "reunion-boarding/data/votes.json"
+}

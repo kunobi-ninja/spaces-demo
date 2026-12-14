@@ -1,0 +1,21 @@
+{
+  "guests": {
+    "g01": { "name": "Carla Ibáñez", "first": "Carla", "rsvp": "yes", "plus": 1, "song": "Neon Payphone", "artist": "The Dial-Ups", "look": "neon", "dedication": "Forty looks good on you, Gabi! Twenty-five years of dancing in kitchens, here's to forty more.", "track": 0, "at": "2026-11-28T19:02:00-03:00" },
+    "g02": { "name": "Martín Duarte", "first": "Martín", "rsvp": "yes", "plus": 0, "song": "Rewind My Heart", "artist": "Kassette Girls", "look": "flannel", "dedication": "Still owe you that mixtape from 1995. This time I'm bringing the song.", "track": 0, "at": "2026-11-29T10:41:00-03:00" },
+    "g03": { "name": "Sole Arrieta", "first": "Sole", "rsvp": "yes", "plus": 1, "song": "Floppy Disco", "artist": "DJ Modem", "look": "denim", "dedication": "Feliz cumple, amiga. Ponete las plataformas que vamos a bailar.", "track": 0, "at": "2026-11-30T22:15:00-03:00" },
+    "g04": { "name": "Iván Ferro", "first": "Iván", "rsvp": "maybe", "plus": 0, "song": "Tamagotchi Summer", "artist": "Bubblegum Riot", "look": "tracksuit", "dedication": "", "track": 0, "at": "2026-12-02T13:27:00-03:00" },
+    "g05": { "name": "Paula Nieto", "first": "Paula", "rsvp": "no", "plus": 0, "song": "Página doble", "artist": "Los Walkman", "look": "plaid", "dedication": "I'll be away, but my song goes to the party for me. Play it loud!", "track": 0, "at": "2026-12-04T09:10:00-03:00" }
+  },
+  "invited": {
+    "i01": { "name": "Carla Ibáñez" },
+    "i02": { "name": "Martín Duarte" },
+    "i03": { "name": "Sole Arrieta" },
+    "i04": { "name": "Iván Ferro" },
+    "i05": { "name": "Paula Nieto" },
+    "i06": { "name": "Rodrigo Salas" },
+    "i07": { "name": "Vicky Ortega" },
+    "i08": { "name": "Ezequiel Mora" },
+    "i09": { "name": "Flor Benavídez" },
+    "i10": { "name": "Juan Pablo Ríos" }
+  }
+}

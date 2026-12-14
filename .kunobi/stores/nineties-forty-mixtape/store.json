@@ -1,0 +1,162 @@
+{
+  "data": "nineties-forty/data/mixtape.start.json",
+  "fields": {
+    "guests": {
+      "fields": {
+        "artist": {
+          "kind": "text"
+        },
+        "at": {
+          "kind": "text"
+        },
+        "dedication": {
+          "kind": "text"
+        },
+        "first": {
+          "kind": "text"
+        },
+        "look": {
+          "kind": "enum",
+          "values": [
+            "flannel",
+            "neon",
+            "denim",
+            "plaid",
+            "tracksuit"
+          ]
+        },
+        "name": {
+          "kind": "text"
+        },
+        "plus": {
+          "kind": "int",
+          "max": 1,
+          "min": 0
+        },
+        "rsvp": {
+          "kind": "enum",
+          "values": [
+            "yes",
+            "maybe",
+            "no"
+          ]
+        },
+        "song": {
+          "kind": "text"
+        },
+        "track": {
+          "kind": "int",
+          "max": 999,
+          "min": 0
+        }
+      },
+      "kind": "rows"
+    },
+    "invited": {
+      "fields": {
+        "name": {
+          "kind": "text"
+        }
+      },
+      "kind": "rows"
+    }
+  },
+  "rules": {
+    "own": [
+      "guests"
+    ],
+    "read": {
+      "guests": {
+        "others": [
+          "first",
+          "rsvp",
+          "song",
+          "artist",
+          "look",
+          "track",
+          "at"
+        ]
+      },
+      "invited": {}
+    },
+    "totals": {
+      "coming": {
+        "count": "guests",
+        "where": {
+          "rsvp": "yes"
+        }
+      },
+      "denim": {
+        "count": "guests",
+        "where": {
+          "look": "denim",
+          "rsvp": [
+            "yes",
+            "maybe"
+          ]
+        }
+      },
+      "flannel": {
+        "count": "guests",
+        "where": {
+          "look": "flannel",
+          "rsvp": [
+            "yes",
+            "maybe"
+          ]
+        }
+      },
+      "maybe": {
+        "count": "guests",
+        "where": {
+          "rsvp": "maybe"
+        }
+      },
+      "neon": {
+        "count": "guests",
+        "where": {
+          "look": "neon",
+          "rsvp": [
+            "yes",
+            "maybe"
+          ]
+        }
+      },
+      "no": {
+        "count": "guests",
+        "where": {
+          "rsvp": "no"
+        }
+      },
+      "plaid": {
+        "count": "guests",
+        "where": {
+          "look": "plaid",
+          "rsvp": [
+            "yes",
+            "maybe"
+          ]
+        }
+      },
+      "plus": {
+        "sum": "guests.plus",
+        "where": {
+          "rsvp": "yes"
+        }
+      },
+      "tracksuit": {
+        "count": "guests",
+        "where": {
+          "look": "tracksuit",
+          "rsvp": [
+            "yes",
+            "maybe"
+          ]
+        }
+      }
+    }
+  },
+  "types": "nineties-forty/types/nineties-forty-mixtape.store.d.ts",
+  "version": 1,
+  "view": "nineties-forty/data/mixtape.json"
+}

@@ -1,0 +1,95 @@
+{
+  "host": "Clara",
+  "hosts": "Clara & Nico",
+  "cafe": "Café Clara",
+  "start": "2027-01-17T10:30:00-03:00",
+  "end": "2027-01-17T14:00:00-03:00",
+  "timeZone": "America/Argentina/Buenos_Aires",
+  "rsvpBy": "2027-01-12T23:59:00-03:00",
+  "venue": "Clara's flat, 3rd floor B",
+  "address": "Calle del Olmo 812, Barrio Almendro",
+  "welcome": "For one Sunday morning our flat turns into a little neighbourhood café. Slow coffee, warm pastries, records on, nobody in a hurry. Come in your Sunday best or your Sunday worst.",
+  "details": [
+    {
+      "id": "door",
+      "title": "Getting in",
+      "text": "Ring 3B. The lift is tiny, the stairs smell of cinnamon."
+    },
+    {
+      "id": "wear",
+      "title": "What to wear",
+      "text": "Whatever you'd wear to your favourite café. Slippers are welcome."
+    },
+    {
+      "id": "bring",
+      "title": "Bring",
+      "text": "Just yourself. If you insist, a record we haven't heard."
+    }
+  ],
+  "drinks": [
+    {
+      "id": "espresso",
+      "name": "Espresso",
+      "note": "Short, dark, honest"
+    },
+    {
+      "id": "flatwhite",
+      "name": "Flat white",
+      "note": "Velvet milk, double shot"
+    },
+    {
+      "id": "cappuccino",
+      "name": "Cappuccino",
+      "note": "A cloud on top, cinnamon dust"
+    },
+    {
+      "id": "matcha",
+      "name": "Matcha latte",
+      "note": "Whisked by hand, very green"
+    },
+    {
+      "id": "chai",
+      "name": "Chai",
+      "note": "Spiced, sweet, slow-brewed"
+    },
+    {
+      "id": "juice",
+      "name": "Orange juice",
+      "note": "Squeezed that morning"
+    }
+  ],
+  "pastries": [
+    {
+      "id": "croissant",
+      "name": "Butter croissant",
+      "note": "Flaky, still warm",
+      "source": "order"
+    },
+    {
+      "id": "cinnamon",
+      "name": "Cinnamon bun",
+      "note": "Clara's grandmother's recipe",
+      "source": "bake"
+    },
+    {
+      "id": "banana",
+      "name": "Banana bread",
+      "note": "With walnuts and a pinch of salt",
+      "source": "bake"
+    },
+    {
+      "id": "scone",
+      "name": "Cheese scone",
+      "note": "For the savoury crowd",
+      "source": "bake"
+    },
+    {
+      "id": "toast",
+      "name": "Avocado toast",
+      "note": "On sourdough, lemon and chilli",
+      "source": "order"
+    }
+  ],
+  "inviteLink": "",
+  "whatsapp": ""
+}

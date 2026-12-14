@@ -1,0 +1,106 @@
+{
+  "data": "asado-potluck/data/signups.start.json",
+  "fields": {
+    "guests": {
+      "fields": {
+        "adults": {
+          "kind": "int",
+          "max": 30,
+          "min": 0
+        },
+        "at": {
+          "kind": "text"
+        },
+        "brings": {
+          "kind": "text"
+        },
+        "first": {
+          "kind": "text"
+        },
+        "kids": {
+          "kind": "int",
+          "max": 30,
+          "min": 0
+        },
+        "name": {
+          "kind": "text"
+        },
+        "note": {
+          "kind": "text"
+        },
+        "rsvp": {
+          "kind": "enum",
+          "values": [
+            "yes",
+            "maybe",
+            "no"
+          ]
+        },
+        "veg": {
+          "kind": "int",
+          "max": 60,
+          "min": 0
+        }
+      },
+      "kind": "rows"
+    },
+    "invited": {
+      "fields": {
+        "name": {
+          "kind": "text"
+        }
+      },
+      "kind": "rows"
+    }
+  },
+  "rules": {
+    "own": [
+      "guests"
+    ],
+    "read": {
+      "guests": {
+        "others": [
+          "first",
+          "rsvp",
+          "brings"
+        ]
+      },
+      "invited": {}
+    },
+    "totals": {
+      "adults": {
+        "sum": "guests.adults",
+        "where": {
+          "rsvp": "yes"
+        }
+      },
+      "coming": {
+        "count": "guests",
+        "where": {
+          "rsvp": "yes"
+        }
+      },
+      "kids": {
+        "sum": "guests.kids",
+        "where": {
+          "rsvp": "yes"
+        }
+      },
+      "maybe": {
+        "count": "guests",
+        "where": {
+          "rsvp": "maybe"
+        }
+      },
+      "no": {
+        "count": "guests",
+        "where": {
+          "rsvp": "no"
+        }
+      }
+    }
+  },
+  "types": "asado-potluck/types/asado-potluck-signups.store.d.ts",
+  "version": 1,
+  "view": "asado-potluck/data/signups.json"
+}

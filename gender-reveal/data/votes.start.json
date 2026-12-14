@@ -1,0 +1,24 @@
+{
+  "revealed": "no",
+  "answer": "none",
+  "revealedAt": "",
+  "guests": {
+    "g01": { "name": "Marta Quiroga", "first": "Marta", "rsvp": "yes", "people": 2, "team": "a", "sign": "belly", "hunch": "She's carrying high and round. Every grandmother in the family agrees!", "babyName": "Amparo", "message": "Ya los estoy viendo de papás. ¡Los quiero tanto! La abuela Marta.", "at": "2027-01-18T10:12:00-03:00" },
+    "g02": { "name": "Julián Ferrán", "first": "Julián", "rsvp": "yes", "people": 3, "team": "b", "sign": "cravings", "hunch": "Salty crisps at midnight. That's a boy, I'm calling it.", "babyName": "Bruno", "message": "Can't wait to teach this little one to ride a bike.", "at": "2027-01-18T19:40:00-03:00" },
+    "g03": { "name": "Valeria Soto", "first": "Valeria", "rsvp": "yes", "people": 2, "team": "a", "sign": "ring", "hunch": "The ring on a string went round in circles.", "babyName": "Lola", "message": "", "at": "2027-01-19T09:05:00-03:00" },
+    "g04": { "name": "Nico Paredes", "first": "Nico", "rsvp": "maybe", "people": 1, "team": "b", "sign": "gut", "hunch": "", "babyName": "", "message": "I'm travelling that week, but I'll try hard to be there!", "at": "2027-01-20T13:22:00-03:00" },
+    "g05": { "name": "Carmen Ibáñez", "first": "Carmen", "rsvp": "yes", "people": 4, "team": "b", "sign": "heartbeat", "hunch": "Heartbeat under 140 at the last scan. Old trick, never fails.", "babyName": "Teo", "message": "Para los futuros papás más lindos: ¡mucha luz para esta nueva etapa!", "at": "2027-01-21T17:48:00-03:00" },
+    "g06": { "name": "Paula Ríos", "first": "Paula", "rsvp": "no", "people": 0, "team": "a", "sign": "dream", "hunch": "I dreamt of a little girl in yellow boots.", "babyName": "Alma", "message": "So sorry to miss it! Send me a video of the moment, please.", "at": "2027-01-22T08:30:00-03:00" }
+  },
+  "invited": {
+    "i01": { "name": "Marta Quiroga" },
+    "i02": { "name": "Julián Ferrán" },
+    "i03": { "name": "Valeria Soto" },
+    "i04": { "name": "Nico Paredes" },
+    "i05": { "name": "Carmen Ibáñez" },
+    "i06": { "name": "Paula Ríos" },
+    "i07": { "name": "Lucas Medina" },
+    "i08": { "name": "Sofía Herrera" },
+    "i09": { "name": "Andrés Molina" }
+  }
+}

@@ -1,0 +1,116 @@
+{
+  "guests": {
+    "g01": {
+      "allergy": "",
+      "at": "2027-01-08T10:14:00-03:00",
+      "brunch": "yes",
+      "ceremony": "yes",
+      "dinner": "yes",
+      "first": "Inés",
+      "menu": "fish",
+      "message": "Clarita, I've been waiting for this day since we were twelve. Save me a spot by the dance floor!",
+      "name": "Inés Albarracín",
+      "people": 2,
+      "plusMenu": "meat",
+      "plusOne": "Bruno Lagos",
+      "rsvp": "yes",
+      "song": "Anything with trumpets!"
+    },
+    "g02": {
+      "allergy": "",
+      "at": "2027-01-09T18:40:00-03:00",
+      "brunch": "no",
+      "ceremony": "yes",
+      "dinner": "yes",
+      "first": "Ramiro",
+      "menu": "meat",
+      "message": "Tomi, best decision you've ever made. See you under the olive trees.",
+      "name": "Ramiro Echeverría",
+      "people": 1,
+      "plusMenu": "meat",
+      "plusOne": "",
+      "rsvp": "yes",
+      "song": "Saturday Lights, by The Velvet Hours"
+    },
+    "g03": {
+      "allergy": "Lucio is allergic to walnuts",
+      "at": "2027-01-11T09:05:00-03:00",
+      "brunch": "yes",
+      "ceremony": "yes",
+      "dinner": "yes",
+      "first": "Paz",
+      "menu": "veg",
+      "message": "¡Qué alegría! We'll bring our dancing shoes and a lot of love.",
+      "name": "Paz Montenegro",
+      "people": 2,
+      "plusMenu": "veg",
+      "plusOne": "Lucio Varela",
+      "rsvp": "yes",
+      "song": "A cumbia, any cumbia"
+    },
+    "g04": {
+      "allergy": "",
+      "at": "2027-01-12T21:12:00-03:00",
+      "brunch": "no",
+      "ceremony": "no",
+      "dinner": "no",
+      "first": "Julián",
+      "menu": "meat",
+      "message": "So sorry to miss it, we'll be far away that week. A huge hug to you both.",
+      "name": "Julián Sarmiento",
+      "people": 0,
+      "plusMenu": "meat",
+      "plusOne": "",
+      "rsvp": "no",
+      "song": ""
+    },
+    "g05": {
+      "allergy": "Gluten-free, please",
+      "at": "2027-01-14T12:30:00-03:00",
+      "brunch": "yes",
+      "ceremony": "yes",
+      "dinner": "yes",
+      "first": "Olivia",
+      "menu": "fish",
+      "message": "",
+      "name": "Olivia Quiroga",
+      "people": 1,
+      "plusMenu": "meat",
+      "plusOne": "",
+      "rsvp": "yes",
+      "song": "Our road-trip song, Clara knows which"
+    }
+  },
+  "invited": {
+    "i01": {
+      "name": "Inés Albarracín"
+    },
+    "i02": {
+      "name": "Ramiro Echeverría"
+    },
+    "i03": {
+      "name": "Paz Montenegro"
+    },
+    "i04": {
+      "name": "Julián Sarmiento"
+    },
+    "i05": {
+      "name": "Olivia Quiroga"
+    },
+    "i06": {
+      "name": "Federica Ibarra"
+    },
+    "i07": {
+      "name": "Mateo Larralde"
+    },
+    "i08": {
+      "name": "Carmen Oyarzún"
+    },
+    "i09": {
+      "name": "Santiago Bianchi"
+    },
+    "i10": {
+      "name": "Abril Cornejo"
+    }
+  }
+}

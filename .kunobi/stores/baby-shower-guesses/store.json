@@ -1,0 +1,157 @@
+{
+  "data": "baby-shower/data/guesses.start.json",
+  "fields": {
+    "bornDate": {
+      "kind": "text"
+    },
+    "bornGrams": {
+      "kind": "int",
+      "max": 6500,
+      "min": 0
+    },
+    "bornHair": {
+      "kind": "enum",
+      "values": [
+        "none",
+        "little",
+        "lots"
+      ]
+    },
+    "bornMm": {
+      "kind": "int",
+      "max": 650,
+      "min": 0
+    },
+    "bornName": {
+      "kind": "text"
+    },
+    "guests": {
+      "fields": {
+        "at": {
+          "kind": "text"
+        },
+        "date": {
+          "kind": "text"
+        },
+        "diaper": {
+          "kind": "enum",
+          "values": [
+            "none",
+            "nb",
+            "s1",
+            "s2",
+            "s3",
+            "s4"
+          ]
+        },
+        "first": {
+          "kind": "text"
+        },
+        "grams": {
+          "kind": "int",
+          "max": 5500,
+          "min": 1500
+        },
+        "hair": {
+          "kind": "enum",
+          "values": [
+            "none",
+            "little",
+            "lots"
+          ]
+        },
+        "hue": {
+          "kind": "enum",
+          "values": [
+            "blush",
+            "sky",
+            "butter",
+            "lilac",
+            "mint"
+          ]
+        },
+        "mm": {
+          "kind": "int",
+          "max": 620,
+          "min": 380
+        },
+        "name": {
+          "kind": "text"
+        },
+        "people": {
+          "kind": "int",
+          "max": 12,
+          "min": 0
+        },
+        "rsvp": {
+          "kind": "enum",
+          "values": [
+            "yes",
+            "maybe",
+            "no"
+          ]
+        },
+        "wish": {
+          "kind": "text"
+        }
+      },
+      "kind": "rows"
+    },
+    "invited": {
+      "fields": {
+        "name": {
+          "kind": "text"
+        }
+      },
+      "kind": "rows"
+    }
+  },
+  "rules": {
+    "own": [
+      "guests"
+    ],
+    "read": {
+      "guests": {
+        "others": [
+          "first",
+          "rsvp",
+          "date",
+          "grams",
+          "mm",
+          "hair",
+          "hue"
+        ]
+      },
+      "invited": {}
+    },
+    "roles": {
+      "editor": true
+    },
+    "totals": {
+      "coming": {
+        "count": "guests",
+        "where": {
+          "rsvp": "yes"
+        }
+      },
+      "guesses": {
+        "count": "guests"
+      },
+      "maybe": {
+        "count": "guests",
+        "where": {
+          "rsvp": "maybe"
+        }
+      },
+      "people": {
+        "sum": "guests.people",
+        "where": {
+          "rsvp": "yes"
+        }
+      }
+    }
+  },
+  "types": "baby-shower/types/baby-shower-guesses.store.d.ts",
+  "version": 1,
+  "view": "baby-shower/data/guesses.json"
+}

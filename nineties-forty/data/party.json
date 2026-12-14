@@ -1,0 +1,22 @@
+{
+  "name": "Gabi",
+  "fullName": "Gabriela Lombardi",
+  "age": 40,
+  "hosts": "Lucho & Carla",
+  "start": "2027-03-13T21:30:00-03:00",
+  "end": "2027-03-14T03:00:00-03:00",
+  "timeZone": "America/Argentina/Buenos_Aires",
+  "rsvpBy": "2027-02-27T23:59:00-03:00",
+  "venue": "Club Satélite",
+  "address": "Pasaje Los Casetes 1994, Villa Aurora",
+  "tapeLabel": "GABI 40 · 90s NIGHT",
+  "welcome": "Forty years old, and still knows every word of the songs we taped off the radio. Put on your best 90s look and come dance until the tape runs out.",
+  "details": [
+    { "id": "wear", "title": "Dress code", "text": "Dress like it's 1996: flannel, neon, double denim, plaid or a tracksuit. Pick your look when you reply." },
+    { "id": "music", "title": "The mixtape", "text": "Every guest adds one song. The DJ plays the whole mixtape, Side A then Side B, after midnight." },
+    { "id": "food", "title": "Food and drinks", "text": "Pizza, finger food and a bar all night. A birthday cake at midnight." },
+    { "id": "gifts", "title": "Gifts", "text": "Your song is the gift. If you want to bring something, a disposable camera for the night." }
+  ],
+  "inviteLink": "",
+  "whatsapp": ""
+}
