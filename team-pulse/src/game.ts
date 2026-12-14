@@ -44,13 +44,17 @@ export interface Tally {
 
 /**
  * Where the pulse is. Only the host moves it, in the room's `stage` key. `at` is the slide shown:
- * -1 is the lobby and `slides.length` the summary. `hidden` lists slides whose results are covered;
- * `locked` holds the results of each locked slide, frozen as they were when the host locked it.
+ * -1 is the lobby and `slides.length` the summary. The stage keeps only what the host changed about
+ * hiding: `hidden` lists slides the host covered, `revealed` slides the host uncovered. A slide marked
+ * `hidden` in the data is covered unless the host revealed it, so marking one in the data covers it
+ * at once, even while the pulse runs. `locked` holds the results of each locked slide, frozen as they
+ * were when the host locked it.
  */
 export interface Stage {
   run: number
   at: number
   hidden: string[]
+  revealed: string[]
   locked: Record<string, Tally>
 }
 
@@ -62,7 +66,7 @@ export const TOTAL = 100
 export const maxWords = (p: Pulse) => p.maxWords ?? 3
 export const stepOf = (p: Pulse) => p.step ?? 10
 
-export const lobby = (p: Pulse, run = 1): Stage => ({ run, at: -1, hidden: p.slides.filter((s) => s.hidden).map((s) => s.id), locked: {} })
+export const lobby = (p: Pulse, run = 1): Stage => ({ run, at: -1, hidden: [], revealed: [], locked: {} })
 
 export const isSummary = (p: Pulse, s: Stage) => s.at >= p.slides.length
 export const slideAt = (p: Pulse, s: Stage): Slide | undefined => p.slides[s.at]
@@ -71,10 +75,17 @@ export const next = (p: Pulse, s: Stage): Stage => ({ ...s, at: Math.min(s.at + 
 export const back = (p: Pulse, s: Stage): Stage => ({ ...s, at: Math.max(s.at - 1, 0) })
 export const again = (p: Pulse, s: Stage): Stage => lobby(p, s.run + 1)
 
-export const toggleHidden = (s: Stage, id: string): Stage => ({
-  ...s,
-  hidden: s.hidden.includes(id) ? s.hidden.filter((h) => h !== id) : [...s.hidden, id],
-})
+/** Whether a slide's results are covered: the host hid it, or the data hides it and the host has not revealed it. */
+export const isHidden = (p: Pulse, s: Stage, id: string) =>
+  s.hidden.includes(id) || (!!p.slides.find((x) => x.id === id)?.hidden && !s.revealed.includes(id))
+
+/** Covers a slide's results, or uncovers them, whichever it is not now. */
+export const toggleHidden = (p: Pulse, s: Stage, id: string): Stage => {
+  const without = (list: string[]) => list.filter((x) => x !== id)
+  return isHidden(p, s, id)
+    ? { ...s, hidden: without(s.hidden), revealed: [...without(s.revealed), id] }
+    : { ...s, hidden: [...without(s.hidden), id], revealed: without(s.revealed) }
+}
 
 /** Locks a slide with its results as they are now, or unlocks it so answers count again. */
 export const toggleLock = (s: Stage, id: string, now: Tally): Stage => {

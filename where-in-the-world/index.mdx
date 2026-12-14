@@ -4,8 +4,8 @@ description: "A geography game for the whole class: everyone drops a pin on a wo
 category: play
 players: { min: 2 }
 prompts:
-  - "Make it 10 rounds of capital cities in South America."
-  - "Add a round for Victoria Falls, with a hint that it lies between Zambia and Zimbabwe."
+  - "Make it 10 rounds of capital cities in South America, with the map opening on South America."
+  - "Add a round for Iguazú Falls, with a hint that it lies between Argentina and Brazil."
   - "Give players 30 seconds a round, and make a pin 2,000 km off worth nothing."
   - "Write a fun fact for every round that a 12-year-old would remember."
 i18n:
@@ -42,12 +42,17 @@ import translations from './locales/index'
   nature or city), an optional `hint`, the `place` it is in (shown on the reveal), an optional `fact`,
   and its real `lat` and `lon` in degrees. `seconds` is the time to place a pin, `points` what a pin
   right on the spot is worth, and `zeroAt` the kilometres off at which a pin is worth nothing: points
-  ease down smoothly in between. Give a new round its own id, so its translations stay with it.
+  ease down smoothly in between. `view` (for the whole game, or on a round) is the part of the map a
+  round opens on, as its edges in degrees, `{ "west": -82, "south": -56, "east": -34, "north": 13 }`
+  for South America; without it the map opens on the whole world. Players can still pan and zoom out.
+  Give a new round its own id, so its translations stay with it.
   The game runs in the where-in-the-world-room room. Only the host moves it on (stage), removes players
   (banned) and shows the join link (link); each player writes their own name (player.<id>); each pin
   (guess.<game>.<round>.<id>, a { lat, lon }) is locked in once. The host's window is the big screen;
   on a web link, whoever unlocks the editor role hosts. The host works out the distances and points
-  when it reveals a round, and keeps them in stage.
+  when it reveals a round, and keeps them in stage. The host also writes when each round started
+  (stage.startedAt), and every window counts the round's time from it, so reloading a page does not
+  give the time back.
   The map is drawn in the page (src/land.ts, by hand and coarse), so it needs no network.
   Changing it for someone who reads it in another language: change the source here (or in data/), then
   in locales/<lang>.json give the same key the new text and no `from`, so it shows in place of the old.

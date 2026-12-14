@@ -8,7 +8,7 @@ import * as game from './game'
 import type { Card, Placement, Player, Slot, Stage, Story } from './game'
 
 /*
- * A party game for a room: the big screen shows one shared timeline of the couple's story, every guest
+ * A party game for a room: the big screen shows one shared timeline of a story, every guest
  * gets a few moments on their phone and places them where they think they belong. The host locks it,
  * and the reveal turns each card's date over, one by one, then slides the misplaced ones home.
  * The game lives in a room (`timeline-shuffle-room`): only the host deals, locks and moves on; each
@@ -186,7 +186,15 @@ export function HostScreen({ state, story, words: w, locale, me, host = false, r
   const link = typeof state.link === 'string' ? state.link : ''
   const [linkDraft, setLinkDraft] = React.useState('')
 
-  const total = story.cards.length - 1
+  // The cards in play: as dealt once the game is on; in the lobby, as the deal would hand them out now.
+  const total = stage.hands
+    ? Object.values(stage.hands).reduce((n, hand) => n + hand.length, 0)
+    : game.dealtCount(story.cards.length, players.length, story.perGuest)
+  const dealHint = !story.perGuest
+    ? w.dealHint({ count: total })
+    : game.shortDeal(story.cards.length, players.length, story.perGuest)
+      ? w.dealShort({ count: total, each: story.perGuest })
+      : w.dealEach({ count: story.perGuest })
   // A card someone deleted from the data mid-game simply drops out of the timeline.
   const slots = stage.phase === 'place' ? game.timeline(stage, placementOf(state)).filter((x) => cards.has(x.id)) : []
   const placedCount = slots.filter((s) => s.owner).length
@@ -261,7 +269,7 @@ export function HostScreen({ state, story, words: w, locale, me, host = false, r
             </span>
           ))}
         </div>
-        <p className="ts-hint">{w.dealHint({ count: total })}</p>
+        <p className="ts-hint">{dealHint}</p>
         {lobbyFoot}
         {host && next && <div className="ts-go">{next(w.deal, players.length === 0)}</div>}
       </div>
@@ -271,7 +279,7 @@ export function HostScreen({ state, story, words: w, locale, me, host = false, r
   const placeView = () => (
     <section className="ts-play">
       <div className="ts-heading">
-        <h2>{w.buildTitle}</h2>
+        <h2>{story.heading}</h2>
         <span className="ts-count">{w.placedOf({ placed: placedCount, total })}</span>
       </div>
       <div className="ts-axis" aria-hidden="true">
@@ -279,7 +287,7 @@ export function HostScreen({ state, story, words: w, locale, me, host = false, r
         <i />
         <span>{w.later}</span>
       </div>
-      <ol className="ts-line" aria-label={w.buildTitle}>
+      <ol className="ts-line" aria-label={story.heading}>
         {slots.map((s, i) => (
           <MomentCard key={s.id} card={cards.get(s.id)!} n={i + 1} owner={byId.get(s.owner)} open={s.id === stage.anchor} mark={s.id === stage.anchor ? 'anchor' : undefined} locale={locale} w={w} slide={slide(s.id)} />
         ))}
@@ -344,7 +352,7 @@ export function HostScreen({ state, story, words: w, locale, me, host = false, r
           {result.got}
           <small>/ {result.total}</small>
         </h1>
-        <p className="ts-sub">{k === 1 ? w.verdictPerfect : k >= 0.75 ? w.verdictGreat : k >= 0.4 ? w.verdictGood : w.verdictLow}</p>
+        <p className="ts-sub">{story.verdicts?.[k === 1 ? 'perfect' : k >= 0.75 ? 'great' : k >= 0.4 ? 'good' : 'low']}</p>
         <p className="ts-fair">{w.fairNote}</p>
         <ol className="ts-credits">
           {ranks.map((p, i) => {
@@ -445,7 +453,7 @@ export function TimelineShuffle({ story, words: w, locale }: { story: Story; wor
   }
   const go = () => {
     sfx.unlock()
-    if (stage.phase === 'lobby') move(game.deal(story.cards, players, stage))
+    if (stage.phase === 'lobby') move(game.deal(story.cards, players, stage, story.perGuest))
     else if (stage.phase === 'place') move(game.lock(stage, game.timeline(stage, (id) => st[`place.${id}`])))
     else if (stage.phase === 'reveal') move({ ...stage, phase: 'final' })
     else move(game.lobby(stage.game + 1))

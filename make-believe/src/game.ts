@@ -31,9 +31,13 @@ export interface Player {
   seat: number
 }
 
-/** One answer on the big screen. Two players who wrote the same fake share one answer. */
+/**
+ * One answer on the big screen. Two players who wrote the same fake share one answer. The truth carries
+ * no text: each window shows it from its own copy of the round, so everyone reads it in their language.
+ */
 export interface Option {
   id: string
+  /** The fake as its player wrote it; empty for the truth. */
   text: string
   /** Who wrote it; empty for the truth. */
   by: string[]
@@ -79,11 +83,14 @@ export const fooledPoints = (deck: Deck) => deck.points?.fooled ?? 500
 
 export const clean = (text: unknown, max = MAX_NAME) => String(text ?? '').replace(/\s+/g, ' ').trim().slice(0, max)
 
-/** How two answers compare: case, spacing, a leading "a"/"an"/"the" and end punctuation do not count. */
+/**
+ * How two answers compare: case, spacing, a leading article (English "a", "an", "the" or Spanish
+ * "el", "la", "los", "las", "un", "una", "unos", "unas") and end punctuation do not count.
+ */
 export const norm = (text: string) =>
   clean(text, 400)
     .toLowerCase()
-    .replace(/^(a|an|the)\s+/, '')
+    .replace(/^(a|an|the|el|la|los|las|un|una|unos|unas)\s+/, '')
     .replace(/[\s.!?…,;:]+$/, '')
 
 /** Why a fake cannot be sent: `empty`, `truth` (it is the real answer), or '' when it is fine. */
@@ -154,9 +161,12 @@ export const gather = (deck: Deck, s: Stage, players: Player[], fakeOf: (id: str
     else merged.set(key, { text, by: [p.id] })
   }
   const sorted = [...merged.entries()].sort(([a], [b]) => a.localeCompare(b)).map(([, o]) => o)
-  const all = [{ text: r.answer, by: [], truth: true }, ...sorted]
+  const all = [{ text: '', by: [], truth: true }, ...sorted]
   return shuffle(all, `${tag(s)}.${r.id}`).map((o, i) => ({ ...o, id: `o${i}` }))
 }
+
+/** What an answer says in this window: the truth from this window's round, a fake as written. */
+export const optionText = (deck: Deck, s: Stage, o: Option) => (o.truth ? current(deck, s).answer : o.text)
 
 /** Whether `id` may pick `o`: never their own fake. */
 export const canPick = (o: Option, id: string) => !o.by.includes(id)

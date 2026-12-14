@@ -190,7 +190,7 @@ export function HostScreen({ pulse, words: w, state, controls, lobbyExtra }: Hos
   const [linkDraft, setLinkDraft] = React.useState('')
 
   const go = (to: Stage) => controls?.move(to)
-  const hidden = !!slide && stage.hidden.includes(slide.id)
+  const hidden = !!slide && game.isHidden(pulse, stage, slide.id)
   const locked = !!slide && !!stage.locked[slide.id]
   const tally = slide ? resultsOf(pulse, stage, state, slide) : undefined
 
@@ -201,7 +201,7 @@ export function HostScreen({ pulse, words: w, state, controls, lobbyExtra }: Hos
       const k = e.key.toLowerCase()
       if ((k === 'arrowright' || k === 'enter') && !game.isSummary(pulse, stage)) go(game.next(pulse, stage))
       else if (k === 'arrowleft' && stage.at > 0) go(game.back(pulse, stage))
-      else if (k === 'h' && slide) go(game.toggleHidden(stage, slide.id))
+      else if (k === 'h' && slide) go(game.toggleHidden(pulse, stage, slide.id))
       else if (k === 'l' && slide && tally) go(game.toggleLock(stage, slide.id, tally))
       else return
       e.preventDefault()
@@ -326,7 +326,7 @@ export function HostScreen({ pulse, words: w, state, controls, lobbyExtra }: Hos
           </button>
           {slide && tally && (
             <>
-              <button className="tp-btn ghost" aria-pressed={hidden} onClick={() => go(game.toggleHidden(stage, slide.id))} title="H">
+              <button className="tp-btn ghost" aria-pressed={hidden} onClick={() => go(game.toggleHidden(pulse, stage, slide.id))} title="H">
                 <Icon name={hidden ? 'eye' : 'eyeOff'} /> {hidden ? w.reveal : w.hide}
               </button>
               <button className="tp-btn ghost" aria-pressed={locked} onClick={() => go(game.toggleLock(stage, slide.id, tally))} title="L">

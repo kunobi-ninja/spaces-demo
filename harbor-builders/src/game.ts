@@ -7,7 +7,7 @@ export interface Level {
   id: string
   name: string
   kind: Kind
-  /** add, sub, mix: the biggest number in a question. mul: the biggest table. */
+  /** add, sub, mix: the biggest number in a question. mul: the biggest table; the other number runs to 10, or to the biggest table when that is bigger. */
   max: number
   /** Coins a right answer earns. */
   coins: number
@@ -42,6 +42,8 @@ export interface Stage {
   /** Makes each game's questions different. */
   seed: number
   minutes: number
+  /** The data's minutes when `minutes` was set: once the data says otherwise, the lobby takes its new minutes. */
+  from?: number
   /** How many players the costs were set for, fixed at the start. */
   crew?: number
   /** While building: when the storm arrives, on the host's clock (ms). */
@@ -87,7 +89,22 @@ export const ROOM = 'harbor-builders-room'
 export const MAX_NAME = 18
 export const MINUTE = 60_000
 
-export const lobby = (game = 1, minutes = 6, seed = 1): Stage => ({ game, phase: 'lobby', seed, minutes })
+export const lobby = (game = 1, minutes = 6, seed = 1, from = minutes): Stage => ({ game, phase: 'lobby', seed, minutes, from })
+
+const clampMinutes = (minutes: number) => Math.max(1, Math.min(30, Math.round(minutes)))
+
+/** The minutes the data asks for, kept between 1 and 30 (6 when the data has none). */
+export const dataMinutes = (harbor: Harbor) => (Number(harbor.minutes) > 0 ? clampMinutes(Number(harbor.minutes)) : 6)
+
+/**
+ * The stage as it stands with the data as it is now. In the lobby, a change to the data's minutes
+ * replaces the minutes the stage carried (the host's own choice, or the last game's); a game that has
+ * started keeps the minutes it started with.
+ */
+export const settle = (stage: Stage, harbor: Harbor): Stage => {
+  const minutes = dataMinutes(harbor)
+  return stage.phase === 'lobby' && stage.from !== minutes ? { ...stage, minutes, from: minutes } : stage
+}
 
 export const clean = (name: unknown) => String(name ?? '').trim().slice(0, MAX_NAME)
 
@@ -140,7 +157,8 @@ export function question(seed: number, player: string, index: number, level: Lev
   let answer: number
   if (kind === 'mul') {
     const a = int(2, max)
-    const b = int(1, 10)
+    // The other factor runs to 10, or to the biggest table when that is bigger: tables up to 12 ask 12 × 12 too.
+    const b = int(1, Math.max(10, max))
     ;[text, answer] = [rnd() < 0.5 ? `${a} × ${b}` : `${b} × ${a}`, a * b]
   } else if (kind === 'sub') {
     const a = int(2, max)
@@ -252,6 +270,7 @@ export const start = (stage: Stage, crew: number, now: number): Stage => ({
   phase: 'build',
   seed: stage.seed,
   minutes: stage.minutes,
+  from: stage.from,
   crew: Math.max(1, crew),
   endsAt: now + stage.minutes * MINUTE,
 })
@@ -269,8 +288,9 @@ export const addMinute = (stage: Stage): Stage =>
       ? { ...stage, leftMs: (stage.leftMs ?? 0) + MINUTE }
       : { ...stage, minutes: Math.min(30, stage.minutes + 1) }
 
-export const setMinutes = (stage: Stage, minutes: number): Stage => ({ ...stage, minutes: Math.max(1, Math.min(30, Math.round(minutes))) })
+export const setMinutes = (stage: Stage, minutes: number): Stage => ({ ...stage, minutes: clampMinutes(minutes) })
 
 export const finish = (stage: Stage, won: boolean): Stage => ({ ...stage, phase: 'done', won, endsAt: undefined, leftMs: undefined })
 
-export const again = (stage: Stage, seed: number): Stage => lobby(stage.game + 1, stage.minutes, seed)
+/** The next game's lobby: it keeps this game's minutes until the data's minutes change. */
+export const again = (stage: Stage, seed: number): Stage => lobby(stage.game + 1, stage.minutes, seed, stage.from)

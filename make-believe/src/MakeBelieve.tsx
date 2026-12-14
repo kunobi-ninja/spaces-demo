@@ -253,7 +253,7 @@ export function MakeBelieve({ deck, words: w }: { deck: Deck; words: Words }) {
               return (
                 <button key={o.id} className={`mb-choice${chosen ? ' chosen' : ''}`} disabled={own || !!myPick} aria-pressed={chosen} onClick={() => pick(o.id)}>
                   <b className="mb-letter">{letter(i)}</b>
-                  <span>{o.text}</span>
+                  <span>{game.optionText(deck, stage, o)}</span>
                   {own && <em>{w.yours}</em>}
                   {chosen && <em><Check /> {w.yourPick}</em>}
                 </button>

@@ -107,7 +107,7 @@ function Verdict({ o, stage, players, deck, words: w }: { o: Option; stage: Stag
   return (
     <div className={`mb-verdict ${o.truth ? 'true' : 'fake'}`} key={o.id}>
       <span className="mb-stamp">{o.truth ? w.stampTrue : w.stampFake}</span>
-      <p className="mb-verdict-text">{o.text}</p>
+      <p className="mb-verdict-text">{game.optionText(deck, stage, o)}</p>
       {!o.truth && <p className="mb-by">{authors.length ? w.writtenBy({ names: names(authors) }) : w.writtenByNobody}</p>}
       <div className="mb-fell">
         <span>{o.truth ? w.foundIt : w.fellForIt}</span>
@@ -209,7 +209,7 @@ export function HostScreen({ state, deck, words: w, me, controls, lobbyExtra, li
           {(stage.options ?? []).map((o, i) => (
             <li key={o.id} className="mb-option" style={{ animationDelay: `${i * 0.08}s` }}>
               <b className="mb-letter">{letter(i)}</b>
-              <span>{o.text}</span>
+              <span>{game.optionText(deck, stage, o)}</span>
             </li>
           ))}
         </ol>
@@ -233,7 +233,7 @@ export function HostScreen({ state, deck, words: w, me, controls, lobbyExtra, li
                 {i <= step ? (
                   <>
                     <b>{x.truth ? w.stampTrue : w.stampFake}</b>
-                    <span>{x.text}</span>
+                    <span>{game.optionText(deck, stage, x)}</span>
                     <em>{x.truth ? '' : w.fooledCount({ count: game.pickers(stage, players, x.id).length })}</em>
                   </>
                 ) : (

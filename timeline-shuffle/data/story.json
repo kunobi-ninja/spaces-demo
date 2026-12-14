@@ -1,6 +1,13 @@
 {
   "title": "Ana & Tomás",
   "subtitle": "Five years married, thirteen together. Can the room put their story in order?",
+  "heading": "Put their story in order",
+  "verdicts": {
+    "perfect": "Every single one. Are you sure you are not Ana and Tomás?",
+    "great": "You clearly listen at dinner parties.",
+    "good": "Not bad. The story is in good hands.",
+    "low": "Plenty of stories left to hear tonight."
+  },
   "cards": [
     { "id": "ferry", "date": "2012-03-14", "mark": "⛴️", "title": "The missed ferry", "caption": "Both ran for the 8:40 ferry and missed it. One umbrella, forty minutes and a chat neither wanted to end." },
     { "id": "churros", "date": "2012-04-02", "mark": "☕", "title": "First date", "caption": "Churros by the harbour. Tomás wore sugar on his only good shirt for an hour and nobody told him." },

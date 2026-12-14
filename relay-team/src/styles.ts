@@ -64,7 +64,8 @@ export const CSS = `
 .rt-status.bad { color: var(--bad); }
 .rt-kicker { text-transform: uppercase; letter-spacing: .12em; font-weight: 800; font-size: 13px; color: var(--soft); }
 .rt-settings label .rt-seg { text-transform: none; letter-spacing: 0; }
-.rt-seg { display: inline-flex; padding: 4px; border-radius: 12px; background: var(--glass); border: 1px solid var(--line); }
+/* Wraps onto more rows when its options (a long list of decks) are wider than the panel. */
+.rt-seg { display: inline-flex; flex-wrap: wrap; gap: 2px; max-width: 100%; box-sizing: border-box; padding: 4px; border-radius: 12px; background: var(--glass); border: 1px solid var(--line); }
 .rt-seg button { all: unset; cursor: pointer; padding: 7px 13px; border-radius: 9px; font-weight: 700; font-size: 14px; color: var(--soft); }
 .rt-seg button[aria-checked='true'] { background: var(--paper); color: var(--ink); box-shadow: 0 2px 8px var(--shadow); }
 
@@ -81,7 +82,7 @@ export const CSS = `
 .rt-title { margin: 6px 0 0; font: 700 clamp(36px, 6cqw, 68px)/1 var(--display); letter-spacing: -.01em; }
 .rt-how { margin: 0; color: var(--soft); font-size: 16px; line-height: 1.5; }
 .rt-settings { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; }
-.rt-settings label { display: flex; flex-direction: column; gap: 4px; font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: .08em; color: var(--soft); }
+.rt-settings label { max-width: 100%; min-width: 0; display: flex; flex-direction: column; gap: 4px; font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: .08em; color: var(--soft); }
 .rt-teams { flex: 1; display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; align-content: start; }
 .rt-team { display: flex; flex-direction: column; gap: 8px; padding: 12px; border-radius: 16px; background: color-mix(in oklab, var(--c) 12%, var(--paper)); border: 2px solid color-mix(in oklab, var(--c) 50%, transparent); }
 .rt-team h3 { margin: 0; display: flex; align-items: center; gap: 8px; font: 600 19px var(--display); }

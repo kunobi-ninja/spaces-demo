@@ -1,13 +1,13 @@
 ---
 title: Make Believe
-description: "A bluffing game for a party: everyone writes a fake meaning for a strange but real word on their phone, then tries to spot the true one among all the fakes on the big screen."
+description: "A bluffing game for a party: everyone makes up a fake answer about something strange but real on their phone, then tries to spot the true one among all the fakes on the big screen."
 prompts:
-  - "Swap the six rounds for odd words from Spanish, with their real meanings."
+  - "Swap the six rounds for rare words from Scots, with their real meanings."
   - "Make it eight rounds about strange festivals around the world."
   - "Give 1500 points for spotting the truth and 300 for each friend your fake fools."
 i18n:
   data:
-    rounds: [title, "rounds[*].prompt", "rounds[*].answer", "rounds[*].note"]
+    rounds: [title, "rounds[*].term", "rounds[*].prompt", "rounds[*].answer", "rounds[*].note"]
 category: play
 players: { min: 2 }
 kunobi:
@@ -34,8 +34,10 @@ import { useI18n } from '../lib/i18n'
 import translations from './locales/index'
 
 {/*
-  The rounds are in data/rounds.json: each has a `term` (the real word or custom, shown large), a
-  `prompt` that everyone finishes, the true `answer` and a `note` shown with the truth. `kind` is
+  The rounds are in data/rounds.json: each has a `term` (the real word or custom, shown large, and
+  translated only where another language spells it its own way), a `prompt` that everyone finishes,
+  the true `answer` and a `note` shown with the truth. Each window shows the truth from its own copy
+  of the rounds, so a room of mixed languages sees it in each reader's language. `kind` is
   `word` or `custom` and picks the card's label. `points.truth` is what spotting the truth is worth
   and `points.fooled` what you get for each friend who falls for your fake. Every round has an `id`,
   so its translations (locales/<lang>.json) stay with it when rounds move: give a new one its own id.

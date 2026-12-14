@@ -1,7 +1,7 @@
 {
   "meta.title": { "text": "Constructores del puerto", "from": "9849e53e" },
   "meta.description": { "text": "Un juego de mates en equipo para niños: cada uno resuelve cuentas rápidas en su móvil para ganar monedas, y la tripulación las gasta junta para construir un puerto en la pantalla grande antes de que llegue la tormenta.", "from": "47fafb96" },
-  "meta.prompts": { "text": ["Haz que las cuentas sean tablas de multiplicar hasta el 12, de 3 monedas cada una.", "Danos 10 minutos antes de la tormenta y que el puerto necesite 7 piezas.", "Añade una pieza nueva llamada Puesto de helados que cueste 4 monedas por jugador.", "Crea un nivel de restas hasta 50 para los mayores."], "from": "5e28dcad" },
+  "meta.prompts": { "text": ["Añade un nivel con las tablas de multiplicar hasta el 12, de 3 monedas por cuenta.", "Danos 10 minutos antes de la tormenta y que el puerto necesite 7 piezas.", "Añade una pieza nueva llamada Puesto de helados que cueste 4 monedas por jugador.", "Crea un nivel de restas hasta 50 para los mayores."], "from": "fe10bd41" },
   "words.joinAt": { "text": "Únete desde tu móvil", "from": "62583332" },
   "words.shareThisPage": { "text": "Abre el enlace a esta página en tu móvil", "from": "53ec976c" },
   "words.pasteLink": { "text": "Pega el enlace que compartiste", "from": "9e9d00f0" },

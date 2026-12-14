@@ -41,9 +41,9 @@ import translations from './locales/index'
   The questions are in data/questions.json. Each has a `unit`, the range its slider covers (`min`,
   `max`), what one press of − or + changes (`step`), the true `answer` and a short `fact` shown after
   it. `tolerance` (here, or for the whole game) is how far off still earns full `points`, as a share of
-  the answer (0.1 = within 10%); a guess `zeroAt` times too high or too low earns nothing, and the
-  closest guess adds `closestBonus`. Half and double are equally far, so a wild guess either way costs
-  the same. `seconds` is the time to guess. Speed never scores. Every question has an `id`, so its
+  the answer either way (0.1 = within 10%: 90 to 110 for an answer of 100); past it points fall off
+  until a guess `zeroAt` times too high or too low earns nothing, and the closest guess adds
+  `closestBonus`. Half and double are equally far, so a wild guess either way costs the same. `seconds` is the time to guess. Speed never scores. Every question has an `id`, so its
   translations (locales/<lang>.json) stay with it when questions move: give a new one its own id.
   The game runs in the close-enough-room room. Only the host moves it on (stage), removes players
   (banned) and shows the join link (link); each player writes their own name (player.<id>); each guess

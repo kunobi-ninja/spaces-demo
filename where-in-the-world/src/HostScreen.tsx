@@ -154,7 +154,7 @@ export function HostScreen({ state, data, words: w, locale, me, secondsLeft, hos
           <h1 className="ww-title">{data.title}</h1>
           <p className="ww-sub">{w.summary({ count: total })}</p>
           <div className="ww-lobby-map" aria-hidden="true">
-            <WorldMap label="" fallbackWidth={520} />
+            <WorldMap label="" fit={game.startView(data)} fallbackWidth={520} />
           </div>
         </div>
         <div className="ww-panel">
@@ -203,7 +203,7 @@ export function HostScreen({ state, data, words: w, locale, me, secondsLeft, hos
           {round.hint && <p className="ww-hint">{round.hint}</p>}
         </div>
         <div className="ww-map-frame ww-round-map">
-          <WorldMap label={w.mapLabel} fallbackWidth={1100} />
+          <WorldMap label={w.mapLabel} fit={game.startView(data, round)} fallbackWidth={1100} />
           <div className="ww-over">
             {secondsLeft !== undefined && <Timer left={secondsLeft} limit={limit} />}
             <div className="ww-locked">

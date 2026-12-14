@@ -15,6 +15,12 @@ export interface Card {
 export interface Story {
   title: string
   subtitle: string
+  /** The heading over the timeline while the room places its cards: "Put their story in order". */
+  heading: string
+  /** The line under the final score, by how much of the timeline the room got in place. */
+  verdicts: { perfect: string; great: string; good: string; low: string }
+  /** How many cards each guest gets. Without it every card is dealt round the guests; with it, cards left over sit out the game. */
+  perGuest?: number
   cards: Card[]
 }
 
@@ -91,10 +97,24 @@ const shuffled = <T>(list: T[], rand: () => number) => {
 }
 
 /**
+ * How many cards the deal hands out, the anchor aside: every other card, or `perGuest` to each player
+ * while the cards last.
+ */
+export const dealtCount = (cards: number, players: number, perGuest?: number) => {
+  const rest = Math.max(0, cards - 1)
+  return perGuest && perGuest >= 1 ? Math.min(rest, Math.floor(perGuest) * players) : rest
+}
+
+/** True when `perGuest` is set and there are too few cards to give every player that many. */
+export const shortDeal = (cards: number, players: number, perGuest?: number) =>
+  !!perGuest && perGuest >= 1 && players > 0 && dealtCount(cards, players, perGuest) < Math.floor(perGuest) * players
+
+/**
  * The stage once the host deals: one card goes face up into the timeline as the anchor (one from the
  * middle of the story, so there is room on both sides), the rest are dealt round the players in turn.
+ * With `perGuest`, the deal stops once each player has that many; the cards left over sit out.
  */
-export const deal = (cards: Card[], players: Player[], s: Stage, rand: () => number = Math.random): Stage => {
+export const deal = (cards: Card[], players: Player[], s: Stage, perGuest?: number, rand: () => number = Math.random): Stage => {
   const order = trueOrder(cards)
   const middle = order.slice(Math.floor(order.length / 3), Math.ceil((order.length * 2) / 3))
   const anchor = middle.length ? middle[Math.floor(rand() * middle.length)].id : order[0]?.id
@@ -102,7 +122,9 @@ export const deal = (cards: Card[], players: Player[], s: Stage, rand: () => num
   shuffled(
     cards.filter((c) => c.id !== anchor),
     rand,
-  ).forEach((c, i) => players.length && hands[players[i % players.length].id].push(c.id))
+  )
+    .slice(0, dealtCount(cards.length, players.length, perGuest))
+    .forEach((c, i) => players.length && hands[players[i % players.length].id].push(c.id))
   return { game: s.game, phase: 'place', anchor, hands }
 }
 
