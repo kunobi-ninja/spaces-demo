@@ -1,12 +1,14 @@
 import * as React from 'react'
 import * as kunobi from 'kunobi'
 import cascadeUrl from '../assets/facefinder.bin'
-import { clusterDetections, runCascade, unpackCascade, type Classifier } from './pico'
-import { baseline, bestFace, isOpen, measureMouth, openness, smoothFace, steer, toGray, type Face, type Mouth } from './tracking'
+import { createFinder } from './finder'
+import { unpackCascade, type Classifier } from './pico'
+import { baseline, isOpen, measureMouth, openness, smoothFace, steer, toGray, type Face, type Mouth } from './tracking'
 
 /*
  * The camera, as a game controller. Kunobi's `useCamera` hands the page one JPEG frame at a time;
- * each is decoded into a small upright mirror picture, pico.js finds the face in it, and
+ * each is decoded into a small upright mirror picture, pico.js finds the face in it (pooling the last
+ * frames, src/finder.ts), and
  * src/tracking.ts says where the head is and whether the mouth is open. The result goes into a
  * plain object (`FaceState`) the game reads every animation frame, so React does not re-render per
  * camera frame. Nothing is saved: the pictures live in two small canvases on this device.
@@ -40,7 +42,7 @@ const useHostCamera: (options: { facing: 'user' }) => PageCamera = typeof K.useC
 
 /** What the game reads from the camera, updated in place on every processed frame. */
 export interface FaceState {
-  /** A face was found within the last second. */
+  /** A face was found within the last HOLD_MS: the eater stays where it was meanwhile. */
   seen: boolean
   /** Where the eater goes, 0 (left) to 1 (right). */
   x: number
@@ -49,14 +51,35 @@ export interface FaceState {
   amount: number
   /** The last picture, upright and mirrored, for drawing the player's face. */
   picture: HTMLCanvasElement | null
-  /** The face in `picture`, in its pixels. */
+  /** The last face found in `picture`, in its pixels; kept while it is lost. */
   face: Face | null
+  /** For the diagnostic overlay. */
+  stats: CameraStats
 }
 
-/** The size of the picture pico reads (its longer side), and of the one the game shows. */
-const WORK = 240
+export interface CameraStats {
+  /** Frames processed per second, over the last FRAMES_KEPT. */
+  fps: number
+  /** Milliseconds the face search took on the last frame. */
+  ms: number
+  /** Share of the last FRAMES_KEPT frames with a face, 0 to 1. */
+  hits: number
+  /** The last best pooled score (see MIN_SCORE in src/finder.ts). */
+  best: number
+  /** The last frame as the camera gave it. */
+  frame: string
+}
+
+/**
+ * The size of the picture pico reads (its longer side), and of the one the game shows. The search
+ * costs about the same at 240, 320 or 400 (its smallest face is a share of the picture, so it
+ * checks as many places); 320 scored faces a little higher than 240 on the test frames.
+ */
+const WORK = 320
 const SHOW = 420
-const LOST_AFTER_MS = 1000
+/** How long a lost face is held: the eater stays put and the mouth counts as closed. */
+export const HOLD_MS = 2500
+const FRAMES_KEPT = 30
 const CALIBRATION_MS = 1100
 const CALIBRATION_SAMPLES = 6
 
@@ -117,7 +140,17 @@ export type CalibrationResult = 'ok' | 'noFace'
  */
 export function useFaceControl() {
   const camera = useHostCamera({ facing: 'user' })
-  const state = React.useRef<FaceState>({ seen: false, x: 0.5, open: false, amount: 0, picture: null, face: null }).current
+  const state = React.useRef<FaceState>({
+    seen: false,
+    x: 0.5,
+    open: false,
+    amount: 0,
+    picture: null,
+    face: null,
+    stats: { fps: 0, ms: 0, hits: 0, best: 0, frame: '' },
+  }).current
+  const finder = React.useRef<{ session?: string; find: ReturnType<typeof createFinder> } | null>(null)
+  const history = React.useRef<{ at: number[]; hit: boolean[] }>({ at: [], hit: [] }).current
   const work = React.useRef<HTMLCanvasElement | null>(null)
   const busy = React.useRef(false)
   const session = React.useRef<string | undefined>(undefined)
@@ -150,34 +183,44 @@ export function useFaceControl() {
         drawUpright(state.picture, bitmap, rotation, mirrored, SHOW)
         const { width, height } = work.current
         const gray = toGray(ctx.getImageData(0, 0, width, height).data, width, height)
-        const found = bestFace(
-          clusterDetections(
-            runCascade({ pixels: gray, nrows: height, ncols: width, ldim: width }, classify, {
-              shiftfactor: 0.1,
-              minsize: Math.round(Math.min(width, height) * 0.18),
-              maxsize: Math.min(width, height),
-              scalefactor: 1.1,
-            }),
-            0.2,
-          ),
-        )
+        if (!finder.current || finder.current.session !== forSession) {
+          finder.current = { session: forSession, find: createFinder(classify) }
+          tracked.face = null
+        }
         const now = performance.now()
-        tracked.face = smoothFace(found ? tracked.face : null, found) ?? (now - tracked.seenAt < LOST_AFTER_MS ? tracked.face : null)
-        if (found) tracked.seenAt = now
-        state.seen = !!found || now - tracked.seenAt < LOST_AFTER_MS
-        if (tracked.face && found) {
+        const held = now - tracked.seenAt < HOLD_MS
+        const found = finder.current.find(gray, width, height, held ? tracked.face : null)
+        if (found.face) {
+          // This frame's own face when there is one (no lag), else the pooled one.
+          tracked.face = smoothFace(held ? tracked.face : null, found.current ?? found.face, 0.6)
+          tracked.seenAt = now
+        }
+        state.seen = !!found.face || held
+        if (found.face && found.current && tracked.face) {
           const mouth = measureMouth(gray, width, height, tracked.face)
           tracked.samples?.push(mouth)
           state.amount = openness(mouth, tracked.base)
           state.open = isOpen(state.open, state.amount)
-          // The face picture's mirror is already applied, so the face is where it shows.
-          state.x = steer(tracked.face.x, width, true)
-        } else if (!state.seen) {
+        } else if (!found.face) {
+          // Lost: no free bites. The eater stays where it was.
           state.open = false
           state.amount = 0
         }
+        // The picture's mirror is already applied, so the face is where it shows.
+        if (tracked.face && found.face) state.x = steer(tracked.face.x, width, true)
         const scale = state.picture.width / width
-        state.face = tracked.face && { ...tracked.face, x: tracked.face.x * scale, y: tracked.face.y * scale, size: tracked.face.size * scale }
+        if (tracked.face) state.face = { ...tracked.face, x: tracked.face.x * scale, y: tracked.face.y * scale, size: tracked.face.size * scale }
+        history.at.push(now)
+        history.hit.push(!!found.face)
+        if (history.at.length > FRAMES_KEPT) (history.at.shift(), history.hit.shift())
+        const span = (history.at[history.at.length - 1] - history.at[0]) / 1000
+        state.stats = {
+          fps: span > 0 ? (history.at.length - 1) / span : 0,
+          ms: found.ms,
+          hits: history.hit.filter(Boolean).length / history.hit.length,
+          best: found.best,
+          frame: `${frame.width}×${frame.height} r${frame.rotation ?? 0}${frame.mirrored ? ' m' : ''}${found.near ? ' near' : ''}`,
+        }
       } finally {
         bitmap.close()
       }

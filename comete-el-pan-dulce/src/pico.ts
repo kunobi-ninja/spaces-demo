@@ -2,7 +2,7 @@
  * pico.js by Nenad Markus, MIT License: https://github.com/nenadmarkus/picojs (pico.js, commit
  * 535a770). A face detector in about a hundred lines: a cascade of decision trees that compare
  * pairs of pixel intensities. Changes for this page: an ES module with types instead of a global
- * `pico` object, and only the three functions the game uses (the detection memory is left out).
+ * `pico` object, and the loop variable of the detection memory declared (it leaked as a global).
  * The cascade it reads is assets/facefinder.bin; see CREDITS.md.
  */
 
@@ -135,4 +135,22 @@ export function clusterDetections(dets: Detection[], iouthreshold: number): Dete
     clusters.push([r / n, c / n, s / n, q])
   }
   return clusters
+}
+
+/**
+ * A memory of the last `size` frames' detections: each call stores this frame's and returns them
+ * all together, so a face missed in one frame is still found from the others, and clustering the
+ * lot gives a steadier, higher-scoring face (the method of pico's own webcam example).
+ */
+export function instantiateDetectionMemory(size: number): (dets: Detection[]) => Detection[] {
+  let n = 0
+  const memory: Detection[][] = []
+  for (let i = 0; i < size; ++i) memory.push([])
+  return function updateMemory(dets) {
+    memory[n] = dets
+    n = (n + 1) % memory.length
+    let all: Detection[] = []
+    for (let i = 0; i < memory.length; ++i) all = all.concat(memory[i])
+    return all
+  }
 }

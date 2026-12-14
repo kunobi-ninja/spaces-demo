@@ -16,6 +16,7 @@ import {
   winnerOf,
   withName,
 } from '../comete-el-pan-dulce/src/contest.ts'
+import { clusterDetections, instantiateDetectionMemory } from '../comete-el-pan-dulce/src/pico.ts'
 import { baseline, bestFace, isOpen, measureMouth, openness, smoothFace, steer, toGray } from '../comete-el-pan-dulce/src/tracking.ts'
 
 const END = '2026-12-24T23:59:00-03:00'
@@ -156,4 +157,18 @@ test('steering is a mirror and a small lean covers the screen', () => {
   // In a picture the camera did not mirror, it is the other way round.
   assert.ok(steer(80, 120, false) < 0.2)
   assert.equal(steer(0, 120, true), 0)
+})
+
+test('the detection memory pools the last frames, so a face missed in some is still found', () => {
+  const remember = instantiateDetectionMemory(3)
+  const face = [100, 80, 40, 30]
+  assert.deepEqual(remember([face]), [face])
+  assert.equal(remember([]).length, 1)
+  assert.equal(remember([[102, 81, 40, 25]]).length, 2)
+  // Pooled, the two frames make one face scoring their sum.
+  const [pooled] = clusterDetections(remember([]), 0.2)
+  assert.equal(pooled[3], 25)
+  // Three empty frames after the last face, it is forgotten.
+  assert.equal(remember([]).length, 1)
+  assert.equal(bestFace(clusterDetections(remember([]), 0.2), 1), null)
 })

@@ -123,11 +123,14 @@ export function drawHat(ctx: CanvasRenderingContext2D, x: number, y: number, r: 
   ctx.restore()
 }
 
-/** The player's own face from the camera picture, in a circle of radius `r`, with the hat. Returns false without a face. */
+/**
+ * The live camera picture in a circle of radius `r`, with the hat: centred on the last face found,
+ * or on the middle of the picture before any. Returns false only before the first picture.
+ */
 export function drawCameraFace(ctx: CanvasRenderingContext2D, face: FaceState, x: number, y: number, r: number, pal: Palette, open: boolean) {
   const pic = face.picture
-  const f = face.face
-  if (!pic || !f || !pic.width) return false
+  if (!pic || !pic.width) return false
+  const f = face.face ?? { x: pic.width / 2, y: pic.height * 0.45, size: Math.min(pic.width, pic.height) * 0.6 }
   const half = f.size * 0.62
   ctx.save()
   ctx.beginPath()

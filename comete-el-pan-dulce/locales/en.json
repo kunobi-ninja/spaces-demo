@@ -31,7 +31,7 @@
   "words.faster": { "text": "Faster!", "from": "b2776c8a" },
   "words.mouthOpen": { "text": "Mouth open", "from": "3cae4095" },
   "words.mouthClosed": { "text": "Mouth shut", "from": "6a972eec" },
-  "words.whereAreYou": { "text": "Where are you? Look at the camera", "from": "1885b7d1" },
+  "words.lostHint": { "text": "I can't see you well: come closer and face the light", "from": "d4647c22" },
   "words.secondsLeft_one": { "text": "{{count}} second left", "from": "b34a033f" },
   "words.secondsLeft_other": { "text": "{{count}} seconds left", "from": "4fa4ca27" },
   "words.lives_one": { "text": "{{count}} life left", "from": "64cdbeee" },

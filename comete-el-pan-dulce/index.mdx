@@ -51,7 +51,10 @@ import translations from './locales/index'
   están arriba de src/engine.ts.
 
   Se juega solo con la cámara: la cara se busca con pico.js (src/pico.ts, con
-  assets/facefinder.bin) y src/tracking.ts mira si la boca está abierta. Si no hay cámara o la
+  assets/facefinder.bin, sumando los últimos 5 cuadros en src/finder.ts) y src/tracking.ts mira si
+  la boca está abierta. Si la cara se pierde, el comilón se queda quieto con la boca cerrada 2,5
+  segundos (HOLD_MS en src/camera.ts) y después pide luz. Tocar el puntaje 5 veces rápido muestra
+  los números de la cámara (cuadros por segundo, ms, % con cara). Si no hay cámara o la
   persona no da permiso, la página lo dice y deja probar de nuevo; la tabla se sigue viendo. Las fotos no se guardan en ningún lado: la cara
   más graciosa de la ronda se muestra al final y se queda en este dispositivo.
 
@@ -92,7 +95,7 @@ export const WORDS = {
   faster: '¡Más rápido!',
   mouthOpen: 'Boca abierta',
   mouthClosed: 'Boca cerrada',
-  whereAreYou: '¿Dónde estás? Mirá la cámara',
+  lostHint: 'No te veo bien: acercate y buscá luz de frente',
   secondsLeft_one: 'Queda {{count}} segundo',
   secondsLeft_other: 'Quedan {{count}} segundos',
   lives_one: 'Te queda {{count}} vida',

@@ -122,14 +122,7 @@ function FacePreview({ face, palette }: { face: FaceState; palette: Palette | nu
         if (cnv.width !== size * dpr) cnv.width = cnv.height = size * dpr
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
         ctx.clearRect(0, 0, size, size)
-        if (!drawCameraFace(ctx, face, size / 2, size * 0.62, size * 0.3, palette, face.open) && face.picture?.width) {
-          // No face yet: the whole picture, small, so the person can see where to look.
-          const p = face.picture
-          const k = Math.min(size / p.width, size / p.height)
-          ctx.globalAlpha = 0.6
-          ctx.drawImage(p, (size - p.width * k) / 2, (size - p.height * k) / 2, p.width * k, p.height * k)
-          ctx.globalAlpha = 1
-        }
+        drawCameraFace(ctx, face, size / 2, size * 0.62, size * 0.3, palette, face.open)
       }
       raf = requestAnimationFrame(draw)
     }
@@ -153,6 +146,43 @@ function SoundIcon({ on }: { on: boolean }) {
       {on ? <path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13" /> : <path d="M16 9l5 6M21 9l-5 6" />}
     </svg>
   )
+}
+
+/**
+ * What the camera is doing, for testing on a phone: frames per second, the search's milliseconds,
+ * how many of the last 30 frames had a face, the last score, and the mouth. Off until the score is
+ * tapped five times quickly.
+ */
+function Diagnostics({ face }: { face: FaceState }) {
+  const [, tick] = React.useReducer((n: number) => n + 1, 0)
+  React.useEffect(() => {
+    const id = setInterval(tick, 250)
+    return () => clearInterval(id)
+  }, [])
+  const { stats, amount, open, seen } = face
+  return (
+    <pre className="cpd-diag" aria-hidden="true">
+      {[
+        `${stats.fps.toFixed(1)} fps · ${stats.ms.toFixed(1)} ms`,
+        `cara ${Math.round(stats.hits * 100)}% · score ${Math.round(stats.best)}${seen ? '' : ' · perdida'}`,
+        `boca ${amount.toFixed(3)} ${open ? 'ABIERTA' : 'cerrada'}`,
+        stats.frame,
+      ].join('\n')}
+    </pre>
+  )
+}
+
+/** Counts quick taps: true on the `times`-th within `ms` of the first. */
+function useTaps(times: number, ms: number, onDone: () => void) {
+  const taps = React.useRef<number[]>([])
+  return () => {
+    const now = performance.now()
+    taps.current = [...taps.current.filter((t) => now - t < ms), now]
+    if (taps.current.length >= times) {
+      taps.current = []
+      onDone()
+    }
+  }
 }
 
 /** "Quedan 3 días · 4 h", or "La copa terminó". */
@@ -327,6 +357,8 @@ export function Game({ w, locale, contest, prizeText }: { w: Words; locale: stri
   // way to try again; the cup beside it stays readable.
   const asked = React.useRef<{ reason?: string; started: boolean }>({ started: false })
   const [slow, setSlow] = React.useState(false)
+  const [diag, setDiag] = React.useState(false)
+  const tapScore = useTaps(5, 2000, () => setDiag((d) => !d))
   const playWithFace = () => {
     setCamStep('asking')
     setSlow(false)
@@ -438,7 +470,7 @@ export function Game({ w, locale, contest, prizeText }: { w: Words; locale: stri
 
           {screen === 'play' && (
             <div className="cpd-hud">
-              <div className="cpd-score">
+              <div className="cpd-score" onPointerDown={tapScore}>
                 <b>{fmt.format(hud.score)}</b>
                 {hud.mult > 1 && <span key={hud.mult} className="cpd-mult">×{hud.mult}</span>}
                 {hud.double && <span className="cpd-double">×2</span>}
@@ -458,8 +490,9 @@ export function Game({ w, locale, contest, prizeText }: { w: Words; locale: stri
                 <i style={{ transform: `scaleX(${hud.left / ROUND})` }} />
               </div>
               <div className={`cpd-mouth${hud.mouthOpen ? ' open' : ''}${hud.faceSeen ? '' : ' lost'}`}>
-                {!hud.faceSeen ? w.whereAreYou : hud.mouthOpen ? `😮 ${w.mouthOpen}` : `😶 ${w.mouthClosed}`}
+                {!hud.faceSeen ? w.lostHint : hud.mouthOpen ? `😮 ${w.mouthOpen}` : `😶 ${w.mouthClosed}`}
               </div>
+              {diag && <Diagnostics face={face.state} />}
             </div>
           )}
 
@@ -725,7 +758,9 @@ const CSS = `
 
 /* HUD */
 .cpd-hud { position: absolute; inset: 0; pointer-events: none; color: var(--cpd-snow); font-family: Parkinsans, Figtree, system-ui, sans-serif; }
-.cpd-score { position: absolute; left: 16px; top: 42px; display: flex; align-items: baseline; gap: 8px; }
+.cpd-score { position: absolute; left: 16px; top: 42px; display: flex; align-items: baseline; gap: 8px; pointer-events: auto; }
+.cpd-diag { position: absolute; left: 8px; top: 150px; z-index: 4; margin: 0; padding: 6px 8px; border-radius: 8px; font: 11px/1.35 ui-monospace, SFMono-Regular, Menlo, monospace;
+  background: color-mix(in oklab, var(--cpd-night) 75%, transparent); color: var(--cpd-snow); white-space: pre; pointer-events: none; }
 .cpd-score b { font-weight: 800; font-size: 40px; line-height: 1; text-shadow: 0 3px 0 color-mix(in oklab, var(--cpd-night) 60%, transparent); font-variant-numeric: tabular-nums; }
 .cpd-mult, .cpd-double { font-weight: 800; font-size: 18px; padding: 2px 10px; border-radius: 999px; background: var(--cpd-gold); color: var(--cpd-night); animation: cpd-pop .4s cubic-bezier(.3,1.8,.5,1); }
 .cpd-double { background: var(--cpd-snow); }
