@@ -317,7 +317,27 @@ test('rejects a demo whose category is missing or differs from the index', async
   })
 })
 
-const HOSTED = ['cat-chase', 'event', 'quiz-night', 'castillos', 'pasalacabra', 'juego-de-la-oca', 'dino-snack', 'week-quest', 'kunobitos', 'monthly-report', 'live-quiz']
+const HOSTED = [
+  'cat-chase',
+  'event',
+  'quiz-night',
+  'castillos',
+  'pasalacabra',
+  'juego-de-la-oca',
+  'dino-snack',
+  'week-quest',
+  'kunobitos',
+  'monthly-report',
+  'live-quiz',
+  'team-pulse',
+  'close-enough',
+  'make-believe',
+  'where-in-the-world',
+  'relay-team',
+  'timeline-shuffle',
+  'family-quiz',
+  'harbor-builders',
+]
 
 test('hosted demos carry hosted: true and the others leave it out', () => {
   assert.deepEqual(JSON.parse(readFileSync(join(repo, 'hosted.json'), 'utf8')), HOSTED)

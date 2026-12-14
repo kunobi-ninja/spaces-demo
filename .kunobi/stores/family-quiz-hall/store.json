@@ -19,6 +19,11 @@
       "kind": "rows"
     }
   },
+  "rules": {
+    "own": [
+      "christmases"
+    ]
+  },
   "types": "family-quiz/types/family-quiz-hall.store.d.ts",
   "view": "family-quiz/data/hall.json",
   "data": "family-quiz/data/hall.start.json",
