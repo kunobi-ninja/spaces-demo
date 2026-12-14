@@ -250,8 +250,6 @@ async function listDemos(repo) {
   for (const [file, ids] of [['hosted.json', hosted], ['embedded.json', embedded]]) {
     for (const id of ids) if (!demos.some((demo) => demo.id === id)) throw new Error(`${file}: ${id} is not a demo in the catalog`)
   }
-  const both = embedded.find((id) => hosted.includes(id))
-  if (both) throw new Error(`${both} is in both hosted.json and embedded.json: a hosted demo can already be embedded`)
   for (const demo of demos) {
     demo.hosted = hosted.includes(demo.id)
     demo.embedded = embedded.includes(demo.id)

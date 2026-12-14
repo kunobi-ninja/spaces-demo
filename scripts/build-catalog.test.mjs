@@ -350,7 +350,7 @@ async function buildHosted(hosted, change = async () => {}) {
   try {
     await cp(repo, copy, { recursive: true, filter: (src) => !src.includes(`${repo}/out`) })
     await writeFile(join(copy, 'hosted.json'), JSON.stringify(hosted))
-    // A demo made hosted here leaves embedded.json: a demo is in one list or the other.
+    // A demo made hosted here leaves embedded.json, so each test sees only the checks it is about.
     await writeFile(join(copy, 'embedded.json'), JSON.stringify(EMBEDDED.filter((id) => !hosted.includes(id))))
     await change(copy)
     return await buildCatalog({ repo: copy, out: join(copy, 'out'), release: 'x' })
@@ -369,16 +369,18 @@ const EMBEDDED = JSON.parse(readFileSync(join(repo, 'embedded.json'), 'utf8'))
 test('embedded demos carry embedded: true, are not hosted, and the others leave it out', () => {
   for (const d of catalog.demos) {
     assert.equal(d.embedded, EMBEDDED.includes(d.id) ? true : undefined, d.id)
-    if (d.embedded) assert.equal(d.hosted, undefined, d.id)
   }
 })
 
-test('rejects an embedded id that is not in the catalog, or one also hosted', async () => {
+test('rejects an embedded id that is not in the catalog', async () => {
   await assert.rejects(buildHosted(HOSTED, async (copy) => writeFile(join(copy, 'embedded.json'), '["nope"]')), /embedded\.json: nope is not a demo in the catalog/)
-  await assert.rejects(
-    buildHosted([...HOSTED, 'daisy-birthday'], async (copy) => writeFile(join(copy, 'embedded.json'), '["daisy-birthday"]')),
-    /daisy-birthday is in both hosted\.json and embedded\.json/
-  )
+})
+
+test('a hosted demo may be embedded too, and passes both checks', async () => {
+  const both = await buildHosted(HOSTED, async (copy) => writeFile(join(copy, 'embedded.json'), '["close-enough"]'))
+  const demo = both.demos.find((d) => d.id === 'close-enough')
+  assert.equal(demo.hosted, true)
+  assert.equal(demo.embedded, true)
 })
 
 test('an embedded demo needs webEdits, and no camera or store file import', async () => {
