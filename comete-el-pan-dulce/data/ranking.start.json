@@ -1,0 +1,9 @@
+{
+  "prize": "Elegís el postre de Nochebuena",
+  "players": {
+    "p-tia-marta": { "name": "Tía Marta", "best": 1240, "games": 7, "streak": 3, "day": "2026-12-13", "bestAt": "2026-12-12T21:14:00.000Z", "under": "Nico\nAbu Rosa\nLucho" },
+    "p-nico": { "name": "Nico", "best": 985, "games": 11, "streak": 5, "day": "2026-12-13", "bestAt": "2026-12-13T19:02:00.000Z", "under": "Abu Rosa\nLucho" },
+    "p-abu-rosa": { "name": "Abu Rosa", "best": 610, "games": 3, "streak": 1, "day": "2026-12-11", "bestAt": "2026-12-11T16:40:00.000Z", "under": "Lucho" },
+    "p-lucho": { "name": "Lucho", "best": 340, "games": 2, "streak": 1, "day": "2026-12-10", "bestAt": "2026-12-10T22:05:00.000Z", "under": "" }
+  }
+}
