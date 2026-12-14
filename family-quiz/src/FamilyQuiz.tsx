@@ -5,13 +5,16 @@ import { createSfx } from './sound'
 import { CSS } from './styles'
 import * as game from './game'
 import type { Answer, Hall, Player, Quiz, Stage } from './game'
+import { BOTS, botOption, botVote } from './bots'
+import { YOU, thinkingTime, usePracticeRoom } from '../../lib/practice-room'
 
 /*
  * A Christmas Eve quiz for the dinner table: the host's screen (a TV or a laptop) shows each
  * question, everyone answers once from their own phone. The game lives in a room
  * (`family-quiz-table`): only the host moves it on and keeps the points, each player writes their
  * own name, each answer is set once. Every Christmas's champion goes into the `family-quiz-hall`
- * store, so next year's quiz remembers it.
+ * store, so next year's quiz remembers it. Anyone can instead play alone against bots, in a room kept
+ * in the page (the only way to play where there is no room to share); a practice champion is not saved.
  */
 
 type Words = Record<string, any>
@@ -200,8 +203,14 @@ export function FamilyQuiz({ quiz, words: w }: { quiz: Quiz; words: Words }) {
   const keeping = store.status === 'open' && !!stored
   const hall: Hall = keeping ? stored! : NO_HALL
 
-  // The live game.
-  const room = useRoom(game.ROOM)
+  // The live game, or a practice one against bots: chosen from the lobby, or the only way to play where
+  // there is no room to share.
+  const shared = useRoom(game.ROOM)
+  const practice = usePracticeRoom(BOTS)
+  const noRoom = shared.status === 'refused'
+  const [chosePractice, setChosePractice] = React.useState(false)
+  const practicing = noRoom || chosePractice
+  const room: Room = practicing ? practice : shared
   const live = room.status === 'open'
   const st = (live && room.state ? room.state : {}) as Record<string, any>
   const me = live ? room.actor?.id : undefined
@@ -280,7 +289,8 @@ export function FamilyQuiz({ quiz, words: w }: { quiz: Quiz; words: Words }) {
       const champion = game.ranking(players, points)[0]
       const star = game.starOf(stage.crowns)
       return move(to, () => {
-        if (!champion || store.status !== 'open' || !store.canEdit) return
+        // A practice game against bots never changes the hall of Christmases.
+        if (practicing || !champion || store.status !== 'open' || !store.canEdit) return
         void editHall((d) => {
           const date = today()
           let id = date
@@ -371,6 +381,26 @@ export function FamilyQuiz({ quiz, words: w }: { quiz: Quiz; words: Words }) {
     return () => clearTimeout(t)
   }, [host, stage.phase, stage.round, stage.game, nudge]) // eslint-disable-line react-hooks/exhaustive-deps
 
+  // Practice: the visitor hosts and plays; the bots join one after another, then answer each question.
+  React.useEffect(() => {
+    if (!practicing || stage.phase !== 'lobby') return
+    if (!practice.state[`player.${YOU}`]) void practice.apply({ type: 'set', key: `player.${YOU}`, value: { name: w.you, joined: Date.now() } })
+    const timers = BOTS.filter((b) => !practice.state[`player.${b.id}`]).map((b, i) =>
+      setTimeout(() => void practice.apply({ type: 'set', key: `player.${b.id}`, value: { name: b.name, joined: Date.now() } }), 700 * (i + 1)),
+    )
+    return () => timers.forEach(clearTimeout)
+  }, [practicing, stage.phase]) // eslint-disable-line react-hooks/exhaustive-deps
+  React.useEffect(() => {
+    if (!practicing || stage.phase !== 'question') return
+    const favourite = Math.floor(Math.random() * family.length)
+    const timers = BOTS.map((b) => {
+      const at = Math.round(thinkingTime(limit) * 10) / 10
+      const option = who ? botVote(family, favourite, b.knows) : botOption(q, b.knows)
+      return setTimeout(() => void practice.apply({ type: 'set', key: game.answerKey(quiz, stage, b.id), value: { option, at } }), at * 1000)
+    })
+    return () => timers.forEach(clearTimeout)
+  }, [practicing, stage.phase, qId]) // eslint-disable-line react-hooks/exhaustive-deps
+
   React.useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.target instanceof HTMLInputElement) return
@@ -399,6 +429,20 @@ export function FamilyQuiz({ quiz, words: w }: { quiz: Quiz; words: Words }) {
   const christmases = Object.values(hall.christmases ?? {}).sort((a, b) => String(b.date).localeCompare(String(a.date)))
   const waitText = !live ? w.offline : hostHere ? w.waitingHost : w.noHost
   const words = String(quiz.title).split(' ')
+
+  // In the lobby, anyone can play alone against bots instead, and come back to the room after. During a
+  // game against bots, the start is one press away: back to the lobby, with the points cleared.
+  const toStart = () => void practice.apply({ type: 'set', key: 'stage', value: game.lobby(stage.game + 1) })
+  const botsButton =
+    practicing && stage.phase !== 'lobby' && stage.phase !== 'final' ? (
+      <button className="fq-btn ghost" onClick={(e) => (e.stopPropagation(), toStart())}>{w.backToStart}</button>
+    ) : stage.phase !== 'lobby' || (practicing && noRoom) ? null : practicing ? (
+      <button className="fq-btn ghost" onClick={() => setChosePractice(false)}>{w.backToRoom}</button>
+    ) : (
+      <button className="fq-btn ghost" onClick={() => setChosePractice(true)}>{w.playBots}</button>
+    )
+  // Against bots nobody joins from a phone: the steps about sharing the page give way to who plays.
+  const how: string[] = practicing ? [w.practiceNote, ...w.how.slice(2)] : w.how
 
   const joinBox = canAct && (
     <div className="fq-field">
@@ -463,7 +507,7 @@ export function FamilyQuiz({ quiz, words: w }: { quiz: Quiz; words: Words }) {
               <Garland />
               <section className="fq-hero">
                 <StarIcon className="fq-star" />
-                <div className="fq-kicker">{w.kicker}</div>
+                <div className="fq-kicker">{practicing ? w.practiceKicker : w.kicker}</div>
                 <h1 className="fq-title" aria-label={quiz.title}>
                   {words.map((word, i) => (
                     <React.Fragment key={i}>
@@ -483,7 +527,7 @@ export function FamilyQuiz({ quiz, words: w }: { quiz: Quiz; words: Words }) {
                 <div className="fq-panel">
                   <h2>{w.howTitle}</h2>
                   <ol className="fq-how">
-                    {w.how.map((line: string, i: number) => (
+                    {how.map((line, i) => (
                       <li key={i}>
                         <b>{i + 1}</b>
                         <span>{line}</span>
@@ -504,6 +548,7 @@ export function FamilyQuiz({ quiz, words: w }: { quiz: Quiz; words: Words }) {
                         {w.start} <Arrow />
                       </button>
                       <span className="fq-hint">{w.joined({ count: players.length })}</span>
+                      {botsButton}
                     </div>
                   ) : (
                     <div className="fq-go">
@@ -513,6 +558,7 @@ export function FamilyQuiz({ quiz, words: w }: { quiz: Quiz; words: Words }) {
                           {w.iAmHost}
                         </button>
                       )}
+                      {botsButton}
                     </div>
                   )}
                 </div>
@@ -593,6 +639,7 @@ export function FamilyQuiz({ quiz, words: w }: { quiz: Quiz; words: Words }) {
                 {who ? w.kindWho : w.kindTrivia}
               </span>
               <p className="fq-sub">{who ? w.whoRule : w.triviaRule({ points: quiz.points ?? 10, bonus: quiz.bonus ?? 5 })}</p>
+              {botsButton}
             </section>
           )}
 
@@ -710,6 +757,7 @@ export function FamilyQuiz({ quiz, words: w }: { quiz: Quiz; words: Words }) {
                   {stage.phase === 'reveal' && !host && !who && w.hostMovesOn}
                 </span>
                 {!mine && canAct && stage.phase === 'question' && joinBox}
+                {botsButton}
                 {host && stage.phase === 'question' && (
                   <button className="fq-btn ghost" onClick={go}>
                     {w.revealNow}
@@ -750,6 +798,7 @@ export function FamilyQuiz({ quiz, words: w }: { quiz: Quiz; words: Words }) {
                 </ol>
                 <div className="fq-foot" style={{ marginTop: 14 }}>
                   <span className="fq-status">{!host && w.hostMovesOn}</span>
+                  {botsButton}
                   {host && (
                     <button className="fq-btn" onClick={go}>
                       {w.nextRound({ n: stage.round + 2, theme: quiz.rounds[stage.round + 1]?.theme ?? '' })} <Arrow />
@@ -802,7 +851,7 @@ export function FamilyQuiz({ quiz, words: w }: { quiz: Quiz; words: Words }) {
                 )}
                 <div className="fq-end">
                   <h3>{w.endTitle}</h3>
-                  <p>{keeping ? w.endSaved : w.endBody}</p>
+                  <p>{practicing ? w.endPractice : keeping ? w.endSaved : w.endBody}</p>
                   <div className="fq-end-actions">
                     {host ? (
                       <button className="fq-btn" onClick={go}>
@@ -818,9 +867,9 @@ export function FamilyQuiz({ quiz, words: w }: { quiz: Quiz; words: Words }) {
           })()}
         </div>
 
-        {(live || keeping) && (
+        {((live && !practicing) || keeping) && (
           <div className="fq-notes">
-            {live && (
+            {live && !practicing && (
               <p className="fq-note">
                 <b>{w.shareTitle}</b> {w.shareBody}
               </p>

@@ -5,6 +5,8 @@ import { qrModules } from './qr'
 import { HarborScene } from './Scene'
 import * as game from './game'
 import type { Earn, Gifts, Harbor, Stage } from './game'
+import { BOTS, botGift, botPick, freshBook, sumTime } from './bots'
+import { YOU, usePracticeRoom } from '../../lib/practice-room'
 
 /*
  * Harbor Builders: a crew of kids answers quick sums on their phones, earns coins and spends them
@@ -14,6 +16,8 @@ import type { Earn, Gifts, Harbor, Stage } from './game'
  * writes only their own `player.<id>` (name, level), `earn.<id>` (answers and coins) and
  * `give.<id>` (an ever-growing list of gifts to pieces). What each piece holds and each player
  * still has is folded from those keys the same way on every device, so nobody overwrites anybody.
+ * To play alone (or where there is no room to share, as in a page framed in another site), one child
+ * builds with bot classmates in a room kept in the page.
  */
 
 type Words = Record<string, any>
@@ -75,6 +79,19 @@ function QrCode({ text, label }: { text: string; label: string }) {
   )
 }
 
+/** The levels to pick from: on the phone, and on the big screen when playing with bots. */
+function Levels({ harbor, words: w, level, pick }: { harbor: Harbor; words: Words; level: string; pick: (id: string) => void }) {
+  return (
+    <div className="hb-levels" role="radiogroup" aria-label={w.yourLevel}>
+      {harbor.levels.map((l) => (
+        <button key={l.id} role="radio" aria-checked={l.id === level} className={l.id === level ? 'on' : ''} onClick={() => pick(l.id)}>
+          {l.name} <small>{w.coinsEach({ count: l.coins })}</small>
+        </button>
+      ))}
+    </div>
+  )
+}
+
 /* ---------- The big screen ---------- */
 
 export interface HostControls {
@@ -98,10 +115,14 @@ export interface HostScreenProps {
   controls?: HostControls
   /** Shown under the lobby's player list: joining, or claiming the host's seat. */
   lobbyExtra?: React.ReactNode
+  /** One child with bot classmates, in a room kept in the page: nobody joins from a phone. */
+  practice?: boolean
+  /** One more host button beside pause, while building. */
+  tools?: React.ReactNode
 }
 
 /** The big screen, drawn only from the room's state: lobby, the harbor being built, and the ending. */
-export function HostScreen({ harbor, state, words: w, now, controls, lobbyExtra }: HostScreenProps) {
+export function HostScreen({ harbor, state, words: w, now, controls, lobbyExtra, practice, tools }: HostScreenProps) {
   const stage = stageOf(state, harbor)
   const players = game.playersIn(state, harbor.levels)
   const f = game.fold(harbor, stage, state, players)
@@ -129,10 +150,10 @@ export function HostScreen({ harbor, state, words: w, now, controls, lobbyExtra 
     return (
       <section className="hb-lobby">
         <div className="hb-join">
-          <span className="hb-kicker">{w.joinAt}</span>
-          {link ? <b className="hb-link">{link}</b> : <b className="hb-link soft">{w.shareThisPage}</b>}
-          {link && <QrCode text={link} label={w.scanToJoin} />}
-          {controls && (
+          <span className="hb-kicker">{practice ? w.practiceKicker : w.joinAt}</span>
+          {practice ? <b className="hb-link soft">{w.practiceNote}</b> : link ? <b className="hb-link">{link}</b> : <b className="hb-link soft">{w.shareThisPage}</b>}
+          {!practice && link && <QrCode text={link} label={w.scanToJoin} />}
+          {controls && !practice && (
             <div className="hb-field small">
               <input value={draft} placeholder={w.pasteLink} aria-label={w.pasteLink} onChange={(e) => setDraft(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && (controls.saveLink(draft), setDraft(''))} />
               <button className="hb-btn ghost" onClick={() => (controls.saveLink(draft), setDraft(''))}>
@@ -193,6 +214,7 @@ export function HostScreen({ harbor, state, words: w, now, controls, lobbyExtra 
               {stage.phase === 'paused' ? w.resume : w.pause}
             </button>
             <button className="hb-btn ghost" onClick={controls.addMinute}>{w.addMinute}</button>
+            {tools}
           </span>
         )}
       </div>
@@ -313,15 +335,7 @@ function PhoneScreen({ harbor, state, words: w, now, me, write }: PhoneProps) {
   const setLevel = (id: string) => write(`player.${me}`, { ...(state[`player.${me}`] as object), level: id })
 
   const shown = last?.q ?? q
-  const levels = (
-    <div className="hb-levels" role="radiogroup" aria-label={w.yourLevel}>
-      {harbor.levels.map((l) => (
-        <button key={l.id} role="radio" aria-checked={l.id === level.id} className={l.id === level.id ? 'on' : ''} onClick={() => setLevel(l.id)}>
-          {l.name} <small>{w.coinsEach({ count: l.coins })}</small>
-        </button>
-      ))}
-    </div>
-  )
+  const levels = <Levels harbor={harbor} words={w} level={level.id} pick={setLevel} />
 
   if (stage.phase === 'lobby')
     return (
@@ -400,7 +414,13 @@ function PhoneScreen({ harbor, state, words: w, now, me, write }: PhoneProps) {
 /* ---------- The page ---------- */
 
 export function HarborBuilders({ harbor, words: w }: { harbor: Harbor; words: Words }) {
-  const room = useRoom(game.ROOM)
+  const shared = useRoom(game.ROOM)
+  const practice = usePracticeRoom(BOTS)
+  // With bots: chosen from the lobby, or the only way to play where there is no room to share.
+  const noRoom = shared.status === 'refused'
+  const [chosePractice, setChosePractice] = React.useState(false)
+  const practicing = noRoom || chosePractice
+  const room: Room = practicing ? practice : shared
   const live = room.status === 'open'
   const st = (live && room.state ? room.state : {}) as State
   const me = live ? room.actor?.id : undefined
@@ -464,6 +484,51 @@ export function HarborBuilders({ harbor, words: w }: { harbor: Harbor; words: Wo
     if (won || game.left(stage, now) <= 0) move(game.finish(stage, won))
   }, [done?.length, now]) // eslint-disable-line react-hooks/exhaustive-deps
 
+  // With bots: the child hosts and plays; the classmates come aboard one after another, then each
+  // answers sums at their own pace and spends their coins on the harbor, inside the same rules.
+  const practiceState = React.useRef(practice.state)
+  practiceState.current = practice.state
+  React.useEffect(() => {
+    if (!practicing || stage.phase !== 'lobby') return
+    if (!practice.state[`player.${YOU}`]) void practice.apply({ type: 'set', key: `player.${YOU}`, value: { name: w.you, level: harbor.levels[0]?.id, joined: Date.now() } })
+    const timers = BOTS.filter((b) => !practice.state[`player.${b.id}`]).map((b, i) =>
+      setTimeout(() => void practice.apply({ type: 'set', key: `player.${b.id}`, value: { name: b.name, level: b.level, joined: Date.now() } }), 700 * (i + 1)),
+    )
+    return () => timers.forEach(clearTimeout)
+  }, [practicing, stage.phase]) // eslint-disable-line react-hooks/exhaustive-deps
+  React.useEffect(() => {
+    if (!practicing || stage.phase !== 'build') return
+    // Like a phone, each classmate keeps what it wrote last, so a sum and a gift in one turn both count.
+    const books = Object.fromEntries(BOTS.map((b) => [b.id, freshBook(practiceState.current, b.id, stage.game)]))
+    const timers = new Set<ReturnType<typeof setTimeout>>()
+    const turn = (bot: (typeof BOTS)[number]) => {
+      const t = setTimeout(() => {
+        timers.delete(t)
+        const state = practiceState.current
+        const cur = stageOf(state, harbor)
+        const players = game.playersIn(state, harbor.levels)
+        const seat = players.find((p) => p.id === bot.id)
+        if (cur.phase !== 'build' || cur.game !== stage.game || !seat) return
+        const level = harbor.levels.find((l) => l.id === seat.level) ?? harbor.levels[0]
+        const book = books[bot.id]
+        const q = game.question(cur.seed, bot.id, book.earn.next, level)
+        const ok = botPick(q, bot.skill) === q.answer
+        book.earn = { game: cur.game, next: book.earn.next + 1, coins: book.earn.coins + (ok ? level.coins : 0), right: book.earn.right + (ok ? 1 : 0) }
+        void practice.apply({ type: 'set', key: `earn.${bot.id}`, value: book.earn })
+        const f = game.fold(harbor, cur, { ...state, [`earn.${bot.id}`]: book.earn, [`give.${bot.id}`]: book.gifts }, players)
+        const gift = botGift(harbor, f, bot.id)
+        if (gift) {
+          book.gifts = { game: cur.game, list: [...book.gifts.list, { n: f.gifts[bot.id] ?? book.gifts.list.length, ...gift, at: Date.now() }] }
+          void practice.apply({ type: 'set', key: `give.${bot.id}`, value: book.gifts })
+        }
+        turn(bot)
+      }, sumTime(bot.pace) * 1000)
+      timers.add(t)
+    }
+    BOTS.forEach(turn)
+    return () => timers.forEach(clearTimeout)
+  }, [practicing, stage.phase, stage.game]) // eslint-disable-line react-hooks/exhaustive-deps
+
   const controls: HostControls | undefined = host
     ? {
         start: () => move(game.start(stage, (here ? players.filter((p) => here.has(p.id)) : players).length, Date.now())),
@@ -484,7 +549,17 @@ export function HarborBuilders({ harbor, words: w }: { harbor: Harbor; words: Wo
     setName('')
   }
 
-  const lobbyExtra = !host && (
+  // In the lobby, anyone can play with bots instead, and come back to the room after. While building
+  // with bots, the start is one press away: a new game's lobby, with the coins and pieces cleared.
+  const botsButton =
+    practicing && (stage.phase === 'build' || stage.phase === 'paused') ? (
+      <button className="hb-btn ghost" onClick={() => void practice.apply({ type: 'set', key: 'stage', value: game.again(stage, (stage.seed * 7919 + 13) % 1_000_003) })}>{w.backToStart}</button>
+    ) : stage.phase !== 'lobby' || (practicing && noRoom) ? null : practicing ? (
+      <button className="hb-btn ghost" onClick={() => setChosePractice(false)}>{w.backToRoom}</button>
+    ) : (
+      <button className="hb-btn ghost" onClick={() => setChosePractice(true)}>{w.playBots}</button>
+    )
+  const roomExtra = !host && !practicing && (
     <div className="hb-go">
       {canAct && !mine && (
         <div className="hb-field">
@@ -499,8 +574,22 @@ export function HarborBuilders({ harbor, words: w }: { harbor: Harbor; words: Wo
       )}
     </div>
   )
+  const lobbyExtra = (
+    <>
+      {roomExtra}
+      {practicing && mine && (
+        <div className="hb-pick">
+          <span className="hb-soft">{w.pickLevel}</span>
+          <Levels harbor={harbor} words={w} level={mine.level} pick={(id) => write(`player.${YOU}`, { ...(st[`player.${YOU}`] as object), level: id })} />
+        </div>
+      )}
+      {stage.phase === 'lobby' && botsButton && <div className="hb-go">{botsButton}</div>}
+    </>
+  )
 
   const phone = !!mine && !host && !!me
+  // With bots there is no phone: the child's sums and coins sit beside the big screen while building.
+  const pad = practicing && host && !!mine && (stage.phase === 'build' || stage.phase === 'paused')
   return (
     <div className="hb-root">
       <style>{CSS}</style>
@@ -512,10 +601,19 @@ export function HarborBuilders({ harbor, words: w }: { harbor: Harbor; words: Wo
           </header>
           {phone ? (
             <PhoneScreen harbor={harbor} state={st} words={w} now={now} me={me!} write={write} />
+          ) : pad ? (
+            <div className="hb-practice">
+              <div className="hb-board">
+                <HostScreen harbor={harbor} state={st} words={w} now={now} controls={controls} practice tools={botsButton} />
+              </div>
+              <aside className="hb-pad">
+                <PhoneScreen harbor={harbor} state={st} words={w} now={now} me={me!} write={write} />
+              </aside>
+            </div>
           ) : (
-            <HostScreen harbor={harbor} state={st} words={w} now={now} controls={controls} lobbyExtra={lobbyExtra} />
+            <HostScreen harbor={harbor} state={st} words={w} now={now} controls={controls} lobbyExtra={lobbyExtra} practice={practicing} />
           )}
-          {!phone && stage.phase !== 'lobby' && !host && canAct && !mine && <div className="hb-go">{lobbyExtra}</div>}
+          {!phone && stage.phase !== 'lobby' && !host && canAct && !mine && <div className="hb-go">{roomExtra}</div>}
           {error && <p className="hb-soft bad" role="alert">{error}</p>}
         </div>
         <div className="hb-notes">

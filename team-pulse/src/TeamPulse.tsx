@@ -4,13 +4,17 @@ import { CSS } from './styles'
 import { qrModules } from './qr'
 import * as game from './game'
 import type { Answer, Pulse, Slide, Stage, Tally, Vote } from './game'
+import { BOTS, botAnswer } from './bots'
+import { YOU, thinkingTime, usePracticeRoom } from '../../lib/practice-room'
 
 /*
  * Live audience slides for a team: the host's screen (a TV, a projector, a shared screen in a call)
  * shows each prompt and the room's answers as they come in; everyone answers from their own phone.
  * Everything lives in a room (`team-pulse-room`): only the host moves the slides, hides or reveals
  * results and locks a slide (`stage`); each person writes only their own name (`person.<id>`) and
- * their own answers (`vote.<id>`). The big screen shows counts, never who said what.
+ * their own answers (`vote.<id>`). The big screen shows counts, never who said what. To try the
+ * slides alone (or where there is no room to share, as in a page framed in another site), one person
+ * runs them with bot teammates in a room kept in the page.
  *
  * `HostScreen` and `PhoneScreen` draw from the room's state alone; `TeamPulse` reads the room and
  * passes it to them.
@@ -179,9 +183,15 @@ export interface HostScreenProps {
   controls?: HostControls
   /** What the lobby shows to someone who is not the host (claiming the host, or a status line). */
   lobbyExtra?: React.ReactNode
+  /** One person with bot teammates, in a room kept in the page: nobody joins from a phone. */
+  practice?: boolean
+  /** The host's own answer controls beside the results, when they answer on this screen too. */
+  pad?: React.ReactNode
+  /** One more host button: trying the slides with bots, or leaving them. */
+  extra?: React.ReactNode
 }
 
-export function HostScreen({ pulse, words: w, state, controls, lobbyExtra }: HostScreenProps) {
+export function HostScreen({ pulse, words: w, state, controls, lobbyExtra, practice, pad, extra }: HostScreenProps) {
   const stage = stageOf(pulse, state)
   const slide = game.slideAt(pulse, stage)
   const people = peopleIn(state)
@@ -213,10 +223,10 @@ export function HostScreen({ pulse, words: w, state, controls, lobbyExtra }: Hos
   const lobby = () => (
     <section className="tp-lobby">
       <div className="tp-join">
-        <span className="tp-kicker">{w.joinAt}</span>
-        {link ? <b className="tp-link">{link}</b> : <b className="tp-link soft">{w.shareThisPage}</b>}
-        {link && <QrCode text={link} label={w.scanToJoin} />}
-        {controls && (
+        <span className="tp-kicker">{practice ? w.practiceKicker : w.joinAt}</span>
+        {practice ? <b className="tp-link soft note">{w.practiceNote}</b> : link ? <b className="tp-link">{link}</b> : <b className="tp-link soft">{w.shareThisPage}</b>}
+        {!practice && link && <QrCode text={link} label={w.scanToJoin} />}
+        {controls && !practice && (
           <div className="tp-field small">
             <input value={linkDraft} placeholder={w.pasteLink} aria-label={w.pasteLink} onChange={(e) => setLinkDraft(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && (controls.setLink(linkDraft), setLinkDraft(''))} />
             <button className="tp-btn ghost" onClick={() => (controls.setLink(linkDraft), setLinkDraft(''))}>
@@ -248,9 +258,12 @@ export function HostScreen({ pulse, words: w, state, controls, lobbyExtra }: Hos
           ))}
         </ol>
         {controls ? (
-          <button className="tp-btn big" onClick={() => go(game.next(pulse, stage))}>
-            {w.start} <Icon name="next" />
-          </button>
+          <>
+            <button className="tp-btn big" onClick={() => go(game.next(pulse, stage))}>
+              {w.start} <Icon name="next" />
+            </button>
+            {extra}
+          </>
         ) : (
           lobbyExtra
         )}
@@ -271,15 +284,18 @@ export function HostScreen({ pulse, words: w, state, controls, lobbyExtra }: Hos
           {locked && <span className="tp-flag"><Icon name="lock" size={15} /> {w.lockedFlag}</span>}
         </div>
       </div>
-      <div className="tp-results">
-        {hidden ? (
-          <div className="tp-curtain">
-            <b>{t.n}</b>
-            <span>{w.curtain({ count: t.n })}</span>
-          </div>
-        ) : (
-          <Results slide={s} tally={t} w={w} />
-        )}
+      <div className={`tp-body${pad ? ' with-pad' : ''}`}>
+        <div className="tp-results">
+          {hidden ? (
+            <div className="tp-curtain">
+              <b>{t.n}</b>
+              <span>{w.curtain({ count: t.n })}</span>
+            </div>
+          ) : (
+            <Results slide={s} tally={t} w={w} />
+          )}
+        </div>
+        {pad && <aside className="tp-pad" aria-label={w.yourAnswer}>{pad}</aside>}
       </div>
       {!controls && <p className="tp-hint">{s.kind === 'points' ? w.hintPoints : s.kind === 'poll' ? w.hintPoll : w.hintWords({ count: game.maxWords(pulse) })}</p>}
     </section>
@@ -334,6 +350,7 @@ export function HostScreen({ pulse, words: w, state, controls, lobbyExtra }: Hos
               </button>
             </>
           )}
+          {extra}
           <span className="tp-grow" />
           {controls.error && <span className="tp-status bad">{w.moveFailed({ reason: controls.error })}</span>}
           {game.isSummary(pulse, stage) ? (
@@ -363,9 +380,11 @@ export interface PhoneScreenProps {
   answer: (slideId: string, value: Answer | undefined) => void
   /** The join box, for someone who has not given a name yet. */
   join: React.ReactNode
+  /** Beside the big screen's slide, which already shows its prompt: only the answer controls. */
+  inline?: boolean
 }
 
-export function PhoneScreen({ pulse, words: w, state, me, answer, join }: PhoneScreenProps) {
+export function PhoneScreen({ pulse, words: w, state, me, answer, join, inline }: PhoneScreenProps) {
   const stage = stageOf(pulse, state)
   const slide = game.slideAt(pulse, stage)
   const person = peopleIn(state).find((p) => p.id === me)
@@ -413,10 +432,16 @@ export function PhoneScreen({ pulse, words: w, state, me, answer, join }: PhoneS
 
   return (
     <section className="tp-phone" key={slide.id}>
-      <span className="tp-kind">
-        <Icon name={slide.kind} /> {w.slideOf({ n: stage.at + 1, total: pulse.slides.length })}
-      </span>
-      <h1 className="tp-phone-prompt">{slide.prompt}</h1>
+      {inline ? (
+        <span className="tp-kicker">{w.yourAnswer}</span>
+      ) : (
+        <>
+          <span className="tp-kind">
+            <Icon name={slide.kind} /> {w.slideOf({ n: stage.at + 1, total: pulse.slides.length })}
+          </span>
+          <h1 className="tp-phone-prompt">{slide.prompt}</h1>
+        </>
+      )}
       {locked && (
         <p className="tp-flag wide">
           <Icon name="lock" size={15} /> {w.lockedPhone}
@@ -495,7 +520,13 @@ export function PhoneScreen({ pulse, words: w, state, me, answer, join }: PhoneS
 /* ---------- The room ---------- */
 
 export function TeamPulse({ pulse, words: w }: { pulse: Pulse; words: Words }) {
-  const room = useRoom(game.ROOM)
+  const shared = useRoom(game.ROOM)
+  const practice = usePracticeRoom(BOTS)
+  // With bots: chosen from the lobby, or the only way to try the slides where there is no room to share.
+  const noRoom = shared.status === 'refused'
+  const [chosePractice, setChosePractice] = React.useState(false)
+  const practicing = noRoom || chosePractice
+  const room: Room = practicing ? practice : shared
   const live = room.status === 'open'
   const state = (live && room.state ? room.state : {}) as State
   const me = live ? room.actor?.id : undefined
@@ -530,6 +561,33 @@ export function TeamPulse({ pulse, words: w }: { pulse: Pulse; words: Words }) {
     claim()
   }, [mayHost, me, hostHere, roles?.join(',')]) // eslint-disable-line react-hooks/exhaustive-deps
   const canUnlockHost = live && !!roles && !roles.includes('editor') && !hostHere && typeof K.requestRole === 'function'
+
+  // With bots: the visitor hosts and answers; the teammates come in one after another, then each
+  // answers every open slide after a moment of thought, as people with a phone in hand would.
+  const slide = game.slideAt(pulse, stage)
+  const slideOpen = !!slide && !stage.locked[slide.id]
+  React.useEffect(() => {
+    if (!practicing || stage.at >= 0) return
+    if (!practice.state[`person.${YOU}`]) void practice.apply({ type: 'set', key: `person.${YOU}`, value: { name: w.you, joined: Date.now() } })
+    const timers = BOTS.filter((b) => !practice.state[`person.${b.id}`]).map((b, i) =>
+      setTimeout(() => void practice.apply({ type: 'set', key: `person.${b.id}`, value: { name: b.name, joined: Date.now() } }), 700 * (i + 1)),
+    )
+    return () => timers.forEach(clearTimeout)
+  }, [practicing, stage.at]) // eslint-disable-line react-hooks/exhaustive-deps
+  React.useEffect(() => {
+    if (!practicing || !slide || !slideOpen) return
+    const timers = BOTS.flatMap((b) => {
+      const vote = practice.state[`vote.${b.id}`] as Vote | undefined
+      const answers = vote?.run === stage.run ? vote.answers : {}
+      if (!practice.state[`person.${b.id}`] || answers[slide.id] !== undefined) return []
+      const value = botAnswer(pulse, slide, b.keen)
+      if (value === undefined) return []
+      // Each teammate writes only their own key, and only once a slide, so the answers they gave
+      // on earlier slides (read when this slide opened) are still theirs.
+      return [setTimeout(() => void practice.apply({ type: 'set', key: `vote.${b.id}`, value: { run: stage.run, answers: { ...answers, [slide.id]: value } } }), thinkingTime(20) * 1000)]
+    })
+    return () => timers.forEach(clearTimeout)
+  }, [practicing, slide?.id, slideOpen, stage.run]) // eslint-disable-line react-hooks/exhaustive-deps
 
   /** The host moves the pulse on only from the state it saw, so two host windows never both move it. */
   const move = (to: Stage) => {
@@ -576,6 +634,16 @@ export function TeamPulse({ pulse, words: w }: { pulse: Pulse; words: Words }) {
       {!person && <p className="tp-status">{w.anonymous}</p>}
     </div>
   )
+  // In the lobby, anyone can try the slides with bots instead, and come back to the room after. While
+  // the slides run with bots, the start is one press away: back to the lobby, with the answers cleared.
+  const botsButton =
+    practicing && stage.at >= 0 && !game.isSummary(pulse, stage) ? (
+      <button className="tp-btn ghost" onClick={() => void practice.apply({ type: 'set', key: 'stage', value: game.again(pulse, stage) })}>{w.backToStart}</button>
+    ) : stage.at >= 0 || (practicing && noRoom) ? null : practicing ? (
+      <button className="tp-btn ghost" onClick={() => setChosePractice(false)}>{w.backToRoom}</button>
+    ) : (
+      <button className="tp-btn ghost" onClick={() => setChosePractice(true)}>{w.playBots}</button>
+    )
   const lobbyExtra = (
     <div className="tp-go">
       <p className="tp-status">{!live ? w.offline : mayHost ? w.youCanHost : hostHere ? w.waitStart : w.noHost}</p>
@@ -589,6 +657,7 @@ export function TeamPulse({ pulse, words: w }: { pulse: Pulse; words: Words }) {
           {w.iAmHost}
         </button>
       )}
+      {botsButton}
       {error && <p className="tp-status bad">{w.claimFailed({ reason: error })}</p>}
     </div>
   )
@@ -607,7 +676,16 @@ export function TeamPulse({ pulse, words: w }: { pulse: Pulse; words: Words }) {
               {!person && mayHost && <div className="tp-phone-card">{lobbyExtra}</div>}
             </>
           ) : (
-            <HostScreen pulse={pulse} words={w} state={state} controls={host ? { move, setLink, error } : undefined} lobbyExtra={lobbyExtra} />
+            <HostScreen
+              pulse={pulse}
+              words={w}
+              state={state}
+              controls={host ? { move, setLink, error } : undefined}
+              lobbyExtra={lobbyExtra}
+              practice={practicing}
+              extra={host ? botsButton : undefined}
+              pad={practicing && host && me && person && slide ? <PhoneScreen pulse={pulse} words={w} state={state} me={me} answer={answer} join={null} inline /> : undefined}
+            />
           )}
         </div>
         <div className="tp-notes">

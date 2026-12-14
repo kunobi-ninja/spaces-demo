@@ -177,6 +177,10 @@ export const CSS = `
 .ce-big { display: flex; align-items: baseline; justify-content: center; gap: 8px; flex-wrap: wrap; font: 700 clamp(44px, 13cqw, 68px)/1 var(--display); font-variant-numeric: tabular-nums; text-align: center; }
 .ce-big small { font: 700 18px Figtree, sans-serif; color: var(--soft); }
 .ce-slider { width: 100%; height: 44px; margin: 0; accent-color: var(--brand); cursor: pointer; }
+.ce-pad { flex: 1 1 320px; display: flex; align-items: center; gap: 14px; }
+.ce-pad .ce-slider { flex: 1; min-width: 120px; }
+.ce-pad-value { min-width: 4ch; font: 700 30px/1 var(--display); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.ce-pad-value small { margin-left: 6px; font: 700 15px Figtree, sans-serif; color: var(--soft); }
 .ce-ends { display: flex; justify-content: space-between; color: var(--soft); font-weight: 700; font-size: 14px; margin-top: -10px; }
 .ce-tune { display: flex; gap: 10px; }
 .ce-typed { text-align: center; font: 700 22px var(--display); }

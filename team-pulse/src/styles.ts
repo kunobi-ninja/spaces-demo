@@ -70,6 +70,7 @@ export const CSS = `
 .tp-join { display: flex; flex-direction: column; gap: 12px; align-items: flex-start; }
 .tp-link { font: 700 clamp(18px, 2.4cqw, 26px) Figtree, sans-serif; word-break: break-all; }
 .tp-link.soft { color: var(--tp-soft); font-weight: 600; }
+.tp-link.note { word-break: normal; }
 .tp-qr { margin: 0; display: flex; align-items: center; gap: 14px; }
 .tp-qr svg { width: clamp(120px, 16cqw, 180px); border-radius: 12px; }
 .tp-qr-bg { fill: hsl(var(--background)); }
@@ -95,6 +96,11 @@ export const CSS = `
 .tp-flags { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
 .tp-flag { display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px; border-radius: 99px; border: 1.5px dashed hsl(var(--foreground) / 0.4); font-weight: 700; font-size: 14px; }
 .tp-flag.wide { margin: 0; justify-content: center; }
+.tp-body { flex: 1; display: grid; gap: 18px; }
+/* With bots, the host answers here too: their controls sit beside the results, as a phone would. */
+.tp-body.with-pad { grid-template-columns: minmax(0, 1fr) minmax(280px, 360px); align-items: start; }
+@container (max-width: 760px) { .tp-body.with-pad { grid-template-columns: 1fr; } }
+.tp-pad { padding: 16px; border-radius: 20px; background: var(--tp-glass); border: 1px solid var(--tp-line); }
 .tp-results { flex: 1; display: grid; align-items: center; min-height: 300px; }
 .tp-hint { margin: 0; text-align: center; color: var(--tp-soft); font-weight: 600; }
 .tp-curtain { justify-self: center; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 40px 64px; border-radius: 28px; border: 2px dashed var(--tp-line); background: repeating-linear-gradient(-45deg, var(--tp-glass), var(--tp-glass) 12px, transparent 12px, transparent 24px); }

@@ -4,15 +4,18 @@ import { createSfx } from './sound'
 import { CSS } from './styles'
 import * as game from './game'
 import type { Deck, Stage } from './game'
-import { Arrow, Avatar, Check, HostScreen, PromptCard, letter, names } from './HostScreen'
+import { Arrow, Avatar, Check, Choice, HostScreen, PromptCard, names } from './HostScreen'
 import type { Words } from './HostScreen'
+import { BOTS, botFake, botPick, pickingTime, writingTime } from './bots'
+import { YOU, usePracticeRoom } from '../../lib/practice-room'
 
 /*
  * A bluffing game for a room full of friends. The host's window is the big screen; everyone else
  * plays on their phone. The game lives in a room (`make-believe-room`): only the host moves it on
  * and keeps the points; each player writes only their own name, fake and pick, each tagged with the
  * round it is for. The host fixes the shuffled answers when voting starts and the picks at the reveal,
- * so a late change never counts.
+ * so a late change never counts. Where there is no room to share (a page framed in another site), or
+ * when they choose to from the lobby, one person plays against bots in a room kept in the page.
  */
 
 interface Room {
@@ -28,7 +31,13 @@ const K = kunobi as Record<string, any>
 const useRoom: (name: string) => Room = typeof K.useSession === 'function' ? K.useSession : () => ({ status: 'refused' })
 
 export function MakeBelieve({ deck, words: w }: { deck: Deck; words: Words }) {
-  const room = useRoom(game.ROOM)
+  const shared = useRoom(game.ROOM)
+  const practice = usePracticeRoom(BOTS)
+  // Against bots: chosen from the lobby, or the only way to play where there is no room to share.
+  const noRoom = shared.status === 'refused'
+  const [chosePractice, setChosePractice] = React.useState(false)
+  const practicing = noRoom || chosePractice
+  const room: Room = practicing ? practice : shared
   const live = room.status === 'open'
   const st = (live && room.state ? room.state : {}) as Record<string, any>
   const me = live ? room.actor?.id : undefined
@@ -75,6 +84,33 @@ export function MakeBelieve({ deck, words: w }: { deck: Deck; words: Words }) {
     claimed.current = attempt
     claim()
   }, [mayHost, me, hostHere, roles?.join(',')]) // eslint-disable-line react-hooks/exhaustive-deps
+  // Practice: the visitor hosts and plays; the bots join one after another, then write a fake and pick
+  // an answer each round, taking as long as a person would.
+  React.useEffect(() => {
+    if (!practicing || stage.phase !== 'lobby') return
+    if (!practice.state[`player.${YOU}`]) void practice.apply({ type: 'set', key: `player.${YOU}`, value: { name: w.you, joined: Date.now() } })
+    const timers = BOTS.filter((b) => !practice.state[`player.${b.id}`]).map((b, i) =>
+      setTimeout(() => void practice.apply({ type: 'set', key: `player.${b.id}`, value: { name: b.name, joined: Date.now() } }), 700 * (i + 1)),
+    )
+    return () => timers.forEach(clearTimeout)
+  }, [practicing, stage.phase]) // eslint-disable-line react-hooks/exhaustive-deps
+  React.useEffect(() => {
+    if (!practicing || stage.phase !== 'write') return
+    const timers = BOTS.flatMap((b, seat) => {
+      const text = botFake(round, stage, seat)
+      return text ? [setTimeout(() => void practice.apply({ type: 'set', key: `fake.${b.id}`, value: { round: game.tag(stage), text } }), writingTime() * 1000)] : []
+    })
+    return () => timers.forEach(clearTimeout)
+  }, [practicing, stage.phase, game.tag(stage)]) // eslint-disable-line react-hooks/exhaustive-deps
+  React.useEffect(() => {
+    if (!practicing || stage.phase !== 'vote') return
+    const timers = BOTS.flatMap((b) => {
+      const option = botPick(stage.options ?? [], b.id, b.sense)
+      return option ? [setTimeout(() => void practice.apply({ type: 'set', key: `pick.${b.id}`, value: { round: game.tag(stage), option } }), pickingTime() * 1000)] : []
+    })
+    return () => timers.forEach(clearTimeout)
+  }, [practicing, stage.phase, game.tag(stage)]) // eslint-disable-line react-hooks/exhaustive-deps
+
   const canUnlockHost = live && !!roles && !roles.includes('editor') && !hostHere && typeof K.requestRole === 'function'
   const lostHost = host && !!roles && !roles.includes('editor')
 
@@ -175,6 +211,36 @@ export function MakeBelieve({ deck, words: w }: { deck: Deck; words: Words }) {
   const label = { lobby: w.start, write: w.showAnswers, vote: w.reveal, reveal: w.nextReveal, board: w.nextRound, final: w.playAgain }[stage.phase]
   const lastReveal = stage.phase === 'reveal' && (stage.step ?? 0) >= order.length - 1
   const lastRound = stage.round + 1 >= deck.rounds.length
+
+  // Practicing, the visitor is the big screen and a player at once: their fake goes in at the foot of
+  // the screen, and they pick by pressing an answer on it.
+  const practicePad = () =>
+    stage.phase === 'write' ? (
+      myFake ? (
+        <span className="mb-status">{w.fakeIn}: “{myFake.text}”</span>
+      ) : (
+        <div className="mb-pad">
+          <textarea className="mb-textarea" rows={2} maxLength={game.MAX_FAKE} value={draft} placeholder={w.fakePlaceholder} onChange={(e) => setDraft(e.target.value)} aria-label={w.writeYourFake} aria-invalid={!!fakeError} aria-describedby="mb-fake-error" />
+          <p id="mb-fake-error" className="mb-status bad" role="alert">{fakeError}</p>
+          <button className="mb-btn" onClick={sendFake} disabled={!draft.trim()}>{w.sendFake}</button>
+        </div>
+      )
+    ) : stage.phase === 'vote' ? (
+      <span className="mb-status">{myPick ? w.pickIn : w.pickTruth}</span>
+    ) : null
+
+  // In the lobby, anyone can play alone against bots instead, and come back to the room after. During a
+  // game against bots, the start is one press away: back to the lobby, with the points cleared.
+  const toStart = () => void practice.apply({ type: 'set', key: 'stage', value: game.lobby(stage.game + 1) })
+  const botsButton =
+    practicing && stage.phase !== 'lobby' && stage.phase !== 'final' ? (
+      <button className="mb-btn ghost" onClick={toStart}>{w.backToStart}</button>
+    ) : stage.phase !== 'lobby' || (practicing && noRoom) ? null : practicing ? (
+      <button className="mb-btn ghost" onClick={() => setChosePractice(false)}>{w.backToRoom}</button>
+    ) : (
+      <button className="mb-btn ghost" onClick={() => setChosePractice(true)}>{w.playBots}</button>
+    )
+
   const controls = lostHost ? (
     <>
       <span className="mb-status bad">{w.lostHost}</span>
@@ -182,6 +248,8 @@ export function MakeBelieve({ deck, words: w }: { deck: Deck; words: Words }) {
     </>
   ) : host ? (
     <>
+      {practicing && mine && practicePad()}
+      {botsButton}
       {error && <span className="mb-status bad">{error}</span>}
       <button className="mb-btn big" onClick={go} disabled={stage.phase === 'lobby' && players.length === 0}>
         {lastReveal ? w.scoreboard : stage.phase === 'board' && lastRound ? w.finalResults : label} <Arrow />
@@ -195,11 +263,12 @@ export function MakeBelieve({ deck, words: w }: { deck: Deck; words: Words }) {
       <p className="mb-status">{!live ? w.offline : mayHost ? w.youCanHost : hostHere ? w.waitingHost : w.noHost}</p>
       {mayHost && <button className="mb-btn ghost" onClick={claim}>{hostHere ? w.takeOver : w.runGame}</button>}
       {canUnlockHost && <button className="mb-btn ghost" onClick={() => K.requestRole('editor')}>{w.iAmHost}</button>}
+      {botsButton}
       {error && <p className="mb-status bad">{error}</p>}
     </div>
   )
 
-  const linkEditor = host && (
+  const linkEditor = host && !practicing && (
     <div className="mb-field small">
       <input value={linkDraft} placeholder={w.pasteLink} onChange={(e) => setLinkDraft(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && saveLink()} aria-label={w.pasteLink} />
       <button className="mb-btn ghost" onClick={saveLink}>{typeof st.link === 'string' && st.link && !linkDraft.trim() ? w.clear : w.show}</button>
@@ -247,18 +316,9 @@ export function MakeBelieve({ deck, words: w }: { deck: Deck; words: Words }) {
           <PromptCard deck={deck} stage={stage} words={w} small />
           <p className="mb-label">{myPick ? w.pickIn : w.pickTruth}</p>
           <div className="mb-choices">
-            {(stage.options ?? []).map((o, i) => {
-              const own = !game.canPick(o, mine.id)
-              const chosen = myPick?.option === o.id
-              return (
-                <button key={o.id} className={`mb-choice${chosen ? ' chosen' : ''}`} disabled={own || !!myPick} aria-pressed={chosen} onClick={() => pick(o.id)}>
-                  <b className="mb-letter">{letter(i)}</b>
-                  <span>{game.optionText(deck, stage, o)}</span>
-                  {own && <em>{w.yours}</em>}
-                  {chosen && <em><Check /> {w.yourPick}</em>}
-                </button>
-              )
-            })}
+            {(stage.options ?? []).map((o, i) => (
+              <Choice key={o.id} index={i} text={game.optionText(deck, stage, o)} own={!game.canPick(o, mine.id)} chosen={myPick?.option === o.id} locked={!!myPick} onPick={() => pick(o.id)} words={w} />
+            ))}
           </div>
         </section>
       )
@@ -324,7 +384,9 @@ export function MakeBelieve({ deck, words: w }: { deck: Deck; words: Words }) {
               controls={controls}
               lobbyExtra={lobbyExtra}
               linkEditor={linkEditor || undefined}
-              onKick={host ? kick : undefined}
+              onKick={host && !practicing ? kick : undefined}
+              practice={practicing}
+              picker={practicing && mine && stage.phase === 'vote' ? { id: mine.id, chosen: myPick?.option, onPick: pick } : undefined}
             />
           )}
         </div>

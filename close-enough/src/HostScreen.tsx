@@ -24,6 +24,8 @@ export interface HostScreenProps {
   secondsLeft?: number
   /** The host's buttons (or a note that the host moves on), shown at the foot of each step. */
   actions?: React.ReactNode
+  /** One person against bots, in a room kept in the page: nobody joins from a phone. */
+  practice?: boolean
   /** Shown beside each name in the lobby when the host may remove players. */
   onRemove?: (id: string) => void
 }
@@ -174,7 +176,7 @@ function NumberLine({ q, fmt, guesses, answer, closest, median, words: w }: {
   )
 }
 
-export function HostScreen({ quiz, words: w, state, locale, me, secondsLeft, actions, onRemove }: HostScreenProps) {
+export function HostScreen({ quiz, words: w, state, locale, me, secondsLeft, actions, onRemove, practice }: HostScreenProps) {
   const stage = stageOf(state)
   const players = game.playersIn(state)
   const q = game.current(quiz, stage)
@@ -206,13 +208,22 @@ export function HostScreen({ quiz, words: w, state, locale, me, secondsLeft, act
         {header}
         <section className="ce-lobby">
           <div className="ce-join">
-            <span className="ce-kicker">{w.joinAt}</span>
-            {link ? <b className="ce-link">{link}</b> : <b className="ce-link soft">{w.shareThisPage}</b>}
-            {link && <QrCode text={link} label={w.scanToJoin} />}
+            {practice ? (
+              <>
+                <span className="ce-kicker">{w.practiceKicker}</span>
+                <b className="ce-link soft">{w.practiceNote}</b>
+              </>
+            ) : (
+              <>
+                <span className="ce-kicker">{w.joinAt}</span>
+                {link ? <b className="ce-link">{link}</b> : <b className="ce-link soft">{w.shareThisPage}</b>}
+                {link && <QrCode text={link} label={w.scanToJoin} />}
+              </>
+            )}
             <h1 className="ce-title">{quiz.title}</h1>
             <p className="ce-sub">{w.tagline}</p>
             <ol className="ce-how">
-              <li>{w.how1}</li>
+              {!practice && <li>{w.how1}</li>}
               <li>{w.how2}</li>
               <li>{w.how3}</li>
             </ol>

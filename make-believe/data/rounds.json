@@ -8,7 +8,13 @@
       "term": "Snollygoster",
       "prompt": "A snollygoster is…",
       "answer": "a clever person, often a politician, who has no principles at all",
-      "note": "American slang from the 1800s, and still in the dictionary today."
+      "note": "American slang from the 1800s, and still in the dictionary today.",
+      "fakes": [
+        "a ghost said to haunt old riverboats on the Mississippi",
+        "a child who sneaks sweets from the kitchen at night",
+        "a small owl that only calls out when it snows",
+        "a fancy hat worn to weddings in the 1800s"
+      ]
     },
     {
       "id": "gongoozler",
@@ -16,7 +22,13 @@
       "term": "Gongoozler",
       "prompt": "A gongoozler is…",
       "answer": "someone who stands on a canal bank idly watching the boats go by",
-      "note": "British canal slang from around 1900. Now it means anyone who stops to stare at something going on."
+      "note": "British canal slang from around 1900. Now it means anyone who stops to stare at something going on.",
+      "fakes": [
+        "a large clay jug for carrying cider to the fields",
+        "the boy who rang the bell on a canal lock",
+        "a toy spinning top that hums as it turns",
+        "someone who talks loudly in their sleep"
+      ]
     },
     {
       "id": "borborygmus",
@@ -24,7 +36,13 @@
       "term": "Borborygmus",
       "prompt": "A borborygmus is…",
       "answer": "the rumbling noise of gas moving through your stomach and gut",
-      "note": "The plural is borborygmi. Even the word sounds like a rumbling tummy."
+      "note": "The plural is borborygmi. Even the word sounds like a rumbling tummy.",
+      "fakes": [
+        "a rare fish with a voice like a frog",
+        "the crust that forms on old porridge",
+        "an ancient Greek drinking song",
+        "a lump on the bark of an old oak tree"
+      ]
     },
     {
       "id": "lethologica",
@@ -32,7 +50,13 @@
       "term": "Lethologica",
       "prompt": "Lethologica is…",
       "answer": "not being able to remember the word you want to say",
-      "note": "From the Greek for forgetting (lethe) and word (logos). Handy, if you can remember it."
+      "note": "From the Greek for forgetting (lethe) and word (logos). Handy, if you can remember it.",
+      "fakes": [
+        "the study of how rivers change their course",
+        "a fear of reading aloud in public",
+        "the habit of laughing at the wrong moment",
+        "an old medicine made from sleeping herbs"
+      ]
     },
     {
       "id": "up-helly-aa",
@@ -40,7 +64,13 @@
       "term": "Up Helly Aa",
       "prompt": "Every January in Lerwick, Shetland, at Up Helly Aa, people…",
       "answer": "march through town by torchlight and set fire to a full-size Viking longship",
-      "note": "A squad dressed as Vikings, led by the Guizer Jarl, pulls the ship through the streets before it burns."
+      "note": "A squad dressed as Vikings, led by the Guizer Jarl, pulls the ship through the streets before it burns.",
+      "fakes": [
+        "dive into the freezing harbour wearing woolly jumpers",
+        "bake a giant oatcake and share it with the whole town",
+        "race sheep along the beach at low tide",
+        "sing to the sea all night to bring the fish back"
+      ]
     },
     {
       "id": "tio-de-nadal",
@@ -48,7 +78,13 @@
       "term": "Tió de Nadal",
       "prompt": "At Christmas in Catalonia, children with a log called the Tió…",
       "answer": "feed it for weeks, then hit it with sticks until it “poops” sweets",
-      "note": "The log wears a blanket and a painted smile, and the children sing a song while they hit it."
+      "note": "The log wears a blanket and a painted smile, and the children sing a song while they hit it.",
+      "fakes": [
+        "dress it in a coat and carry it to church",
+        "throw it in the sea for good luck in the new year",
+        "hide it in the woods and hunt for it on Christmas Eve",
+        "burn it slowly in the fireplace for twelve days"
+      ]
     }
   ]
 }

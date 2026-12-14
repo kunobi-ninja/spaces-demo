@@ -37,7 +37,7 @@ Thanks for making something for Kunobi spaces. Every demo here is a page people 
 
 A maintainer can list a demo in `hosted.json` (a list of demo ids, like `gallery.json`). Kunobi then offers **Try on the web** for it: a 30-minute session in a browser, where nothing is kept. Use it for what people play together, such as a multiplayer game.
 
-A demo that one person tries alone, such as an invitation, goes in `embedded.json` instead: kunobi.com plays it right inside its ideas page, with no session, and what a visitor does stays in their browser. It needs `kunobi.webEdits` (`try` is enough), no timeline and no camera. Its stores need no `own` rules, and a cluster page shows its sample data. A demo is in one list or the other, never both.
+A demo that one person tries alone, such as an invitation, goes in `embedded.json` instead: kunobi.com plays it right inside its ideas page, with no session, and what a visitor does stays in their browser. It needs `kunobi.webEdits` (`try` is enough), no timeline and no camera. Its stores need no `own` rules, and a cluster page shows its sample data. A room game can be in both lists when it plays alone against bots where it has no room (see `lib/practice-room.ts` and Close Enough): kunobi.com plays it in the ideas page, and its link plays it with friends.
 
 `npm test` refuses a demo in either list unless:
 

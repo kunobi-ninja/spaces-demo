@@ -13,6 +13,8 @@ export interface Slide {
   kind: Kind
   prompt: string
   options?: Option[]
+  /** A word slide's likely answers, which the bots give when someone tries the slides with bots. */
+  botWords?: string[]
   /** Results start hidden: the host reveals them. */
   hidden?: boolean
 }

@@ -9,7 +9,7 @@ category: work
 players: { min: 2 }
 i18n:
   data:
-    pulse: [title, subtitle, "slides[*].prompt", "slides[*].options[*].label"]
+    pulse: [title, subtitle, "slides[*].prompt", "slides[*].options[*].label", "slides[*].botWords"]
 kunobi:
   page-layout: wide
   rooms:
@@ -39,7 +39,9 @@ import translations from './locales/index'
   `id`, a `kind` and a `prompt`: `words` (each person gives up to `maxWords` short words, which grow a
   word cloud), `poll` (one choice among its `options`) or `points` (each person splits 100 points
   across its `options`, `step` points per press). `hidden: true` covers a slide's results until the
-  host reveals them, in a pulse already running too. Every slide and option has an `id`, so its translations
+  host reveals them, in a pulse already running too. A word slide's `botWords` are the answers its bot
+  teammates pick from when someone tries the slides with bots (without them, the bots give no words there).
+  Every slide and option has an `id`, so its translations
   (locales/<lang>.json) stay with it when they are added, removed or moved: give a new one its own id.
   The pulse runs in the team-pulse-room room. Only the host writes `chair` (who hosts), `stage` (the
   slide shown, the slides the host hid or revealed, and the frozen results of each locked slide) and `link` (the
@@ -48,12 +50,21 @@ import translations from './locales/index'
   names next to answers. The summary shows every slide's results, hidden or not. Starting again
   counts a new `run`, so earlier answers stay out of it.
   The host's window is the big screen; on a web link, whoever unlocks the editor role hosts.
+  "Try it with bots" in the lobby (and the only way where there is no room to share) runs the slides in a
+  room kept in the page: the visitor hosts and answers beside the results, and five bot teammates answer too.
   Changing it for someone who reads it in another language: change the source here (or in data/), then in
   locales/<lang>.json give the same key the new text and no `from`, so it shows in place of the old one.
 */}
 
 export const WORDS = {
   joinAt: 'Join on your phone',
+  practiceKicker: 'Trying it with bots',
+  practiceNote: 'Ada, Leo, Mia, Sam and Noor answer with you.',
+  you: 'You',
+  playBots: 'Try it with bots',
+  backToRoom: 'Back to the room',
+  backToStart: 'Back to the start',
+  yourAnswer: 'Your answer',
   shareThisPage: 'Open the link to this page on your phone',
   pasteLink: 'Paste the link you shared',
   scanToJoin: 'Scan with your phone camera to join',

@@ -5,6 +5,8 @@ import { CSS } from './styles'
 import { qrModules } from './qr'
 import * as game from './game'
 import type { Deck, DeckSet, Mode, Pair, Player, Run, Stage, Tap } from './game'
+import { BOTS, useRelayBots } from './bots'
+import { YOU, usePracticeRoom } from '../../lib/practice-room'
 
 /*
  * A team race for a classroom. The big screen shows one lane per team; on each phone, every teammate
@@ -12,7 +14,9 @@ import type { Deck, DeckSet, Mode, Pair, Player, Run, Stage, Tap } from './game'
  * talk before anyone taps. The game lives in a room (`relay-team-room`): only the host moves it on
  * (stage), removes players (banned) and shows the join link (link); each player writes their own
  * name (player.<id>); each step of a team's run is set once (tap.<game>.<team>.<step>), so the first
- * teammate's tap decides it. Every window folds the same taps into the same runs.
+ * teammate's tap decides it. Every window folds the same taps into the same runs. Anyone can also
+ * play alone with bots as teammates and rivals, in a room kept in the page: the only way to play where
+ * there is no room to share (a page framed in another site).
  */
 
 type Words = Record<string, any>
@@ -48,12 +52,17 @@ export interface Race {
   link: string
 }
 
-/** The race as the room's state describes it: the same for every window that sees the same state. */
-export function readRace(state: State, deck: Deck): Race {
+/**
+ * The race as the room's state describes it: the same for every window that sees the same state.
+ * Against bots (`practice`), the visitor joined first and leads team one, and each bot after goes to
+ * the smallest team, so the visitor always has bot teammates and every other team is bots.
+ */
+export function readRace(state: State, deck: Deck, practice = false): Race {
   const stage: Stage = { ...game.lobby(), ...((state.stage as Partial<Stage>) ?? {}) }
   const set = game.setOf(deck, stage)
   const players = game.playersIn(state)
-  const teams = stage.phase === 'lobby' ? game.drawTeams(players, stage.teamCount, stage.shuffle) : (stage.teams ?? {})
+  const teams =
+    stage.phase !== 'lobby' ? (stage.teams ?? {}) : practice ? game.withLateJoiners({}, players, stage.teamCount) : game.drawTeams(players, stage.teamCount, stage.shuffle)
   const runs = Array.from({ length: stage.teamCount }, (_, team) =>
     game.runOf(deck, { ...stage, set: set.id }, (step) => state[game.tapKey(stage, team, step)] as Tap | undefined),
   )
@@ -119,11 +128,12 @@ function Seg<T extends string | number>({ label, value, options, onChange }: { l
 /** What the host can do from the big screen; without it, the screen only shows the race. */
 export interface HostActions {
   start: () => void
-  shuffle: () => void
+  /** Not against bots, where the teams are fixed. */
+  shuffle?: () => void
   setTeamCount: (n: number) => void
   setMode: (m: Mode) => void
   setSet: (id: string) => void
-  kick: (id: string) => void
+  kick?: (id: string) => void
   saveLink: (link: string) => void
   end: () => void
   again: () => void
@@ -142,10 +152,16 @@ export interface HostScreenProps {
   host?: HostActions
   /** What a window that is not the host shows under the teams: a join box, a status line. */
   footer?: React.ReactNode
+  /** One person with and against bots, in a room kept in the page: nobody joins from a phone. */
+  practice?: boolean
+  /** Practicing, the visitor's own clue and cards, under the lanes. */
+  pad?: React.ReactNode
+  /** Beside the host's buttons: play against bots, or back to the start. */
+  aside?: React.ReactNode
 }
 
-export function HostScreen({ state, deck, words: w, me, here, host, footer }: HostScreenProps) {
-  const { stage, set, players, teams, runs, link } = readRace(state, deck)
+export function HostScreen({ state, deck, words: w, me, here, host, footer, practice, pad, aside }: HostScreenProps) {
+  const { stage, set, players, teams, runs, link } = readRace(state, deck, practice)
   const [draft, setDraft] = React.useState('')
   const away = (id: string) => !!here && !here.includes(id)
   const names = (team: number, removable = false) => (
@@ -153,8 +169,8 @@ export function HostScreen({ state, deck, words: w, me, here, host, footer }: Ho
       {game.membersOf(players, teams, team).map((p) => (
         <span key={p.id} className={`rt-name${p.id === me ? ' me' : ''}${away(p.id) ? ' away' : ''}`}>
           {p.name}
-          {removable && host && (
-            <button className="rt-x" onClick={() => host.kick(p.id)} aria-label={w.remove({ name: p.name })} title={w.remove({ name: p.name })}>
+          {removable && host?.kick && (
+            <button className="rt-x" onClick={() => host.kick?.(p.id)} aria-label={w.remove({ name: p.name })} title={w.remove({ name: p.name })}>
               ×
             </button>
           )}
@@ -168,10 +184,19 @@ export function HostScreen({ state, deck, words: w, me, here, host, footer }: Ho
     return (
       <section className="rt-lobby">
         <div className="rt-panel">
-          <span className="rt-kicker">{w.joinAt}</span>
-          {link ? <b className="rt-link">{link}</b> : <b className="rt-link soft">{w.shareThisPage}</b>}
-          {link && <QrCode text={link} label={w.scanToJoin} />}
-          {host && (
+          {practice ? (
+            <>
+              <span className="rt-kicker">{w.practiceKicker}</span>
+              <b className="rt-link note">{w.practiceNote}</b>
+            </>
+          ) : (
+            <>
+              <span className="rt-kicker">{w.joinAt}</span>
+              {link ? <b className="rt-link">{link}</b> : <b className="rt-link soft">{w.shareThisPage}</b>}
+              {link && <QrCode text={link} label={w.scanToJoin} />}
+            </>
+          )}
+          {host && !practice && (
             <div className="rt-field small">
               <input value={draft} placeholder={w.pasteLink} aria-label={w.pasteLink} onChange={(e) => setDraft(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && (host.saveLink(draft), setDraft(''))} />
               <button className="rt-btn ghost" onClick={() => (host.saveLink(draft), setDraft(''))}>
@@ -202,9 +227,12 @@ export function HostScreen({ state, deck, words: w, me, here, host, footer }: Ho
           </div>
           {host ? (
             <div className="rt-go">
-              <button className="rt-btn ghost" onClick={host.shuffle} disabled={players.length < 2}>
-                {w.shuffle}
-              </button>
+              {host.shuffle && (
+                <button className="rt-btn ghost" onClick={host.shuffle} disabled={players.length < 2}>
+                  {w.shuffle}
+                </button>
+              )}
+              {aside}
               <button className="rt-btn big" onClick={host.start} disabled={players.length < 2}>
                 {w.start}
               </button>
@@ -270,8 +298,10 @@ export function HostScreen({ state, deck, words: w, me, here, host, footer }: Ho
             )
           })}
         </div>
+        {pad}
         <div className="rt-go">
           {footer ?? <span />}
+          {aside}
           {host && (
             <button className="rt-btn ghost" onClick={host.end}>
               {w.endRace}
@@ -314,12 +344,18 @@ export function HostScreen({ state, deck, words: w, me, here, host, footer }: Ho
 /* ---------- The page ---------- */
 
 export function RelayTeam({ deck, words: w }: { deck: Deck; words: Words }) {
-  const room = useRoom(game.ROOM)
+  const shared = useRoom(game.ROOM)
+  const practice = usePracticeRoom(BOTS)
+  // With and against bots: chosen from the lobby, or the only way to play where there is no room to share.
+  const noRoom = shared.status === 'refused'
+  const [chosePractice, setChosePractice] = React.useState(false)
+  const practicing = noRoom || chosePractice
+  const room: Room = practicing ? practice : shared
   const live = room.status === 'open'
   const st = (live && room.state ? room.state : {}) as State
   const me = live ? room.actor?.id : undefined
   const canAct = live && room.canEdit !== false && !!me
-  const race = readRace(st, deck)
+  const race = readRace(st, deck, practicing)
   const { stage, set, players, teams, runs } = race
   const host = !!me && st.referee === me
   const banned: string[] = Array.isArray(st.banned) ? (st.banned as string[]) : []
@@ -368,14 +404,16 @@ export function RelayTeam({ deck, words: w }: { deck: Deck; words: Words }) {
   }
   const actions: HostActions = {
     start: () => (sfx.unlock(), move({ ...stage, phase: 'race', teams, winner: undefined })),
-    shuffle: () => move({ ...stage, shuffle: stage.shuffle + 1 }),
+    shuffle: practicing ? undefined : () => move({ ...stage, shuffle: stage.shuffle + 1 }),
     setTeamCount: (teamCount) => move({ ...stage, teamCount }),
     setMode: (mode) => move({ ...stage, mode }),
     setSet: (id) => move({ ...stage, set: id }),
-    kick: (id) => {
-      void room.apply?.({ type: 'set', key: 'banned', value: [...banned.filter((b) => b !== id), id] })
-      void room.apply?.({ type: 'delete', key: `player.${id}` })
-    },
+    kick: practicing
+      ? undefined
+      : (id) => {
+          void room.apply?.({ type: 'set', key: 'banned', value: [...banned.filter((b) => b !== id), id] })
+          void room.apply?.({ type: 'delete', key: `player.${id}` })
+        },
     saveLink: (link) => void room.apply?.({ type: 'set', key: 'link', value: link.trim().slice(0, 200) }),
     end: () => move({ ...stage, phase: 'final', winner: game.winnerOf(runs) }),
     again: () => move(game.lobby(stage.game + 1, stage)),
@@ -391,6 +429,30 @@ export function RelayTeam({ deck, words: w }: { deck: Deck; words: Words }) {
   React.useEffect(() => {
     if (host && late) move({ ...stage, teams: game.withLateJoiners(teams, players, stage.teamCount) })
   }, [host, late, room.revision]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Practice: the visitor hosts and plays; the bots join one after another and fill the teams.
+  React.useEffect(() => {
+    if (!practicing || stage.phase !== 'lobby') return
+    if (!practice.state[`player.${YOU}`]) void practice.apply({ type: 'set', key: `player.${YOU}`, value: { name: w.you, joined: Date.now() } })
+    const timers = BOTS.filter((b) => !practice.state[`player.${b.id}`]).map((b, i) =>
+      setTimeout(() => void practice.apply({ type: 'set', key: `player.${b.id}`, value: { name: b.name, joined: Date.now() } }), 600 * (i + 1)),
+    )
+    return () => timers.forEach(clearTimeout)
+  }, [practicing, stage.phase]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  // A tap is set once in a shared room; the practice room keeps that rule here, so a bot and the visitor
+  // tapping the same step in one moment never both count.
+  const latest = React.useRef(practice.state)
+  latest.current = practice.state
+  const tapped = React.useRef(new Set<string>())
+  const setTap = (key: string, value: Tap) => {
+    if (practicing) {
+      if (tapped.current.has(key) || latest.current[key]) return Promise.resolve()
+      tapped.current.add(key)
+    }
+    return room.apply?.({ type: 'set', key, value })
+  }
+  const said = useRelayBots({ active: practicing, stage, set, players, teams, runs, me, tap: (team, step, value) => void setTap(game.tapKey(stage, team, step), value) })
 
   const join = () => {
     if (!canAct || !me || removed) return
@@ -413,7 +475,7 @@ export function RelayTeam({ deck, words: w }: { deck: Deck; words: Words }) {
     sfx.unlock()
     setSending(true)
     // Set once: if a teammate tapped this step first, theirs counts and this one is refused.
-    void room.apply?.({ type: 'set', key: game.tapKey(stage, myTeam, run.step), value: { card, by: me } }).finally(() => setSending(false))
+    void Promise.resolve(setTap(game.tapKey(stage, myTeam, run.step), { card, by: me })).finally(() => setSending(false))
   }
 
   // Sounds: a chime or a buzz for my team's taps; the start and the finish for everyone.
@@ -441,6 +503,24 @@ export function RelayTeam({ deck, words: w }: { deck: Deck; words: Words }) {
       </button>
     </div>
   )
+  // In the lobby, anyone can play alone with bots instead, and come back to the room after. During a race
+  // against bots, the start is one press away: back to the lobby, keeping the deck and the settings.
+  const toStart = () => void practice.apply({ type: 'set', key: 'stage', value: game.lobby(stage.game + 1, stage) })
+  const botsButton =
+    practicing && stage.phase === 'race' ? (
+      <button className="rt-btn ghost" onClick={toStart}>
+        {w.backToStart}
+      </button>
+    ) : stage.phase !== 'lobby' || (practicing && noRoom) ? null : practicing ? (
+      <button className="rt-btn ghost" onClick={() => setChosePractice(false)}>
+        {w.backToRoom}
+      </button>
+    ) : (
+      <button className="rt-btn ghost" onClick={() => setChosePractice(true)}>
+        {w.playBots}
+      </button>
+    )
+
   const lostHost = host && !!roles && !roles.includes('editor')
   const canUnlock = live && !!roles && !roles.includes('editor') && !hostHere && typeof K.requestRole === 'function'
   const footer = removed ? (
@@ -460,6 +540,46 @@ export function RelayTeam({ deck, words: w }: { deck: Deck; words: Words }) {
         </button>
       )}
       {claimError && <p className="rt-status bad">{w.claimFailed({ reason: claimError })}</p>}
+      {botsButton}
+    </div>
+  )
+
+  /* ---------- Practicing: the visitor's own cards on the big screen ---------- */
+
+  // The visitor cannot hear bots, so the bots say it: each teammate tells whether the match is in its
+  // hand. When all of them say no, it is in the visitor's hand.
+  const mates = myTeam !== undefined ? game.membersOf(players, teams, myTeam).filter((p) => p.id !== me) : []
+  const yoursForSure = mates.length > 0 && mates.every((p) => said[p.id] === 'notMine')
+  const pad = practicing && host && stage.phase === 'race' && run && myTeam !== undefined && (
+    <div className="rt-pad" style={tone(myTeam)}>
+      {run.done ? (
+        <p className="rt-talk">{w.finished}</p>
+      ) : (
+        <>
+          <div className="rt-pad-clue" key={`clue-${run.step}`}>
+            <span className="rt-kicker">{w.team({ team: w.teams[myTeam % 4] })}</span>
+            <Clue pair={game.pairAt(set, stage, run.step)} size={84} />
+          </div>
+          <div className="rt-pad-talk">
+            <ul className="rt-mates" aria-live="polite">
+              {mates.map((p) => (
+                <li key={p.id} className={said[p.id] ?? 'thinking'}>
+                  <b>{p.name}</b>
+                  <span>{said[p.id] === 'mine' ? w.botHasIt : said[p.id] === 'notMine' ? w.botNotMine : '…'}</span>
+                </li>
+              ))}
+            </ul>
+            <p className={`rt-talk${yoursForSure ? ' yours' : ''}`}>{yoursForSure ? w.yoursToTap : w.practiceTalk}</p>
+          </div>
+          <div className="rt-hand pad">
+            {hand.map((card) => (
+              <button key={`${run.step}-${card.id}`} className="rt-card" onClick={() => tap(card.id)} disabled={sending}>
+                {card.answer}
+              </button>
+            ))}
+          </div>
+        </>
+      )}
     </div>
   )
 
@@ -557,7 +677,22 @@ export function RelayTeam({ deck, words: w }: { deck: Deck; words: Words }) {
               )}
             </p>
           )}
-          {phone ? phoneView() : <HostScreen state={st} deck={deck} words={w} me={me} here={here} host={host && !lostHost ? actions : undefined} footer={host ? undefined : footer} />}
+          {phone ? (
+            phoneView()
+          ) : (
+            <HostScreen
+              state={st}
+              deck={deck}
+              words={w}
+              me={me}
+              here={here}
+              host={host && !lostHost ? actions : undefined}
+              footer={host ? undefined : footer}
+              practice={practicing}
+              pad={pad}
+              aside={host ? botsButton : undefined}
+            />
+          )}
         </div>
       </div>
     </div>

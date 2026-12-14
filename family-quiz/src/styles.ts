@@ -124,6 +124,7 @@ export const CSS = `
 
 /* Round card */
 .fq-round { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 6px; cursor: pointer; }
+.fq-round > .fq-btn { margin-top: 14px; }
 .fq-round-label { font-weight: 700; font-size: 14px; letter-spacing: .18em; text-transform: uppercase; color: var(--xmas-soft); }
 .fq-round-title { margin: 4px 0 6px; font: italic 800 clamp(40px, 7.6cqw, 96px)/0.98 var(--fq-display); letter-spacing: -0.03em; animation: fq-drop .8s cubic-bezier(.2,.9,.2,1.15) both; opacity: 0; transform: translateY(28px); }
 .fq-round-kind { display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px; border-radius: 99px; font-weight: 700; font-size: 14px; background: var(--k); color: hsl(var(--background)); }

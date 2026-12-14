@@ -54,12 +54,21 @@ import translations from './locales/index'
   question, coins earned, right answers) and `give.<id>` (the list of coins they gave, which only grows).
   What each piece holds and what each player still has is worked out from those on every screen, in time
   order, so two players finishing the same piece never pay twice. The host's window is the big screen.
+  "Play with bots" in the lobby (and the only way where there is no room to share) plays in a room kept
+  in the page: the child hosts and plays beside the big screen, with three bot classmates who answer sums
+  at their own pace and accuracy and spend their coins under the same rules.
   Changing it for someone who reads it in another language: change the source here (or in data/), then in
   locales/<lang>.json give the same key the new text and no `from`, so it shows in place of the old one.
 */}
 
 export const WORDS = {
   joinAt: 'Join on your phone',
+  practiceKicker: 'Playing with bots',
+  practiceNote: 'Ada, Leo and Mia build with you.',
+  you: 'You',
+  playBots: 'Play with bots',
+  backToRoom: 'Back to the room',
+  backToStart: 'Back to the start',
   shareThisPage: 'Open the link to this page on your phone',
   pasteLink: 'Paste the link you shared',
   scanToJoin: 'Scan with your phone camera to join',
