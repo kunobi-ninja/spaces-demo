@@ -24,6 +24,11 @@ export interface Palette {
   crust: RGB
   cookie: RGB
   coal: RGB
+  /** Chocolate, and the lighter brown of its squares' edges. */
+  choc: RGB
+  chocLight: RGB
+  /** The pan dulce's paper band. */
+  paper: RGB
   skin: RGB
   lights: RGB[]
 }
@@ -40,28 +45,40 @@ function resolver(host: HTMLElement) {
   const cnv = document.createElement('canvas')
   cnv.width = cnv.height = 1
   const ctx = cnv.getContext('2d', { willReadFrequently: true })!
-  const read = (value: string, fallback: RGB): RGB => {
-    probe.style.color = ''
-    probe.style.color = value
-    ctx.clearRect(0, 0, 1, 1)
-    ctx.fillStyle = getComputedStyle(probe).color
-    ctx.fillRect(0, 0, 1, 1)
-    const d = ctx.getImageData(0, 0, 1, 1).data
-    return d[3] === 0 ? fallback : [d[0], d[1], d[2]]
+  /*
+   * Themes write their tokens either as bare HSL numbers or as whole colours, so each token is
+   * tried both ways. The probe's background is transparent unless the value is a colour, which is
+   * how a token the theme lacks falls through to the next one.
+   */
+  const read = (tokens: string[], fallback: RGB): RGB => {
+    for (const token of tokens) {
+      for (const value of [`hsl(var(${token}))`, `var(${token})`]) {
+        probe.style.backgroundColor = ''
+        probe.style.backgroundColor = value
+        const color = getComputedStyle(probe).backgroundColor
+        if (!color) continue
+        ctx.clearRect(0, 0, 1, 1)
+        ctx.fillStyle = color
+        ctx.fillRect(0, 0, 1, 1)
+        const d = ctx.getImageData(0, 0, 1, 1).data
+        if (d[3] !== 0) return [d[0], d[1], d[2]]
+      }
+    }
+    return fallback
   }
   return { read, done: () => probe.remove() }
 }
 
 export function readPalette(host: HTMLElement): Palette {
   const { read, done } = resolver(host)
-  const bg = read('hsl(var(--background))', [250, 250, 250])
-  const fg = read('hsl(var(--foreground))', [10, 10, 10])
-  const red = read('hsl(var(--destructive))', fg)
-  const green = read('hsl(var(--success))', fg)
-  // Themes name their yellow and orange differently: the chart colours first, then the status ones.
-  const gold = read('hsl(var(--chart-5, var(--warning)))', fg)
-  const orange = read('hsl(var(--orange-accent, var(--chart-3, var(--warning))))', gold)
-  const blue = read('hsl(var(--info))', fg)
+  const bg = read(['--background'], [250, 250, 250])
+  const fg = read(['--foreground'], [10, 10, 10])
+  const red = read(['--destructive'], fg)
+  const green = read(['--success'], fg)
+  // Amber and orange from the status tokens: chart colours change hue from theme to theme.
+  const gold = read(['--warning', '--chart-4'], fg)
+  const orange = read(['--orange-accent', '--warning'], gold)
+  const blue = read(['--info'], fg)
   done()
   const dark = lum(bg) < 0.5
   const ink = dark ? bg : fg
@@ -79,9 +96,12 @@ export function readPalette(host: HTMLElement): Palette {
     wallBottom: mix(mix(red, orange, 0.35), ink, dark ? 0.5 : 0.32),
     cloth: mix(red, snow, 0.08),
     clothAlt: mix(snow, gold, 0.1),
-    dough: mix(gold, snow, 0.45),
-    crust: mix(orange, ink, 0.3),
+    dough: mix(gold, snow, 0.5),
+    crust: mix(mix(orange, red, 0.2), ink, 0.35),
     cookie: mix(mix(gold, orange, 0.5), ink, 0.12),
+    choc: mix(mix(orange, red, 0.3), ink, 0.68),
+    chocLight: mix(mix(orange, red, 0.3), ink, 0.5),
+    paper: mix(snow, gold, 0.12),
     coal: mix(ink, snow, dark ? 0.08 : 0.12),
     skin: mix(gold, snow, 0.72),
     lights: [red, gold, green, blue],

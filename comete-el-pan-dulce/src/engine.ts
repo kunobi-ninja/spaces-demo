@@ -97,7 +97,7 @@ export interface EngineOptions {
 /** A Santa hat over a face of radius `r` centred on (x, y), tipped by `tilt`. */
 export function drawHat(ctx: CanvasRenderingContext2D, x: number, y: number, r: number, pal: Palette, tilt = 0) {
   ctx.save()
-  ctx.translate(x, y - r * 0.62)
+  ctx.translate(x, y - r * 0.98)
   ctx.rotate(tilt - 0.12)
   ctx.fillStyle = css(pal.red)
   ctx.beginPath()
@@ -131,7 +131,8 @@ export function drawCameraFace(ctx: CanvasRenderingContext2D, face: FaceState, x
   const pic = face.picture
   if (!pic || !pic.width) return false
   const f = face.face ?? { x: pic.width / 2, y: pic.height * 0.45, size: Math.min(pic.width, pic.height) * 0.6 }
-  const half = f.size * 0.62
+  // Wide enough to keep the forehead and chin in the circle.
+  const half = f.size * 0.78
   ctx.save()
   ctx.beginPath()
   ctx.arc(x, y, r, 0, Math.PI * 2)
@@ -345,7 +346,7 @@ export function createEngine({ canvas, host, face, words, onHud, onEnd }: Engine
     shot.width = shot.height = size
     const s = shot.getContext('2d')!
     s.clearRect(0, 0, size, size)
-    drawCameraFace(s, face, size / 2, size * 0.64, size * 0.3, pal, true)
+    drawCameraFace(s, face, size / 2, size * 0.68, size * 0.28, pal, true)
   }
 
   function end(reason: Result['reason']) {

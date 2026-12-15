@@ -122,7 +122,7 @@ function FacePreview({ face, palette }: { face: FaceState; palette: Palette | nu
         if (cnv.width !== size * dpr) cnv.width = cnv.height = size * dpr
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
         ctx.clearRect(0, 0, size, size)
-        drawCameraFace(ctx, face, size / 2, size * 0.62, size * 0.3, palette, face.open)
+        drawCameraFace(ctx, face, size / 2, size * 0.68, size * 0.28, palette, face.open)
       }
       raf = requestAnimationFrame(draw)
     }

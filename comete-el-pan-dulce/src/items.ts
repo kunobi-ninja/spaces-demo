@@ -64,29 +64,45 @@ export const ITEMS = {
       dots(ctx, r, [[-0.4, -0.3, 0.13], [0.35, -0.4, 0.11], [0.1, 0.1, 0.14], [-0.3, 0.45, 0.12], [0.5, 0.35, 0.1]], css(mix(pal.cookie, pal.ink, 0.65)))
     },
   },
-  turron: {
+  chocolate: {
     effect: 'treat',
     points: 15,
     rarity: { weight: 32 },
     size: 1.1,
     fall: 1,
     draw(ctx, r, pal) {
-      const w = r * 2
-      const h = r * 1.15
-      ctx.fillStyle = css(mix(pal.snow, pal.gold, 0.25))
+      // A bar half out of its wrapper: squares on top, red paper and gold foil below.
+      const w = r * 1.5
+      const h = r * 1.9
+      const top = -h / 2
+      ctx.fillStyle = css(pal.choc)
       ctx.beginPath()
-      ctx.roundRect(-w / 2, -h / 2, w, h, r * 0.18)
+      ctx.roundRect(-w / 2, top, w, h, r * 0.16)
       ctx.fill()
-      // The wafer on top and the almonds inside.
-      ctx.fillStyle = css(pal.dough)
-      ctx.fillRect(-w / 2, -h / 2, w, h * 0.16)
-      ctx.fillRect(-w / 2, h / 2 - h * 0.16, w, h * 0.16)
-      ctx.fillStyle = css(pal.crust)
-      for (const [x, y] of [[-0.55, 0], [0, 0.08], [0.55, -0.05]]) {
-        ctx.beginPath()
-        ctx.ellipse(x * r, y * r, r * 0.2, r * 0.12, 0.4, 0, Math.PI * 2)
-        ctx.fill()
+      const sq = (w - r * 0.3) / 2
+      ctx.fillStyle = css(pal.chocLight)
+      for (let row = 0; row < 2; row++) {
+        for (let col = 0; col < 2; col++) {
+          ctx.beginPath()
+          ctx.roundRect(-w / 2 + r * 0.1 + col * (sq + r * 0.1), top + r * 0.1 + row * (sq * 0.8 + r * 0.1), sq, sq * 0.8, r * 0.08)
+          ctx.fill()
+        }
       }
+      const wrapTop = top + h * 0.5
+      ctx.fillStyle = css(pal.gold)
+      ctx.beginPath()
+      ctx.moveTo(-w / 2 - r * 0.04, wrapTop - r * 0.12)
+      for (let i = 0; i <= 6; i++) ctx.lineTo(-w / 2 + (w * i) / 6, wrapTop - r * (i % 2 ? 0.02 : 0.16))
+      ctx.lineTo(w / 2 + r * 0.04, wrapTop + r * 0.1)
+      ctx.lineTo(-w / 2 - r * 0.04, wrapTop + r * 0.1)
+      ctx.closePath()
+      ctx.fill()
+      ctx.fillStyle = css(pal.red)
+      ctx.beginPath()
+      ctx.roundRect(-w / 2 - r * 0.04, wrapTop + r * 0.04, w + r * 0.08, h / 2 - r * 0.04, [0, 0, r * 0.16, r * 0.16])
+      ctx.fill()
+      ctx.fillStyle = css(pal.snow, 0.9)
+      ctx.fillRect(-w / 2 - r * 0.04, wrapTop + h * 0.2, w + r * 0.08, r * 0.14)
     },
   },
   panDulce: {
@@ -96,31 +112,45 @@ export const ITEMS = {
     size: 1.35,
     fall: 0.9,
     draw(ctx, r, pal) {
-      // A dome with its paper band and candied fruit.
-      ctx.fillStyle = css(pal.crust)
+      // A tall paper band with a golden dome spilling over it, a cross cut on top and candied fruit.
+      const bandW = r * 1.6
+      ctx.fillStyle = css(pal.paper)
       ctx.beginPath()
-      ctx.ellipse(0, -r * 0.05, r, r * 0.8, 0, Math.PI, 0)
-      ctx.lineTo(r, r * 0.35)
-      ctx.lineTo(-r, r * 0.35)
-      ctx.closePath()
+      ctx.roundRect(-bandW / 2, -r * 0.05, bandW, r * 0.95, [0, 0, r * 0.12, r * 0.12])
       ctx.fill()
-      ctx.fillStyle = css(pal.dough)
-      ctx.beginPath()
-      ctx.ellipse(0, -r * 0.1, r * 0.78, r * 0.55, 0, Math.PI, 0)
-      ctx.closePath()
-      ctx.fill()
-      dots(ctx, r, [[-0.45, -0.3, 0.1], [0.05, -0.5, 0.09], [0.45, -0.25, 0.1]], css(pal.red))
-      dots(ctx, r, [[-0.15, -0.25, 0.09], [0.3, -0.48, 0.08]], css(pal.green))
-      ctx.fillStyle = css(mix(pal.gold, pal.snow, 0.4))
-      ctx.fillRect(-r * 1.02, r * 0.2, r * 2.04, r * 0.55)
-      ctx.strokeStyle = css(pal.crust, 0.6)
+      ctx.strokeStyle = css(mix(pal.paper, pal.ink, 0.18))
       ctx.lineWidth = r * 0.05
-      for (let x = -0.8; x <= 0.81; x += 0.4) {
+      for (let x = -0.6; x <= 0.61; x += 0.3) {
         ctx.beginPath()
-        ctx.moveTo(x * r, r * 0.22)
-        ctx.lineTo(x * r, r * 0.73)
+        ctx.moveTo(x * r, r * 0.08)
+        ctx.lineTo(x * r, r * 0.84)
         ctx.stroke()
       }
+      ctx.fillStyle = css(pal.crust)
+      ctx.beginPath()
+      ctx.ellipse(0, r * 0.02, r * 0.98, r * 0.9, 0, Math.PI, 0)
+      ctx.quadraticCurveTo(r * 0.95, r * 0.18, r * 0.8, r * 0.16)
+      ctx.lineTo(-r * 0.8, r * 0.16)
+      ctx.quadraticCurveTo(-r * 0.95, r * 0.18, -r * 0.98, r * 0.02)
+      ctx.closePath()
+      ctx.fill()
+      // The cross cut opens onto the soft dough.
+      ctx.strokeStyle = css(pal.dough)
+      ctx.lineWidth = r * 0.12
+      ctx.lineCap = 'round'
+      ctx.beginPath()
+      ctx.moveTo(-r * 0.42, -r * 0.62)
+      ctx.quadraticCurveTo(0, -r * 0.5, r * 0.42, -r * 0.34)
+      ctx.moveTo(-r * 0.36, -r * 0.3)
+      ctx.quadraticCurveTo(0, -r * 0.52, r * 0.34, -r * 0.7)
+      ctx.stroke()
+      dots(ctx, r, [[-0.62, -0.2, 0.1], [0.55, -0.1, 0.09], [0.05, -0.05, 0.08]], css(pal.red))
+      dots(ctx, r, [[-0.25, -0.05, 0.08], [0.7, -0.38, 0.07]], css(pal.green))
+      dots(ctx, r, [[-0.7, -0.45, 0.07], [0.3, -0.05, 0.07]], css(pal.choc))
+      ctx.fillStyle = css(pal.snow, 0.35)
+      ctx.beginPath()
+      ctx.ellipse(-r * 0.45, -r * 0.6, r * 0.22, r * 0.08, -0.5, 0, Math.PI * 2)
+      ctx.fill()
     },
   },
   carbon: {
