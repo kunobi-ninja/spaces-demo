@@ -1,0 +1,60 @@
+{
+  "fields": {
+    "players": {
+      "fields": {
+        "best": {
+          "kind": "int",
+          "min": 0
+        },
+        "bestAt": {
+          "kind": "text"
+        },
+        "day": {
+          "kind": "text"
+        },
+        "games": {
+          "kind": "int",
+          "min": 0
+        },
+        "name": {
+          "kind": "text"
+        },
+        "streak": {
+          "kind": "int",
+          "min": 0
+        },
+        "under": {
+          "kind": "text"
+        }
+      },
+      "kind": "rows"
+    },
+    "prize": {
+      "kind": "text"
+    }
+  },
+  "rules": {
+    "own": [
+      "players"
+    ],
+    "read": {
+      "players": {
+        "others": [
+          "name",
+          "best",
+          "games",
+          "streak",
+          "day",
+          "bestAt"
+        ]
+      }
+    },
+    "roles": {
+      "editor": true
+    }
+  },
+  "types": "comete-el-pan-dulce/types/comete-el-pan-dulce-ranking.store.d.ts",
+  "version": 1,
+  "view": "comete-el-pan-dulce/data/ranking.json",
+  "data": "comete-el-pan-dulce/data/ranking.start.json"
+}

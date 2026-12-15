@@ -1,0 +1,162 @@
+---
+title: Comete el pan dulce
+description: "Un juego de Navidad para competir en familia: abrí la boca para comerte el pan dulce, los chocolates y las galletitas, cerrala cuando cae carbón, y el que más suma hasta Nochebuena se lleva el premio sorpresa."
+prompts:
+  - "Que la copa termine el 31 de diciembre a la medianoche."
+  - "Agregá un alfajor que valga 40 puntos y caiga más rápido que el resto."
+  - "Cambiá el nombre de la copa a «La copa de la familia García»."
+  - "Poné de premio sorpresa «Una semana sin lavar los platos»."
+category: christmas
+lang: es
+i18n:
+  data:
+    contest: [title]
+    ranking: [prize]
+kunobi:
+  page-layout: wide
+  stores: [comete-el-pan-dulce-ranking]
+  webEdits: write
+---
+
+import * as React from 'react'
+import '@fontsource/parkinsans/800.css'
+import '@fontsource/figtree/400.css'
+import '@fontsource/figtree/600.css'
+import '@fontsource/figtree/700.css'
+import { Game } from './src/Game'
+import contest from './data/contest.json'
+import { useI18n } from '../lib/i18n'
+import translations from './locales/index'
+
+{/*
+  Las palabras del juego, en español; sus traducciones están en locales/<idioma>.json.
+
+  La copa: data/contest.json tiene su nombre (`title`) y cuándo termina (`endsAt`, con su zona
+  horaria). Hasta ese momento cada partida suma; después la tabla queda quieta y se ve quién ganó.
+
+  La tabla es el LiveStore comete-el-pan-dulce-ranking (copia legible: data/ranking.json; datos de
+  arranque: data/ranking.start.json), una fila por jugador: nombre, mejor puntaje, partidas, días
+  seguidos jugando (`streak`, `day`) y a quiénes les ganaba en su última partida (`under`, para
+  avisarle si alguno lo pasó). Quien entra por un link compartido escribe solo su fila y ve de los
+  demás el nombre, el puntaje, las partidas y la racha.
+
+  El premio sorpresa es el campo `prize` del mismo store. Solo lo cambian las personas del espacio
+  (o quien tenga el rol de editor en el link), desde la cajita «Premio sorpresa» bajo la tabla. La
+  página no lo muestra hasta que termina la copa, pero no está cifrado: quien mire los datos del
+  link puede leerlo.
+
+  Lo que cae (galletitas, chocolates, pan dulce, carbón y la estrella) es una fila de ITEMS en
+  src/items.ts: puntos, qué tan seguido cae, tamaño, velocidad y dibujo. Una golosina nueva es una
+  fila nueva ahí y su nombre en `items` acá abajo. Lo que dura una ronda (ROUND) y las vidas (LIVES)
+  están arriba de src/engine.ts.
+
+  Se juega solo con la cámara: la cara se busca con pico.js (src/pico.ts, con
+  assets/facefinder.bin, sumando los últimos 5 cuadros en src/finder.ts) y src/tracking.ts mira si
+  la boca está abierta. Si la cara se pierde, el comilón se queda quieto con la boca cerrada 2,5
+  segundos (HOLD_MS en src/camera.ts) y después pide luz. Tocar el puntaje 5 veces rápido muestra
+  los números de la cámara (cuadros por segundo, ms, % con cara). Si no hay cámara o la
+  persona no da permiso, la página lo dice y deja probar de nuevo; la tabla se sigue viendo. Las fotos no se guardan en ningún lado: la cara
+  más graciosa de la ronda se muestra al final y se queda en este dispositivo.
+
+  Para cambiar un texto para quien lo lee en otro idioma: cambiá el original acá (o en data/) y, en
+  locales/<idioma>.json, dale a la misma clave el texto nuevo sin `from`, para que se muestre en
+  lugar de la traducción anterior.
+*/}
+
+export const WORDS = {
+  title: 'Comete el pan dulce',
+  tagline: 'Abrí la boca para comer pan dulce, chocolates y galletitas. ¡Cerrala cuando venga el carbón!',
+  playFace: 'Jugar con tu cara',
+  faceNote: 'La cámara no guarda nada: tu cara se queda en tu teléfono.',
+  faceHow: 'Después mové la cabeza para moverte y abrí la boca para comer.',
+  keys: 'En la compu: P para pausar · M para el sonido',
+  items: {
+    galletita: 'Galletita',
+    chocolate: 'Chocolate',
+    panDulce: 'Pan dulce',
+    carbon: 'Carbón: perdés una vida',
+    estrella: 'Estrella: puntos dobles',
+  },
+  points: '{{n}} pts',
+  camAsk: 'Tocá «Permitir» para usar la cámara',
+  camStarting: 'Prendiendo la cámara…',
+  camSlow: '¿No aparece la pregunta? Fijate si te pide permiso para usar la cámara y tocá «Permitir». A veces pregunta dos veces.',
+  calibrate: 'Cerrá la boca un segundo 😶',
+  noFace: 'No te encontramos. Poné la cara frente a la cámara, con luz.',
+  tryAgain: 'Probar de nuevo',
+  cameraDenied: 'El juego se juega con la cámara. Dale permiso para jugar.',
+  cameraUnavailable: 'Acá no podemos abrir la cámara. Abrí el link en tu celu o compu con cámara.',
+  ready: '¿Listos?',
+  go: '¡A comer!',
+  yum: '¡Ñam ñam!',
+  ouch: '¡Puaj, carbón!',
+  dodged: '¡Zafaste!',
+  double: '¡Puntos dobles!',
+  faster: '¡Más rápido!',
+  mouthOpen: 'Boca abierta',
+  mouthClosed: 'Boca cerrada',
+  lostHint: 'No te veo bien: acercate y buscá luz de frente',
+  secondsLeft_one: 'Queda {{count}} segundo',
+  secondsLeft_other: 'Quedan {{count}} segundos',
+  lives_one: 'Te queda {{count}} vida',
+  lives_other: 'Te quedan {{count}} vidas',
+  pause: 'Pausa',
+  paused: 'En pausa',
+  resume: 'Seguir',
+  menu: 'Volver al inicio',
+  soundOn: 'Sonido prendido · M',
+  soundOff: 'Sonido apagado · M',
+  timeUp: '¡Se terminó el tiempo!',
+  tooMuchCoal: '¡Mucho carbón!',
+  yourScore: 'Tu puntaje',
+  newBest: '¡Tu mejor puntaje!',
+  rank: 'Vas {{n}}° en la copa',
+  beatMe: '¿Me ganás antes de Navidad?',
+  eaten_one: '{{count}} bocado',
+  eaten_other: '{{count}} bocados',
+  bestStreak: 'racha de {{n}}',
+  askName: '¿Cómo te llamás en el ranking?',
+  namePlaceholder: 'Tu nombre',
+  saveName: 'Guardar',
+  saved: '¡Listo! Ya estás en la copa.',
+  notSaved: 'Abrí esta página en Kunobi para guardar tu puntaje en la copa.',
+  practice: 'La copa ya terminó: esta partida es de práctica.',
+  playAgain: 'Jugar otra vez',
+  challenge: 'Desafiá a la familia',
+  shareText: 'Hice {{score}} puntos en Comete el pan dulce. ¿Me ganás antes de Navidad?',
+  shareHelp: 'Mandales el link de esta página al grupo de la familia: está en el botón Compartir.',
+  passed: '¡{{name}} te pasó! Recuperá tu lugar',
+  leftDays_one: 'Queda {{count}} día · {{hours}} h',
+  leftDays_other: 'Quedan {{count}} días · {{hours}} h',
+  leftHours: 'Quedan {{hours}} h · {{minutes}} min',
+  ended: 'La copa terminó',
+  winner: '¡Ganó {{name}}!',
+  youWon: '¡Ganaste vos, {{name}}!',
+  nextYear: '¡El año que viene es tuyo!',
+  prizeWas: '🎁 El premio sorpresa era: {{prize}}',
+  playAnyway: 'Jugar igual',
+  noWinner: 'Esta vez no jugó nadie.',
+  games_one: '{{count}} partida',
+  games_other: '{{count}} partidas',
+  streak_one: '🔥 {{count}} día seguido',
+  streak_other: '🔥 {{count}} días seguidos',
+  empty: 'Todavía no jugó nadie. ¡Estrenala vos!',
+  boardNote: 'Todos los que juegan desde este link aparecen acá. Cuando termina la copa, gana el mejor puntaje.',
+  prizeHint: '🎁 Hay un premio sorpresa para quien gane.',
+  prizeTitle: 'Premio sorpresa',
+  prizeHelp: 'Nadie lo ve hasta que termina la copa. Ahí se muestra a todos.',
+  prizePlaceholder: 'Por ejemplo: elegís el postre de Nochebuena',
+  prizeSave: 'Guardar premio',
+  prizeSaved: '¡Guardado!',
+  prizeFailed: 'No se pudo guardar. Probá de nuevo.',
+}
+
+export const Page = () => {
+  const t = useI18n(WORDS, translations)
+  const shown = React.useMemo(() => t.data('contest', contest), [t])
+  // The starting prize shows translated while nobody has changed it.
+  const prizeText = React.useCallback((prize) => t.data('ranking', { prize }).prize, [t])
+  return <Game w={t.w} locale={t.locale} contest={shown} prizeText={prizeText} />
+}
+
+<Page />
