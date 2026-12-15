@@ -1,0 +1,140 @@
+{
+  "data": "wedding-booklet/data/rsvp.start.json",
+  "fields": {
+    "guests": {
+      "fields": {
+        "allergy": {
+          "kind": "text"
+        },
+        "at": {
+          "kind": "text"
+        },
+        "brunch": {
+          "kind": "enum",
+          "values": [
+            "yes",
+            "no"
+          ]
+        },
+        "ceremony": {
+          "kind": "enum",
+          "values": [
+            "yes",
+            "no"
+          ]
+        },
+        "dinner": {
+          "kind": "enum",
+          "values": [
+            "yes",
+            "no"
+          ]
+        },
+        "first": {
+          "kind": "text"
+        },
+        "menu": {
+          "kind": "enum",
+          "values": [
+            "meat",
+            "fish",
+            "veg"
+          ]
+        },
+        "message": {
+          "kind": "text"
+        },
+        "name": {
+          "kind": "text"
+        },
+        "people": {
+          "kind": "int",
+          "max": 2,
+          "min": 0
+        },
+        "plusMenu": {
+          "kind": "enum",
+          "values": [
+            "meat",
+            "fish",
+            "veg"
+          ]
+        },
+        "plusOne": {
+          "kind": "text"
+        },
+        "rsvp": {
+          "kind": "enum",
+          "values": [
+            "yes",
+            "no"
+          ]
+        },
+        "song": {
+          "kind": "text"
+        }
+      },
+      "kind": "rows"
+    },
+    "invited": {
+      "fields": {
+        "name": {
+          "kind": "text"
+        }
+      },
+      "kind": "rows"
+    }
+  },
+  "rules": {
+    "own": [
+      "guests"
+    ],
+    "read": {
+      "guests": {
+        "others": [
+          "first",
+          "rsvp",
+          "ceremony",
+          "dinner",
+          "brunch"
+        ]
+      },
+      "invited": {}
+    },
+    "totals": {
+      "brunch": {
+        "sum": "guests.people",
+        "where": {
+          "brunch": "yes"
+        }
+      },
+      "ceremony": {
+        "sum": "guests.people",
+        "where": {
+          "ceremony": "yes"
+        }
+      },
+      "coming": {
+        "count": "guests",
+        "where": {
+          "rsvp": "yes"
+        }
+      },
+      "declined": {
+        "count": "guests",
+        "where": {
+          "rsvp": "no"
+        }
+      },
+      "dinner": {
+        "sum": "guests.people",
+        "where": {
+          "dinner": "yes"
+        }
+      }
+    }
+  },
+  "types": "wedding-booklet/types/wedding-booklet-rsvp.store.d.ts",
+  "version": 2,
+  "view": "wedding-booklet/data/rsvp.json"
+}

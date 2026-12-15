@@ -1,0 +1,22 @@
+{
+  "parents": "Inés & Tomás",
+  "start": "2027-02-20T16:00:00-03:00",
+  "end": "2027-02-20T19:30:00-03:00",
+  "revealAt": "2027-02-20T18:00:00-03:00",
+  "timeZone": "America/Argentina/Buenos_Aires",
+  "rsvpBy": "2027-02-10T23:59:00-03:00",
+  "venue": "Patio Las Glicinas",
+  "address": "Pasaje Los Alerces 742, Barrio Arboleda",
+  "welcome": "Baby Ferrán-Quiroga arrives this winter, and we can't keep the secret much longer. Come pick a team, make your guess, and be there when we find out together.",
+  "teams": {
+    "a": { "label": "Girl", "emoji": "🍓", "color": "#FF5A36" },
+    "b": { "label": "Boy", "emoji": "🫐", "color": "#2D6BFF" }
+  },
+  "details": [
+    { "id": "wear", "title": "Wear your team", "text": "Come in your team's colour, or a bit of both if you can't decide." },
+    { "id": "food", "title": "Snacks and cake", "text": "Sandwiches, lemonade and a cake that hides the answer inside. Tell us about allergies in your message." },
+    { "id": "kids", "title": "Little ones welcome", "text": "There is a shady lawn and a box of chalk for the kids." }
+  ],
+  "inviteLink": "",
+  "whatsapp": ""
+}

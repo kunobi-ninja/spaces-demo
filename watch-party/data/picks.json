@@ -1,0 +1,109 @@
+{
+  "finalAt": "",
+  "finalAway": null,
+  "finalHome": null,
+  "finalScorer": "",
+  "guests": {
+    "g01": {
+      "at": "2026-12-02T10:14:00-03:00",
+      "awayGoals": 1,
+      "first": "Caro",
+      "firstScorer": "rov-9",
+      "homeGoals": 2,
+      "name": "Caro Benítez",
+      "people": 2,
+      "rsvp": "yes",
+      "snack": "Cheese empanadas",
+      "team": "home"
+    },
+    "g02": {
+      "at": "2026-12-02T18:40:00-03:00",
+      "awayGoals": 2,
+      "first": "Fede",
+      "firstScorer": "fox-11",
+      "homeGoals": 0,
+      "name": "Fede Quiroga",
+      "people": 1,
+      "rsvp": "yes",
+      "snack": "Nachos and dip",
+      "team": "away"
+    },
+    "g03": {
+      "at": "2026-12-03T09:05:00-03:00",
+      "awayGoals": 1,
+      "first": "Juli",
+      "firstScorer": "fox-9",
+      "homeGoals": 1,
+      "name": "Juli Ortega",
+      "people": 3,
+      "rsvp": "yes",
+      "snack": "",
+      "team": "neutral"
+    },
+    "g04": {
+      "at": "2026-12-04T21:30:00-03:00",
+      "awayGoals": 0,
+      "first": "Santi",
+      "firstScorer": "rov-10",
+      "homeGoals": 3,
+      "name": "Santi Correa",
+      "people": 1,
+      "rsvp": "maybe",
+      "snack": "Cold drinks",
+      "team": "home"
+    },
+    "g05": {
+      "at": "2026-12-05T12:02:00-03:00",
+      "awayGoals": 2,
+      "first": "Mora",
+      "firstScorer": "fox-8",
+      "homeGoals": 1,
+      "name": "Mora Galván",
+      "people": 2,
+      "rsvp": "yes",
+      "snack": "Brownies",
+      "team": "away"
+    },
+    "g06": {
+      "at": "2026-12-05T19:20:00-03:00",
+      "awayGoals": 0,
+      "first": "Tincho",
+      "firstScorer": "rov-7",
+      "homeGoals": 2,
+      "name": "Tincho Ríos",
+      "people": 0,
+      "rsvp": "no",
+      "snack": "",
+      "team": "home"
+    }
+  },
+  "invited": {
+    "i01": {
+      "name": "Caro Benítez"
+    },
+    "i02": {
+      "name": "Fede Quiroga"
+    },
+    "i03": {
+      "name": "Juli Ortega"
+    },
+    "i04": {
+      "name": "Santi Correa"
+    },
+    "i05": {
+      "name": "Mora Galván"
+    },
+    "i06": {
+      "name": "Tincho Ríos"
+    },
+    "i07": {
+      "name": "Lucho Paz"
+    },
+    "i08": {
+      "name": "Ana Sosa"
+    },
+    "i09": {
+      "name": "Bruno Díaz"
+    }
+  }
+}

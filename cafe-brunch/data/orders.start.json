@@ -1,0 +1,21 @@
+{
+  "guests": {
+    "g01": { "name": "Lucía Ferrán", "cup": "Lu", "rsvp": "yes", "drink": "flatwhite", "milk": "oat", "pastry": "cinnamon", "diet": "", "friends": 1, "note": "Saving my appetite since Friday. I'm bringing Juli!", "at": "2026-12-02T09:12:00-03:00" },
+    "g02": { "name": "Bruno Albarracín", "cup": "Bruno", "rsvp": "yes", "drink": "espresso", "milk": "none", "pastry": "croissant", "diet": "", "friends": 0, "note": "Double espresso if the machine allows it.", "at": "2026-12-02T11:40:00-03:00" },
+    "g03": { "name": "Marta Quiroga", "cup": "Marta", "rsvp": "yes", "drink": "chai", "milk": "whole", "pastry": "banana", "diet": "No walnuts for me, please", "friends": 0, "note": "", "at": "2026-12-03T18:05:00-03:00" },
+    "g04": { "name": "Joaquín Del Río", "cup": "Joaco", "rsvp": "maybe", "drink": "matcha", "milk": "oat", "pastry": "scone", "diet": "Vegetarian", "friends": 2, "note": "Probably! Waiting to hear if my shift moves.", "at": "2026-12-04T08:30:00-03:00" },
+    "g05": { "name": "Paula Escobar", "cup": "Pau", "rsvp": "yes", "drink": "juice", "milk": "none", "pastry": "toast", "diet": "Gluten-free bread if you can", "friends": 0, "note": "I'll bring my turntable needle cleaner, just in case.", "at": "2026-12-05T21:15:00-03:00" },
+    "g06": { "name": "Tomás Ibarra", "cup": "Tomi", "rsvp": "no", "drink": "espresso", "milk": "none", "pastry": "croissant", "diet": "", "friends": 0, "note": "Out of town that weekend, have one for me!", "at": "2026-12-06T13:02:00-03:00" }
+  },
+  "invited": {
+    "i01": { "name": "Lucía Ferrán" },
+    "i02": { "name": "Bruno Albarracín" },
+    "i03": { "name": "Marta Quiroga" },
+    "i04": { "name": "Joaquín Del Río" },
+    "i05": { "name": "Paula Escobar" },
+    "i06": { "name": "Tomás Ibarra" },
+    "i07": { "name": "Valentina Sosa" },
+    "i08": { "name": "Federico Luna" },
+    "i09": { "name": "Ana Belén Ortiz" }
+  }
+}

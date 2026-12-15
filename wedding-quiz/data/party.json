@@ -1,0 +1,22 @@
+{
+  "partnerA": "Juli",
+  "partnerB": "Santi",
+  "hosts": "Juli & Santi",
+  "start": "2027-04-17T19:30:00-03:00",
+  "end": "2027-04-18T03:30:00-03:00",
+  "timeZone": "America/Argentina/Buenos_Aires",
+  "rsvpBy": "2027-03-20T23:59:00-03:00",
+  "venue": "Terraza La Grúa",
+  "address": "Calle de los Olmos 870, Barrio Puerto Lumen, Villa Ribera",
+  "welcome": "Seven years, one broken lift and a cat called Fideo later, we are getting married. Come and party with us on a rooftop by the river.",
+  "dressCode": "Wear colour",
+  "dressText": "Your brightest outfit, the louder the better. Comfy shoes for dancing. Only one rule: white is for Juli.",
+  "details": [
+    { "id": "ceremony", "title": "The ceremony", "text": "Short and sweet at 8 pm, on the terrace at sunset. Please arrive by 7:30 pm." },
+    { "id": "party", "title": "Dinner and dancing", "text": "A long table, a slow dinner and a dance floor that stays open until 3:30 am." },
+    { "id": "gifts", "title": "Gifts", "text": "Your company is the gift. If you want to add something, there is a honeymoon jar at the party." },
+    { "id": "getting-home", "title": "Getting home", "text": "Taxis wait at the corner of Olmos and Ribera all night. There is free parking behind the building." }
+  ],
+  "inviteLink": "",
+  "whatsapp": ""
+}

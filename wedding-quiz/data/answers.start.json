@@ -1,0 +1,131 @@
+{
+  "guests": {
+    "g01": {
+      "name": "Carla Ruiz",
+      "first": "Carla",
+      "rsvp": "yes",
+      "plus": 1,
+      "plusName": "Nico Ferraro",
+      "menu": "fish",
+      "allergy": "",
+      "message": "Finally! We've been waiting for this party since the lift.",
+      "at": "2027-01-08T10:14:00-03:00",
+      "plusMenu": "meat",
+      "score": 7110,
+      "correct": 10,
+      "answers": "met:1,date:1,love:1,order:1,talent:2,messy:3,proposal:1,ready:1,honeymoon:2,cry:1",
+      "playedAt": "2027-01-08T10:14:00-03:00"
+    },
+    "g02": {
+      "name": "Diego Ferreyra",
+      "first": "Diego",
+      "rsvp": "yes",
+      "plus": 0,
+      "plusName": "",
+      "menu": "meat",
+      "allergy": "Coeliac, gluten-free please",
+      "message": "Santi, iron your socks. Juli, run while you can. Love you both!",
+      "at": "2027-01-09T18:40:00-03:00",
+      "score": 5150,
+      "correct": 7,
+      "answers": "met:1,date:1,love:0,order:1,talent:2,messy:1,proposal:1,ready:0,honeymoon:2,cry:1",
+      "playedAt": "2027-01-09T18:40:00-03:00"
+    },
+    "g03": {
+      "name": "Valentina Sosa",
+      "first": "Valentina",
+      "rsvp": "maybe",
+      "plus": 1,
+      "plusName": "Bruno Vega",
+      "menu": "veg",
+      "allergy": "",
+      "message": "Trying to move a work trip. Fingers crossed!",
+      "at": "2027-01-10T09:05:00-03:00",
+      "plusMenu": "veg",
+      "score": 3690,
+      "correct": 5,
+      "answers": "met:0,date:1,love:1,order:2,talent:2,messy:3,proposal:3,ready:1,honeymoon:0,cry:2",
+      "playedAt": "2027-01-10T09:05:00-03:00"
+    },
+    "g04": {
+      "name": "Martina Acosta",
+      "first": "Martina",
+      "rsvp": "yes",
+      "plus": 0,
+      "plusName": "",
+      "menu": "veg",
+      "allergy": "No nuts",
+      "message": "The broken lift deserves a seat at the head table.",
+      "at": "2027-01-11T21:12:00-03:00",
+      "score": 4415,
+      "correct": 6,
+      "answers": "met:1,date:0,love:2,order:1,talent:0,messy:3,proposal:1,ready:1,honeymoon:2,cry:3",
+      "playedAt": "2027-01-11T21:12:00-03:00"
+    },
+    "g05": {
+      "name": "Joaquín Paz",
+      "first": "Joaquín",
+      "rsvp": "no",
+      "plus": 0,
+      "plusName": "",
+      "menu": "meat",
+      "allergy": "",
+      "message": "So sorry to miss it. I'll toast from Madrid at 3 am!",
+      "at": "2027-01-12T12:30:00-03:00"
+    },
+    "g06": {
+      "name": "Lucía Benítez",
+      "first": "Lucía",
+      "rsvp": "yes",
+      "plus": 1,
+      "plusName": "Tomás Giménez",
+      "menu": "meat",
+      "allergy": "Tomás is allergic to shellfish",
+      "message": "",
+      "at": "2027-01-13T16:48:00-03:00",
+      "plusMenu": "fish",
+      "score": 5315,
+      "correct": 7,
+      "answers": "met:1,date:1,love:1,order:0,talent:2,messy:3,proposal:1,ready:2,honeymoon:1,cry:1",
+      "playedAt": "2027-01-13T16:48:00-03:00"
+    }
+  },
+  "invited": {
+    "i01": {
+      "name": "Carla Ruiz"
+    },
+    "i02": {
+      "name": "Diego Ferreyra"
+    },
+    "i03": {
+      "name": "Valentina Sosa"
+    },
+    "i04": {
+      "name": "Martina Acosta"
+    },
+    "i05": {
+      "name": "Joaquín Paz"
+    },
+    "i06": {
+      "name": "Lucía Benítez"
+    },
+    "i07": {
+      "name": "Camila Ortiz"
+    },
+    "i08": {
+      "name": "Federico Luna"
+    },
+    "i09": {
+      "name": "Agustina Ríos"
+    },
+    "i10": {
+      "name": "Inés Castro"
+    },
+    "i11": {
+      "name": "Paula Medina"
+    },
+    "i12": {
+      "name": "Julieta Romero"
+    }
+  }
+}

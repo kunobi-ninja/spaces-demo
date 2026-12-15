@@ -1,0 +1,29 @@
+{
+  "title": "Asado at the quinta",
+  "hosts": "Nacho & Flor",
+  "start": "2027-01-16T12:30:00-03:00",
+  "end": "2027-01-16T19:00:00-03:00",
+  "timeZone": "America/Argentina/Buenos_Aires",
+  "rsvpBy": "2027-01-12T23:59:00-03:00",
+  "venue": "Quinta Los Paraísos",
+  "address": "Camino de los Horneros 2380, Villa Los Paraísos",
+  "welcome": "Summer, a big grill and the whole gang. We light the fire, you bring a little something, and nobody leaves hungry.",
+  "details": [
+    { "id": "pool", "title": "Bring your swimsuit", "text": "There's a pool and a hose for the kids. Towels too, if you can." },
+    { "id": "chairs", "title": "A folding chair helps", "text": "We have tables in the shade, but never enough chairs." },
+    { "id": "parking", "title": "Parking", "text": "Leave the car on the grass by the gate. The gate stays open from noon." }
+  ],
+  "slots": [
+    { "id": "meat", "title": "Meat", "text": "About 2 kg of asado, vacío or matambre", "need": 4, "kg": 2 },
+    { "id": "sausages", "title": "Chorizos and morcillas", "text": "A dozen, mixed", "need": 2 },
+    { "id": "salads", "title": "Salads", "text": "A big bowl for eight", "need": 3 },
+    { "id": "bread", "title": "Bread", "text": "Two loaves or a bag of rolls", "need": 2 },
+    { "id": "drinks", "title": "Drinks", "text": "Six bottles: wine, beer or soda", "need": 4 },
+    { "id": "ice", "title": "Ice", "text": "Two bags, on the way in", "need": 2 },
+    { "id": "charcoal", "title": "Charcoal", "text": "A 5 kg bag", "need": 2 },
+    { "id": "dessert", "title": "Dessert", "text": "Something sweet to share", "need": 2 }
+  ],
+  "meat": { "slot": "meat", "perAdultGrams": 400, "perKidGrams": 200 },
+  "inviteLink": "",
+  "whatsapp": ""
+}

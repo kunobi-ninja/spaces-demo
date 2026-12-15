@@ -1,0 +1,127 @@
+{
+  "guests": {
+    "g01": {
+      "at": "2026-12-01T19:12:00-03:00",
+      "d1": "no",
+      "d2": "yes",
+      "d3": "ifneeded",
+      "d4": "yes",
+      "first": "Sofía",
+      "memory": "",
+      "name": "Sofía Herrera",
+      "now": "",
+      "plusOne": 0,
+      "rsvp": null
+    },
+    "g02": {
+      "at": "2026-12-02T09:40:00-03:00",
+      "d1": "yes",
+      "d2": "yes",
+      "d3": "no",
+      "d4": "ifneeded",
+      "first": "Diego",
+      "memory": "",
+      "name": "Diego Paredes",
+      "now": "",
+      "plusOne": 0,
+      "rsvp": null
+    },
+    "g03": {
+      "at": "2026-12-03T22:05:00-03:00",
+      "d1": "ifneeded",
+      "d2": "yes",
+      "d3": "yes",
+      "d4": "no",
+      "first": "Carolina",
+      "memory": "",
+      "name": "Carolina Vidal",
+      "now": "",
+      "plusOne": 0,
+      "rsvp": null
+    },
+    "g04": {
+      "at": "2026-12-05T13:18:00-03:00",
+      "d1": "yes",
+      "d2": "ifneeded",
+      "d3": "no",
+      "d4": "no",
+      "first": "Martín",
+      "memory": "",
+      "name": "Martín Quiroga",
+      "now": "",
+      "plusOne": 0,
+      "rsvp": null
+    },
+    "g05": {
+      "at": "2026-12-07T20:31:00-03:00",
+      "d1": "no",
+      "d2": "yes",
+      "d3": "ifneeded",
+      "d4": "yes",
+      "first": "Inés",
+      "memory": "",
+      "name": "Inés Salvatierra",
+      "now": "",
+      "plusOne": 0,
+      "rsvp": null
+    },
+    "g06": {
+      "at": "2026-12-09T08:02:00-03:00",
+      "d1": "ifneeded",
+      "d2": "ifneeded",
+      "d3": "yes",
+      "d4": "no",
+      "first": "Federico",
+      "memory": "",
+      "name": "Federico Montes",
+      "now": "",
+      "plusOne": 0,
+      "rsvp": null
+    }
+  },
+  "invited": {
+    "i01": {
+      "name": "Sofía Herrera"
+    },
+    "i02": {
+      "name": "Diego Paredes"
+    },
+    "i03": {
+      "name": "Carolina Vidal"
+    },
+    "i04": {
+      "name": "Martín Quiroga"
+    },
+    "i05": {
+      "name": "Inés Salvatierra"
+    },
+    "i06": {
+      "name": "Federico Montes"
+    },
+    "i07": {
+      "name": "Julián Ocampo"
+    },
+    "i08": {
+      "name": "Valeria Ledesma"
+    },
+    "i09": {
+      "name": "Gonzalo Ferrer"
+    },
+    "i10": {
+      "name": "Mariana Ibarra"
+    },
+    "i11": {
+      "name": "Ezequiel Rosales"
+    },
+    "i12": {
+      "name": "Florencia Arce"
+    },
+    "i13": {
+      "name": "Ramiro Duarte"
+    },
+    "i14": {
+      "name": "Agustina Pellegrini"
+    }
+  },
+  "locked": ""
+}

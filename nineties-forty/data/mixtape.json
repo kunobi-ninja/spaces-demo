@@ -1,0 +1,96 @@
+{
+  "guests": {
+    "g01": {
+      "artist": "The Dial-Ups",
+      "at": "2026-11-28T19:02:00-03:00",
+      "dedication": "Forty looks good on you, Gabi! Twenty-five years of dancing in kitchens, here's to forty more.",
+      "first": "Carla",
+      "look": "neon",
+      "name": "Carla Ibáñez",
+      "plus": 1,
+      "rsvp": "yes",
+      "song": "Neon Payphone",
+      "track": 0
+    },
+    "g02": {
+      "artist": "Kassette Girls",
+      "at": "2026-11-29T10:41:00-03:00",
+      "dedication": "Still owe you that mixtape from 1995. This time I'm bringing the song.",
+      "first": "Martín",
+      "look": "flannel",
+      "name": "Martín Duarte",
+      "plus": 0,
+      "rsvp": "yes",
+      "song": "Rewind My Heart",
+      "track": 0
+    },
+    "g03": {
+      "artist": "DJ Modem",
+      "at": "2026-11-30T22:15:00-03:00",
+      "dedication": "Feliz cumple, amiga. Ponete las plataformas que vamos a bailar.",
+      "first": "Sole",
+      "look": "denim",
+      "name": "Sole Arrieta",
+      "plus": 1,
+      "rsvp": "yes",
+      "song": "Floppy Disco",
+      "track": 0
+    },
+    "g04": {
+      "artist": "Bubblegum Riot",
+      "at": "2026-12-02T13:27:00-03:00",
+      "dedication": "",
+      "first": "Iván",
+      "look": "tracksuit",
+      "name": "Iván Ferro",
+      "plus": 0,
+      "rsvp": "maybe",
+      "song": "Tamagotchi Summer",
+      "track": 0
+    },
+    "g05": {
+      "artist": "Los Walkman",
+      "at": "2026-12-04T09:10:00-03:00",
+      "dedication": "I'll be away, but my song goes to the party for me. Play it loud!",
+      "first": "Paula",
+      "look": "plaid",
+      "name": "Paula Nieto",
+      "plus": 0,
+      "rsvp": "no",
+      "song": "Página doble",
+      "track": 0
+    }
+  },
+  "invited": {
+    "i01": {
+      "name": "Carla Ibáñez"
+    },
+    "i02": {
+      "name": "Martín Duarte"
+    },
+    "i03": {
+      "name": "Sole Arrieta"
+    },
+    "i04": {
+      "name": "Iván Ferro"
+    },
+    "i05": {
+      "name": "Paula Nieto"
+    },
+    "i06": {
+      "name": "Rodrigo Salas"
+    },
+    "i07": {
+      "name": "Vicky Ortega"
+    },
+    "i08": {
+      "name": "Ezequiel Mora"
+    },
+    "i09": {
+      "name": "Flor Benavídez"
+    },
+    "i10": {
+      "name": "Juan Pablo Ríos"
+    }
+  }
+}

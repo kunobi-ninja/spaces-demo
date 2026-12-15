@@ -1,0 +1,22 @@
+{
+  "guests": {
+    "g01": { "name": "Marta Ferraro", "first": "Marta", "rsvp": "yes", "people": 2, "wish": "Sleep when the baby sleeps, and let us bring the dinners. Abuela Marta is ready.", "diaper": "s2", "date": "2027-04-08", "grams": 3350, "mm": 505, "hair": "lots", "hue": "blush", "at": "2027-01-12T10:20:00-03:00" },
+    "g02": { "name": "Lucía Benedetti", "first": "Lucía", "rsvp": "yes", "people": 1, "wish": "Sing to them, even off key. They will think you are the best singers in the world.", "diaper": "nb", "date": "2027-04-14", "grams": 3100, "mm": 490, "hair": "little", "hue": "sky", "at": "2027-01-13T19:05:00-03:00" },
+    "g03": { "name": "Ramiro Quiroga", "first": "Ramiro", "rsvp": "yes", "people": 2, "wish": "Take a photo every month on the same armchair. You will love it later.", "diaper": "s3", "date": "2027-04-02", "grams": 3600, "mm": 520, "hair": "none", "hue": "butter", "at": "2027-01-15T08:40:00-03:00" },
+    "g04": { "name": "Abril Sanz", "first": "Abril", "rsvp": "maybe", "people": 1, "wish": "", "diaper": "none", "date": "2027-04-19", "grams": 2950, "mm": 480, "hair": "little", "hue": "lilac", "at": "2027-01-18T21:30:00-03:00" },
+    "g05": { "name": "Emilia Ortega", "first": "Emilia", "rsvp": "yes", "people": 3, "wish": "Trust yourselves. Nobody knows this baby better than you two.", "diaper": "s1", "date": "2027-04-10", "grams": 3250, "mm": 500, "hair": "lots", "hue": "mint", "at": "2027-01-20T16:15:00-03:00" },
+    "g06": { "name": "Hugo Paredes", "first": "Hugo", "rsvp": "no", "people": 0, "wish": "So sorry to miss the tea. Sending a big hug and a box of tiny socks.", "diaper": "none", "date": "2027-03-29", "grams": 3800, "mm": 530, "hair": "none", "hue": "sky", "at": "2027-01-22T12:00:00-03:00" }
+  },
+  "invited": {
+    "i01": { "name": "Marta Ferraro" },
+    "i02": { "name": "Lucía Benedetti" },
+    "i03": { "name": "Ramiro Quiroga" },
+    "i04": { "name": "Abril Sanz" },
+    "i05": { "name": "Emilia Ortega" },
+    "i06": { "name": "Hugo Paredes" },
+    "i07": { "name": "Clara Domínguez" },
+    "i08": { "name": "Felipe Arce" },
+    "i09": { "name": "Rocío Villalba" },
+    "i10": { "name": "Teresa Ibarra" }
+  }
+}

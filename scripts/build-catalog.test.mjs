@@ -35,6 +35,8 @@ test('catalog lists the gallery picks first, then every other page in the index 
       'close-enough', 'make-believe', 'where-in-the-world', 'relay-team', 'timeline-shuffle', 'harbor-builders',
       'advent-calendar', 'christmas-card', 'santa-letter', 'family-quiz', 'catch-the-presents', 'daisy-birthday',
       'superhero-birthday', 'cat-dollhouse-birthday', 'dino-birthday', 'football-birthday',
+      'wedding-booklet', 'wedding-quiz', 'gender-reveal', 'baby-shower', 'cafe-brunch', 'nineties-forty',
+      'asado-potluck', 'housewarming', 'watch-party', 'reunion-boarding',
     ]
   )
   for (const d of catalog.demos) assert.equal(d.gallery, GALLERY.includes(d.id), d.id)

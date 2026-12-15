@@ -1,0 +1,128 @@
+{
+  "data": "wedding-quiz/data/answers.start.json",
+  "fields": {
+    "guests": {
+      "fields": {
+        "allergy": {
+          "kind": "text"
+        },
+        "answers": {
+          "kind": "text"
+        },
+        "at": {
+          "kind": "text"
+        },
+        "correct": {
+          "kind": "int",
+          "max": 20,
+          "min": 0
+        },
+        "first": {
+          "kind": "text"
+        },
+        "menu": {
+          "kind": "enum",
+          "values": [
+            "meat",
+            "fish",
+            "veg"
+          ]
+        },
+        "message": {
+          "kind": "text"
+        },
+        "name": {
+          "kind": "text"
+        },
+        "playedAt": {
+          "kind": "text"
+        },
+        "plus": {
+          "kind": "int",
+          "max": 1,
+          "min": 0
+        },
+        "plusMenu": {
+          "kind": "enum",
+          "values": [
+            "meat",
+            "fish",
+            "veg"
+          ]
+        },
+        "plusName": {
+          "kind": "text"
+        },
+        "rsvp": {
+          "kind": "enum",
+          "values": [
+            "yes",
+            "maybe",
+            "no"
+          ]
+        },
+        "score": {
+          "kind": "int",
+          "max": 20000,
+          "min": 0
+        }
+      },
+      "kind": "rows"
+    },
+    "invited": {
+      "fields": {
+        "name": {
+          "kind": "text"
+        }
+      },
+      "kind": "rows"
+    }
+  },
+  "rules": {
+    "own": [
+      "guests"
+    ],
+    "read": {
+      "guests": {
+        "others": [
+          "first",
+          "score",
+          "correct"
+        ]
+      },
+      "invited": {}
+    },
+    "roles": {
+      "editor": true
+    },
+    "totals": {
+      "coming": {
+        "count": "guests",
+        "where": {
+          "rsvp": "yes"
+        }
+      },
+      "maybe": {
+        "count": "guests",
+        "where": {
+          "rsvp": "maybe"
+        }
+      },
+      "no": {
+        "count": "guests",
+        "where": {
+          "rsvp": "no"
+        }
+      },
+      "plusOnes": {
+        "sum": "guests.plus",
+        "where": {
+          "rsvp": "yes"
+        }
+      }
+    }
+  },
+  "types": "wedding-quiz/types/wedding-quiz-answers.store.d.ts",
+  "version": 1,
+  "view": "wedding-quiz/data/answers.json"
+}

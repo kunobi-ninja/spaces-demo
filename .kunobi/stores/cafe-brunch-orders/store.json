@@ -1,0 +1,121 @@
+{
+  "data": "cafe-brunch/data/orders.start.json",
+  "fields": {
+    "guests": {
+      "fields": {
+        "at": {
+          "kind": "text"
+        },
+        "cup": {
+          "kind": "text"
+        },
+        "diet": {
+          "kind": "text"
+        },
+        "drink": {
+          "kind": "enum",
+          "values": [
+            "espresso",
+            "flatwhite",
+            "cappuccino",
+            "matcha",
+            "chai",
+            "juice"
+          ]
+        },
+        "friends": {
+          "kind": "int",
+          "max": 6,
+          "min": 0
+        },
+        "milk": {
+          "kind": "enum",
+          "values": [
+            "whole",
+            "oat",
+            "none"
+          ]
+        },
+        "name": {
+          "kind": "text"
+        },
+        "note": {
+          "kind": "text"
+        },
+        "pastry": {
+          "kind": "enum",
+          "values": [
+            "croissant",
+            "cinnamon",
+            "banana",
+            "scone",
+            "toast"
+          ]
+        },
+        "rsvp": {
+          "kind": "enum",
+          "values": [
+            "yes",
+            "maybe",
+            "no"
+          ]
+        }
+      },
+      "kind": "rows"
+    },
+    "invited": {
+      "fields": {
+        "name": {
+          "kind": "text"
+        }
+      },
+      "kind": "rows"
+    }
+  },
+  "rules": {
+    "own": [
+      "guests"
+    ],
+    "read": {
+      "guests": {
+        "others": [
+          "cup",
+          "rsvp",
+          "drink",
+          "milk",
+          "pastry"
+        ]
+      },
+      "invited": {}
+    },
+    "totals": {
+      "coming": {
+        "count": "guests",
+        "where": {
+          "rsvp": "yes"
+        }
+      },
+      "friends": {
+        "sum": "guests.friends",
+        "where": {
+          "rsvp": "yes"
+        }
+      },
+      "maybe": {
+        "count": "guests",
+        "where": {
+          "rsvp": "maybe"
+        }
+      },
+      "no": {
+        "count": "guests",
+        "where": {
+          "rsvp": "no"
+        }
+      }
+    }
+  },
+  "types": "cafe-brunch/types/cafe-brunch-orders.store.d.ts",
+  "version": 1,
+  "view": "cafe-brunch/data/orders.json"
+}

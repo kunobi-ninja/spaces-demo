@@ -1,0 +1,150 @@
+{
+  "data": "watch-party/data/picks.start.json",
+  "fields": {
+    "finalAt": {
+      "kind": "text"
+    },
+    "finalAway": {
+      "kind": "int",
+      "max": 30,
+      "min": 0
+    },
+    "finalHome": {
+      "kind": "int",
+      "max": 30,
+      "min": 0
+    },
+    "finalScorer": {
+      "kind": "text"
+    },
+    "guests": {
+      "fields": {
+        "at": {
+          "kind": "text"
+        },
+        "awayGoals": {
+          "kind": "int",
+          "max": 15,
+          "min": 0
+        },
+        "first": {
+          "kind": "text"
+        },
+        "firstScorer": {
+          "kind": "text"
+        },
+        "homeGoals": {
+          "kind": "int",
+          "max": 15,
+          "min": 0
+        },
+        "name": {
+          "kind": "text"
+        },
+        "people": {
+          "kind": "int",
+          "max": 20,
+          "min": 0
+        },
+        "rsvp": {
+          "kind": "enum",
+          "values": [
+            "yes",
+            "maybe",
+            "no"
+          ]
+        },
+        "snack": {
+          "kind": "text"
+        },
+        "team": {
+          "kind": "enum",
+          "values": [
+            "home",
+            "away",
+            "neutral"
+          ]
+        }
+      },
+      "kind": "rows"
+    },
+    "invited": {
+      "fields": {
+        "name": {
+          "kind": "text"
+        }
+      },
+      "kind": "rows"
+    }
+  },
+  "rules": {
+    "own": [
+      "guests"
+    ],
+    "read": {
+      "guests": {
+        "others": [
+          "first",
+          "rsvp",
+          "team",
+          "homeGoals",
+          "awayGoals",
+          "firstScorer"
+        ]
+      },
+      "invited": {}
+    },
+    "roles": {
+      "editor": true
+    },
+    "totals": {
+      "awayFans": {
+        "count": "guests",
+        "where": {
+          "rsvp": [
+            "yes",
+            "maybe"
+          ],
+          "team": "away"
+        }
+      },
+      "coming": {
+        "count": "guests",
+        "where": {
+          "rsvp": "yes"
+        }
+      },
+      "homeFans": {
+        "count": "guests",
+        "where": {
+          "rsvp": [
+            "yes",
+            "maybe"
+          ],
+          "team": "home"
+        }
+      },
+      "maybe": {
+        "count": "guests",
+        "where": {
+          "rsvp": "maybe"
+        }
+      },
+      "no": {
+        "count": "guests",
+        "where": {
+          "rsvp": "no"
+        }
+      },
+      "people": {
+        "sum": "guests.people",
+        "where": {
+          "rsvp": "yes"
+        }
+      }
+    }
+  },
+  "types": "watch-party/types/watch-party-picks.store.d.ts",
+  "version": 1,
+  "view": "watch-party/data/picks.json"
+}

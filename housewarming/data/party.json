@@ -1,0 +1,33 @@
+{
+  "hosts": "Nora & Theo",
+  "start": "2027-02-20T19:00:00-03:00",
+  "end": "2027-02-20T23:30:00-03:00",
+  "timeZone": "America/Argentina/Buenos_Aires",
+  "rsvpBy": "2027-02-13T23:59:00-03:00",
+  "street": "Av. Los Jacarandás 1180",
+  "area": "Barrio Ombú",
+  "floor": "3",
+  "door": "B",
+  "buzzer": "3B",
+  "welcome": "We finally have the keys! Come and see the new flat, raise a glass with us and help us make it feel like home.",
+  "rooms": [
+    { "id": "living", "text": "Drinks, music and a little tour of every corner. Come whenever you like and stay as long as you want." },
+    { "id": "kitchen", "text": "Homemade pizzas from nine, a big salad, cheese and snacks all night, and a fridge full of cold drinks. There are vegetarian options." },
+    { "id": "balcony", "text": "Just yourselves. If you feel like it, a plant for the balcony, or something from our wishlist below so the flat fills up." },
+    { "id": "door", "text": "Ring {{buzzer}} at the street door. The lift is on the left; we are on floor {{floor}}, door {{door}}, the second door from the stairs." }
+  ],
+  "wishlist": [
+    { "id": "pan", "room": "kitchen", "name": "A big frying pan", "note": "Ours stayed at the old place." },
+    { "id": "glasses", "room": "kitchen", "name": "Six wine glasses", "note": "We have exactly two." },
+    { "id": "board", "room": "kitchen", "name": "Wooden cutting board", "note": "" },
+    { "id": "throw", "room": "living", "name": "A cosy throw for the sofa", "note": "Any pastel colour." },
+    { "id": "frame", "room": "living", "name": "Photo frames", "note": "For the empty wall above the sofa." },
+    { "id": "lamp", "room": "living", "name": "A reading lamp", "note": "" },
+    { "id": "chairs", "room": "balcony", "name": "Two folding chairs", "note": "So the balcony is for sitting, not just looking." },
+    { "id": "lights", "room": "balcony", "name": "Outdoor string lights", "note": "" },
+    { "id": "mat", "room": "hall", "name": "A doormat", "note": "Bonus points if it says something silly." },
+    { "id": "hooks", "room": "hall", "name": "Wall hooks for coats", "note": "" }
+  ],
+  "inviteLink": "",
+  "whatsapp": ""
+}

@@ -1,0 +1,105 @@
+{
+  "guests": {
+    "g01": {
+      "at": "2026-12-02T09:12:00-03:00",
+      "cup": "Lu",
+      "diet": "",
+      "drink": "flatwhite",
+      "friends": 1,
+      "milk": "oat",
+      "name": "Lucía Ferrán",
+      "note": "Saving my appetite since Friday. I'm bringing Juli!",
+      "pastry": "cinnamon",
+      "rsvp": "yes"
+    },
+    "g02": {
+      "at": "2026-12-02T11:40:00-03:00",
+      "cup": "Bruno",
+      "diet": "",
+      "drink": "espresso",
+      "friends": 0,
+      "milk": "none",
+      "name": "Bruno Albarracín",
+      "note": "Double espresso if the machine allows it.",
+      "pastry": "croissant",
+      "rsvp": "yes"
+    },
+    "g03": {
+      "at": "2026-12-03T18:05:00-03:00",
+      "cup": "Marta",
+      "diet": "No walnuts for me, please",
+      "drink": "chai",
+      "friends": 0,
+      "milk": "whole",
+      "name": "Marta Quiroga",
+      "note": "",
+      "pastry": "banana",
+      "rsvp": "yes"
+    },
+    "g04": {
+      "at": "2026-12-04T08:30:00-03:00",
+      "cup": "Joaco",
+      "diet": "Vegetarian",
+      "drink": "matcha",
+      "friends": 2,
+      "milk": "oat",
+      "name": "Joaquín Del Río",
+      "note": "Probably! Waiting to hear if my shift moves.",
+      "pastry": "scone",
+      "rsvp": "maybe"
+    },
+    "g05": {
+      "at": "2026-12-05T21:15:00-03:00",
+      "cup": "Pau",
+      "diet": "Gluten-free bread if you can",
+      "drink": "juice",
+      "friends": 0,
+      "milk": "none",
+      "name": "Paula Escobar",
+      "note": "I'll bring my turntable needle cleaner, just in case.",
+      "pastry": "toast",
+      "rsvp": "yes"
+    },
+    "g06": {
+      "at": "2026-12-06T13:02:00-03:00",
+      "cup": "Tomi",
+      "diet": "",
+      "drink": "espresso",
+      "friends": 0,
+      "milk": "none",
+      "name": "Tomás Ibarra",
+      "note": "Out of town that weekend, have one for me!",
+      "pastry": "croissant",
+      "rsvp": "no"
+    }
+  },
+  "invited": {
+    "i01": {
+      "name": "Lucía Ferrán"
+    },
+    "i02": {
+      "name": "Bruno Albarracín"
+    },
+    "i03": {
+      "name": "Marta Quiroga"
+    },
+    "i04": {
+      "name": "Joaquín Del Río"
+    },
+    "i05": {
+      "name": "Paula Escobar"
+    },
+    "i06": {
+      "name": "Tomás Ibarra"
+    },
+    "i07": {
+      "name": "Valentina Sosa"
+    },
+    "i08": {
+      "name": "Federico Luna"
+    },
+    "i09": {
+      "name": "Ana Belén Ortiz"
+    }
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "seconds": 15,
+  "questions": [
+    { "id": "met", "q": "Where did Juli and Santi meet?", "options": ["At a friend's karaoke night", "Stuck in a broken lift", "In a salsa class", "Fighting over the last empanada"], "correct": 1, "reveal": "Forty minutes, one dead phone and a shared bag of mints. Love at first breakdown." },
+    { "id": "date", "q": "What was their first date?", "options": ["Mini golf", "A cooking class that set off the fire alarm", "A bike ride in the rain", "A horror movie marathon"], "correct": 1, "reveal": "The risotto survived. The smoke detector did not." },
+    { "id": "love", "q": "Who said \"I love you\" first?", "options": ["Juli", "Santi", "Both at the same time", "Fideo the cat, technically"], "correct": 1, "reveal": "Santi, at a petrol station, at 2 am, holding a hot dog. Romance is alive." },
+    { "id": "order", "q": "What does Santi always order at a café?", "options": ["A flat white", "Hot chocolate with extra marshmallows", "Black coffee, no sugar", "Mint tea"], "correct": 1, "reveal": "He is 34 and he is not ashamed." },
+    { "id": "talent", "q": "What is Juli's secret talent?", "options": ["Juggling oranges", "Naming every capital in the world", "Whistling with two fingers", "A perfect cartwheel"], "correct": 2, "reveal": "Taxis stop for her from three blocks away." },
+    { "id": "messy", "q": "Who is the messiest one at home?", "options": ["Juli", "Santi", "They are equally chaotic", "Fideo the cat"], "correct": 3, "reveal": "Fideo knocks one thing off a shelf every hour. They have counted." },
+    { "id": "proposal", "q": "How did Santi propose?", "options": ["On top of a mountain", "Hidden in a crossword", "In the middle of karaoke", "With a cake that said \"Marry me?\""], "correct": 1, "reveal": "Nine across: \"Will you ___ me?\" Juli solved it in record time." },
+    { "id": "ready", "q": "Who takes longer to get ready?", "options": ["Juli", "Santi", "Exactly the same", "Doesn't matter, they are always late"], "correct": 1, "reveal": "Santi irons his socks. We wish we were joking." },
+    { "id": "honeymoon", "q": "Where do they dream of going on their honeymoon?", "options": ["Iceland, for the northern lights", "A beach with no wifi", "Japan, for the food", "A road trip in a camper van"], "correct": 2, "reveal": "They already have a ramen spreadsheet. It has tabs." },
+    { "id": "cry", "q": "Prediction: who cries first at the ceremony?", "options": ["Juli", "Santi", "Juli's mum", "Everyone, all at once"], "correct": 1, "reveal": "Santi cried at a dog food advert last week. Safe bet." }
+  ]
+}

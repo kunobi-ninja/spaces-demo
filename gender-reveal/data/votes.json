@@ -1,0 +1,108 @@
+{
+  "answer": "none",
+  "guests": {
+    "g01": {
+      "at": "2027-01-18T10:12:00-03:00",
+      "babyName": "Amparo",
+      "first": "Marta",
+      "hunch": "She's carrying high and round. Every grandmother in the family agrees!",
+      "message": "Ya los estoy viendo de papás. ¡Los quiero tanto! La abuela Marta.",
+      "name": "Marta Quiroga",
+      "people": 2,
+      "rsvp": "yes",
+      "sign": "belly",
+      "team": "a"
+    },
+    "g02": {
+      "at": "2027-01-18T19:40:00-03:00",
+      "babyName": "Bruno",
+      "first": "Julián",
+      "hunch": "Salty crisps at midnight. That's a boy, I'm calling it.",
+      "message": "Can't wait to teach this little one to ride a bike.",
+      "name": "Julián Ferrán",
+      "people": 3,
+      "rsvp": "yes",
+      "sign": "cravings",
+      "team": "b"
+    },
+    "g03": {
+      "at": "2027-01-19T09:05:00-03:00",
+      "babyName": "Lola",
+      "first": "Valeria",
+      "hunch": "The ring on a string went round in circles.",
+      "message": "",
+      "name": "Valeria Soto",
+      "people": 2,
+      "rsvp": "yes",
+      "sign": "ring",
+      "team": "a"
+    },
+    "g04": {
+      "at": "2027-01-20T13:22:00-03:00",
+      "babyName": "",
+      "first": "Nico",
+      "hunch": "",
+      "message": "I'm travelling that week, but I'll try hard to be there!",
+      "name": "Nico Paredes",
+      "people": 1,
+      "rsvp": "maybe",
+      "sign": "gut",
+      "team": "b"
+    },
+    "g05": {
+      "at": "2027-01-21T17:48:00-03:00",
+      "babyName": "Teo",
+      "first": "Carmen",
+      "hunch": "Heartbeat under 140 at the last scan. Old trick, never fails.",
+      "message": "Para los futuros papás más lindos: ¡mucha luz para esta nueva etapa!",
+      "name": "Carmen Ibáñez",
+      "people": 4,
+      "rsvp": "yes",
+      "sign": "heartbeat",
+      "team": "b"
+    },
+    "g06": {
+      "at": "2027-01-22T08:30:00-03:00",
+      "babyName": "Alma",
+      "first": "Paula",
+      "hunch": "I dreamt of a little girl in yellow boots.",
+      "message": "So sorry to miss it! Send me a video of the moment, please.",
+      "name": "Paula Ríos",
+      "people": 0,
+      "rsvp": "no",
+      "sign": "dream",
+      "team": "a"
+    }
+  },
+  "invited": {
+    "i01": {
+      "name": "Marta Quiroga"
+    },
+    "i02": {
+      "name": "Julián Ferrán"
+    },
+    "i03": {
+      "name": "Valeria Soto"
+    },
+    "i04": {
+      "name": "Nico Paredes"
+    },
+    "i05": {
+      "name": "Carmen Ibáñez"
+    },
+    "i06": {
+      "name": "Paula Ríos"
+    },
+    "i07": {
+      "name": "Lucas Medina"
+    },
+    "i08": {
+      "name": "Sofía Herrera"
+    },
+    "i09": {
+      "name": "Andrés Molina"
+    }
+  },
+  "revealed": "no",
+  "revealedAt": ""
+}

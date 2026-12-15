@@ -1,0 +1,25 @@
+{
+  "guests": {
+    "g01": { "name": "Caro Benítez", "first": "Caro", "rsvp": "yes", "people": 2, "team": "home", "homeGoals": 2, "awayGoals": 1, "firstScorer": "rov-9", "snack": "Cheese empanadas", "at": "2026-12-02T10:14:00-03:00" },
+    "g02": { "name": "Fede Quiroga", "first": "Fede", "rsvp": "yes", "people": 1, "team": "away", "homeGoals": 0, "awayGoals": 2, "firstScorer": "fox-11", "snack": "Nachos and dip", "at": "2026-12-02T18:40:00-03:00" },
+    "g03": { "name": "Juli Ortega", "first": "Juli", "rsvp": "yes", "people": 3, "team": "neutral", "homeGoals": 1, "awayGoals": 1, "firstScorer": "fox-9", "snack": "", "at": "2026-12-03T09:05:00-03:00" },
+    "g04": { "name": "Santi Correa", "first": "Santi", "rsvp": "maybe", "people": 1, "team": "home", "homeGoals": 3, "awayGoals": 0, "firstScorer": "rov-10", "snack": "Cold drinks", "at": "2026-12-04T21:30:00-03:00" },
+    "g05": { "name": "Mora Galván", "first": "Mora", "rsvp": "yes", "people": 2, "team": "away", "homeGoals": 1, "awayGoals": 2, "firstScorer": "fox-8", "snack": "Brownies", "at": "2026-12-05T12:02:00-03:00" },
+    "g06": { "name": "Tincho Ríos", "first": "Tincho", "rsvp": "no", "people": 0, "team": "home", "homeGoals": 2, "awayGoals": 0, "firstScorer": "rov-7", "snack": "", "at": "2026-12-05T19:20:00-03:00" }
+  },
+  "invited": {
+    "i01": { "name": "Caro Benítez" },
+    "i02": { "name": "Fede Quiroga" },
+    "i03": { "name": "Juli Ortega" },
+    "i04": { "name": "Santi Correa" },
+    "i05": { "name": "Mora Galván" },
+    "i06": { "name": "Tincho Ríos" },
+    "i07": { "name": "Lucho Paz" },
+    "i08": { "name": "Ana Sosa" },
+    "i09": { "name": "Bruno Díaz" }
+  },
+  "finalHome": null,
+  "finalAway": null,
+  "finalScorer": "",
+  "finalAt": ""
+}

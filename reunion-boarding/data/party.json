@@ -1,0 +1,28 @@
+{
+  "school": "Colegio Bahía Azul",
+  "classOf": 2006,
+  "years": 20,
+  "city": "Puerto Celeste",
+  "flight": "CBA 2006",
+  "hosts": "Paula & Nico",
+  "timeZone": "America/Argentina/Buenos_Aires",
+  "voteBy": "2027-01-15T23:59:00-03:00",
+  "rsvpBy": "2027-02-20T23:59:00-03:00",
+  "dates": [
+    { "id": "d1", "start": "2027-03-06T20:30:00-03:00", "end": "2027-03-07T02:00:00-03:00" },
+    { "id": "d2", "start": "2027-03-13T20:30:00-03:00", "end": "2027-03-14T02:00:00-03:00" },
+    { "id": "d3", "start": "2027-03-19T21:00:00-03:00", "end": "2027-03-20T02:30:00-03:00" },
+    { "id": "d4", "start": "2027-04-03T20:30:00-03:00", "end": "2027-04-04T02:00:00-03:00" }
+  ],
+  "venue": "Club Náutico Bahía Azul",
+  "gate": "Salón Mirador",
+  "address": "Costanera Sur 1820, Puerto Celeste",
+  "welcome": "Twenty years since the last bell. Same faces, a few more stories. First, help us pick the night; then grab your seat.",
+  "details": [
+    { "id": "dinner", "title": "On board", "text": "Dinner, a long table by the windows, and the old playlist from the graduation trip." },
+    { "id": "slides", "title": "The slideshow", "text": "Send us a memory with your reply. We'll put them on the big screen after dessert." },
+    { "id": "dress", "title": "Dress code", "text": "Whatever you like. Bonus points for anything with the old school colours." }
+  ],
+  "inviteLink": "",
+  "whatsapp": ""
+}
