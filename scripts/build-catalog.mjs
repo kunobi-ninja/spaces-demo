@@ -19,7 +19,13 @@
  * `home` is the root `index.mdx` with the files it imports. Every file is
  * written once to `<out>/objects/<sha256>`; `<out>/catalog.json` lists them.
  *
- *   node scripts/build-catalog.mjs --out out --release v2026.11.12
+ * GitHub takes at most 1000 files per release, so a release uploads only the
+ * files no earlier release holds. Given the previous catalog (`--previous`), a
+ * file it lists is left out of `<out>/objects` and named with the release that
+ * holds it (`release`); Kunobi downloads it from there. A version release is
+ * therefore never deleted: later catalogs keep reading files from it.
+ *
+ *   node scripts/build-catalog.mjs --out out --release v2026.11.12 [--previous previous-catalog.json]
  */
 
 import { createHash } from 'node:crypto'
@@ -468,11 +474,30 @@ async function buildHome(repo, objects) {
   return { entry: 'index.mdx', files: [...contents.keys()].sort().map((path) => record(path, contents.get(path))) }
 }
 
-export async function buildCatalog({ repo, out, release }) {
+/** Where each file of `previous` (a catalog) lives: its own `release`, else the catalog's. */
+function heldIn(previous) {
+  const held = new Map()
+  if (!previous) return held
+  const files = [...(previous.home?.files ?? []), ...previous.demos.flatMap((demo) => [demo.cover, ...demo.files])]
+  for (const file of files) held.set(file.sha256, file.release ?? previous.release)
+  return held
+}
+
+export async function buildCatalog({ repo, out, release, previous }) {
   const objects = new Map()
   const demos = []
   for (const demo of await listDemos(repo)) demos.push(await buildDemo(repo, demo, objects))
   const catalog = { version: CATALOG_VERSION, release, home: await buildHome(repo, objects), demos }
+
+  // A file an earlier release holds is named with it, not uploaded again. One this release
+  // already holds (a release built again) stays in it.
+  const held = heldIn(previous)
+  for (const file of [...catalog.home.files, ...demos.flatMap((demo) => [demo.cover, ...demo.files])]) {
+    const holder = held.get(file.sha256)
+    if (holder === undefined || holder === release) continue
+    file.release = holder
+    objects.delete(file.sha256)
+  }
 
   await rm(out, { recursive: true, force: true })
   await mkdir(join(out, 'objects'), { recursive: true })
@@ -482,12 +507,17 @@ export async function buildCatalog({ repo, out, release }) {
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) {
-  const { values } = parseArgs({ options: { out: { type: 'string', default: 'out' }, release: { type: 'string' } } })
+  const { values } = parseArgs({
+    options: { out: { type: 'string', default: 'out' }, release: { type: 'string' }, previous: { type: 'string' } },
+  })
   if (!values.release) {
-    console.error('Usage: node scripts/build-catalog.mjs --out out --release <tag>')
+    console.error('Usage: node scripts/build-catalog.mjs --out out --release <tag> [--previous <catalog.json>]')
     process.exit(2)
   }
   const repo = resolve(import.meta.dirname, '..')
-  const catalog = await buildCatalog({ repo, out: resolve(values.out), release: values.release })
-  console.log(`Built ${catalog.demos.length} demos for ${catalog.release} into ${values.out}`)
+  const previous = values.previous ? JSON.parse(await readFile(resolve(values.previous), 'utf8')) : undefined
+  const out = resolve(values.out)
+  const catalog = await buildCatalog({ repo, out, release: values.release, previous })
+  const uploads = (await readdir(join(out, 'objects'))).length
+  console.log(`Built ${catalog.demos.length} demos for ${catalog.release} into ${values.out}: ${uploads} new files`)
 }
