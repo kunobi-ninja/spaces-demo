@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
-import { readFileSync } from 'node:fs'
+import { readdirSync, readFileSync } from 'node:fs'
 import { cp, mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
@@ -118,6 +118,35 @@ test('objects are content addressed', async () => {
   }
   const written = JSON.parse(await readFile(join(out, 'catalog.json'), 'utf8'))
   assert.deepEqual(written, catalog)
+})
+
+test('a file an earlier release holds is named with it and not written again', async () => {
+  // The previous catalog lacks trip, and one of its files names the older release that holds it.
+  const previous = structuredClone({ ...catalog, release: 'v1', demos: catalog.demos.filter((d) => d.id !== 'trip') })
+  const older = previous.demos[0]
+  older.cover.release = 'v0'
+  const again = await mkdtemp(join(tmpdir(), 'catalog-again-'))
+  try {
+    const next = await buildCatalog({ repo, out: again, release: 'v2', previous })
+    const written = new Set(readdirSync(join(again, 'objects')))
+    const reused = next.demos.find((d) => d.id === 'cat-chase').files[0]
+    assert.equal(reused.release, 'v1')
+    assert.ok(!written.has(reused.sha256))
+    assert.equal(next.demos.find((d) => d.id === older.id).cover.release, 'v0')
+    const tripOnly = next.demos
+      .find((d) => d.id === 'trip')
+      .files.filter((f) => !previous.demos.some((d) => [d.cover, ...d.files].some((p) => p.sha256 === f.sha256)))
+    assert.ok(tripOnly.length > 0)
+    for (const file of tripOnly) {
+      assert.equal(file.release, undefined)
+      assert.ok(written.has(file.sha256))
+    }
+    // Built again as the release that already holds them, files stay in it.
+    const same = await buildCatalog({ repo, out: again, release: 'v1', previous })
+    assert.equal(same.demos.find((d) => d.id === 'cat-chase').files[0].release, undefined)
+  } finally {
+    await rm(again, { recursive: true, force: true })
+  }
 })
 
 async function withGallery(ids, run) {

@@ -1,8 +1,10 @@
 name: Release demos
 
 # A version tag (vX.Y.Z) publishes the demos as a GitHub release: catalog.json
-# plus one asset per file, named by its sha256. Kunobi's dev channel then reads
-# it; the Promote workflow moves unstable and stable.
+# plus one asset per file no earlier release holds, named by its sha256 (GitHub
+# takes at most 1000 per release); the catalog names the release of every other
+# file. Kunobi's dev channel then reads it; the Promote workflow moves unstable
+# and stable.
 on:
   push:
     tags: ['v*.*.*']
@@ -29,9 +31,12 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm test
-      - run: npm run build:catalog -- --out out --release "$TAG"
+      - name: Read the dev channel's catalog
+        # The files it lists stay in the releases that hold them: this one uploads only new files.
+        run: gh release download channel/dev --pattern catalog.json --output previous-catalog.json
+      - run: npm run build:catalog -- --out out --release "$TAG" --previous previous-catalog.json
       - name: Create the release
-        # One asset per file is several hundred uploads: sent at once, GitHub
+        # One asset per new file can be hundreds of uploads: sent at once, GitHub
         # refuses them as too many requests (a secondary rate limit). The
         # release is made as a draft, filled in batches with a pause between
         # them, checked complete, and only then published.

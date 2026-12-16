@@ -141,8 +141,8 @@ A maintainer reviews every pull request. Which demos appear on Kunobi's home and
 
 Kunobi reads the demos from this repository's GitHub releases, so a new version reaches people without a Kunobi release.
 
-1. **Release**: push a version tag from `main`, e.g. `git tag v1.2.0 && git push origin v1.2.0`. The Release workflow builds the catalog, creates the `v1.2.0` release (the catalog plus one file per asset) and points the **dev** channel at it.
+1. **Release**: push a version tag from `main`, e.g. `git tag v1.2.0 && git push origin v1.2.0`. The Release workflow builds the catalog, creates the `v1.2.0` release (the catalog plus one file per asset no earlier release holds) and points the **dev** channel at it.
 2. **Promote**: once checked in a dev build, run **Actions → Promote demos** with the tag and `unstable` or `stable`. The channel's environment asks its reviewers to approve.
 3. **Roll back**: promote the previous tag.
 
-Each channel is a `channel/<channel>` release holding only `catalog.json`; the files stay in the version release it names. Never delete a version release a channel still points at.
+Each channel is a `channel/<channel>` release holding only `catalog.json`; the files stay in the version release it names. GitHub takes at most 1000 files per release, so a release uploads only the files that changed since the dev channel's catalog, and the catalog names the earlier release of every other file. **Never delete a version release**: later catalogs keep reading files from it. A Kunobi build older than this change asks the catalog's own release for every file it does not hold yet, and leaves out a demo it cannot complete: promote a catalog to a channel only once that channel's Kunobi reads each file's `release`.
