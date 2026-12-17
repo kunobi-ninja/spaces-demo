@@ -5,6 +5,7 @@ import { CSS } from './styles'
 import { qrModules } from './qr'
 import * as game from './game'
 import type { Answer, Player, Quiz, Scoring, Stage } from './game'
+import { onWeb } from '../../lib/web'
 
 /*
  * A live quiz for a room full of people: the host's screen (a TV, a projector, a shared screen in a
@@ -731,10 +732,12 @@ export function LiveQuiz({ quiz, words: w }: { quiz: Quiz; words: Words }) {
           <p className="lq-note">
             <b>{w.howTitle}</b> {w.howBody}
           </p>
-          <p className="lq-note">
-            <b>{w.changeTitle}</b> {w.changeBody} <code>{w.dataFile}</code>. {w.askYourAi}
-            {w.prompts.map((p: string) => <span className="lq-prompt" key={p}>“{p}”</span>)}
-          </p>
+          {!onWeb() && (
+            <p className="lq-note">
+              <b>{w.changeTitle}</b> {w.changeBody} <code>{w.dataFile}</code>. {w.askYourAi}
+              {w.prompts.map((p: string) => <span className="lq-prompt" key={p}>“{p}”</span>)}
+            </p>
+          )}
         </div>
       </div>
     </div>

@@ -7,6 +7,7 @@ import * as game from './game'
 import type { Earn, Gifts, Harbor, Stage } from './game'
 import { BOTS, botGift, botPick, freshBook, sumTime } from './bots'
 import { YOU, usePracticeRoom } from '../../lib/practice-room'
+import { onWeb } from '../../lib/web'
 
 /*
  * Harbor Builders: a crew of kids answers quick sums on their phones, earns coins and spends them
@@ -618,7 +619,7 @@ export function HarborBuilders({ harbor, words: w }: { harbor: Harbor; words: Wo
         </div>
         <div className="hb-notes">
           <p><b>{w.howTitle}</b> {w.howBody}</p>
-          <p><b>{w.changeTitle}</b> {w.changeBody} <code>{w.dataFile}</code>.</p>
+          {!onWeb() && <p><b>{w.changeTitle}</b> {w.changeBody} <code>{w.dataFile}</code>.</p>}
         </div>
       </div>
     </div>

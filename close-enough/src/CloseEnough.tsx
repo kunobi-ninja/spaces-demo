@@ -8,6 +8,7 @@ import { Arrow, Avatar, HostScreen, TimerRing, formatter, guessIn, stageOf } fro
 import { BOTS, botGuess } from './bots'
 import { YOU, thinkingTime, usePracticeRoom } from '../../lib/practice-room'
 import type { Words } from './HostScreen'
+import { onWeb } from '../../lib/web'
 
 /*
  * A number-guessing game for a room full of people. The host's window is the big screen; everyone
@@ -394,7 +395,7 @@ export function CloseEnough({ quiz, words: w, locale }: { quiz: Quiz; words: Wor
           )}
         </div>
         <p className="ce-note"><b>{w.howTitle}</b> {w.howBody}</p>
-        <p className="ce-note"><b>{w.changeTitle}</b> {w.changeBody} <code>close-enough/data/questions.json</code>.</p>
+        {!onWeb() && <p className="ce-note"><b>{w.changeTitle}</b> {w.changeBody} <code>close-enough/data/questions.json</code>.</p>}
       </div>
     </div>
   )

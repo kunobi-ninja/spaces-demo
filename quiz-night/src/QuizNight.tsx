@@ -422,7 +422,7 @@ export function QuizNight({ quiz, words: w }: { quiz: Quiz; words: Words }) {
                     <button className="qn-btn" onClick={go}>
                       {w.start} <Arrow />
                     </button>
-                    <span className="qn-hint">{w.joined({ n: players.length })}</span>
+                    {players.length > 1 && <span className="qn-hint">{w.joined({ n: players.length })}</span>}
                   </div>
                 ) : (
                   <p className="qn-wait">{waitText}</p>

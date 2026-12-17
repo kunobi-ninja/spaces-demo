@@ -180,6 +180,7 @@ export const CSS = `
 .tp-notes { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 16px; color: var(--tp-soft); }
 @container (max-width: 700px) { .tp-notes { grid-template-columns: 1fr; } }
 .tp-notes p { margin: 0; line-height: 1.5; }
+.tp-notes p:only-child { grid-column: 1 / -1; }
 .tp-notes b { color: var(--tp-ink); }
 
 @keyframes tp-in { from { opacity: 0; transform: translateY(10px); } }
