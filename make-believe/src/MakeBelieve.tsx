@@ -8,6 +8,7 @@ import { Arrow, Avatar, Check, Choice, HostScreen, PromptCard, names } from './H
 import type { Words } from './HostScreen'
 import { BOTS, botFake, botPick, pickingTime, writingTime } from './bots'
 import { YOU, usePracticeRoom } from '../../lib/practice-room'
+import { onWeb } from '../../lib/web'
 
 /*
  * A bluffing game for a room full of friends. The host's window is the big screen; everyone else
@@ -392,7 +393,7 @@ export function MakeBelieve({ deck, words: w }: { deck: Deck; words: Words }) {
         </div>
         <div className="mb-notes">
           <p className="mb-note"><b>{w.howTitle}</b> {w.howBody}</p>
-          <p className="mb-note"><b>{w.changeTitle}</b> {w.changeBody} <code>{w.dataFile}</code>.</p>
+          {!onWeb() && <p className="mb-note"><b>{w.changeTitle}</b> {w.changeBody} <code>{w.dataFile}</code>.</p>}
         </div>
       </div>
     </div>

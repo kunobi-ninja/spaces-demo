@@ -12,6 +12,7 @@ kunobi:
 
 import { DinoSnack } from './src/DinoSnack'
 import { useI18n } from '../lib/i18n'
+import { onWeb } from '../lib/web'
 import translations from './locales/index'
 
 export const KID = 'Mateo'
@@ -55,17 +56,24 @@ export const Rich = ({ text }) => (
 
 export const Heading = () => useI18n(WORDS, translations).w.heading({ kid: KID })
 
+{/* On the web the Player's own header names the game, so the page's heading shows only in Kunobi. */}
+export const InApp = ({ children }) => (onWeb() ? null : children)
+
 export const Page = () => {
   const { w } = useI18n(WORDS, translations)
   return (
     <>
       <DinoSnack kid={KID} w={w.game} />
       <Rich text={w.howTo} />
-      <Rich text={w.change} />
+      {!onWeb() && <Rich text={w.change} />}
     </>
   )
 }
 
+<InApp>
+
 # <Heading />
+
+</InApp>
 
 <Page />

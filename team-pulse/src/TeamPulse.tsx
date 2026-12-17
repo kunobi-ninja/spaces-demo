@@ -6,6 +6,7 @@ import * as game from './game'
 import type { Answer, Pulse, Slide, Stage, Tally, Vote } from './game'
 import { BOTS, botAnswer } from './bots'
 import { YOU, thinkingTime, usePracticeRoom } from '../../lib/practice-room'
+import { onWeb } from '../../lib/web'
 
 /*
  * Live audience slides for a team: the host's screen (a TV, a projector, a shared screen in a call)
@@ -692,9 +693,11 @@ export function TeamPulse({ pulse, words: w }: { pulse: Pulse; words: Words }) {
           <p>
             <b>{w.howTitle}</b> {w.howBody}
           </p>
-          <p>
-            <b>{w.changeTitle}</b> {w.changeBody} <code>{w.dataFile}</code>.
-          </p>
+          {!onWeb() && (
+            <p>
+              <b>{w.changeTitle}</b> {w.changeBody} <code>{w.dataFile}</code>.
+            </p>
+          )}
         </div>
       </div>
     </div>

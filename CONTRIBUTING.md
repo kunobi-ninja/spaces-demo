@@ -39,6 +39,8 @@ A maintainer can list a demo in `hosted.json` (a list of demo ids, like `gallery
 
 A demo that one person tries alone, such as an invitation, goes in `embedded.json` instead: kunobi.com plays it right inside its ideas page, with no session, and what a visitor does stays in their browser. It needs `kunobi.webEdits` (`try` is enough), no timeline and no camera. Its stores need no `own` rules, and a cluster page shows its sample data. A room game can be in both lists when it plays alone against bots where it has no room (see `lib/practice-room.ts` and Close Enough): kunobi.com plays it in the ideas page, and its link plays it with friends.
 
+On the web the visitor cannot change the page's files, and the Player's header already shows its title. Wrap what only its owner can act on (where its data file is, "change `KID`") and a heading that only repeats the title in `!onWeb()` from `lib/web.ts`; Kunobi itself keeps showing them.
+
 `npm test` refuses a demo in either list unless:
 
 - it is in the catalog, and is not a timeline or a `ninja` (Kubernetes) page;

@@ -8,6 +8,7 @@ import { Arrow, Avatar, HostScreen, KindBadge, Timer, kmText, tone } from './Hos
 import type { HostControls, Words } from './HostScreen'
 import { BOTS, botPin, pinTime } from './bots'
 import { YOU, usePracticeRoom } from '../../lib/practice-room'
+import { onWeb } from '../../lib/web'
 
 /*
  * A geography game for a room full of people: the host's screen (a projector, a shared screen) shows
@@ -381,9 +382,11 @@ export function WhereInTheWorld({ data, words: w, locale }: { data: Game; words:
           <p className="ww-note">
             <b>{w.howTitle}</b> {w.howBody}
           </p>
-          <p className="ww-note">
-            <b>{w.changeTitle}</b> {w.changeBody} <code>{w.dataFile}</code>.
-          </p>
+          {!onWeb() && (
+            <p className="ww-note">
+              <b>{w.changeTitle}</b> {w.changeBody} <code>{w.dataFile}</code>.
+            </p>
+          )}
         </div>
       </div>
     </div>
