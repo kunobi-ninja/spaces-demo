@@ -34,10 +34,11 @@ import '@fontsource/barlow/600.css'
 import '@fontsource/barlow/700.css'
 import party from './data/party.json'
 import { WatchParty } from './src/App'
+import { withKickoff } from './src/party'
 import { useI18n } from '../lib/i18n'
 import translations from './locales/index'
 
-{/* The invitation guests open from a web link, and the hosts' dashboard on the same page. Everything about the match and the party (clubs, players, kickoff, place, deadline, details) is in data/party.json. Replies, calls and the full-time result live in the watch-party-picks LiveStore: its rules let each guest write only their own row and see, of the others, only first names, replies, the club they support and their call; the full-time result is plain fields only the Space's people and the link's editor role may write. Words under `org` are the dashboard's. */}
+{/* The invitation guests open from a web link, and the hosts' dashboard on the same page. Everything about the match and the party (clubs, players, doors open (start), kickoff as minutes after doors open (kickoffAfterMinutes), place, deadline, details) is in data/party.json. Replies, calls and the full-time result live in the watch-party-picks LiveStore: its rules let each guest write only their own row and see, of the others, only first names, replies, the club they support and their call; the full-time result is plain fields only the Space's people and the link's editor role may write. Words under `org` are the dashboard's. */}
 
 export const WORDS = {
   from: '{{hosts}} invite you to watch the final',
@@ -303,7 +304,7 @@ export const WORDS = {
 
 export const Page = () => {
   const t = useI18n(WORDS, translations)
-  const data = React.useMemo(() => t.data('party', party), [t])
+  const data = React.useMemo(() => withKickoff(t.data('party', party)), [t])
   return <WatchParty party={data} w={t.w} locale={t.locale} />
 }
 

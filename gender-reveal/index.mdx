@@ -33,10 +33,11 @@ import '@fontsource/dm-sans/700.css'
 import '@fontsource/gochi-hand/400.css'
 import party from './data/party.json'
 import { GenderReveal } from './src/App'
+import { withReveal } from './src/party'
 import { useI18n } from '../lib/i18n'
 import translations from './locales/index'
 
-{/* A baby reveal invitation guests open from a web link, and the parents' Organizer on the same page. Everything about the party (parents, dates, the reveal moment, place, the two teams' names, emoji and colours, details) is in data/party.json: change a team's label, emoji or colour there and the whole page re-tints. Replies, votes and hunches live in the gender-reveal-votes LiveStore: each guest writes only their own row and sees, of the others, first names, replies, teams and hunches. The answer is written to the store only when the parents press Reveal now in the Organizer (see src/Organizer.tsx). Words under `org` are the Organizer's. */}
+{/* A baby reveal invitation guests open from a web link, and the parents' Organizer on the same page. Everything about the party (parents, dates, the reveal moment as minutes after the start (revealAfterMinutes), place, the two teams' names, emoji and colours, details) is in data/party.json: change a team's label, emoji or colour there and the whole page re-tints. Replies, votes and hunches live in the gender-reveal-votes LiveStore: each guest writes only their own row and sees, of the others, first names, replies, teams and hunches. The answer is written to the store only when the parents press Reveal now in the Organizer (see src/Organizer.tsx). Words under `org` are the Organizer's. */}
 
 export const WORDS = {
   secret: '{{parents}} have a secret',
@@ -269,7 +270,7 @@ export const WORDS = {
 
 export const Page = () => {
   const t = useI18n(WORDS, translations)
-  const data = React.useMemo(() => t.data('party', party), [t])
+  const data = React.useMemo(() => withReveal(t.data('party', party)), [t])
   return <GenderReveal party={data} w={t.w} locale={t.locale} />
 }
 

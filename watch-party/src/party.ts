@@ -23,6 +23,7 @@ export interface Party {
   away: Club
   players: Player[]
   start: string
+  /** `start` (doors open) plus `kickoffAfterMinutes` (see `withKickoff`). */
   kickoff: string
   end: string
   timeZone: string
@@ -34,6 +35,10 @@ export interface Party {
   inviteLink: string
   whatsapp: string
 }
+
+/** data/party.json: kickoff is minutes after the doors open (`start`), so it moves with the party. */
+export type PartyFile = Omit<Party, 'kickoff'> & { kickoffAfterMinutes: number }
+export const withKickoff = (file: PartyFile): Party => ({ ...file, kickoff: new Date(new Date(file.start).getTime() + file.kickoffAfterMinutes * 60000).toISOString() })
 
 export interface Pick {
   id: string
