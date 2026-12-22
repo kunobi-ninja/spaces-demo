@@ -98,7 +98,7 @@ function MadeWith({ w }: { w: W }) {
     <aside className="ap-made as-kraft">
       <i className="ap-made-hole" aria-hidden="true" />
       <p>{w.madeWith}</p>
-      <a className="ap-made-btn" href="https://kunobi.ninja" target="_blank" rel="noopener">{w.makeYours}</a>
+      <a className="ap-made-btn" href="https://kunobi.com" target="_blank" rel="noopener">{w.makeYours}</a>
     </aside>
   )
 }

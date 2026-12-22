@@ -44,7 +44,7 @@ export function MadeWith({ w }: { w: W }) {
   return (
     <aside className="gr-made">
       <p>{w.madeWith}</p>
-      <a href="https://kunobi.ninja" target="_blank" rel="noopener">{w.makeYours}</a>
+      <a href="https://kunobi.com" target="_blank" rel="noopener">{w.makeYours}</a>
     </aside>
   )
 }

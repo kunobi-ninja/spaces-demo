@@ -282,7 +282,7 @@ function MadeWith({ w }: { w: W }) {
         <circle cx="21" cy="27" r="5" fill="none" stroke="var(--nf-cyan)" strokeWidth="2.5" /><circle cx="43" cy="27" r="5" fill="none" stroke="var(--nf-cyan)" strokeWidth="2.5" />
       </svg>
       <p>{w.madeWith}</p>
-      <a className="nf-btn" href="https://kunobi.ninja" target="_blank" rel="noopener">{w.makeYours}</a>
+      <a className="nf-btn" href="https://kunobi.com" target="_blank" rel="noopener">{w.makeYours}</a>
     </aside>
   )
 }

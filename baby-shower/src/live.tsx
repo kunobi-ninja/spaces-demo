@@ -58,7 +58,7 @@ export function MadeWith({ w }: { w: W }) {
     <aside className="bs-made">
       <span className="bs-made-art" aria-hidden="true"><Balloon hue="blush" size={22} /><Balloon hue="sky" size={18} /><Balloon hue="butter" size={20} /></span>
       <p>{w.madeWith}</p>
-      <a href="https://kunobi.ninja" target="_blank" rel="noopener">{w.makeYours}</a>
+      <a href="https://kunobi.com" target="_blank" rel="noopener">{w.makeYours}</a>
     </aside>
   )
 }

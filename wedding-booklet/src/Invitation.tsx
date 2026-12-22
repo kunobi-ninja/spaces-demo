@@ -116,7 +116,7 @@ function MadeWith({ w }: { w: W }) {
     <aside className="wb-made">
       <span className="wb-made-mark" aria-hidden="true">✦</span>
       <p>{w.madeWith}</p>
-      <a className="wb-made-btn" href="https://kunobi.ninja" target="_blank" rel="noopener">{w.makeYours}</a>
+      <a className="wb-made-btn" href="https://kunobi.com" target="_blank" rel="noopener">{w.makeYours}</a>
     </aside>
   )
 }
