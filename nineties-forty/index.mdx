@@ -9,7 +9,7 @@ prompts:
   - "Add Rodrigo Salas and Vicky Ortega to the invited list, and write a WhatsApp reminder for everyone who hasn't replied."
 i18n:
   data:
-    party: [tapeLabel, welcome, 'details[*].title', 'details[*].text']
+    party: [welcome, 'details[*].title', 'details[*].text']
 kunobi:
   form:
     file: data/party.json
@@ -42,6 +42,7 @@ import translations from './locales/index'
 
 export const WORDS = {
   coverLine: 'turns {{age}} · 90s night',
+  tapeLabel: '{{name}} {{age}} · 90s NIGHT',
   tapLabel: 'Press play',
   live: 'Live',
   alreadyIn_one: '{{count}} guest already coming',
@@ -94,7 +95,7 @@ export const WORDS = {
   copied: 'Copied!',
   mixTitle: 'The mixtape',
   mixLine: 'Every guest adds one song. The DJ plays the whole tape on the night, Side A then Side B.',
-  mixLabel: "{{name}}'s 40 mix",
+  mixLabel: "{{name}}'s {{age}} mix",
   side: 'Side {{side}}',
   yourSongHere: 'Your song here',
   trackBy: "{{name}}'s pick",

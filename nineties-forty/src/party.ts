@@ -29,6 +29,7 @@ export interface Party {
   rsvpBy: string
   venue: string
   address: string
+  /** The VHS label; empty shows the name and age (WORDS.tapeLabel). */
   tapeLabel: string
   welcome: string
   details: Detail[]
