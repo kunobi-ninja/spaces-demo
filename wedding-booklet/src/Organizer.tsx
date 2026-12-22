@@ -40,11 +40,21 @@ export function Organizer({ party, w, locale }: { party: Party; w: W; locale: st
   const invited = React.useMemo(() => Object.values(data?.invited ?? {}).map((r) => r?.name ?? '').filter(Boolean), [data])
   const now = useNow()
   const [filter, setFilter] = React.useState<Filter>('all')
+  const [search, setSearch] = React.useState('')
+  // Long lists show their first rows; a big wedding has a hundred replies.
+  const [open, setOpen] = React.useState<Record<string, boolean>>({})
+  const shown = <T,>(key: string, list: T[], n: number) => (open[key] ? list : list.slice(0, n))
+  const more = (key: string, list: unknown[], n: number) =>
+    list.length > n && (
+      <button type="button" className="oz-more" aria-expanded={!!open[key]} onClick={() => setOpen((o) => ({ ...o, [key]: !o[key] }))}>
+        {open[key] ? w.showLess : w.showMore({ count: list.length - n })}
+      </button>
+    )
   const [copied, copy] = useCopied()
   const all = React.useMemo(() => replies(data), [data])
   const events = useLiveFeed(all, status.status === 'open' && !!data)
   const fresh = freshIds(events, Date.now())
-  const latest = events[0]
+  const recent = events.slice(0, 2)
   const tz = party.timeZone
   const couple = `${party.partnerA} & ${party.partnerB}`
 
@@ -52,6 +62,19 @@ export function Organizer({ party, w, locale }: { party: Party; w: W; locale: st
   const no = all.filter((r) => r.rsvp === 'no')
   const waiting = invited.filter((name) => !all.some((r) => answers(r, name)))
   const people = yes.reduce((n, r) => n + r.people, 0)
+  // The guests a reply just added: the big number shows them arriving.
+  const lastPeople = React.useRef(people)
+  const [gain, setGain] = React.useState<{ n: number; key: number } | null>(null)
+  React.useEffect(() => {
+    const before = lastPeople.current
+    lastPeople.current = people
+    if (people > before && events.length) setGain({ n: people - before, key: Date.now() })
+  }, [people])
+  React.useEffect(() => {
+    if (!gain) return
+    const t = setTimeout(() => setGain(null), 2600)
+    return () => clearTimeout(t)
+  }, [gain])
   const plusOnes = yes.filter((r) => r.plusOne)
   const at = (id: (typeof EVENTS)[number]) => yes.filter((r) => r[id] === 'yes').reduce((n, r) => n + r.people, 0)
   const moments = EVENTS.map((id) => ({ id, title: party.events.find((e) => e.id === id)?.title ?? id, n: at(id) }))
@@ -93,9 +116,12 @@ export function Organizer({ party, w, locale }: { party: Party; w: W; locale: st
   })()
 
   const rows: { key: string; name: string; reply?: Reply }[] = [
-    ...all.map((r) => ({ key: r.id, name: r.name, reply: r })),
+    // Newest first: the replies that just came in lead the list.
+    ...all.slice().sort((a, b) => (b.at ?? '').localeCompare(a.at ?? '')).map((r) => ({ key: r.id, name: r.name, reply: r })),
     ...waiting.map((name) => ({ key: `wait:${name}`, name })),
-  ].filter((row) => (filter === 'all' ? true : filter === 'none' ? !row.reply : row.reply?.rsvp === filter))
+  ]
+    .filter((row) => (filter === 'all' ? true : filter === 'none' ? !row.reply : row.reply?.rsvp === filter))
+    .filter((row) => !search.trim() || normalize(row.name).includes(normalize(search)))
 
   const tabs: [Filter, string, number][] = [
     ['all', w.all, all.length + waiting.length],
@@ -124,13 +150,31 @@ export function Organizer({ party, w, locale }: { party: Party; w: W; locale: st
             <p className="oz-live" role="status" aria-live="polite">
               <i className="oz-dot" aria-hidden="true" />
               <b>{w.live}</b>
-              {latest && <span key={latest.key}>{latest.kind === 'yes' ? w.liveYes({ name: latest.first }) : latest.kind === 'no' ? w.liveNo({ name: latest.first }) : w.liveChanged({ name: latest.first })} · {w.justNow}</span>}
             </p>
+          )}
+          {recent.length > 0 && (
+            <ul className="oz-feed" aria-label={w.live}>
+              {recent.map((e) => {
+                const r = all.find((x) => x.id === e.id)
+                const detail = r?.rsvp === 'yes' ? [w.people({ count: r.people }), r.dinner === 'yes' ? w.menus[r.menu] : ''].filter(Boolean).join(' · ') : ''
+                return (
+                  <li key={e.key} className={`is-${e.kind}`}>
+                    <i aria-hidden="true">{e.first.slice(0, 1)}</i>
+                    <span>
+                      <b>{e.kind === 'yes' ? w.liveYes({ name: e.first }) : e.kind === 'no' ? w.liveNo({ name: e.first }) : w.liveChanged({ name: e.first })}</b>
+                      {detail && <small>{detail}</small>}
+                    </span>
+                    <em>{w.justNow}</em>
+                  </li>
+                )
+              })}
+            </ul>
           )}
         </div>
         <div className="oz-hero">
           <div className="oz-hero-main">
-            <b>{people}</b>
+            <b key={people} className={gain ? 'is-bump' : ''}>{people}</b>
+            {gain && <em key={gain.key} className="oz-gain" aria-hidden="true">+{gain.n}</em>}
             <span>{w.heroPeople({ count: people })}</span>
             <small>{w.tilePeopleLine({ count: yes.length })}</small>
           </div>
@@ -204,11 +248,12 @@ export function Organizer({ party, w, locale }: { party: Party; w: W; locale: st
           <h3 className="oz-h3">{w.allergiesTitle}</h3>
           {allergies.length ? (
             <ul className="oz-allergies">
-              {allergies.map((r) => <li key={r.id}><b>{r.name}</b>{r.allergy}</li>)}
+              {shown('allergies', allergies, 3).map((r) => <li key={r.id}><b>{r.name}</b>{r.allergy}</li>)}
             </ul>
           ) : (
             <p className="oz-muted">{w.noAllergies}</p>
           )}
+          {more('allergies', allergies, 3)}
         </section>
 
         <section className="oz-card">
@@ -216,7 +261,7 @@ export function Organizer({ party, w, locale }: { party: Party; w: W; locale: st
           <p className="oz-line">{w.plusLine}</p>
           {plusOnes.length ? (
             <ul className="oz-list-plain">
-              {plusOnes.map((r) => (
+              {shown('plus', plusOnes, 6).map((r) => (
                 <li key={r.id}>
                   <b>{r.plusOne}</b>
                   <span>{w.withGuest({ name: r.name })}{r.dinner === 'yes' ? ` · ${w.menus[r.plusMenu]}` : ''}</span>
@@ -226,6 +271,7 @@ export function Organizer({ party, w, locale }: { party: Party; w: W; locale: st
           ) : (
             <p className="oz-muted">{w.noPlus}</p>
           )}
+          {more('plus', plusOnes, 6)}
         </section>
 
         <section className="oz-card">
@@ -238,11 +284,12 @@ export function Organizer({ party, w, locale }: { party: Party; w: W; locale: st
           </div>
           {songs.length ? (
             <ol className="oz-songs">
-              {songs.map((r) => <li key={r.id}><b>{r.song}</b><span>{r.first}</span></li>)}
+              {shown('songs', songs, 6).map((r) => <li key={r.id}><b>{r.song}</b><span>{r.first}</span></li>)}
             </ol>
           ) : (
             <p className="oz-muted">{w.noSongs}</p>
           )}
+          {more('songs', songs, 6)}
         </section>
       </div>
 
@@ -271,6 +318,7 @@ export function Organizer({ party, w, locale }: { party: Party; w: W; locale: st
       <section className="oz-card oz-guests">
         <div className="oz-card-head">
           <h2>{w.guestsTitle}</h2>
+          <input className="oz-search" type="search" value={search} onChange={(e) => setSearch(e.target.value)} placeholder={w.searchGuests} aria-label={w.searchGuests} />
           <div className="oz-tabs" role="tablist">
             {tabs.map(([key, label, n]) => (
               <button key={key} type="button" role="tab" aria-selected={filter === key} onClick={() => setFilter(key)}>{label} <small>{n}</small></button>
@@ -285,7 +333,7 @@ export function Organizer({ party, w, locale }: { party: Party; w: W; locale: st
             <span role="columnheader">{w.colMenu}</span>
             <span role="columnheader">{w.colMessage}</span>
           </div>
-          {rows.map(({ key, name, reply }) => (
+          {shown('rows', rows, 12).map(({ key, name, reply }) => (
             <div key={key} className={`oz-tr ${reply ? '' : 'is-waiting'} ${reply && fresh.has(reply.id) ? 'is-fresh' : ''}`} role="row">
               <span role="cell" className="oz-who">
                 <i aria-hidden="true">{name.slice(0, 1).toUpperCase()}</i>
@@ -312,6 +360,7 @@ export function Organizer({ party, w, locale }: { party: Party; w: W; locale: st
           ))}
           {rows.length === 0 && <p className="oz-muted oz-empty">{w.nobody}</p>}
         </div>
+        {more('rows', rows, 12)}
       </section>
 
       <section className="oz-wall">
@@ -319,7 +368,7 @@ export function Organizer({ party, w, locale }: { party: Party; w: W; locale: st
         <p className="oz-line">{w.wallLine}</p>
         {messages.length ? (
           <div className="oz-notes">
-            {messages.map((r) => (
+            {shown('notes', messages, 6).map((r) => (
               <figure key={r.id} className="oz-note">
                 <blockquote>{r.message}</blockquote>
                 <figcaption>{r.name}</figcaption>
@@ -329,6 +378,7 @@ export function Organizer({ party, w, locale }: { party: Party; w: W; locale: st
         ) : (
           <p className="oz-muted">{w.noMessages}</p>
         )}
+        {more('notes', messages, 6)}
       </section>
     </div>
   )
@@ -356,7 +406,7 @@ const CSS = `
 .oz-head > div { position: relative; z-index: 1; }
 .oz-head-sprig { position: absolute; right: -30px; top: -26px; width: 300px; opacity: .4; transform: rotate(-8deg); pointer-events: none; }
 .oz-kicker { margin: 0; font-size: 13px; font-weight: 600; color: var(--oz-accent); }
-.oz-head h1 { margin: 6px 0 2px; font-size: clamp(36px, 5vw, 56px); line-height: 1.02; }
+.oz-head h1 { margin: 6px 0 2px; font-size: clamp(34px, 4.4vw, 52px); line-height: 1.02; }
 .oz-sub { margin: 0; color: hsl(var(--muted-foreground)); }
 .oz-sub::first-letter { text-transform: uppercase; }
 .oz-live { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin: 12px 0 0; font-size: 14px; }
@@ -367,7 +417,8 @@ const CSS = `
 .oz-hero { display: grid; grid-template-columns: minmax(0, 1.2fr) auto minmax(0, 1.4fr); gap: 14px; align-items: stretch; }
 .oz-hero > div { border-radius: 16px; background: hsl(var(--muted)); padding: 16px 18px; }
 .oz-hero-main { display: grid; align-content: center; }
-.oz-hero-main b { font-family: 'Cormorant Garamond', serif; font-size: clamp(64px, 9vw, 96px); font-weight: 600; line-height: .9; color: var(--oz-accent); }
+.oz { font-variant-numeric: lining-nums; }
+.oz-hero-main b { margin-bottom: 6px; font-family: 'Cormorant Garamond', serif; font-size: clamp(64px, 9vw, 96px); font-weight: 600; line-height: .9; color: var(--oz-accent); }
 .oz-hero-main span { font-size: 16px; font-weight: 600; }
 .oz-hero-main small { font-size: 13px; color: hsl(var(--muted-foreground)); }
 .oz-hero-ring { position: relative; display: grid; justify-items: center; align-content: center; gap: 4px; min-width: 150px; }
@@ -454,6 +505,26 @@ const CSS = `
 .oz-tr.is-fresh { animation: oz-flash 2.4s ease; border-radius: 10px; }
 @keyframes oz-flash { from { background: color-mix(in oklab, hsl(var(--success)) 22%, transparent); } }
 @keyframes oz-ring { from { transform: scale(.6); opacity: .9; } to { transform: scale(1.7); opacity: 0; } }
+.oz-head-title { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 24px; align-items: start; }
+.oz-head-title > :not(.oz-feed) { grid-column: 1; }
+.oz-feed { grid-column: 2; grid-row: 1 / span 4; align-self: center; width: 320px; display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.oz-feed li { display: grid; grid-template-columns: 34px minmax(0, 1fr) auto; align-items: center; gap: 10px; padding: 9px 12px; border: 1px solid hsl(var(--border)); border-radius: 14px; background: hsl(var(--card) / .94); box-shadow: 0 8px 24px hsl(var(--foreground) / .08); animation: oz-in .5s cubic-bezier(.2, .9, .3, 1.2); }
+.oz-feed li:nth-child(2) { opacity: .8; }
+.oz-feed i { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: var(--oz-accent-soft); color: var(--oz-accent); font: 600 16px 'Cormorant Garamond', serif; font-style: normal; }
+.oz-feed li.is-no i { background: hsl(var(--muted)); color: hsl(var(--muted-foreground)); }
+.oz-feed span { display: grid; min-width: 0; }
+.oz-feed b { overflow: hidden; font-size: 14px; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+.oz-feed small { font-size: 12px; color: hsl(var(--muted-foreground)); }
+.oz-feed em { font-size: 11px; font-style: normal; color: var(--oz-accent); }
+@keyframes oz-in { from { opacity: 0; transform: translateY(-10px) scale(.96); } }
+.oz-hero-main { position: relative; }
+.oz-hero-main b.is-bump { animation: oz-bump .7s cubic-bezier(.2, .9, .3, 1.4); transform-origin: left bottom; }
+@keyframes oz-bump { 40% { transform: scale(1.12); } }
+.oz-gain { position: absolute; top: 14px; left: 150px; padding: 4px 10px; border-radius: 999px; background: hsl(var(--success)); color: hsl(var(--background)); font: 600 15px 'Hanken Grotesk', system-ui, sans-serif; font-style: normal; animation: oz-gain 2.6s ease forwards; }
+@keyframes oz-gain { 0% { opacity: 0; transform: translateY(8px); } 12%, 75% { opacity: 1; transform: none; } 100% { opacity: 0; transform: translateY(-10px); } }
+.oz-more { justify-self: start; margin-top: 10px; padding: 6px 2px; border: 0; background: none; color: var(--oz-accent); font-size: 14px; font-weight: 600; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+.oz-guests .oz-card-head { align-items: center; }
+.oz-search { flex: 1 1 200px; max-width: 280px; min-height: 40px; margin-left: auto; padding: 6px 14px; border: 1px solid hsl(var(--border)); border-radius: 999px; background: hsl(var(--background)); color: hsl(var(--foreground)); font: 14px 'Hanken Grotesk', system-ui, sans-serif; }
 @media (prefers-reduced-motion: reduce) { .oz *, .oz *::after { animation: none !important; transition: none !important; } }
 .oz-who { display: flex; align-items: center; gap: 10px; min-width: 0; }
 .oz-who i { flex: none; width: 32px; height: 32px; display: grid; place-items: center; border-radius: 50%; font-style: normal; font-family: 'Cormorant Garamond', serif; font-weight: 700; font-size: 16px; background: var(--oz-accent-soft); color: var(--oz-accent); }
@@ -478,6 +549,8 @@ const CSS = `
 .oz-note blockquote { margin: 0; font-family: 'Cormorant Garamond', serif; font-style: italic; font-size: 20px; line-height: 1.35; }
 .oz-note figcaption { margin-top: 10px; font-size: 13px; font-weight: 600; color: var(--oz-accent); }
 @media (max-width: 860px) {
+  .oz-head-title { grid-template-columns: minmax(0, 1fr); }
+  .oz-feed { grid-column: 1; grid-row: auto; width: auto; margin-top: 12px; }
   .oz-grid, .oz-share-body { grid-template-columns: 1fr; }
   .oz-tiles { grid-template-columns: repeat(2, 1fr); }
   .oz-bars li { grid-template-columns: 1fr 34px; }

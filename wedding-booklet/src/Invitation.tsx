@@ -18,7 +18,7 @@ type W = Record<string, any>
 const PAGES = ['cover', 'story', 'day', 'travel', 'dress', 'rsvp', 'guests'] as const
 type PageId = (typeof PAGES)[number]
 const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X']
-const TURN_MS = 820
+const TURN_MS = 520
 
 interface Form {
   name: string
@@ -827,11 +827,19 @@ const CSS = `
 .wb-turner.is-away { animation: wb-turn-away ${TURN_MS}ms cubic-bezier(.42,.02,.3,1) forwards; }
 .wb-turner.is-back { animation: wb-turn-back ${TURN_MS}ms cubic-bezier(.42,.02,.3,1) forwards; }
 .wb-face, .wb-back { position: absolute; inset: 0; border-radius: 3px 12px 12px 3px; overflow: hidden; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
-.wb-face { background: var(--wb-paper); color: var(--wb-ink); }
+/* Each side sits half a pixel off the middle, with its own 3D transform: on one shared plane WebKit
+   draws the front mirrored through the back on alternate frames, and the turning page flickers. */
+.wb-face { transform: rotateY(0deg) translateZ(.5px); background: var(--wb-paper); color: var(--wb-ink); }
 .wb-face::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(to left, color-mix(in oklab, var(--wb-shadow) 40%, transparent), transparent 55%); opacity: 0; }
 .wb-turner.is-away .wb-face::after { animation: wb-shade-on ${TURN_MS}ms ease forwards; }
 .wb-turner.is-back .wb-face::after { animation: wb-shade-off ${TURN_MS}ms ease forwards; }
-.wb-back { transform: rotateY(180deg); display: grid; place-items: center; background: linear-gradient(to right, var(--wb-paper-deep), var(--wb-paper) 70%); border-radius: 12px 3px 3px 12px; }
+/* A turned page lying over the contents fades out there, or in when it turns back, instead of
+   vanishing or appearing in one frame. */
+.wb-turner.is-away .wb-back { animation: wb-land ${TURN_MS}ms linear forwards; }
+.wb-turner.is-back .wb-back { animation: wb-lift ${TURN_MS}ms linear forwards; }
+@keyframes wb-land { 0%, 75% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes wb-lift { 0% { opacity: 0; } 25%, 100% { opacity: 1; } }
+.wb-back { transform: rotateY(180deg) translateZ(.5px); display: grid; place-items: center; background: linear-gradient(to right, var(--wb-paper-deep), var(--wb-paper) 70%); border-radius: 12px 3px 3px 12px; }
 .wb-back-sprig { width: 40%; opacity: .5; }
 .wb-book.is-turning .wb-leaf::after { content: ''; position: absolute; inset: 0; z-index: 2; pointer-events: none; background: linear-gradient(to right, color-mix(in oklab, var(--wb-shadow) 22%, transparent), transparent 40%); animation: wb-cast ${TURN_MS}ms ease forwards; }
 @keyframes wb-turn-away { 0% { transform: rotateY(0); } 45% { transform: rotateY(-70deg) skewY(-1.5deg); } 100% { transform: rotateY(-178deg); } }

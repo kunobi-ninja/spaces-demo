@@ -2,8 +2,9 @@ import * as React from 'react'
 import * as kunobi from 'kunobi'
 import { Invitation } from './Invitation'
 import { Organizer } from './Organizer'
-import { STORE } from './party'
+import { LocalizeRsvp, STORE } from './party'
 import type { Party, StoreStatus } from './party'
+import type { WeddingBookletRsvpStore } from '../types/wedding-booklet-rsvp.store'
 
 /*
  * One page, two views. Guests on the web link get the invitation. The couple get the organizer
@@ -14,7 +15,7 @@ import type { Party, StoreStatus } from './party'
 
 type W = Record<string, any>
 
-export function WeddingBooklet({ party, w, locale }: { party: Party; w: W; locale: string }) {
+export function WeddingBooklet({ party, w, locale, localize }: { party: Party; w: W; locale: string; localize?: (live: WeddingBookletRsvpStore) => WeddingBookletRsvpStore }) {
   const status = (kunobi.useStoreStatus(STORE) ?? {}) as StoreStatus & { roles?: string[] }
   const roles = status.roles
   // Roles are absent in Kunobi itself and on hosts that predate them, so their absence alone is not
@@ -36,6 +37,7 @@ export function WeddingBooklet({ party, w, locale }: { party: Party; w: W; local
   const requestRole = (kunobi as { requestRole?: (role: string) => unknown }).requestRole
   const unlock = roles && !roles.includes('editor') && requestRole ? () => void requestRole('editor') : undefined
   return (
+    <LocalizeRsvp.Provider value={localize ?? null}>
     <div className="wb-app">
       <style>{CSS}</style>
       {couple && (
@@ -48,6 +50,7 @@ export function WeddingBooklet({ party, w, locale }: { party: Party; w: W; local
       )}
       {couple && view === 'organizer' ? <Organizer party={party} w={w.org} locale={locale} /> : <Invitation party={party} w={w} locale={locale} onUnlock={unlock} guest={!couple} />}
     </div>
+    </LocalizeRsvp.Provider>
   )
 }
 
