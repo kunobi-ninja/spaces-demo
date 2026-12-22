@@ -9,6 +9,7 @@ prompts:
   - "Add Laura Pérez and Andrés Molina to the invited list."
 i18n:
   data:
+    rsvp: ['guests.*.message', 'guests.*.allergy', 'guests.*.song']
     party: [welcome, 'story[*].title', 'story[*].text', 'events[*].title', 'events[*].place', 'events[*].text', 'travel[*].title', 'travel[*].text', 'stays[*].distance', 'stays[*].text', dressCode, dressText, dressTips, 'details[*].title', 'details[*].text']
 kunobi:
   page-layout: full
@@ -236,6 +237,12 @@ export const WORDS = {
     notYet: 'Not replied yet',
     nudge: 'Remind',
     nobody: 'Nobody here yet.',
+    searchGuests: 'Search a guest',
+    showMore_one: 'Show {{count}} more',
+    showMore_other: 'Show {{count}} more',
+    showLess: 'Show less',
+    people_one: '{{count}} guest',
+    people_other: '{{count}} guests',
     wallTitle: 'Words for you',
     wallLine: 'Every message your guests left with their reply.',
     noMessages: 'The first messages will appear here.',
@@ -245,7 +252,8 @@ export const WORDS = {
 export const Page = () => {
   const t = useI18n(WORDS, translations)
   const data = React.useMemo(() => t.data('party', party), [t])
-  return <WeddingBooklet party={data} w={t.w} locale={t.locale} />
+  const localize = React.useCallback((live) => t.data('rsvp', live), [t])
+  return <WeddingBooklet party={data} w={t.w} locale={t.locale} localize={localize} />
 }
 
 <Page />

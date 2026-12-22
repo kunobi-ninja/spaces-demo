@@ -77,9 +77,14 @@ export interface StoreStatus {
  * wrap them in `StoreOverride` to draw the invitation with sample rows where no store loads.
  */
 export const StoreOverride = React.createContext<{ data: WeddingBookletRsvpStore; status: StoreStatus } | null>(null)
+/** Shows the sample rows in the reader's language (the page's `t.data('rsvp', …)`); rows guests write stay as written. */
+export const LocalizeRsvp = React.createContext<((live: WeddingBookletRsvpStore) => WeddingBookletRsvpStore) | null>(null)
+
 export function useRsvp() {
   const live = useStore(STORE) as WeddingBookletRsvpStore | undefined
-  return React.useContext(StoreOverride)?.data ?? live
+  const localize = React.useContext(LocalizeRsvp)
+  const data = React.useContext(StoreOverride)?.data ?? live
+  return React.useMemo(() => (data && localize ? localize(data) : data), [data, localize])
 }
 export function useRsvpStatus() {
   const live = (useStoreStatus(STORE) ?? {}) as StoreStatus
