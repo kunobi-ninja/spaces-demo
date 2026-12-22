@@ -12,6 +12,16 @@ i18n:
     party: [welcome, dressCode, dressText, 'details[*].title', 'details[*].text']
     quiz: ['questions[*].q', 'questions[*].options', 'questions[*].reveal']
 kunobi:
+  form:
+    file: data/party.json
+    fields:
+      - { kind: couple, keys: [partnerA, partnerB] }
+      - { kind: hosts, key: hosts }
+      - { kind: when, start: start, end: end, timeZone: timeZone }
+      - { kind: rsvpBy, key: rsvpBy }
+      - { kind: venue, key: venue }
+      - { kind: address, key: address }
+      - { kind: message, key: welcome }
   page-layout: full
   stores: [wedding-quiz-answers]
   webEdits: write

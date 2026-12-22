@@ -11,6 +11,15 @@ i18n:
   data:
     party: [welcome, 'details[*].title', 'details[*].text']
 kunobi:
+  form:
+    file: data/party.json
+    fields:
+      - { kind: title, key: school }
+      - { kind: hosts, key: hosts }
+      - { kind: rsvpBy, key: rsvpBy }
+      - { kind: venue, key: venue }
+      - { kind: address, key: address }
+      - { kind: message, key: welcome }
   page-layout: full
   stores: [reunion-boarding-votes]
   webEdits: write

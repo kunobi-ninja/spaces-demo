@@ -11,6 +11,16 @@ i18n:
   data:
     party: [title, welcome, 'details[*].title', 'details[*].text', 'slots[*].title', 'slots[*].text']
 kunobi:
+  form:
+    file: data/party.json
+    fields:
+      - { kind: title, key: title }
+      - { kind: hosts, key: hosts }
+      - { kind: when, start: start, end: end, timeZone: timeZone }
+      - { kind: rsvpBy, key: rsvpBy }
+      - { kind: venue, key: venue }
+      - { kind: address, key: address }
+      - { kind: message, key: welcome }
   page-layout: full
   stores: [asado-potluck-signups]
   webEdits: write

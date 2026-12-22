@@ -11,6 +11,16 @@ i18n:
   data:
     party: [baby, hosts, welcome, 'details[*].title', 'details[*].text']
 kunobi:
+  form:
+    file: data/party.json
+    fields:
+      - { kind: honoree, key: parents }
+      - { kind: hosts, key: hosts }
+      - { kind: when, start: start, end: end, timeZone: timeZone }
+      - { kind: rsvpBy, key: rsvpBy }
+      - { kind: venue, key: venue }
+      - { kind: address, key: address }
+      - { kind: message, key: welcome }
   page-layout: full
   stores: [baby-shower-guesses]
   webEdits: write

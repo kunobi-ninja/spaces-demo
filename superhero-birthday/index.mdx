@@ -10,6 +10,15 @@ i18n:
     party: [heroTitle, hosts, city, emblem, catchphrase, dressCode, mission, bring]
 category: invitations
 kunobi:
+  form:
+    file: data/party.json
+    fields:
+      - { kind: title, key: heroTitle }
+      - { kind: honoree, key: kid }
+      - { kind: age, key: age }
+      - { kind: hosts, key: hosts }
+      - { kind: when, start: start, end: end, timeZone: timeZone }
+      - { kind: rsvpBy, key: rsvpBy }
   page-layout: full
   stores: [superhero-birthday-team]
   webEdits: write
