@@ -734,7 +734,7 @@ export function LiveQuiz({ quiz, words: w }: { quiz: Quiz; words: Words }) {
             <b>{w.howTitle}</b> {w.howBody}
           </p>
           <p className="lq-note">
-            <b>{w.changeTitle}</b> {w.changeBody} <code>{w.dataFile}</code>. {w.askYourAi}
+            <b>{w.changeTitle}</b> {w.changeBody}
             {w.prompts.map((p: string) => <span className="lq-prompt" key={p}>“{p}”</span>)}
           </p>
         </div>
