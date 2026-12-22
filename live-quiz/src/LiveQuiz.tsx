@@ -201,7 +201,9 @@ export function LiveQuiz({ quiz, words: w }: { quiz: Quiz; words: Words }) {
   const selfName = room.participants?.find((p) => p.self)?.name
   const here = room.participants ? new Set(room.participants.map((p) => p.id)) : null
   const points = stage.points ?? {}
-  const link = typeof st.link === 'string' ? st.link : ''
+  // The page's own link (data/quiz.json) shows by itself; without one, the host pastes the link they shared.
+  const ownLink = typeof quiz.link === 'string' && /^https?:\/\/\S+$/.test(quiz.link.trim()) ? quiz.link.trim() : ''
+  const link = ownLink || (typeof st.link === 'string' ? st.link : '')
   const answerOf = (id: string) => st[game.answerKey(stage, id)] as Answer | undefined
 
   const [clock, setClock] = React.useState({ id: '', at: -game.READ_SECONDS })
@@ -516,7 +518,7 @@ export function LiveQuiz({ quiz, words: w }: { quiz: Quiz; words: Words }) {
         <span className="lq-kicker">{w.joinAt}</span>
         {link ? <b className="lq-link">{link}</b> : <b className="lq-link soft">{w.shareThisPage}</b>}
         {link && <QrCode text={link} label={w.scanToJoin} />}
-        {host && (
+        {host && !ownLink && (
           <div className="lq-field small">
             <input value={linkDraft} placeholder={w.pasteLink} onChange={(e) => setLinkDraft(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && saveLink()} aria-label={w.pasteLink} />
             <button className="lq-btn ghost" onClick={saveLink}>{link && !linkDraft.trim() ? w.clear : w.show}</button>

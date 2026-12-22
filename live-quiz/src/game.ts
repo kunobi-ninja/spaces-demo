@@ -19,6 +19,8 @@ export interface Quiz {
   points?: number
   /** Extra points for each right answer in a row after the first. */
   streakBonus?: number
+  /** The page's share link, for the join QR code. Kunobi writes it when the page gets a link. */
+  link?: string
   questions: Question[]
 }
 
