@@ -43,7 +43,8 @@ import translations from './locales/index'
 {/*
   The questions are in data/quiz.json: up to four options each, `answer` is the index of the right one,
   and `seconds` overrides the quiz's time for one question. `points` is the most a right answer is worth
-  and `streakBonus` what each right answer in a row adds after the first. Every question has an `id`, so
+  and `streakBonus` what each right answer in a row adds after the first. `link`, when set, is the page's share
+  link: the lobby shows it and its QR code, and the host no longer pastes it. Every question has an `id`, so
   its translations (locales/<lang>.json) stay with it when questions are added, removed or moved: give a
   new one its own id.
   The game runs in the live-quiz-room room. Only the host moves it on (stage), removes players (banned)
