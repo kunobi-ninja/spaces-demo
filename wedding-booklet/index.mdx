@@ -38,10 +38,11 @@ import '@fontsource/hanken-grotesk/500.css'
 import '@fontsource/hanken-grotesk/600.css'
 import party from './data/party.json'
 import { WeddingBooklet } from './src/App'
+import { withMoments } from './src/party'
 import { useI18n } from '../lib/i18n'
 import translations from './locales/index'
 
-{/* The invitation guests open from a web link, and the couple's dashboard on the same page. Everything about the wedding (names, dates, the estancia, the weekend's moments, travel, stays, dress code) is in data/party.json. Replies and the invited list live in the wedding-booklet-rsvp LiveStore: its rules let each guest write only their own reply and see, of everyone else, only first names and which moments they join; the link's editor role (a password set in Get link) and the Space's own people see everything and get the Organizer view. Words under `org` are the dashboard's. */}
+{/* The invitation guests open from a web link, and the couple's dashboard on the same page. Everything about the wedding (names, dates, the estancia, the weekend's moments, each starting minutes after the wedding's start, travel, stays, dress code) is in data/party.json. Replies and the invited list live in the wedding-booklet-rsvp LiveStore: its rules let each guest write only their own reply and see, of everyone else, only first names and which moments they join; the link's editor role (a password set in Get link) and the Space's own people see everything and get the Organizer view. Words under `org` are the dashboard's. */}
 
 export const WORDS = {
   openerKicker: 'You are invited',
@@ -260,7 +261,7 @@ export const WORDS = {
 
 export const Page = () => {
   const t = useI18n(WORDS, translations)
-  const data = React.useMemo(() => t.data('party', party), [t])
+  const data = React.useMemo(() => withMoments(t.data('party', party)), [t])
   const localize = React.useCallback((live) => t.data('rsvp', live), [t])
   return <WeddingBooklet party={data} w={t.w} locale={t.locale} localize={localize} />
 }

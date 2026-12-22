@@ -12,6 +12,8 @@ export const STORE = 'wedding-booklet-rsvp'
 
 export interface Chapter { id: string; year: string; title: string; text: string }
 export interface Moment { id: string; title: string; start: string; end: string; place: string; text: string }
+/** A moment in data/party.json: it starts minutes after the wedding's `start` and lasts `minutes`, so it moves with the date. */
+export type MomentFile = Omit<Moment, 'start' | 'end'> & { startsAfterMinutes: number; minutes: number }
 export interface Note { id: string; title: string; text: string }
 export interface Stay { id: string; name: string; distance: string; text: string }
 export interface Party {
@@ -35,6 +37,13 @@ export interface Party {
   inviteLink: string
   whatsapp: string
 }
+
+export type PartyFile = Omit<Party, 'events'> & { events: MomentFile[] }
+const after = (iso: string, minutes: number) => new Date(new Date(iso).getTime() + minutes * 60000).toISOString()
+export const withMoments = (file: PartyFile): Party => ({
+  ...file,
+  events: file.events.map(({ startsAfterMinutes, minutes, ...e }) => ({ ...e, start: after(file.start, startsAfterMinutes), end: after(file.start, startsAfterMinutes + minutes) })),
+})
 
 /** The events a guest says yes or no to, in the order of the weekend. The party follows the dinner. */
 export const EVENTS = ['ceremony', 'dinner', 'brunch'] as const
