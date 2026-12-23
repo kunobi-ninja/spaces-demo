@@ -1,17 +1,17 @@
 ---
-title: "XV Camila: edición especial"
-description: "Una invitación de XV años con forma de revista: una portada rosa con el nombre de la cumpleañera y los titulares de la noche, y adentro su carta, la agenda de la fiesta, preguntas y respuestas, el dress code y la confirmación como una suscripción a la fiesta. La familia ve en vivo quién viene, menús, canciones y quién se suma al vals de amigas."
+title: "Camila XV: edición de colección"
+description: "Una invitación de XV años como la edición de colección de una revista de moda internacional: portada marfil con la cabecera XV detrás de su perfil, titulares y código de barras; adentro, el sumario, su carta, la noche hora por hora, la entrevista, el dress code y la confirmación como tarjeta de suscripción. Con su foto, la portada es suya. La familia ve en vivo quién viene, menús, canciones y quién se suma al vals de amigas."
 category: invitations
 lang: es
 prompts:
   - "Son los XV de Ana: cambia el nombre, la carta y pon la fiesta el 5 de junio a las 21:30."
   - "Cambia los titulares de la portada y agrega uno: «Mesa dulce: todos los detalles»."
-  - "Cambia el rosa por celeste y negro."
+  - "Pon mi foto en la portada: assets/camila.jpg."
   - "Agrega una pregunta: «¿Tu comida favorita?» con la respuesta «Pizza, siempre»."
 i18n:
   data:
     rsvp: ['guests.*.message', 'guests.*.allergy', 'guests.*.song']
-    event: [issue, 'coverLines', letter, 'qa[*].q', 'qa[*].a', 'moments[*].title', 'moments[*].place', 'moments[*].text', 'agenda[*].title', 'agenda[*].text', dressCode, dressText, giftTitle, giftText, 'menus[*].label', ask.extra.question, ask.extra.yes, ask.extra.no, ask.extra.tally]
+    event: [city, issue, 'coverLines', letter, 'qa[*].q', 'qa[*].a', 'moments[*].title', 'moments[*].place', 'moments[*].text', 'agenda[*].title', 'agenda[*].text', dressCode, dressText, giftTitle, giftText, 'menus[*].label', ask.extra.question, ask.extra.yes, ask.extra.no, ask.extra.tally]
 kunobi:
   page-layout: full
   stores: [xv-revista-rsvp]
@@ -24,7 +24,6 @@ import '@fontsource/bodoni-moda/700.css'
 import '@fontsource/bodoni-moda/900.css'
 import '@fontsource/playfair-display/400.css'
 import '@fontsource/playfair-display/400-italic.css'
-import '@fontsource/archivo-black/400.css'
 import '@fontsource/manrope/400.css'
 import '@fontsource/manrope/700.css'
 import '@fontsource/manrope/800.css'
@@ -42,8 +41,10 @@ export const WORDS = {
     reply: 'Confirmar asistencia',
     seeReply: 'Ver mi respuesta',
     letterKicker: 'Carta de la cumpleañera',
+    exclusive: 'Exclusiva',
+    inIssue: 'En este número',
     agendaKicker: 'La noche',
-    agenda: 'Agenda',
+    agendaTitle: 'Hora por hora',
     daysLeft_one: 'Falta {{count}} día',
     daysLeft_other: 'Faltan {{count}} días',
     today: '¡Es hoy!',

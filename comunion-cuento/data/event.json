@@ -1,28 +1,69 @@
 {
   "kind": "communion",
   "hosts": "Juana",
-  "start": "2027-10-24T10:30:00-03:00",
-  "end": "2027-10-24T19:00:00-03:00",
-  "timeZone": "America/Argentina/Cordoba",
-  "rsvpBy": "2027-10-10T23:59:00-03:00",
+  "start": "2027-10-24T10:30:00-06:00",
+  "end": "2027-10-24T19:00:00-06:00",
+  "timeZone": "America/Mexico_City",
+  "rsvpBy": "2027-10-10T23:59:00-06:00",
   "venue": "Capilla del Rosario",
-  "address": "Camino a Las Lomas 12, Villa Serrana",
+  "address": "Callejón del Cardo 12, San Miguel de Allende, México",
   "pages": [
-    { "id": "p1", "title": "El gran día", "text": "Hace meses que me preparo en la catequesis con mis amigos. El domingo 24 de octubre hago mi primera comunión y quiero que estés." },
-    { "id": "p2", "title": "En la capilla", "text": "Nos encontramos en la Capilla del Rosario, la que está en la loma, a las 10:30." },
-    { "id": "p3", "title": "Y después, ¡a festejar!", "text": "Almuerzo y merienda en casa de los abuelos, con juegos, un inflable y torta." }
+    {
+      "id": "p1",
+      "title": "El gran día",
+      "text": "Hace meses que me preparo en la catequesis con mis amigos. El domingo 24 de octubre hago mi primera comunión y quiero que estés."
+    },
+    {
+      "id": "p2",
+      "title": "En la capilla",
+      "text": "Nos encontramos en la Capilla del Rosario, la que está arriba de la loma, a las 10:30."
+    },
+    {
+      "id": "p3",
+      "title": "Y después, ¡a festejar!",
+      "text": "Comida y merienda en el jardín de los abuelos, con juegos, piñata y pastel."
+    }
   ],
   "moments": [
-    { "id": "misa", "title": "Misa", "start": "2027-10-24T10:30:00-03:00", "end": "2027-10-24T11:45:00-03:00", "place": "Capilla del Rosario", "address": "Camino a Las Lomas 12, Villa Serrana", "text": "La capilla de la loma." },
-    { "id": "festejo", "title": "Festejo", "start": "2027-10-24T13:00:00-03:00", "end": "2027-10-24T19:00:00-03:00", "place": "Casa de los abuelos", "address": "Calle del Molino 88, Villa Serrana", "text": "Almuerzo, juegos, inflable y torta." }
+    {
+      "id": "misa",
+      "title": "Misa",
+      "start": "2027-10-24T10:30:00-06:00",
+      "end": "2027-10-24T11:45:00-06:00",
+      "place": "Capilla del Rosario",
+      "address": "Callejón del Cardo 12, San Miguel de Allende, México",
+      "text": "La capilla de la loma."
+    },
+    {
+      "id": "festejo",
+      "title": "Festejo",
+      "start": "2027-10-24T13:00:00-06:00",
+      "end": "2027-10-24T19:00:00-06:00",
+      "place": "Casa de los abuelos",
+      "address": "Calle del Molino 88, San Miguel de Allende, México",
+      "text": "Comida, juegos, piñata y pastel."
+    }
   ],
   "game": "Hay cinco palomitas escondidas en el dibujo. ¿Las encuentras?",
   "gameDone": "¡Las encontraste todas! Te espero el 24.",
   "menus": [
-    { "id": "asado", "label": "Asado" },
-    { "id": "veggie", "label": "Vegetariano" }
+    {
+      "id": "asado",
+      "label": "Asado"
+    },
+    {
+      "id": "veggie",
+      "label": "Vegetariano"
+    }
   ],
-  "ask": { "party": "family", "maxAdults": 6, "maxKids": 8, "menu": true, "song": false, "allergy": true },
+  "ask": {
+    "party": "family",
+    "maxAdults": 6,
+    "maxKids": 8,
+    "menu": true,
+    "song": false,
+    "allergy": true
+  },
   "inviteLink": "",
   "whatsapp": "",
   "music": "lullaby"

@@ -1,19 +1,45 @@
 import * as React from 'react'
-import { AskHosts, PhotoTag, Portrait, RsvpForm, calendarFile, dateParts, daysUntil, directions, time, useArmed, useComing, useNow } from '../../lib/celebration'
+import { AskHosts, PhotoTag, Portrait, RsvpForm, calendarFile, dateParts, daysUntil, directions, useArmed, useComing, useNow } from '../../lib/celebration'
 import type { Celebration, InvitationProps } from '../../lib/celebration'
 
 /*
- * A quinceañera as a magazine's special issue: a hot-pink cover with the masthead, her name and
- * the cover lines, then the inside pages: her letter from the editor, the night's agenda, fifteen
- * questions (four, really), the dress code, and the reply as a subscription to the party.
+ * A quinceañera as the collector's issue of an international fashion magazine: an ivory cover with
+ * a Didone masthead behind her profile, cover lines and a barcode; then the inside pages: the
+ * contents, her letter, the night hour by hour, the interview, the dress code, and the reply as a
+ * subscription card. Her photo, when the data has one, takes the illustration's place.
  */
 
 interface Item { id: string; time: string; title: string; text: string }
 interface QA { id: string; q: string; a: string }
-type Mag = Celebration & { issue: string; coverLines: string[]; letter: string; qa: QA[]; agenda: Item[]; dressCode: string; dressText: string; giftTitle: string; giftText: string }
+type Mag = Celebration & { city: string; issue: string; coverLines: string[]; letter: string; qa: QA[]; agenda: Item[]; dressCode: string; dressText: string; giftTitle: string; giftText: string }
 
 /** What the hosts' dashboard takes from this design. */
-export const theme = { '--cel-accent': '#e11d74', '--cel-display': "'Bodoni Moda', Didot, serif" } as React.CSSProperties
+export const theme = { '--cel-accent': '#b3264f', '--cel-display': "'Bodoni Moda', Didot, serif" } as React.CSSProperties
+
+/** Her profile in black ink, pearls and a rose gown: the cover's art when there is no photo. */
+function Profile() {
+  return (
+    <svg className="xr-profile" viewBox="0 0 330 420" aria-hidden="true">
+      <defs>
+        <linearGradient id="xr-gown" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stopColor="#d9587c" />
+          <stop offset="1" stopColor="#8f1d3f" />
+        </linearGradient>
+      </defs>
+      <circle cx="226" cy="78" r="30" fill="#111" />
+      <path d="M160 74c-14 6-22 20-20 34 0 6-6 10-10 18-2 4 2 7 6 7-2 3 2 5 1 8-2 3 2 5 1 8-1 4 2 9 8 11 6 2 10 4 10 12 1 18-2 38-6 60-26 8-54 18-76 30-18 10-30 38-36 68l-4 70h290l-4-70c-6-30-16-58-34-70-22-12-48-20-62-28-4-18-6-36-4-54 14-8 26-28 26-50 0-28-22-52-52-54-8 0-14 2-20 4z" fill="#111" />
+      <path d="M48 300c40-22 92-16 128 10 36-26 88-32 130-10 8 30 12 62 14 100H34c2-38 6-70 14-100z" fill="url(#xr-gown)" />
+      <path d="M78 300c30-10 64-6 98 16M176 316c34-22 70-28 104-18" fill="none" stroke="#fff" strokeOpacity=".35" strokeWidth="2" />
+      {Array.from({ length: 11 }, (_, i) => {
+        const t = i / 10
+        return <circle key={i} cx={154 + t * 52} cy={236 + Math.sin(t * Math.PI) * 14} r="3.6" fill="#fbf7f2" />
+      })}
+      <circle cx="196" cy="156" r="5" fill="#fbf7f2" />
+      <path d="M196 146v5" stroke="#fbf7f2" strokeWidth="1.6" />
+      <path d="M176 72l6-16 6 12 8-18 7 18 6-12 6 16" fill="none" stroke="#d6b46a" strokeWidth="2.6" strokeLinejoin="round" />
+    </svg>
+  )
+}
 
 export function Invite({ c, w, locale, onUnlock }: InvitationProps) {
   const m = c as Mag
@@ -24,6 +50,14 @@ export function Invite({ c, w, locale, onUnlock }: InvitationProps) {
   const tz = c.timeZone
   const d = dateParts(c.start, locale, tz)
   const days = daysUntil(c.start, now)
+  const [lead, ...lines] = m.coverLines
+  const contents = [
+    ['xr-letter', t.letterKicker],
+    ['xr-agenda', t.agendaTitle],
+    ['xr-qa', t.qa({ name: c.hosts })],
+    ['xr-style', t.dressKicker],
+    ['xr-rsvp', t.rsvpKicker],
+  ] as const
 
   return (
     <div className={`xr ${armed ? 'is-armed' : ''}`}>
@@ -31,97 +65,87 @@ export function Invite({ c, w, locale, onUnlock }: InvitationProps) {
       <header className="xr-cover">
         <div className="xr-top">
           <span>{m.issue}</span>
-          <span>{d.day} {d.monthShort} {d.year}</span>
+          <span>{d.month} {d.year} · {m.city}</span>
         </div>
-        <p className="xr-mast">QUINCE</p>
-        <div className="xr-figure" aria-hidden="true">
-          <span className="xr-fifteen">15</span>
-          <Portrait c={c} w={w} className="xr-photo">
-            <svg viewBox="0 0 200 260">
-              <path d="M40 260C30 200 42 152 50 112C56 62 78 30 100 30s44 32 50 82c8 40 20 88 10 148z" fill="#111" />
-              <path d="M58 140c-4 30-6 60 0 96M142 140c4 30 6 60 0 96M70 160c-2 24 0 50 4 74M130 160c2 24 0 50-4 74" fill="none" stroke="#3a3a3a" strokeWidth="2" strokeLinecap="round" />
-              <path d="M18 260c4-58 32-90 70-100h24c38 10 66 42 70 100z" fill="#f6d3c4" />
-              <path d="M88 116c1 20 0 34-6 46h36c-6-12-7-26-6-46z" fill="#eebfae" />
-              <path d="M12 260c6-32 18-50 38-60 16 6 32 16 50 28 18-12 34-22 50-28 20 10 32 28 38 60z" fill="#111" />
-              <path d="M50 200c16 6 32 16 50 28 18-12 34-22 50-28" fill="none" stroke="#fff" strokeWidth="2.5" />
-              <path d="M84 168q16 18 32 0" fill="none" stroke="#fff" strokeWidth="2" />
-              <circle cx="100" cy="178" r="4" fill="#fff" />
-              <path d="M100 46c24 0 34 20 33 42-1 24-15 40-33 40s-32-16-33-40c-1-22 9-42 33-42z" fill="#f6d3c4" />
-              <path d="M66 96c-4-36 14-58 36-58 26 0 40 22 34 60-4-20-14-34-28-40-12 16-28 28-42 38z" fill="#111" />
-              <path d="M80 92q7 5 14 0M106 92q7 5 14 0" fill="none" stroke="#111" strokeWidth="2.2" strokeLinecap="round" />
-              <path d="M80 92l-3 3M84 94l-1 4M118 94l1 4M120 92l3 3" stroke="#111" strokeWidth="1.6" strokeLinecap="round" />
-              <ellipse cx="80" cy="104" rx="7" ry="4" fill="#ff2e88" opacity=".28" />
-              <ellipse cx="120" cy="104" rx="7" ry="4" fill="#ff2e88" opacity=".28" />
-              <path d="M92 112q8-4 16 0q-8 7-16 0z" fill="#d81b6e" />
-              <path d="M74 40l8-18 9 13 9-19 9 19 9-13 8 18c-16-6-36-6-52 0z" fill="#fff" stroke="#111" strokeWidth="1.5" strokeLinejoin="round" />
-              <circle cx="100" cy="22" r="3.2" fill="#ff2e88" />
-              <circle cx="68" cy="110" r="3" fill="#fff" />
-              <circle cx="132" cy="110" r="3" fill="#fff" />
-            </svg>
-          </Portrait>
+        <p className="xr-mast" aria-hidden="true">XV</p>
+        <div className="xr-art">
+          <Portrait c={c} w={w} className="xr-photo"><Profile /></Portrait>
         </div>
-        <h1>{c.hosts}</h1>
-        <ul className="xr-lines">
-          {m.coverLines.map((line, i) => <li key={i} className={`l${i}`}>{line}</li>)}
-        </ul>
+        <div className="xr-lines">
+          <p className="xr-lead"><small>{t.exclusive}</small>{lead}</p>
+          {lines.map((line, i) => <p key={i} className={`xr-line l${i}`}>{line}</p>)}
+        </div>
+        <h1 className="xr-name">{c.hosts}</h1>
         <div className="xr-bottom">
-          <a className="xr-btn" href="#xr-rsvp">{coming.mine ? t.seeReply : t.reply}</a>
-          <span className="xr-barcode" aria-hidden="true">{Array.from({ length: 30 }, (_, i) => <i key={i} style={{ width: (i * 5) % 3 + 1 }} />)}</span>
+          <a className="xr-cta" href="#xr-rsvp">{coming.mine ? t.seeReply : t.reply} <span aria-hidden="true">→</span></a>
+          <span className="xr-barcode" aria-hidden="true">
+            <span>{Array.from({ length: 34 }, (_, i) => <i key={i} style={{ width: (i * 7) % 3 + 1 }} />)}</span>
+            <small>{d.day} · {d.monthShort} · {d.year}</small>
+          </span>
         </div>
       </header>
 
       <main className="xr-inside">
-        <section className="xr-letter">
+        <nav className="xr-contents" aria-label={t.inIssue}>
+          <p className="xr-kicker">{t.inIssue}</p>
+          <ol>
+            {contents.map(([id, label], i) => (
+              <li key={id}><a href={`#${id}`}><b>{String(4 + i * 6).padStart(2, '0')}</b><span>{label}</span></a></li>
+            ))}
+          </ol>
+        </nav>
+
+        <section className="xr-letter" id="xr-letter">
           <p className="xr-kicker">{t.letterKicker}</p>
           <p className="xr-drop">{m.letter}</p>
-          <p className="xr-sign">{c.hosts}</p>
+          <p className="xr-sign">— {c.hosts}</p>
         </section>
 
-        <section className="xr-agenda">
-          <h2><span>{t.agendaKicker}</span>{t.agenda}</h2>
-          <div className="xr-agenda-head">
+        <section className="xr-agenda" id="xr-agenda">
+          <p className="xr-kicker">{t.agendaKicker}</p>
+          <h2>{t.agendaTitle}</h2>
+          <div className="xr-when">
             <b>{d.weekday} {d.day} {d.month}</b>
             <span>{c.venue} · {c.address}</span>
-            <span className="xr-days">{days > 0 ? t.daysLeft({ count: days }) : t.today}</span>
+            <em>{days > 0 ? t.daysLeft({ count: days }) : t.today}</em>
           </div>
           <ol>
             {m.agenda.map((a) => (
-              <li key={a.id}><time>{a.time}</time><b>{a.title}</b><span>{a.text}</span></li>
+              <li key={a.id}><time>{a.time}</time><div><b>{a.title}</b><span>{a.text}</span></div></li>
             ))}
           </ol>
           <div className="xr-row">
-            <a className="xr-btn dark" href={directions(`${c.venue}, ${c.address}`)} target="_blank" rel="noreferrer">{t.directions}</a>
+            <a className="xr-btn" href={directions(`${c.venue}, ${c.address}`)} target="_blank" rel="noreferrer">{t.directions}</a>
             <a className="xr-btn ghost" href={calendarFile(c, t.calendarTitle({ name: c.hosts }))} download="xv.ics">{t.calendar}</a>
           </div>
         </section>
 
-        <section className="xr-qa">
-          <h2><span>{t.qaKicker}</span>{t.qa({ name: c.hosts })}</h2>
-          <div className="xr-qa-grid">
+        <section className="xr-qa" id="xr-qa">
+          <p className="xr-kicker">{t.qaKicker}</p>
+          <h2>{t.qa({ name: c.hosts })}</h2>
+          <div className="xr-qa-list">
             {m.qa.map((x, i) => (
               <article key={x.id}>
                 <b className="xr-n">{String(i + 1).padStart(2, '0')}</b>
                 <h3>{x.q}</h3>
-                <p>{x.a}</p>
+                <p>“{x.a}”</p>
               </article>
             ))}
           </div>
         </section>
 
-        <section className="xr-dress">
-          <div>
-            <h2><span>{t.dressKicker}</span>{m.dressCode}</h2>
-            <p>{m.dressText}</p>
-          </div>
-          <div className="xr-gift">
-            <h3>{m.giftTitle}</h3>
-            <p>{m.giftText}</p>
-          </div>
+        <section className="xr-style" id="xr-style">
+          <p className="xr-kicker">{t.dressKicker}</p>
+          <h2>{m.dressCode}</h2>
+          <p>{m.dressText}</p>
+          <div className="xr-swatches" aria-hidden="true"><i /><i /><i /><i /></div>
+          <aside className="xr-gift"><b>{m.giftTitle}</b><span>{m.giftText}</span></aside>
         </section>
 
         <section className="xr-rsvp" id="xr-rsvp">
-          <div>
-            <h2><span>{t.rsvpKicker}</span>{t.rsvpTitle}</h2>
+          <div className="xr-rsvp-head">
+            <p className="xr-kicker">{t.rsvpKicker}</p>
+            <h2>{t.rsvpTitle}</h2>
             <p>{t.rsvpLine}</p>
             {coming.open && coming.coming.length > 0 && (
               <div className="xr-readers" aria-live="polite">
@@ -131,16 +155,16 @@ export function Invite({ c, w, locale, onUnlock }: InvitationProps) {
               </div>
             )}
           </div>
-          <RsvpForm c={c} w={w} locale={locale} />
+          <div className="xr-card"><RsvpForm c={c} w={w} locale={locale} /></div>
         </section>
+
+        <PhotoTag c={c} w={w} className="xr-tag" />
       </main>
 
-      <div className="xr-tagwrap"><PhotoTag c={c} w={w} className="xr-tag" /></div>
-
       <footer className="xr-foot">
-        <p className="xr-mast small">QUINCE</p>
+        <p className="xr-mast small">XV</p>
+        <p>{m.issue} · {c.hosts} · {m.city}</p>
         <AskHosts c={c} w={w} />
-        <p>{m.issue} · {c.hosts}</p>
         {onUnlock && <button type="button" className="xr-unlock" onClick={onUnlock}>{t.unlock}</button>}
       </footer>
     </div>
@@ -148,87 +172,113 @@ export function Invite({ c, w, locale, onUnlock }: InvitationProps) {
 }
 
 const CSS = `
-.xr { --pink: #ff2e88; --hot: #e11d74; --ink: #111; --paper: #fff8fb;
-  --cel-accent: var(--hot); --cel-ink: var(--ink); --cel-paper: #fff; --cel-line: #f1c9dc; --cel-display: 'Bodoni Moda', Didot, serif; --cel-body: 'Manrope', system-ui, sans-serif; --cel-radius: 0; --cel-radius-btn: 0; --cel-radius-card: 0;
-  min-height: 100vh; background: var(--paper); color: var(--ink); font-family: 'Manrope', system-ui, sans-serif; font-size: 17px; line-height: 1.55; overflow-x: hidden; }
+.xr { --ivory: #f5efe7; --paper: #fbf8f3; --ink: #111; --rose: #b3264f; --blush: #ecd3cc; --gold: #b8954a; --muted: #6d6460;
+  --cel-accent: var(--rose); --cel-ink: var(--ink); --cel-paper: #fff; --cel-line: #e3d6cc; --cel-display: 'Bodoni Moda', Didot, serif; --cel-body: 'Manrope', system-ui, sans-serif; --cel-radius: 0; --cel-radius-btn: 0; --cel-radius-card: 0;
+  min-height: 100vh; background: var(--paper); color: var(--ink); font-family: 'Manrope', system-ui, sans-serif; font-size: 17px; line-height: 1.6; overflow-x: hidden; }
 .xr * { box-sizing: border-box; }
-.xr-cover { position: relative; overflow: hidden; display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); grid-template-areas: 'top top' 'mast mast' 'lines figure' 'name name' 'bottom bottom'; align-items: center; min-height: min(100vh, 980px); max-width: 820px; margin: 0 auto; padding: 18px clamp(16px, 4vw, 34px) 24px; background: var(--pink); }
-.xr-top { grid-area: top; display: flex; justify-content: space-between; font: 800 12px 'Manrope', sans-serif; letter-spacing: .18em; text-transform: uppercase; }
-.xr-mast { grid-area: mast; position: relative; z-index: 2; margin: 8px 0 0; font: 900 clamp(90px, 21vw, 168px)/.82 'Bodoni Moda', Didot, serif; letter-spacing: -.04em; text-align: center; color: #fff; }
-.xr-mast.small { margin: 0 0 10px; font-size: 54px; line-height: 1; color: var(--hot); }
-.xr-figure { grid-area: figure; position: relative; display: grid; place-items: end center; min-height: 320px; align-self: end; }
-.xr-figure svg { position: relative; z-index: 1; width: min(300px, 62vw); }
-.xr-figure .xr-photo { position: relative; z-index: 1; width: min(320px, 70vw); aspect-ratio: 4 / 5; height: auto; object-fit: cover; filter: contrast(1.05); }
-.xr-fifteen { position: absolute; top: -20px; left: 50%; transform: translateX(-50%); font: 900 clamp(220px, 48vw, 380px)/.8 'Bodoni Moda', serif; color: transparent; -webkit-text-stroke: 3px #fff; }
-.is-armed .xr-fifteen { animation: xr-in 1.2s cubic-bezier(.2,.8,.2,1) both; }
-.is-armed .xr-lines li { animation: xr-in .8s cubic-bezier(.2,.8,.2,1) both; }
-.is-armed .xr-lines li.l1 { animation-delay: .15s; } .is-armed .xr-lines li.l2 { animation-delay: .3s; } .is-armed .xr-lines li.l3 { animation-delay: .45s; }
-@keyframes xr-in { from { opacity: 0; transform: translate(-50%, 30px); } }
-.is-armed .xr-lines li { animation-name: xr-in2; }
-@keyframes xr-in2 { from { opacity: 0; transform: translateX(-20px); } }
-.xr-cover h1 { grid-area: name; position: relative; z-index: 2; margin: -70px 0 0; font: 400 clamp(76px, 17vw, 140px)/.9 'Playfair Display', serif; font-style: italic; text-align: center; color: #fff; text-shadow: 0 4px 24px rgba(0,0,0,.25); }
-.xr-lines { grid-area: lines; position: relative; z-index: 2; display: grid; gap: 16px; margin: 0; padding: 0 12px 0 0; list-style: none; }
-.xr-lines li { font: 400 clamp(15px, 2.4vw, 20px)/1.1 'Archivo Black', sans-serif; text-transform: uppercase; }
-.xr-lines li.l0 { color: #fff; }
-.xr-lines li.l2 { font-size: clamp(22px, 3.4vw, 30px); }
-.xr-bottom { grid-area: bottom; display: flex; align-items: end; justify-content: space-between; gap: 14px; margin-top: 18px; }
-.xr-barcode { display: flex; gap: 2px; height: 46px; padding: 6px; background: #fff; }
+.xr-cover { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); grid-template-rows: auto auto 1fr auto auto; grid-template-areas: 'top top' 'mast mast' 'lines art' 'name name' 'bottom bottom'; max-width: 820px; min-height: min(100svh, 1060px); margin: 0 auto; padding: 18px clamp(18px, 4vw, 36px) 22px; overflow: hidden; background: radial-gradient(120% 80% at 70% 60%, #f3dcd4 0%, var(--ivory) 60%); }
+.xr-top { grid-area: top; position: relative; z-index: 3; display: flex; justify-content: space-between; gap: 12px; padding-bottom: 8px; border-bottom: 1px solid var(--ink); font: 700 11px 'Manrope', sans-serif; letter-spacing: .22em; text-transform: uppercase; }
+.xr-mast { grid-area: mast; position: relative; z-index: 1; margin: 2px 0 0; font: 400 clamp(190px, 46vw, 360px)/.78 'Bodoni Moda', Didot, serif; letter-spacing: -.06em; text-align: center; color: var(--ink); }
+.xr-art { grid-area: 2 / 2 / 5 / 3; position: relative; z-index: 2; display: grid; align-items: end; justify-items: end; margin-right: calc(-1 * clamp(18px, 4vw, 36px)); }
+.xr-profile { width: min(430px, 100%); height: auto; filter: drop-shadow(0 30px 40px rgba(80, 20, 40, .18)); }
+.xr-photo { width: 100%; aspect-ratio: 4 / 5; height: auto; object-fit: cover; }
+.is-armed .xr-art { animation: xr-rise 1.4s cubic-bezier(.2,.8,.2,1) both; }
+@keyframes xr-rise { from { opacity: 0; transform: translateY(30px); } }
+.xr-lines { grid-area: lines; position: relative; z-index: 3; display: grid; align-content: start; gap: 18px; padding: 10px 0 40px; }
+.xr-lead { margin: 0; font: italic 400 clamp(24px, 3.6vw, 32px)/1.1 'Playfair Display', serif; }
+.xr-lead small { display: block; margin-bottom: 6px; font: 800 11px 'Manrope', sans-serif; font-style: normal; letter-spacing: .26em; text-transform: uppercase; color: var(--rose); }
+.xr-line { margin: 0; padding-top: 12px; border-top: 1px solid rgba(17,17,17,.25); font: 700 clamp(13px, 1.8vw, 15px)/1.3 'Manrope', sans-serif; letter-spacing: .12em; text-transform: uppercase; }
+.xr-line.l1 { font: 400 clamp(20px, 2.8vw, 26px)/1.15 'Bodoni Moda', serif; letter-spacing: 0; text-transform: none; }
+.is-armed .xr-lines > * { animation: xr-in .9s cubic-bezier(.2,.8,.2,1) both; }
+.is-armed .xr-lines > :nth-child(2) { animation-delay: .12s; } .is-armed .xr-lines > :nth-child(3) { animation-delay: .24s; } .is-armed .xr-lines > :nth-child(4) { animation-delay: .36s; }
+@keyframes xr-in { from { opacity: 0; transform: translateX(-16px); } }
+.xr-name { grid-area: name; position: relative; z-index: 3; margin: -0.3em 0 0; font: italic 400 clamp(84px, 17vw, 150px)/.9 'Playfair Display', serif; letter-spacing: -.02em; color: var(--ink); text-shadow: 0 2px 30px rgba(245, 239, 231, .8); }
+.xr-bottom { grid-area: bottom; position: relative; z-index: 3; display: flex; align-items: end; justify-content: space-between; gap: 16px; margin-top: 14px; }
+.xr-cta { display: inline-flex; align-items: center; gap: 10px; min-height: 48px; padding: 10px 22px; background: var(--ink); color: #fff; font: 700 12px 'Manrope', sans-serif; letter-spacing: .2em; text-transform: uppercase; text-decoration: none; }
+.xr-barcode { display: grid; gap: 3px; padding: 6px 8px 4px; background: #fff; }
+.xr-barcode > span { display: flex; gap: 2px; height: 40px; }
 .xr-barcode i { display: block; height: 100%; background: #111; }
-.xr-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 50px; padding: 10px 24px; border: 2px solid #111; background: #111; color: #fff; font: 800 14px 'Manrope', sans-serif; letter-spacing: .14em; text-transform: uppercase; text-decoration: none; cursor: pointer; }
-.xr-btn.ghost { background: transparent; color: #111; }
-.xr-btn.dark { background: var(--hot); border-color: var(--hot); }
-.xr-inside { max-width: 1080px; margin: 0 auto; padding: 0 clamp(16px, 5vw, 40px); }
-.xr-inside section { padding: clamp(44px, 7vw, 80px) 0 0; }
-.xr-kicker, .xr h2 span { display: block; margin: 0 0 10px; font: 800 12px 'Manrope', sans-serif; letter-spacing: .24em; text-transform: uppercase; color: var(--hot); }
-.xr h2 { margin: 0 0 20px; font: 900 clamp(40px, 6vw, 68px)/.95 'Bodoni Moda', serif; letter-spacing: -.02em; }
+.xr-barcode small { font: 700 9px 'Manrope', sans-serif; letter-spacing: .2em; text-align: center; text-transform: uppercase; }
+.xr-inside { max-width: 1040px; margin: 0 auto; padding: 0 clamp(18px, 5vw, 40px); }
+.xr-inside > section, .xr-contents { padding-top: clamp(56px, 9vw, 104px); }
+.xr-kicker { margin: 0 0 14px; font: 800 11px 'Manrope', sans-serif; letter-spacing: .3em; text-transform: uppercase; color: var(--rose); }
+.xr h2 { margin: 0 0 24px; font: 400 clamp(44px, 7vw, 84px)/.95 'Bodoni Moda', serif; letter-spacing: -.03em; }
+.xr-contents ol { margin: 0; padding: 0; list-style: none; border-top: 2px solid var(--ink); }
+.xr-contents li { border-bottom: 1px solid #ded3ca; }
+.xr-contents a { display: grid; grid-template-columns: 64px 1fr auto; align-items: baseline; gap: 16px; padding: 14px 0; color: inherit; text-decoration: none; }
+.xr-contents a::after { content: '→'; color: var(--rose); }
+.xr-contents b { font: 400 30px 'Bodoni Moda', serif; color: var(--rose); }
+.xr-contents span { font: 400 clamp(22px, 3vw, 28px) 'Playfair Display', serif; }
 .xr-letter { max-width: 760px; margin: 0 auto; }
-.xr-drop { margin: 0; font: italic 400 clamp(22px, 3vw, 30px)/1.4 'Playfair Display', serif; }
-.xr-drop::first-letter { float: left; margin: 6px 10px 0 0; font: 900 92px/.8 'Bodoni Moda', serif; font-style: normal; color: var(--hot); }
-.xr-sign { margin: 14px 0 0; font: 900 18px 'Manrope', sans-serif; letter-spacing: .2em; text-transform: uppercase; }
-.xr-agenda-head { display: grid; gap: 2px; padding: 16px 0; border-top: 3px solid #111; border-bottom: 1px solid #111; }
-.xr-agenda-head b { font: 900 26px 'Bodoni Moda', serif; }
-.xr-agenda-head b::first-letter { text-transform: uppercase; }
-.xr-days { font-weight: 800; color: var(--hot); }
+.xr-drop { margin: 0; font: italic 400 clamp(24px, 3.2vw, 32px)/1.45 'Playfair Display', serif; }
+.xr-drop::first-letter { float: left; margin: 8px 14px 0 0; font: 400 118px/.72 'Bodoni Moda', serif; font-style: normal; color: var(--rose); }
+.xr-sign { margin: 22px 0 0; font: 800 12px 'Manrope', sans-serif; letter-spacing: .3em; text-transform: uppercase; }
+.xr-when { display: grid; gap: 4px; padding: 18px 0; border-top: 2px solid var(--ink); border-bottom: 1px solid var(--ink); }
+.xr-when b { font: 400 30px 'Bodoni Moda', serif; }
+.xr-when b::first-letter { text-transform: uppercase; }
+.xr-when span { color: var(--muted); }
+.xr-when em { font: 800 12px 'Manrope', sans-serif; font-style: normal; letter-spacing: .2em; text-transform: uppercase; color: var(--rose); }
 .xr-agenda ol { margin: 0; padding: 0; list-style: none; }
-.xr-agenda li { display: grid; grid-template-columns: 80px minmax(0, 1fr) minmax(0, 1fr); gap: 16px; align-items: baseline; padding: 14px 0; border-bottom: 1px solid #e8c7d7; }
-.xr-agenda time { font: 900 22px 'Bodoni Moda', serif; color: var(--hot); }
-.xr-agenda li b { font: 400 22px 'Archivo Black', sans-serif; text-transform: uppercase; }
-.xr-agenda li span { color: #555; }
-.xr-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 20px; }
-.xr-qa-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
-.xr-qa article { padding: 22px; background: #fff; border-top: 6px solid var(--pink); }
-.xr-n { font: 900 46px/1 'Bodoni Moda', serif; color: var(--pink); }
-.xr-qa h3 { margin: 6px 0; font: 400 20px 'Archivo Black', sans-serif; text-transform: uppercase; }
-.xr-qa p { margin: 0; font: italic 400 20px 'Playfair Display', serif; }
-.xr-dress { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 28px; align-items: end; }
-.xr-gift { padding: 22px; background: #111; color: #fff; }
-.xr-gift h3 { margin: 0 0 6px; font: 400 20px 'Archivo Black', sans-serif; text-transform: uppercase; color: var(--pink); }
-.xr-gift p { margin: 0; }
-.xr-rsvp { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: 32px; align-items: start; }
-.xr-readers { margin-top: 18px; padding: 20px; background: var(--pink); }
-.xr-readers > b { display: block; font: 900 64px/1 'Bodoni Moda', serif; color: #fff; }
-.xr-readers > span { font-weight: 800; }
-.xr-readers ul { display: flex; flex-wrap: wrap; gap: 6px; margin: 12px 0 0; padding: 0; list-style: none; }
-.xr-readers li { padding: 3px 10px; background: #fff; font-weight: 700; font-size: 14px; }
-.xr-readers li.is-fresh { animation: xr-fresh 2.4s ease; }
-@keyframes xr-fresh { from { background: #111; color: #fff; } }
-.xr-rsvp .cel-form { border: 3px solid #111; }
-.xr-rsvp .cel-form h3 { font-weight: 900; }
-.xr-rsvp .cel-btn { background: #111; border-color: #111; letter-spacing: .14em; text-transform: uppercase; font-size: 14px; }
-.xr-tagwrap { max-width: 1080px; margin: 0 auto; padding: clamp(44px, 7vw, 80px) clamp(16px, 5vw, 40px) 0; }
-.xr-tag { --cel-line: #111; --cel-radius-card: 0; --cel-radius-btn: 0; border-width: 3px; background: #fff; }
-.xr-tag .cel-tag-name { font-weight: 900; color: var(--hot); }
-.xr-tag .cel-tag-copy { background: #111; border-color: #111; color: #fff; letter-spacing: .14em; text-transform: uppercase; font-size: 13px; }
-.xr-foot { display: grid; justify-items: center; gap: 6px; margin-top: 80px; padding: 40px 20px 100px; border-top: 3px solid #111; text-align: center; }
-.xr-foot p { margin: 0; }
+.xr-agenda li { display: grid; grid-template-columns: minmax(120px, 180px) 1fr; align-items: baseline; gap: 20px; padding: 18px 0; border-bottom: 1px solid #ded3ca; }
+.xr-agenda time { font: 400 clamp(40px, 6vw, 60px)/1 'Bodoni Moda', serif; letter-spacing: -.03em; font-variant-numeric: lining-nums; }
+.xr-agenda li div { display: grid; }
+.xr-agenda li b { font: 700 13px 'Manrope', sans-serif; letter-spacing: .22em; text-transform: uppercase; }
+.xr-agenda li span { font: italic 400 20px 'Playfair Display', serif; color: var(--muted); }
+.xr-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 24px; }
+.xr-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 10px 24px; border: 1px solid var(--ink); background: var(--ink); color: #fff; font: 700 12px 'Manrope', sans-serif; letter-spacing: .2em; text-transform: uppercase; text-decoration: none; }
+.xr-btn.ghost { background: transparent; color: var(--ink); }
+.xr-qa-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 48px; }
+.xr-qa article { padding: 24px 0; border-top: 1px solid var(--ink); }
+.xr-n { font: 400 15px 'Bodoni Moda', serif; color: var(--rose); }
+.xr-qa h3 { margin: 6px 0 10px; font: 700 13px/1.4 'Manrope', sans-serif; letter-spacing: .2em; text-transform: uppercase; }
+.xr-qa p { margin: 0; font: italic 400 clamp(24px, 3vw, 30px)/1.25 'Playfair Display', serif; }
+.xr-style { margin: clamp(56px, 9vw, 104px) calc(-1 * clamp(18px, 5vw, 40px)) 0; padding: clamp(48px, 8vw, 88px) clamp(18px, 5vw, 40px) !important; background: var(--ink); color: #fff; text-align: center; }
+.xr-style h2 { max-width: 14ch; margin: 0 auto 18px; }
+.xr-style > p:not(.xr-kicker) { max-width: 560px; margin: 0 auto; font: italic 400 20px/1.5 'Playfair Display', serif; color: #e9dfd8; }
+.xr-style .xr-kicker { color: #e58aa6; }
+.xr-swatches { display: flex; justify-content: center; gap: 10px; margin: 28px 0; }
+.xr-swatches i { width: 38px; height: 38px; border-radius: 50%; }
+.xr-swatches i:nth-child(1) { background: #111; box-shadow: inset 0 0 0 1px rgba(255,255,255,.5); } .xr-swatches i:nth-child(2) { background: #b3264f; } .xr-swatches i:nth-child(3) { background: #ecd3cc; } .xr-swatches i:nth-child(4) { background: linear-gradient(135deg, #b8954a, #f0dca8); }
+.xr-gift { display: grid; gap: 4px; max-width: 520px; margin: 0 auto; padding-top: 22px; border-top: 1px solid rgba(255,255,255,.25); }
+.xr-gift b { font: 800 11px 'Manrope', sans-serif; letter-spacing: .3em; text-transform: uppercase; color: var(--gold); }
+.xr-gift span { color: #e9dfd8; }
+.xr-rsvp { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: 40px; align-items: start; }
+.xr-rsvp-head > p:not(.xr-kicker) { margin: 0; color: var(--muted); }
+.xr-readers { margin-top: 26px; padding-top: 18px; border-top: 2px solid var(--ink); }
+.xr-readers > b { display: block; font: 400 84px/1 'Bodoni Moda', serif; color: var(--rose); }
+.xr-readers > span { font: 700 12px 'Manrope', sans-serif; letter-spacing: .2em; text-transform: uppercase; }
+.xr-readers ul { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 14px 0 0; padding: 0; list-style: none; font: italic 400 19px 'Playfair Display', serif; }
+.xr-readers li.is-fresh { color: var(--rose); }
+.xr-card { position: relative; padding: 10px; background: var(--ivory); }
+.xr-card::before { content: ''; position: absolute; inset: 4px; border: 1px dashed #c9b8ad; pointer-events: none; }
+.xr-card .cel-form { position: relative; background: #fff; }
+.xr-card .cel-form h3 { font-weight: 400; }
+.xr-card .cel-btn { background: var(--ink); border-color: var(--ink); letter-spacing: .2em; text-transform: uppercase; font-size: 12px; }
+.xr-tag { --cel-line: var(--ink); margin-top: clamp(56px, 9vw, 104px); background: var(--ivory); }
+.xr-tag .cel-tag-name { font-family: 'Bodoni Moda', serif; }
+.xr-tag .cel-tag-copy { background: var(--ink); border-color: var(--ink); color: #fff; letter-spacing: .2em; text-transform: uppercase; font-size: 12px; }
+.xr-foot { display: grid; justify-items: center; gap: 8px; margin-top: 90px; padding: 44px 20px 110px; border-top: 2px solid var(--ink); text-align: center; }
+.xr-foot p { margin: 0; font-size: 14px; color: var(--muted); }
+.xr-mast.small { margin: 0; font-size: 96px; line-height: .8; color: var(--ink); }
 .xr-unlock { border: 0; background: none; color: inherit; font: inherit; font-size: 14px; text-decoration: underline; cursor: pointer; }
-@media (max-width: 760px) {
-  .xr-qa-grid, .xr-dress, .xr-rsvp { grid-template-columns: 1fr; }
-  .xr-agenda li { grid-template-columns: 64px 1fr; }
-  .xr-agenda li span { grid-column: 2; }
-  .xr-cover { grid-template-columns: 1fr; grid-template-areas: 'top' 'mast' 'figure' 'name' 'lines' 'bottom'; }
-  .xr-lines { padding: 0; margin-top: 14px; }
-  .xr-cover h1 { margin-top: -40px; }
+@media (max-width: 720px) {
+  .xr-cover { grid-template-columns: 1fr 1fr; grid-template-rows: auto auto auto auto auto auto; grid-template-areas: 'top top' 'mast mast' 'art art' 'name name' 'lines lines' 'bottom bottom'; min-height: 0; }
+  .xr-art { grid-area: art; justify-items: center; margin: -26vw 0 0; }
+  .xr-profile { width: 92vw; max-width: 420px; }
+  .xr-photo { width: 86vw; }
+  .xr-name { margin-top: -0.62em; text-align: center; }
+  .xr-lines { grid-template-columns: 1fr 1fr; gap: 14px 18px; padding: 18px 0 0; border-top: 1px solid var(--ink); }
+  .xr-lead { grid-column: 1 / -1; }
+  .xr-line { padding-top: 10px; }
+  .xr-mast { font-size: 50vw; }
+  .xr-lines { gap: 12px; }
+  .xr-line { font-size: 11px; letter-spacing: .1em; }
+  .xr-line.l1 { font-size: 18px; }
+  .xr-lead { font-size: 21px; }
+  .xr-name { font-size: 24vw; }
+  .xr-qa-list, .xr-rsvp { grid-template-columns: 1fr; }
+  .xr-agenda li { grid-template-columns: 96px 1fr; gap: 14px; }
+  .xr-agenda time { font-size: 34px; }
 }
 @media (prefers-reduced-motion: reduce) { .xr * { animation: none !important; } }
 `
