@@ -1,0 +1,2158 @@
+{
+  "guests": {
+    "g001": {
+      "name": "Lautaro Lagos",
+      "first": "Lautaro",
+      "rsvp": "yes",
+      "going": "ceremonia,fiesta",
+      "adults": 2,
+      "kids": 0,
+      "people": 2,
+      "menu": "pescado",
+      "plusOne": "Norma Etchegaray",
+      "plusMenu": "carne",
+      "extra": "",
+      "allergy": "",
+      "song": "",
+      "message": "",
+      "at": "2026-12-01T10:39:00-03:00"
+    },
+    "g002": {
+      "name": "Esteban Albarracín",
+      "first": "Esteban",
+      "rsvp": "yes",
+      "going": "fiesta",
+      "adults": 1,
+      "kids": 0,
+      "people": 1,
+      "menu": "carne",
+      "plusOne": "",
+      "plusMenu": "",
+      "extra": "",
+      "allergy": "",
+      "song": "",
+      "message": "De parte de toda la oficina: felicitaciones, y ahí vamos a estar bailando.",
+      "at": "2026-12-01T16:33:00-03:00"
+    },
+    "g003": {
+      "name": "Andrés Ledesma",
+      "first": "Andrés",
+      "rsvp": "yes",
+      "going": "ceremonia,fiesta",
+      "adults": 1,
+      "kids": 0,
+      "people": 1,
+      "menu": "veggie",
+      "plusOne": "",
+      "plusMenu": "",
+      "extra": "",
+      "allergy": "",
+      "song": "",
+      "message": "",
+      "at": "2026-12-01T21:31:00-03:00"
+    },
+    "g004": {
+      "name": "Ramón Larralde",
+      "first": "Ramón",
+      "rsvp": "yes",
+      "going": "ceremonia,fiesta",
+      "adults": 1,
+      "kids": 0,
+      "people": 1,
+      "menu": "pescado",
+      "plusOne": "",
+      "plusMenu": "",
+      "extra": "",
+      "allergy": "",
+      "song": "",
+      "message": "",
+      "at": "2026-12-02T03:22:00-03:00"
+    },
+    "g005": {
+      "name": "Matías Ríos",
+      "first": "Matías",
+      "rsvp": "no",
+      "going": "",
+      "adults": 0,
+      "kids": 0,
+      "people": 0,
+      "menu": "",
+      "plusOne": "",
+      "plusMenu": "",
+      "extra": "",
+      "allergy": "",
+      "song": "",
+      "message": "Tenemos otro casamiento ese día. ¡Festejen mucho!",
+      "at": "2026-12-02T08:52:00-03:00"
+    },
+    "g006": {
+      "name": "Carolina Castro",
+      "first": "Carolina",
+      "rsvp": "yes",
+      "going": "ceremonia,fiesta",
+      "adults": 2,
+      "kids": 0,
+      "people": 2,
+      "menu": "veggie",
+      "plusOne": "Mora Ferreyra",
+      "plusMenu": "veggie",
+      "extra": "",
+      "allergy": "",
+      "song": "",
+      "message": "",
+      "at": "2026-12-02T11:07:00-03:00"
+    },
+    "g007": {
+      "name": "Hugo Cabrera",
+      "first": "Hugo",
+      "rsvp": "yes",
+      "going": "ceremonia",
+      "adults": 2,
+      "kids": 0,
+      "people": 2,
+      "menu": "carne",
+      "plusOne": "Silvia Medina",
+      "plusMenu": "carne",
+      "extra": "",
+      "allergy": "",
+      "song": "",
+      "message": "",
+      "at": "2026-12-02T17:15:00-03:00"
+    },
+    "g008": {
+      "name": "Daniel Juárez",
+      "first": "Daniel",
+      "rsvp": "yes",
+      "going": "ceremonia,fiesta",
+      "adults": 1,
+      "kids": 0,
+      "people": 1,
+      "menu": "carne",
+      "plusOne": "",
+      "plusMenu": "",
+      "extra": "",
+      "allergy": "",
+      "song": "",
+      "message": "Venimos desde Madrid solo para esto. Vale cada hora de vuelo.",
+      "at": "2026-12-02T23:55:00-03:00"
+    },
+    "g009": {
+      "name": "Alberto Vera",
+      "first": "Alberto",
+      "rsvp": "yes",
+      "going": "ceremonia,fiesta",
+      "adults": 1,
+      "kids": 0,
+      "people": 1,
+      "menu": "veggie",
+      "plusOne": "",
+      "plusMenu": "",
+      "extra": "",
+      "allergy": "",
+      "song": "Un clásico del rock nacional",
+      "message": "¡Qué invitación más linda! Ya reservamos el hotel.",
+      "at": "2026-12-03T03:46:00-03:00"
+    },
+    "g010": {
+      "name": "Manuel Bianchi",
+      "first": "Manuel",
+      "rsvp": "yes",
+      "going": "ceremonia,fiesta",
+      "adults": 2,
+      "kids": 0,
+      "people": 2,
+      "menu": "carne",
+      "plusOne": "Luz Ferreyra",
+      "plusMenu": "veggie",
+      "extra": "",
+      "allergy": "",
+      "song": "",
+      "message": "",
+      "at": "2026-12-03T07:30:00-03:00"
+    },
+    "g011": {
+      "name": "Celeste Lagos",
+      "first": "Celeste",
+      "rsvp": "yes",
+      "going": "ceremonia,fiesta",
+      "adults": 2,
+      "kids": 0,
+      "people": 2,
+      "menu": "veggie",
+      "plusOne": "Graciela Villalba",
+      "plusMenu": "carne",
+      "extra": "",
+      "allergy": "",
+      "song": "Un cuarteto para cerrar la noche",
+      "message": "",
+      "at": "2026-12-03T14:59:00-03:00"
+    },
+    "g012": {
+      "name": "Paula Ponce",
+      "first": "Paula",
+      "rsvp": "yes",
+      "going": "ceremonia,fiesta",
+      "adults": 1,
+      "kids": 0,
+      "people": 1,
+      "menu": "carne",
+      "plusOne": "",
+      "plusMenu": "",
+      "extra": "",
+      "allergy": "",
+      "song": "",
+      "message": "Vamos toda la familia, la abuela incluida.",
+      "at": "2026-12-03T17:58:00-03:00"
+    },
+    "g013": {
+      "name": "Luz Oyarzún",
+      "first": "Luz",
+      "rsvp": "yes",
+      "going": "ceremonia,fiesta",
+      "adults": 2,
+      "kids": 0,
+      "people": 2,
+      "menu": "carne",
+      "plusOne": "Luciana Molina",
+      "plusMenu": "pescado",
+      "extra": "",
+      "allergy": "",
+      "song": "",
+      "message": "Cuenten conmigo para el último tema de la noche.",
+      "at": "2026-12-04T00:13:00-03:00"
+    },
+    "g014": {
+      "name": "Susana Vázquez",
+      "first": "Susana",
+      "rsvp": "no",
+      "going": "",
+      "adults": 0,
+      "kids": 0,
+      "people": 0,
+      "menu": "",
+      "plusOne": "",
+      "plusMenu": "",
+      "extra": "",
+      "allergy": "",
+      "song": "",
+      "message": "Qué pena perdérnoslo, esa semana estamos de viaje. Un abrazo enorme.",
+      "at": "2026-12-04T05:30:00-03:00"
+    },
+    "g015": {
+      "name": "Daniel Castro",
+      "first": "Daniel",
+      "rsvp": "yes",
+      "going": "fiesta",
+      "adults": 2,
+      "kids": 0,
+      "people": 2,
+      "menu": "veggie",
+      "plusOne": "Rodrigo Romero",
+      "plusMenu": "pescado",
+      "extra": "",
+      "allergy": "",
+      "song": "",
+      "message": "",
+      "at": "2026-12-04T10:38:00-03:00"
+    },
+    "g016": {
+      "name": "Valeria Moyano",
+      "first": "Valeria",
+      "rsvp": "yes",
+      "going": "ceremonia,fiesta",
+      "adults": 2,
+      "kids": 0,
+      "people": 2,
+      "menu": "carne",
+      "plusOne": "Laura Aguirre",
+      "plusMenu": "carne",
+      "extra": "",
+      "allergy": "",
+      "song": "",
+      "message": "",
+      "at": "2026-12-04T13:54:00-03:00"
+    },
+    "g017": {
+      "name": "Celeste Escobar",
+      "first": "Celeste",
+      "rsvp": "yes",
+      "going": "ceremonia,fiesta",
+      "adults": 1,
+      "kids": 0,
+      "people": 1,
+      "menu": "pescado",
+      "plusOne": "",
+      "plusMenu": "",
+      "extra": "",
+      "allergy": "",
+      "song": "",
+      "message": "",
+      "at": "2026-12-04T19:13:00-03:00"
+    },
+    "g018": {
+      "name": "Pedro Lucero",
+      "first": "Pedro",
+      "rsvp": "yes",
+      "going": "fiesta",
+      "adults": 2,
+      "kids": 0,
+      "people": 2,
+      "menu": "pescado",
+      "plusOne": "Facundo Peralta",
+      "plusMenu": "pescado",
+      "extra": "",
+      "allergy": "",
+      "song": "Uno lento para los abuelos",
+      "message": "",
+      "at": "2026-12-05T01:14:00-03:00"
+    },
+    "g019": {
+      "name": "Carlos Rinaldi",
+      "first": "Carlos",
+      "rsvp": "yes",
+      "going": "ceremonia",
+      "adults": 1,
+      "kids": 0,
+      "people": 1,
+      "menu": "carne",
+      "plusOne": "",
+      "plusMenu": "",
+      "extra": "",
+      "allergy": "",
+      "song": "",
+      "message": "",
+      "at": "2026-12-05T05:42:00-03:00"
+    },
+    "g020": {
+      "name": "Laura Pereyra",
+      "first": "Laura",
+      "rsvp": "yes",
+      "going": "ceremonia,fiesta",
+      "adults": 2,
+      "kids": 0,
+      "people": 2,
+      "menu": "carne",
+      "plusOne": "Bautista Correa",
+      "plusMenu": "carne",
+      "extra": "",
+      "allergy": "",
+      "song": "El tema del viaje a Bariloche",
+      "message": "",
+      "at": "2026-12-05T10:12:00-03:00"
+    },
+    "g021": {
+      "name": "Pilar Ponce",
+      "first": "Pilar",
+      "rsvp": "yes",
+      "going": "fiesta",
+      "adults": 2,
+      "kids": 0,
+      "people": 2,
+      "menu": "carne",
+      "plusOne": "Simón Molina",
+      "plusMenu": "pescado",
+      "extra": "",
+      "allergy": "",
+      "song": "Reggaetón, perdón",
+      "message": "Doce años esperando esta boda. Cuenten con nosotros para el brindis.",
+      "at": "2026-12-05T16:45:00-03:00"
+    },
+    "g022": {
+      "name": "Alicia Rojas",
+      "first": "Alicia",
+      "rsvp": "yes",
+      "going": "ceremonia,fiesta",
+      "adults": 2,
+      "kids": 0,
+      "people": 2,
+      "menu": "carne",
+      "plusOne": "Ezequiel Rinaldi",
+      "plusMenu": "carne",
+      "extra": "",
+      "allergy": "",
+      "song": "",
+      "message": "Gracias por invitarnos a un día tan especial. ¡Que vivan los novios!",
+      "at": "2026-12-05T20:11:00-03:00"
+    },
+    "g023": {
+      "name": "Lisandro Bravo",
+      "first": "Lisandro",
+      "rsvp": "no",
+      "going": "",
+      "adults": 0,
+      "kids": 0,
+      "people": 0,
+      "menu": "",
+      "plusOne": "",
+      "plusMenu": "",
+      "extra": "",
+      "allergy": "",
+      "song": "",
+      "message": "",
+      "at": "2026-12-06T02:41:00-03:00"
+    },
+    "g024": {
+      "name": "Federico Russo",
+      "first": "Federico",
+      "rsvp": "yes",
+      "going": "ceremonia,fiesta",
+      "adults": 1,
+      "kids": 0,
+      "people": 1,
+      "menu": "carne",
+      "plusOne": "",
+      "plusMenu": "",
+      "extra": "",
+      "allergy": "",
+      "song": "",
+      "message": "",
+      "at": "2026-12-06T05:56:00-03:00"
+    },
+    "g025": {
+      "name": "Germán Ponce",
+      "first": "Germán",
+      "rsvp": "yes",
+      "going": "ceremonia,fiesta",
+      "adults": 1,
+      "kids": 0,
+      "people": 1,
+      "menu": "veggie",
+      "plusOne": "",
+      "plusMenu": "",
+      "extra": "",
+      "allergy": "",
+      "song": "",
+      "message": "La mejor noticia del año. Allí estaremos, con pañuelos para la ceremonia.",
+      "at": "2026-12-06T11:12:00-03:00"
+    },
+    "g026": {
+      "name": "Mora Navarro",
+      "first": "Mora",
+      "rsvp": "yes",
+      "going": "ceremonia,fiesta",
+      "adults": 2,
+      "kids": 0,
+      "people": 2,
+      "menu": "pescado",
+      "plusOne": "Sofía Vera",
+      "plusMenu": "pescado",
+      "extra": "",
+      "allergy": "",
+      "song": "",
+      "message": "",
+      "at": "2026-12-06T15:54:00-03:00"
+    },
+    "g027": {
+      "name": "Natalia Rojas",
+      "first": "Natalia",
+      "rsvp": "yes",
+      "going": "ceremonia,fiesta",
+      "adults": 2,
+      "kids": 0,
+      "people": 2,
+      "menu": "pescado",
+      "plusOne": "Valeria Russo",
+      "plusMenu": "carne",
+      "extra": "",
+      "allergy": "",
+      "song": "",
+      "message": "",
+      "at": "2026-12-06T22:13:00-03:00"
+    },
+    "g028": {
+      "name": "Lucía Sarmiento",
+      "first": "Lucía",
+      "rsvp": "yes",
+      "going": "ceremonia,fiesta",
+      "adults": 2,
+      "kids": 0,
+      "people": 2,
+      "menu": "pescado",
+      "plusOne": "Benjamín Mansilla",
+      "plusMenu": "pescado",
+      "extra": "",
+      "allergy": "",
+      "song": "Algo de los 80 para cantar a los gritos",
+      "message": "",
+      "at": "2026-12-07T02:31:00-03:00"
+    },
+    "g029": {
+      "name": "Inés Bravo",
+      "first": "Inés",
+      "rsvp": "yes",
+      "going": "ceremonia,fiesta",
+      "adults": 1,
+      "kids": 0,
+      "people": 1,
+      "menu": "veggie",
+      "plusOne": "",
+      "plusMenu": "",
+      "extra": "",
+      "allergy": "",
+      "song": "",
+      "message": "Están hechos el uno para el otro. ¡Los queremos!",
+      "at": "2026-12-07T07:46:00-03:00"
+    },
+    "g030": {
+      "name": "Teresa Moyano",
+      "first": "Teresa",
+      "rsvp": "yes",
+      "going": "ceremonia,fiesta",
+      "adults": 2,
+      "kids": 0,
+      "people": 2,
+      "menu": "veggie",
+      "plusOne": "Sol Bustos",
+      "plusMenu": "carne",
+      "extra": "",
+      "allergy": "",
+      "song": "",
+      "message": "",
+      "at": "2026-12-07T12:22:00-03:00"
+    },
+    "g031": {
+      "name": "Claudia Bustos",
+      "first": "Claudia",
+      "rsvp": "yes",
+      "going": "ceremonia,fiesta",
+      "adults": 2,
+      "kids": 0,
+      "people": 2,
+      "menu": "pescado",
+      "plusOne": "Pilar Bustos",
+      "plusMenu": "carne",
+      "extra": "",
+      "allergy": "",
+      "song": "",
+      "message": "",
+      "at": "2026-12-07T16:09:00-03:00"
+    },
+    "g032": {
+      "name": "Adrián Bianchi",
+      "first": "Adrián",
+      "rsvp": "no",
+      "going": "",
+      "adults": 0,
+      "kids": 0,
+      "people": 0,
+      "menu": "",
+      "plusOne": "",
+      "plusMenu": "",
+      "extra": "",
+      "allergy": "",
+      "song": "",
+      "message": "",
+      "at": "2026-12-07T23:32:00-03:00"
+    },
+    "g033": {
+      "name": "Candela Figueroa",
+      "first": "Candela",
+      "rsvp": "yes",
+      "going": "ceremonia,fiesta",
+      "adults": 2,
+      "kids": 0,
+      "people": 2,
+      "menu": "carne",
+      "plusOne": "Manuel Funes",
+      "plusMenu": "carne",
+      "extra": "",
+      "allergy": "",
+      "song": "",
+      "message": "Prometo no contar la historia del viaje en el discurso. Tal vez.",
+      "at": "2026-12-08T02:36:00-03:00"
+    },
+    "g034": {
+      "name": "Ana Medina",
+      "first": "Ana",
+      "rsvp": "yes",
+      "going": "ceremonia,fiesta",
+      "adults": 1,
+      "kids": 0,
+      "people": 1,
+      "menu": "veggie",
+      "plusOne": "",
+      "plusMenu": "",
+      "extra": "",
+      "allergy": "",
+      "song": "",
+      "message": "",
+      "at": "2026-12-08T07:11:00-03:00"
+    },
+    "g035": {
+      "name": "Lorena Galván",
+      "first": "Lorena",
+      "rsvp": "yes",
+      "going": "ceremonia,fiesta",
+      "adults": 2,
+      "kids": 0,
+      "people": 2,
+      "menu": "carne",
+      "plusOne": "Juan Cruz Ferreyra",
+      "plusMenu": "veggie",
+      "extra": "",
+      "allergy": "",
+      "song": "",
+      "message": "",
+      "at": "2026-12-08T12:05:00-03:00"
+    },
+    "g036": {
+      "name": "Matías Aguirre",
+      "first": "Matías",
+      "rsvp": "yes",
+      "going": "ceremonia,fiesta",
+      "adults": 2,
+      "kids": 0,
+      "people": 2,
+      "menu": "pescado",
+      "plusOne": "Norma Quiroga",
+      "plusMenu": "carne",
+      "extra": "",
+      "allergy": "",
+      "song": "",
+      "message": "",
+      "at": "2026-12-08T19:50:00-03:00"
+    },
+    "g037": {
+      "name": "Ulises Albarracín",
+      "first": "Ulises",
+      "rsvp": "yes",
+      "going": "ceremonia,fiesta",
+      "adults": 1,
+      "kids": 0,
+      "people": 1,
+      "menu": "veggie",
+      "plusOne": "",
+      "plusMenu": "",
+      "extra": "",
+      "allergy": "",
+      "song": "",
+      "message": "Llevamos la mejor energía y los zapatos cómodos.",
+      "at": "2026-12-08T23:11:00-03:00"
+    },
+    "g038": {
+      "name": "Daniel Costa",
+      "first": "Daniel",
+      "rsvp": "yes",
+      "going": "ceremonia,fiesta",
+      "adults": 1,
+      "kids": 0,
+      "people": 1,
+      "menu": "veggie",
+      "plusOne": "",
+      "plusMenu": "",
+      "extra": "",
+      "allergy": "",
+      "song": "",
+      "message": "",
+      "at": "2026-12-09T05:44:00-03:00"
+    },
+    "g039": {
+      "name": "Claudia Vera",
+      "first": "Claudia",
+      "rsvp": "yes",
+      "going": "ceremonia,fiesta",
+      "adults": 1,
+      "kids": 0,
+      "people": 1,
+      "menu": "carne",
+      "plusOne": "",
+      "plusMenu": "",
+      "extra": "",
+      "allergy": "",
+      "song": "",
+      "message": "",
+      "at": "2026-12-09T10:13:00-03:00"
+    },
+    "g040": {
+      "name": "Olivia Vázquez",
+      "first": "Olivia",
+      "rsvp": "yes",
+      "going": "fiesta",
+      "adults": 1,
+      "kids": 0,
+      "people": 1,
+      "menu": "veggie",
+      "plusOne": "",
+      "plusMenu": "",
+      "extra": "",
+      "allergy": "",
+      "song": "Algo para armar el trencito",
+      "message": "",
+      "at": "2026-12-09T14:30:00-03:00"
+    },
+    "g041": {
+      "name": "Paula Oyarzún",
+      "first": "Paula",
+      "rsvp": "no",
+      "going": "",
+      "adults": 0,
+      "kids": 0,
+      "people": 0,
+      "menu": "",
+      "plusOne": "",
+      "plusMenu": "",
+      "extra": "",
+      "allergy": "",
+      "song": "",
+      "message": "",
+      "at": "2026-12-09T19:32:00-03:00"
+    },
+    "g042": {
+      "name": "Antonella Ledesma",
+      "first": "Antonella",
+      "rsvp": "yes",
+      "going": "fiesta",
+      "adults": 1,
+      "kids": 0,
+      "people": 1,
+      "menu": "carne",
+      "plusOne": "",
+      "plusMenu": "",
+      "extra": "",
+      "allergy": "",
+      "song": "",
+      "message": "",
+      "at": "2026-12-10T01:08:00-03:00"
+    },
+    "g043": {
+      "name": "Malena Sarmiento",
+      "first": "Malena",
+      "rsvp": "yes",
+      "going": "ceremonia,fiesta",
+      "adults": 1,
+      "kids": 0,
+      "people": 1,
+      "menu": "veggie",
+      "plusOne": "",
+      "plusMenu": "",
+      "extra": "",
+      "allergy": "",
+      "song": "Una cumbia, cualquier cumbia",
+      "message": "¡No vemos la hora de verlos decir que sí! Guárdennos un lugar cerca de la pista.",
+      "at": "2026-12-10T04:30:00-03:00"
+    },
+    "g044": {
+      "name": "Nicolás Olmos",
+      "first": "Nicolás",
+      "rsvp": "yes",
+      "going": "ceremonia,fiesta",
+      "adults": 1,
+      "kids": 0,
+      "people": 1,
+      "menu": "carne",
+      "plusOne": "",
+      "plusMenu": "",
+      "extra": "",
+      "allergy": "",
+      "song": "",
+      "message": "",
+      "at": "2026-12-10T11:50:00-03:00"
+    },
+    "g045": {
+      "name": "Hugo Albarracín",
+      "first": "Hugo",
+      "rsvp": "yes",
+      "going": "fiesta",
+      "adults": 1,
+      "kids": 0,
+      "people": 1,
+      "menu": "carne",
+      "plusOne": "",
+      "plusMenu": "",
+      "extra": "",
+      "allergy": "",
+      "song": "",
+      "message": "",
+      "at": "2026-12-10T14:46:00-03:00"
+    },
+    "g046": {
+      "name": "Luz Bravo",
+      "first": "Luz",
+      "rsvp": "yes",
+      "going": "ceremonia,fiesta",
+      "adults": 2,
+      "kids": 0,
+      "people": 2,
+      "menu": "carne",
+      "plusOne": "Antonella Costa",
+      "plusMenu": "carne",
+      "extra": "",
+      "allergy": "",
+      "song": "",
+      "message": "",
+      "at": "2026-12-10T21:38:00-03:00"
+    },
+    "g047": {
+      "name": "Gustavo Herrera",
+      "first": "Gustavo",
+      "rsvp": "yes",
+      "going": "ceremonia,fiesta",
+      "adults": 2,
+      "kids": 0,
+      "people": 2,
+      "menu": "pescado",
+      "plusOne": "Santiago Vázquez",
+      "plusMenu": "pescado",
+      "extra": "",
+      "allergy": "",
+      "song": "Disco, mucha disco",
+      "message": "",
+      "at": "2026-12-11T00:41:00-03:00"
+    },
+    "g048": {
+      "name": "Alberto Bravo",
+      "first": "Alberto",
+      "rsvp": "yes",
+      "going": "fiesta",
+      "adults": 2,
+      "kids": 0,
+      "people": 2,
+      "menu": "carne",
+      "plusOne": "Gustavo Russo",
+      "plusMenu": "veggie",
+      "extra": "",
+      "allergy": "",
+      "song": "",
+      "message": "",
+      "at": "2026-12-11T05:33:00-03:00"
+    },
+    "g049": {
+      "name": "Nicolás Ríos",
+      "first": "Nicolás",
+      "rsvp": "yes",
+      "going": "ceremonia,fiesta",
+      "adults": 1,
+      "kids": 0,
+      "people": 1,
+      "menu": "carne",
+      "plusOne": "",
+      "plusMenu": "",
+      "extra": "",
+      "allergy": "",
+      "song": "",
+      "message": "",
+      "at": "2026-12-11T11:55:00-03:00"
+    },
+    "g050": {
+      "name": "Federica Navarro",
+      "first": "Federica",
+      "rsvp": "no",
+      "going": "",
+      "adults": 0,
+      "kids": 0,
+      "people": 0,
+      "menu": "",
+      "plusOne": "",
+      "plusMenu": "",
+      "extra": "",
+      "allergy": "",
+      "song": "",
+      "message": "",
+      "at": "2026-12-11T16:09:00-03:00"
+    },
+    "g051": {
+      "name": "Luis Figueroa",
+      "first": "Luis",
+      "rsvp": "yes",
+      "going": "ceremonia,fiesta",
+      "adults": 1,
+      "kids": 0,
+      "people": 1,
+      "menu": "carne",
+      "plusOne": "",
+      "plusMenu": "",
+      "extra": "",
+      "allergy": "",
+      "song": "",
+      "message": "",
+      "at": "2026-12-11T20:49:00-03:00"
+    },
+    "g052": {
+      "name": "Verónica Acosta",
+      "first": "Verónica",
+      "rsvp": "yes",
+      "going": "ceremonia,fiesta",
+      "adults": 1,
+      "kids": 0,
+      "people": 1,
+      "menu": "carne",
+      "plusOne": "",
+      "plusMenu": "",
+      "extra": "",
+      "allergy": "",
+      "song": "",
+      "message": "",
+      "at": "2026-12-12T03:23:00-03:00"
+    },
+    "g053": {
+      "name": "Ricardo Gutiérrez",
+      "first": "Ricardo",
+      "rsvp": "yes",
+      "going": "ceremonia,fiesta",
+      "adults": 1,
+      "kids": 0,
+      "people": 1,
+      "menu": "carne",
+      "plusOne": "",
+      "plusMenu": "",
+      "extra": "",
+      "allergy": "",
+      "song": "",
+      "message": "",
+      "at": "2026-12-12T08:32:00-03:00"
+    },
+    "g054": {
+      "name": "Julieta Arce",
+      "first": "Julieta",
+      "rsvp": "yes",
+      "going": "ceremonia,fiesta",
+      "adults": 2,
+      "kids": 0,
+      "people": 2,
+      "menu": "pescado",
+      "plusOne": "Leandro Vera",
+      "plusMenu": "carne",
+      "extra": "",
+      "allergy": "Alergia al maní",
+      "song": "",
+      "message": "",
+      "at": "2026-12-12T11:23:00-03:00"
+    },
+    "g055": {
+      "name": "Trinidad Cornejo",
+      "first": "Trinidad",
+      "rsvp": "yes",
+      "going": "ceremonia,fiesta",
+      "adults": 1,
+      "kids": 0,
+      "people": 1,
+      "menu": "veggie",
+      "plusOne": "",
+      "plusMenu": "",
+      "extra": "",
+      "allergy": "",
+      "song": "",
+      "message": "",
+      "at": "2026-12-12T18:03:00-03:00"
+    },
+    "g056": {
+      "name": "Hugo Romero",
+      "first": "Hugo",
+      "rsvp": "yes",
+      "going": "ceremonia,fiesta",
+      "adults": 1,
+      "kids": 0,
+      "people": 1,
+      "menu": "carne",
+      "plusOne": "",
+      "plusMenu": "",
+      "extra": "",
+      "allergy": "",
+      "song": "",
+      "message": "",
+      "at": "2026-12-12T22:21:00-03:00"
+    },
+    "g057": {
+      "name": "Hugo Sosa",
+      "first": "Hugo",
+      "rsvp": "yes",
+      "going": "ceremonia,fiesta",
+      "adults": 1,
+      "kids": 0,
+      "people": 1,
+      "menu": "veggie",
+      "plusOne": "",
+      "plusMenu": "",
+      "extra": "",
+      "allergy": "",
+      "song": "",
+      "message": "",
+      "at": "2026-12-13T02:37:00-03:00"
+    },
+    "g058": {
+      "name": "Hugo Arias",
+      "first": "Hugo",
+      "rsvp": "yes",
+      "going": "ceremonia,fiesta",
+      "adults": 2,
+      "kids": 0,
+      "people": 2,
+      "menu": "pescado",
+      "plusOne": "Catalina Sarmiento",
+      "plusMenu": "veggie",
+      "extra": "",
+      "allergy": "",
+      "song": "",
+      "message": "",
+      "at": "2026-12-13T09:18:00-03:00"
+    },
+    "g059": {
+      "name": "Gonzalo Aguirre",
+      "first": "Gonzalo",
+      "rsvp": "no",
+      "going": "",
+      "adults": 0,
+      "kids": 0,
+      "people": 0,
+      "menu": "",
+      "plusOne": "",
+      "plusMenu": "",
+      "extra": "",
+      "allergy": "",
+      "song": "",
+      "message": "",
+      "at": "2026-12-13T14:59:00-03:00"
+    },
+    "g060": {
+      "name": "Gustavo Medina",
+      "first": "Gustavo",
+      "rsvp": "yes",
+      "going": "ceremonia,fiesta",
+      "adults": 1,
+      "kids": 0,
+      "people": 1,
+      "menu": "pescado",
+      "plusOne": "",
+      "plusMenu": "",
+      "extra": "",
+      "allergy": "Alérgico a los frutos secos",
+      "song": "",
+      "message": "",
+      "at": "2026-12-13T17:32:00-03:00"
+    },
+    "g061": {
+      "name": "Federica Correa",
+      "first": "Federica",
+      "rsvp": "yes",
+      "going": "ceremonia",
+      "adults": 1,
+      "kids": 0,
+      "people": 1,
+      "menu": "pescado",
+      "plusOne": "",
+      "plusMenu": "",
+      "extra": "",
+      "allergy": "",
+      "song": "",
+      "message": "",
+      "at": "2026-12-14T00:22:00-03:00"
+    },
+    "g062": {
+      "name": "Fernando Bustos",
+      "first": "Fernando",
+      "rsvp": "yes",
+      "going": "ceremonia,fiesta",
+      "adults": 2,
+      "kids": 0,
+      "people": 2,
+      "menu": "pescado",
+      "plusOne": "Ignacio Coronel",
+      "plusMenu": "veggie",
+      "extra": "",
+      "allergy": "",
+      "song": "",
+      "message": "",
+      "at": "2026-12-14T03:17:00-03:00"
+    },
+    "g063": {
+      "name": "Florencia Escobar",
+      "first": "Florencia",
+      "rsvp": "yes",
+      "going": "ceremonia,fiesta",
+      "adults": 2,
+      "kids": 0,
+      "people": 2,
+      "menu": "carne",
+      "plusOne": "Claudia Aguirre",
+      "plusMenu": "pescado",
+      "extra": "",
+      "allergy": "",
+      "song": "",
+      "message": "",
+      "at": "2026-12-14T09:05:00-03:00"
+    },
+    "g064": {
+      "name": "Graciela Albarracín",
+      "first": "Graciela",
+      "rsvp": "yes",
+      "going": "fiesta",
+      "adults": 1,
+      "kids": 0,
+      "people": 1,
+      "menu": "veggie",
+      "plusOne": "",
+      "plusMenu": "",
+      "extra": "",
+      "allergy": "",
+      "song": "",
+      "message": "",
+      "at": "2026-12-14T15:38:00-03:00"
+    },
+    "g065": {
+      "name": "Germán Urquiza",
+      "first": "Germán",
+      "rsvp": "yes",
+      "going": "ceremonia,fiesta",
+      "adults": 2,
+      "kids": 0,
+      "people": 2,
+      "menu": "pescado",
+      "plusOne": "Catalina Mendoza",
+      "plusMenu": "pescado",
+      "extra": "",
+      "allergy": "",
+      "song": "",
+      "message": "",
+      "at": "2026-12-14T20:12:00-03:00"
+    },
+    "g066": {
+      "name": "Claudia Acosta",
+      "first": "Claudia",
+      "rsvp": "yes",
+      "going": "ceremonia,fiesta",
+      "adults": 1,
+      "kids": 0,
+      "people": 1,
+      "menu": "carne",
+      "plusOne": "",
+      "plusMenu": "",
+      "extra": "",
+      "allergy": "",
+      "song": "",
+      "message": "",
+      "at": "2026-12-15T01:18:00-03:00"
+    },
+    "g067": {
+      "name": "Belén Cornejo",
+      "first": "Belén",
+      "rsvp": "yes",
+      "going": "ceremonia,fiesta",
+      "adults": 1,
+      "kids": 0,
+      "people": 1,
+      "menu": "carne",
+      "plusOne": "",
+      "plusMenu": "",
+      "extra": "",
+      "allergy": "",
+      "song": "",
+      "message": "",
+      "at": "2026-12-15T05:38:00-03:00"
+    },
+    "g068": {
+      "name": "Javier Gutiérrez",
+      "first": "Javier",
+      "rsvp": "no",
+      "going": "",
+      "adults": 0,
+      "kids": 0,
+      "people": 0,
+      "menu": "",
+      "plusOne": "",
+      "plusMenu": "",
+      "extra": "",
+      "allergy": "",
+      "song": "",
+      "message": "",
+      "at": "2026-12-15T11:45:00-03:00"
+    },
+    "g069": {
+      "name": "Eugenia Ríos",
+      "first": "Eugenia",
+      "rsvp": "yes",
+      "going": "ceremonia,fiesta",
+      "adults": 2,
+      "kids": 0,
+      "people": 2,
+      "menu": "pescado",
+      "plusOne": "Mariano Navarro",
+      "plusMenu": "pescado",
+      "extra": "",
+      "allergy": "",
+      "song": "",
+      "message": "",
+      "at": "2026-12-15T16:15:00-03:00"
+    },
+    "g070": {
+      "name": "Mariano Romero",
+      "first": "Mariano",
+      "rsvp": "yes",
+      "going": "fiesta",
+      "adults": 2,
+      "kids": 0,
+      "people": 2,
+      "menu": "carne",
+      "plusOne": "Adrián Medina",
+      "plusMenu": "pescado",
+      "extra": "",
+      "allergy": "",
+      "song": "",
+      "message": "",
+      "at": "2026-12-15T20:51:00-03:00"
+    },
+    "g071": {
+      "name": "Gonzalo Ledesma",
+      "first": "Gonzalo",
+      "rsvp": "yes",
+      "going": "ceremonia,fiesta",
+      "adults": 1,
+      "kids": 0,
+      "people": 1,
+      "menu": "carne",
+      "plusOne": "",
+      "plusMenu": "",
+      "extra": "",
+      "allergy": "Celíaca, un plato sin TACC",
+      "song": "",
+      "message": "",
+      "at": "2026-12-16T02:26:00-03:00"
+    },
+    "g072": {
+      "name": "Mora Gutiérrez",
+      "first": "Mora",
+      "rsvp": "yes",
+      "going": "ceremonia,fiesta",
+      "adults": 2,
+      "kids": 0,
+      "people": 2,
+      "menu": "veggie",
+      "plusOne": "Lorena Ledesma",
+      "plusMenu": "carne",
+      "extra": "",
+      "allergy": "",
+      "song": "",
+      "message": "",
+      "at": "2026-12-16T06:06:00-03:00"
+    },
+    "g073": {
+      "name": "Federica Domínguez",
+      "first": "Federica",
+      "rsvp": "yes",
+      "going": "fiesta",
+      "adults": 1,
+      "kids": 0,
+      "people": 1,
+      "menu": "pescado",
+      "plusOne": "",
+      "plusMenu": "",
+      "extra": "",
+      "allergy": "",
+      "song": "",
+      "message": "",
+      "at": "2026-12-16T10:07:00-03:00"
+    },
+    "g074": {
+      "name": "Julieta Vera",
+      "first": "Julieta",
+      "rsvp": "yes",
+      "going": "ceremonia",
+      "adults": 2,
+      "kids": 0,
+      "people": 2,
+      "menu": "pescado",
+      "plusOne": "Julián Ojeda",
+      "plusMenu": "carne",
+      "extra": "",
+      "allergy": "",
+      "song": "",
+      "message": "",
+      "at": "2026-12-16T17:27:00-03:00"
+    },
+    "g075": {
+      "name": "Lucas Sosa",
+      "first": "Lucas",
+      "rsvp": "yes",
+      "going": "ceremonia,fiesta",
+      "adults": 2,
+      "kids": 0,
+      "people": 2,
+      "menu": "carne",
+      "plusOne": "Camila Olmos",
+      "plusMenu": "carne",
+      "extra": "",
+      "allergy": "",
+      "song": "",
+      "message": "",
+      "at": "2026-12-16T21:38:00-03:00"
+    },
+    "g076": {
+      "name": "Abril Bianchi",
+      "first": "Abril",
+      "rsvp": "yes",
+      "going": "ceremonia,fiesta",
+      "adults": 2,
+      "kids": 0,
+      "people": 2,
+      "menu": "carne",
+      "plusOne": "Facundo Correa",
+      "plusMenu": "veggie",
+      "extra": "",
+      "allergy": "",
+      "song": "",
+      "message": "",
+      "at": "2026-12-17T03:02:00-03:00"
+    },
+    "g077": {
+      "name": "Lisandro Acosta",
+      "first": "Lisandro",
+      "rsvp": "no",
+      "going": "",
+      "adults": 0,
+      "kids": 0,
+      "people": 0,
+      "menu": "",
+      "plusOne": "",
+      "plusMenu": "",
+      "extra": "",
+      "allergy": "",
+      "song": "",
+      "message": "",
+      "at": "2026-12-17T08:57:00-03:00"
+    },
+    "g078": {
+      "name": "Franco Sosa",
+      "first": "Franco",
+      "rsvp": "yes",
+      "going": "ceremonia,fiesta",
+      "adults": 2,
+      "kids": 0,
+      "people": 2,
+      "menu": "carne",
+      "plusOne": "Mónica Etchegaray",
+      "plusMenu": "carne",
+      "extra": "",
+      "allergy": "",
+      "song": "",
+      "message": "",
+      "at": "2026-12-17T13:40:00-03:00"
+    },
+    "g079": {
+      "name": "Bianca Bianchi",
+      "first": "Bianca",
+      "rsvp": "yes",
+      "going": "ceremonia,fiesta",
+      "adults": 2,
+      "kids": 0,
+      "people": 2,
+      "menu": "veggie",
+      "plusOne": "Tomás Ibarra",
+      "plusMenu": "pescado",
+      "extra": "",
+      "allergy": "",
+      "song": "",
+      "message": "",
+      "at": "2026-12-17T17:39:00-03:00"
+    },
+    "g080": {
+      "name": "Florencia Romero",
+      "first": "Florencia",
+      "rsvp": "yes",
+      "going": "ceremonia,fiesta",
+      "adults": 2,
+      "kids": 0,
+      "people": 2,
+      "menu": "carne",
+      "plusOne": "Alberto Juárez",
+      "plusMenu": "pescado",
+      "extra": "",
+      "allergy": "",
+      "song": "",
+      "message": "",
+      "at": "2026-12-17T22:40:00-03:00"
+    },
+    "g081": {
+      "name": "Hugo Castro",
+      "first": "Hugo",
+      "rsvp": "yes",
+      "going": "ceremonia,fiesta",
+      "adults": 1,
+      "kids": 0,
+      "people": 1,
+      "menu": "carne",
+      "plusOne": "",
+      "plusMenu": "",
+      "extra": "",
+      "allergy": "",
+      "song": "",
+      "message": "",
+      "at": "2026-12-18T03:45:00-03:00"
+    },
+    "g082": {
+      "name": "Carolina Navarro",
+      "first": "Carolina",
+      "rsvp": "yes",
+      "going": "fiesta",
+      "adults": 1,
+      "kids": 0,
+      "people": 1,
+      "menu": "pescado",
+      "plusOne": "",
+      "plusMenu": "",
+      "extra": "",
+      "allergy": "",
+      "song": "",
+      "message": "",
+      "at": "2026-12-18T07:36:00-03:00"
+    },
+    "g083": {
+      "name": "Juan Cruz Pereyra",
+      "first": "Juan Cruz",
+      "rsvp": "yes",
+      "going": "ceremonia,fiesta",
+      "adults": 2,
+      "kids": 0,
+      "people": 2,
+      "menu": "pescado",
+      "plusOne": "Mariano Mansilla",
+      "plusMenu": "pescado",
+      "extra": "",
+      "allergy": "",
+      "song": "",
+      "message": "",
+      "at": "2026-12-18T13:20:00-03:00"
+    },
+    "g084": {
+      "name": "Patricio Echeverría",
+      "first": "Patricio",
+      "rsvp": "yes",
+      "going": "ceremonia,fiesta",
+      "adults": 2,
+      "kids": 0,
+      "people": 2,
+      "menu": "carne",
+      "plusOne": "Celeste Domínguez",
+      "plusMenu": "carne",
+      "extra": "",
+      "allergy": "",
+      "song": "",
+      "message": "",
+      "at": "2026-12-18T17:50:00-03:00"
+    },
+    "g085": {
+      "name": "Natalia Etchegaray",
+      "first": "Natalia",
+      "rsvp": "yes",
+      "going": "ceremonia,fiesta",
+      "adults": 2,
+      "kids": 0,
+      "people": 2,
+      "menu": "carne",
+      "plusOne": "Antonella Quiroga",
+      "plusMenu": "carne",
+      "extra": "",
+      "allergy": "",
+      "song": "",
+      "message": "",
+      "at": "2026-12-19T00:06:00-03:00"
+    },
+    "g086": {
+      "name": "Paz Sosa",
+      "first": "Paz",
+      "rsvp": "no",
+      "going": "",
+      "adults": 0,
+      "kids": 0,
+      "people": 0,
+      "menu": "",
+      "plusOne": "",
+      "plusMenu": "",
+      "extra": "",
+      "allergy": "",
+      "song": "",
+      "message": "",
+      "at": "2026-12-19T04:44:00-03:00"
+    },
+    "g087": {
+      "name": "Bianca Echeverría",
+      "first": "Bianca",
+      "rsvp": "yes",
+      "going": "fiesta",
+      "adults": 1,
+      "kids": 0,
+      "people": 1,
+      "menu": "carne",
+      "plusOne": "",
+      "plusMenu": "",
+      "extra": "",
+      "allergy": "",
+      "song": "",
+      "message": "",
+      "at": "2026-12-19T08:09:00-03:00"
+    },
+    "g088": {
+      "name": "Patricio Ibarra",
+      "first": "Patricio",
+      "rsvp": "yes",
+      "going": "ceremonia,fiesta",
+      "adults": 1,
+      "kids": 0,
+      "people": 1,
+      "menu": "pescado",
+      "plusOne": "",
+      "plusMenu": "",
+      "extra": "",
+      "allergy": "",
+      "song": "",
+      "message": "",
+      "at": "2026-12-19T15:15:00-03:00"
+    },
+    "g089": {
+      "name": "Hugo Bustos",
+      "first": "Hugo",
+      "rsvp": "yes",
+      "going": "ceremonia,fiesta",
+      "adults": 2,
+      "kids": 0,
+      "people": 2,
+      "menu": "carne",
+      "plusOne": "Natalia Sarmiento",
+      "plusMenu": "carne",
+      "extra": "",
+      "allergy": "",
+      "song": "",
+      "message": "",
+      "at": "2026-12-19T20:38:00-03:00"
+    },
+    "g090": {
+      "name": "Elena Russo",
+      "first": "Elena",
+      "rsvp": "yes",
+      "going": "ceremonia,fiesta",
+      "adults": 1,
+      "kids": 0,
+      "people": 1,
+      "menu": "carne",
+      "plusOne": "",
+      "plusMenu": "",
+      "extra": "",
+      "allergy": "",
+      "song": "",
+      "message": "",
+      "at": "2026-12-19T23:29:00-03:00"
+    },
+    "g091": {
+      "name": "Valentina Acosta",
+      "first": "Valentina",
+      "rsvp": "yes",
+      "going": "fiesta",
+      "adults": 2,
+      "kids": 0,
+      "people": 2,
+      "menu": "carne",
+      "plusOne": "Celeste Larralde",
+      "plusMenu": "pescado",
+      "extra": "",
+      "allergy": "",
+      "song": "",
+      "message": "",
+      "at": "2026-12-20T04:52:00-03:00"
+    },
+    "g092": {
+      "name": "Mariano Costa",
+      "first": "Mariano",
+      "rsvp": "yes",
+      "going": "ceremonia,fiesta",
+      "adults": 2,
+      "kids": 0,
+      "people": 2,
+      "menu": "carne",
+      "plusOne": "Facundo Quiroga",
+      "plusMenu": "pescado",
+      "extra": "",
+      "allergy": "",
+      "song": "",
+      "message": "",
+      "at": "2026-12-20T10:09:00-03:00"
+    },
+    "g093": {
+      "name": "Julián Molina",
+      "first": "Julián",
+      "rsvp": "yes",
+      "going": "ceremonia",
+      "adults": 1,
+      "kids": 0,
+      "people": 1,
+      "menu": "pescado",
+      "plusOne": "",
+      "plusMenu": "",
+      "extra": "",
+      "allergy": "Vegetariana",
+      "song": "",
+      "message": "",
+      "at": "2026-12-20T15:46:00-03:00"
+    },
+    "g094": {
+      "name": "Patricio Lucero",
+      "first": "Patricio",
+      "rsvp": "yes",
+      "going": "ceremonia,fiesta",
+      "adults": 2,
+      "kids": 0,
+      "people": 2,
+      "menu": "carne",
+      "plusOne": "Esteban Molina",
+      "plusMenu": "pescado",
+      "extra": "",
+      "allergy": "",
+      "song": "",
+      "message": "",
+      "at": "2026-12-20T19:01:00-03:00"
+    },
+    "g095": {
+      "name": "Marcos Bianchi",
+      "first": "Marcos",
+      "rsvp": "no",
+      "going": "",
+      "adults": 0,
+      "kids": 0,
+      "people": 0,
+      "menu": "",
+      "plusOne": "",
+      "plusMenu": "",
+      "extra": "",
+      "allergy": "",
+      "song": "",
+      "message": "",
+      "at": "2026-12-21T02:19:00-03:00"
+    },
+    "g096": {
+      "name": "Laura Moyano",
+      "first": "Laura",
+      "rsvp": "yes",
+      "going": "ceremonia,fiesta",
+      "adults": 1,
+      "kids": 0,
+      "people": 1,
+      "menu": "carne",
+      "plusOne": "",
+      "plusMenu": "",
+      "extra": "",
+      "allergy": "Intolerante a la lactosa",
+      "song": "",
+      "message": "",
+      "at": "2026-12-21T07:29:00-03:00"
+    }
+  },
+  "invited": {
+    "i001": {
+      "name": "Ricardo Gutiérrez",
+      "group": "Amigos del colegio"
+    },
+    "i002": {
+      "name": "Alberto Bravo",
+      "group": "Familia de la novia"
+    },
+    "i003": {
+      "name": "Teresa Moyano",
+      "group": "Trabajo"
+    },
+    "i004": {
+      "name": "Matías Aguirre",
+      "group": "Trabajo"
+    },
+    "i005": {
+      "name": "Mora Navarro",
+      "group": "Trabajo"
+    },
+    "i006": {
+      "name": "Natalia Etchegaray",
+      "group": "Trabajo"
+    },
+    "i007": {
+      "name": "Agustina Larralde",
+      "group": "Familia de la novia"
+    },
+    "i008": {
+      "name": "Trinidad Cornejo",
+      "group": "Amigos del colegio"
+    },
+    "i009": {
+      "name": "Victoria Lucero",
+      "group": "Trabajo"
+    },
+    "i010": {
+      "name": "Patricio Lucero",
+      "group": "Amigos del colegio"
+    },
+    "i011": {
+      "name": "Olivia Vázquez",
+      "group": "Amigos del colegio"
+    },
+    "i012": {
+      "name": "Marcos Bianchi",
+      "group": "Familia de la novia"
+    },
+    "i013": {
+      "name": "Inés Bravo",
+      "group": "Amigos de la facultad"
+    },
+    "i014": {
+      "name": "Santiago Luna",
+      "group": "Familia de la novia"
+    },
+    "i015": {
+      "name": "Ezequiel Vera",
+      "group": "Amigos del colegio"
+    },
+    "i016": {
+      "name": "Florencia Montenegro",
+      "group": "Familia de la novia"
+    },
+    "i017": {
+      "name": "Susana Vázquez",
+      "group": "Amigos de la facultad"
+    },
+    "i018": {
+      "name": "Daniel Juárez",
+      "group": "Amigos del colegio"
+    },
+    "i019": {
+      "name": "Hugo Arias",
+      "group": "Amigos del colegio"
+    },
+    "i020": {
+      "name": "Federica Navarro",
+      "group": "Amigos de la facultad"
+    },
+    "i021": {
+      "name": "Javier Giménez",
+      "group": "Trabajo"
+    },
+    "i022": {
+      "name": "Agustina Vázquez",
+      "group": "Amigos de la facultad"
+    },
+    "i023": {
+      "name": "Ramón Larralde",
+      "group": "Trabajo"
+    },
+    "i024": {
+      "name": "Gastón Aguirre",
+      "group": "Amigos del colegio"
+    },
+    "i025": {
+      "name": "Hugo Albarracín",
+      "group": "Amigos de la facultad"
+    },
+    "i026": {
+      "name": "Hugo Cabrera",
+      "group": "Familia de la novia"
+    },
+    "i027": {
+      "name": "Ana Medina",
+      "group": "Amigos de la facultad"
+    },
+    "i028": {
+      "name": "Malena Sarmiento",
+      "group": "Familia de la novia"
+    },
+    "i029": {
+      "name": "Nicolás Bianchi",
+      "group": "Amigos del colegio"
+    },
+    "i030": {
+      "name": "Florencia Escobar",
+      "group": "Familia del novio"
+    },
+    "i031": {
+      "name": "Lorena Navarro",
+      "group": "Trabajo"
+    },
+    "i032": {
+      "name": "Julián Molina",
+      "group": "Amigos del colegio"
+    },
+    "i033": {
+      "name": "Luis Figueroa",
+      "group": "Familia del novio"
+    },
+    "i034": {
+      "name": "Franco Sosa",
+      "group": "Familia del novio"
+    },
+    "i035": {
+      "name": "Bianca Echeverría",
+      "group": "Amigos de la facultad"
+    },
+    "i036": {
+      "name": "Manuel Bianchi",
+      "group": "Amigos del colegio"
+    },
+    "i037": {
+      "name": "Federico Larralde",
+      "group": "Familia del novio"
+    },
+    "i038": {
+      "name": "Verónica Acosta",
+      "group": "Trabajo"
+    },
+    "i039": {
+      "name": "Gastón Bustos",
+      "group": "Familia de la novia"
+    },
+    "i040": {
+      "name": "Rocío Gutiérrez",
+      "group": "Amigos de la facultad"
+    },
+    "i041": {
+      "name": "Federica Vázquez",
+      "group": "Familia del novio"
+    },
+    "i042": {
+      "name": "Laura Pereyra",
+      "group": "Amigos del colegio"
+    },
+    "i043": {
+      "name": "Daniel Galván",
+      "group": "Amigos de la facultad"
+    },
+    "i044": {
+      "name": "Verónica Correa",
+      "group": "Amigos del colegio"
+    },
+    "i045": {
+      "name": "Federica Domínguez",
+      "group": "Amigos de la facultad"
+    },
+    "i046": {
+      "name": "Esteban Albarracín",
+      "group": "Amigos de la facultad"
+    },
+    "i047": {
+      "name": "Luz Bravo",
+      "group": "Familia de la novia"
+    },
+    "i048": {
+      "name": "Juan Cruz Pereyra",
+      "group": "Familia del novio"
+    },
+    "i049": {
+      "name": "Sol Vera",
+      "group": "Familia del novio"
+    },
+    "i050": {
+      "name": "Pedro Lucero",
+      "group": "Familia de la novia"
+    },
+    "i051": {
+      "name": "Valeria Moyano",
+      "group": "Trabajo"
+    },
+    "i052": {
+      "name": "Adrián Bianchi",
+      "group": "Trabajo"
+    },
+    "i053": {
+      "name": "Lisandro Acosta",
+      "group": "Amigos del colegio"
+    },
+    "i054": {
+      "name": "Javier Gutiérrez",
+      "group": "Amigos de la facultad"
+    },
+    "i055": {
+      "name": "Hugo Bustos",
+      "group": "Familia de la novia"
+    },
+    "i056": {
+      "name": "Carolina Castro",
+      "group": "Familia de la novia"
+    },
+    "i057": {
+      "name": "Fernando Bustos",
+      "group": "Trabajo"
+    },
+    "i058": {
+      "name": "Mora Gutiérrez",
+      "group": "Trabajo"
+    },
+    "i059": {
+      "name": "Natalia Rojas",
+      "group": "Familia del novio"
+    },
+    "i060": {
+      "name": "Laura Moyano",
+      "group": "Familia del novio"
+    },
+    "i061": {
+      "name": "Gonzalo Ledesma",
+      "group": "Familia del novio"
+    },
+    "i062": {
+      "name": "Claudia Bustos",
+      "group": "Familia de la novia"
+    },
+    "i063": {
+      "name": "Gonzalo Aguirre",
+      "group": "Amigos de la facultad"
+    },
+    "i064": {
+      "name": "Sebastián Luna",
+      "group": "Familia de la novia"
+    },
+    "i065": {
+      "name": "Paz Sosa",
+      "group": "Amigos de la facultad"
+    },
+    "i066": {
+      "name": "Ulises Albarracín",
+      "group": "Familia del novio"
+    },
+    "i067": {
+      "name": "Sol Costa",
+      "group": "Amigos del colegio"
+    },
+    "i068": {
+      "name": "Abril Bianchi",
+      "group": "Amigos de la facultad"
+    },
+    "i069": {
+      "name": "Lautaro Lagos",
+      "group": "Familia del novio"
+    },
+    "i070": {
+      "name": "Luz Oyarzún",
+      "group": "Trabajo"
+    },
+    "i071": {
+      "name": "Lorena Galván",
+      "group": "Amigos de la facultad"
+    },
+    "i072": {
+      "name": "Claudia Acosta",
+      "group": "Amigos del colegio"
+    },
+    "i073": {
+      "name": "Luz Sarmiento",
+      "group": "Trabajo"
+    },
+    "i074": {
+      "name": "Lorena Giménez",
+      "group": "Familia de la novia"
+    },
+    "i075": {
+      "name": "Nicolás Ríos",
+      "group": "Trabajo"
+    },
+    "i076": {
+      "name": "Julieta Arce",
+      "group": "Amigos de la facultad"
+    },
+    "i077": {
+      "name": "Emiliano Ledesma",
+      "group": "Familia de la novia"
+    },
+    "i078": {
+      "name": "Mariano Romero",
+      "group": "Amigos del colegio"
+    },
+    "i079": {
+      "name": "Patricio Echeverría",
+      "group": "Amigos de la facultad"
+    },
+    "i080": {
+      "name": "Daniel Costa",
+      "group": "Amigos de la facultad"
+    },
+    "i081": {
+      "name": "Florencia Romero",
+      "group": "Familia del novio"
+    },
+    "i082": {
+      "name": "Carlos Rinaldi",
+      "group": "Familia de la novia"
+    },
+    "i083": {
+      "name": "Lucía Sarmiento",
+      "group": "Amigos del colegio"
+    },
+    "i084": {
+      "name": "Gustavo Herrera",
+      "group": "Familia de la novia"
+    },
+    "i085": {
+      "name": "Matías Ríos",
+      "group": "Amigos del colegio"
+    },
+    "i086": {
+      "name": "Pilar Ponce",
+      "group": "Amigos del colegio"
+    },
+    "i087": {
+      "name": "Eugenia Ríos",
+      "group": "Familia del novio"
+    },
+    "i088": {
+      "name": "Carolina Navarro",
+      "group": "Amigos de la facultad"
+    },
+    "i089": {
+      "name": "Celeste Lagos",
+      "group": "Trabajo"
+    },
+    "i090": {
+      "name": "Federico Russo",
+      "group": "Trabajo"
+    },
+    "i091": {
+      "name": "Lisandro Bravo",
+      "group": "Amigos del colegio"
+    },
+    "i092": {
+      "name": "Alejo Bianchi",
+      "group": "Amigos del colegio"
+    },
+    "i093": {
+      "name": "Celeste Escobar",
+      "group": "Familia del novio"
+    },
+    "i094": {
+      "name": "Ezequiel Galván",
+      "group": "Amigos de la facultad"
+    },
+    "i095": {
+      "name": "Hugo Sosa",
+      "group": "Amigos del colegio"
+    },
+    "i096": {
+      "name": "Bianca Bianchi",
+      "group": "Familia del novio"
+    },
+    "i097": {
+      "name": "Germán Urquiza",
+      "group": "Trabajo"
+    },
+    "i098": {
+      "name": "Candela Figueroa",
+      "group": "Familia del novio"
+    },
+    "i099": {
+      "name": "Julieta Ríos",
+      "group": "Familia del novio"
+    },
+    "i100": {
+      "name": "Valeria Urquiza",
+      "group": "Trabajo"
+    },
+    "i101": {
+      "name": "Daniel Castro",
+      "group": "Amigos de la facultad"
+    },
+    "i102": {
+      "name": "Sofía Coronel",
+      "group": "Amigos del colegio"
+    },
+    "i103": {
+      "name": "Paula Oyarzún",
+      "group": "Familia del novio"
+    },
+    "i104": {
+      "name": "Lucas Sosa",
+      "group": "Familia de la novia"
+    },
+    "i105": {
+      "name": "Cecilia Mansilla",
+      "group": "Familia de la novia"
+    },
+    "i106": {
+      "name": "Federica Correa",
+      "group": "Familia del novio"
+    },
+    "i107": {
+      "name": "Patricio Ibarra",
+      "group": "Amigos del colegio"
+    },
+    "i108": {
+      "name": "Germán Ponce",
+      "group": "Trabajo"
+    },
+    "i109": {
+      "name": "Malena Oyarzún",
+      "group": "Amigos del colegio"
+    },
+    "i110": {
+      "name": "Hugo Romero",
+      "group": "Familia de la novia"
+    },
+    "i111": {
+      "name": "Andrés Ledesma",
+      "group": "Amigos de la facultad"
+    },
+    "i112": {
+      "name": "Leandro Domínguez",
+      "group": "Amigos de la facultad"
+    },
+    "i113": {
+      "name": "Julieta Vera",
+      "group": "Amigos del colegio"
+    },
+    "i114": {
+      "name": "Paula Ponce",
+      "group": "Familia del novio"
+    },
+    "i115": {
+      "name": "Mariano Costa",
+      "group": "Trabajo"
+    },
+    "i116": {
+      "name": "Claudia Vera",
+      "group": "Amigos del colegio"
+    },
+    "i117": {
+      "name": "Alberto Vera",
+      "group": "Familia de la novia"
+    },
+    "i118": {
+      "name": "Hugo Castro",
+      "group": "Trabajo"
+    },
+    "i119": {
+      "name": "Elena Russo",
+      "group": "Amigos del colegio"
+    },
+    "i120": {
+      "name": "Valentina Acosta",
+      "group": "Amigos del colegio"
+    },
+    "i121": {
+      "name": "Graciela Albarracín",
+      "group": "Familia del novio"
+    },
+    "i122": {
+      "name": "Mercedes Rojas",
+      "group": "Familia de la novia"
+    },
+    "i123": {
+      "name": "Mónica Juárez",
+      "group": "Familia del novio"
+    },
+    "i124": {
+      "name": "Belén Cornejo",
+      "group": "Amigos de la facultad"
+    },
+    "i125": {
+      "name": "Nicolás Olmos",
+      "group": "Trabajo"
+    },
+    "i126": {
+      "name": "Alicia Rojas",
+      "group": "Familia de la novia"
+    },
+    "i127": {
+      "name": "Graciela Acosta",
+      "group": "Trabajo"
+    },
+    "i128": {
+      "name": "Beatriz Ojeda",
+      "group": "Trabajo"
+    },
+    "i129": {
+      "name": "Antonella Ledesma",
+      "group": "Familia de la novia"
+    },
+    "i130": {
+      "name": "Gustavo Medina",
+      "group": "Amigos del colegio"
+    }
+  }
+}

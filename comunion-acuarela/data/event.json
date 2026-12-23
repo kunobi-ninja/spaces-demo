@@ -1,0 +1,28 @@
+{
+  "kind": "communion",
+  "hosts": "Mateo",
+  "start": "2027-05-16T11:00:00-03:00",
+  "end": "2027-05-16T18:00:00-03:00",
+  "timeZone": "America/Argentina/Buenos_Aires",
+  "rsvpBy": "2027-05-02T23:59:00-03:00",
+  "venue": "Parroquia San José",
+  "address": "Calle Belgrano 640, San Isidro",
+  "verse": "Dejad los niños venir, y no se lo estorbéis; porque de los tales es el reino de Dios.",
+  "verseBy": "Marcos 10:14 · Reina-Valera 1909",
+  "invite": "Con mucha alegría te invito a acompañarme en el día de mi primera comunión.",
+  "parents": ["Luciana Herrera", "Pablo Cornejo"],
+  "godparents": ["Florencia Herrera", "Martín Cornejo"],
+  "moments": [
+    { "id": "misa", "title": "Misa", "start": "2027-05-16T11:00:00-03:00", "end": "2027-05-16T12:15:00-03:00", "place": "Parroquia San José", "address": "Calle Belgrano 640, San Isidro", "text": "Te pedimos llegar unos minutos antes para ubicarnos juntos." },
+    { "id": "almuerzo", "title": "Almuerzo", "start": "2027-05-16T13:00:00-03:00", "end": "2027-05-16T18:00:00-03:00", "place": "Casa de la familia", "address": "Los Aromos 215, San Isidro", "text": "Almuerzo en el jardín, con mesa dulce y juegos para los chicos." }
+  ],
+  "giftText": "Tu presencia es mi mejor regalo.",
+  "menus": [
+    { "id": "asado", "label": "Asado" },
+    { "id": "pastas", "label": "Pastas" },
+    { "id": "veggie", "label": "Vegetariano" }
+  ],
+  "ask": { "party": "family", "maxAdults": 6, "maxKids": 6, "menu": true, "song": false, "allergy": true },
+  "inviteLink": "",
+  "whatsapp": ""
+}

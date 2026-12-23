@@ -1,0 +1,29 @@
+{
+  "kind": "quince",
+  "hosts": "Valentina",
+  "start": "2027-08-14T21:00:00-03:00",
+  "end": "2027-08-15T05:00:00-03:00",
+  "timeZone": "America/Argentina/Buenos_Aires",
+  "rsvpBy": "2027-07-15T23:59:00-03:00",
+  "venue": "Salón Los Jazmines",
+  "address": "Av. San Martín 1820, Villa del Parque",
+  "message": "Hay noches que se esperan toda la vida. La mía llega con quince años, un vestido que elegí sin dudar y las personas que más quiero alrededor. Me encantaría que estés.",
+  "parents": ["Carolina Ledesma", "Gustavo Ríos"],
+  "godparents": ["Mariana Ríos", "Esteban Ledesma"],
+  "moments": [
+    { "id": "misa", "title": "Misa de acción de gracias", "start": "2027-08-14T19:00:00-03:00", "end": "2027-08-14T20:00:00-03:00", "place": "Parroquia Santa Rosa", "address": "Calle Cuenca 3100, Villa del Parque", "text": "Una misa corta para dar gracias, con la familia." },
+    { "id": "fiesta", "title": "Fiesta", "start": "2027-08-14T21:00:00-03:00", "end": "2027-08-15T05:00:00-03:00", "place": "Salón Los Jazmines", "address": "Av. San Martín 1820, Villa del Parque", "text": "Recepción, vals, cena y baile hasta el amanecer." }
+  ],
+  "dressCode": "Gala",
+  "dressText": "Vestido largo y traje oscuro. El lila queda reservado para la quinceañera.",
+  "giftTitle": "Lluvia de sobres",
+  "giftText": "El mejor regalo es que vengas. Si quieres sumar algo, habrá un buzón de sobres en la fiesta para mi viaje de egresados.",
+  "menus": [
+    { "id": "carne", "label": "Carne" },
+    { "id": "pasta", "label": "Pastas" },
+    { "id": "veggie", "label": "Vegetariano" }
+  ],
+  "ask": { "party": "plusOne", "menu": true, "song": true, "allergy": true, "extra": { "question": "¿Te sumas a la coreografía sorpresa?", "yes": "¡Sí, quiero bailar!", "no": "Mejor miro", "tally": "Coreografía sorpresa" } },
+  "inviteLink": "",
+  "whatsapp": ""
+}

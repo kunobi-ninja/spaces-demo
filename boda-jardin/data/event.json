@@ -1,0 +1,116 @@
+{
+  "kind": "wedding",
+  "hosts": "Lucía & Martín",
+  "partnerA": "Lucía",
+  "partnerB": "Martín",
+  "start": "2027-04-17T18:00:00-03:00",
+  "end": "2027-04-18T04:00:00-03:00",
+  "timeZone": "America/Argentina/Buenos_Aires",
+  "rsvpBy": "2027-03-15T23:59:00-03:00",
+  "venue": "Quinta Los Ceibos",
+  "address": "Camino de las Acacias 1450, Villa Rosales",
+  "families": "Junto a sus familias",
+  "welcome": "tienen el honor de invitarte a celebrar su boda",
+  "moments": [
+    {
+      "id": "ceremonia",
+      "title": "Ceremonia",
+      "start": "2027-04-17T18:00:00-03:00",
+      "end": "2027-04-17T19:00:00-03:00",
+      "place": "Parroquia Nuestra Señora del Carmen",
+      "address": "Av. de los Jacarandás 320, Villa Rosales",
+      "text": "Te pedimos llegar 20 minutos antes."
+    },
+    {
+      "id": "fiesta",
+      "title": "Celebración",
+      "start": "2027-04-17T20:00:00-03:00",
+      "end": "2027-04-18T04:00:00-03:00",
+      "place": "Quinta Los Ceibos",
+      "address": "Camino de las Acacias 1450, Villa Rosales",
+      "text": "Cóctel en el jardín, cena y fiesta hasta que salga el sol."
+    }
+  ],
+  "program": [
+    {
+      "id": "p1",
+      "time": "18:00",
+      "title": "Ceremonia",
+      "text": "En la parroquia, con el coro del barrio."
+    },
+    {
+      "id": "p2",
+      "time": "20:00",
+      "title": "Cóctel en el jardín",
+      "text": "Bajo los ceibos, con música en vivo."
+    },
+    {
+      "id": "p3",
+      "time": "21:30",
+      "title": "Cena",
+      "text": "Tres pasos y los brindis de los padrinos."
+    },
+    {
+      "id": "p4",
+      "time": "23:30",
+      "title": "Primer baile",
+      "text": "Y después, la pista es de todos."
+    },
+    {
+      "id": "p5",
+      "time": "04:00",
+      "title": "Fin de fiesta",
+      "text": "Con traslado de vuelta al centro del pueblo."
+    }
+  ],
+  "dressCode": "Formal elegante",
+  "dressText": "Colores suaves y tonos tierra. El blanco y el marfil, para la novia.",
+  "dressColors": [
+    "#a3b59b",
+    "#d9c7a7",
+    "#c9a9a6",
+    "#7d8f9b",
+    "#e8dfd0"
+  ],
+  "giftTitle": "Nuestra mesa de regalos",
+  "giftText": "Tu presencia es nuestro mejor regalo. Si además quieres ayudarnos con la luna de miel, aquí están nuestros datos.",
+  "giftLabel": "Alias",
+  "giftValue": "LUCIA.MARTIN.JARDIN",
+  "giftHolder": "Lucía Bianchi",
+  "stays": [
+    {
+      "id": "s1",
+      "name": "Hotel Plaza Rosales",
+      "distance": "A 10 minutos",
+      "text": "En la plaza principal. Menciona la boda para una tarifa especial."
+    },
+    {
+      "id": "s2",
+      "name": "Posada El Aromo",
+      "distance": "A 5 minutos",
+      "text": "Ocho habitaciones entre árboles, ideal para familias."
+    }
+  ],
+  "menus": [
+    {
+      "id": "carne",
+      "label": "Carne"
+    },
+    {
+      "id": "pescado",
+      "label": "Pescado"
+    },
+    {
+      "id": "veggie",
+      "label": "Vegetariano"
+    }
+  ],
+  "ask": {
+    "party": "plusOne",
+    "menu": true,
+    "song": true,
+    "allergy": true
+  },
+  "inviteLink": "",
+  "whatsapp": ""
+}

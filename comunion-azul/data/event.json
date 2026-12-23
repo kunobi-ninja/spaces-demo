@@ -1,0 +1,30 @@
+{
+  "kind": "communion",
+  "hosts": "Benjamín",
+  "start": "2027-06-13T10:00:00-03:00",
+  "end": "2027-06-13T17:00:00-03:00",
+  "timeZone": "America/Argentina/Buenos_Aires",
+  "rsvpBy": "2027-05-30T23:59:00-03:00",
+  "venue": "Parroquia Nuestra Señora de Luján",
+  "address": "Av. Libertador 3800, Vicente López",
+  "lead": "Un día para dar gracias, en familia.",
+  "invite": "Benjamín recibe su primera comunión y nos encantaría que nos acompañes en la misa y en el almuerzo.",
+  "family": "Familia Villalba Correa",
+  "moments": [
+    { "id": "misa", "title": "Misa", "start": "2027-06-13T10:00:00-03:00", "end": "2027-06-13T11:15:00-03:00", "place": "Parroquia Nuestra Señora de Luján", "address": "Av. Libertador 3800, Vicente López", "text": "Ceremonia con su grupo de catequesis." },
+    { "id": "almuerzo", "title": "Almuerzo", "start": "2027-06-13T12:30:00-03:00", "end": "2027-06-13T17:00:00-03:00", "place": "Restaurante El Muelle", "address": "Paseo de la Costa 120, Vicente López", "text": "Mesa larga frente al río. Hay espacio de juegos para los chicos." }
+  ],
+  "essentials": [
+    { "id": "e1", "title": "Vestimenta", "text": "Formal de día. Los chicos, cómodos para jugar después." },
+    { "id": "e2", "title": "Estacionamiento", "text": "Hay estacionamiento gratuito en el paseo, a 50 metros." },
+    { "id": "e3", "title": "Regalos", "text": "Lo más lindo es que estés. Si quieres, habrá una cajita para sus ahorros." }
+  ],
+  "menus": [
+    { "id": "carne", "label": "Carne" },
+    { "id": "pescado", "label": "Pescado" },
+    { "id": "veggie", "label": "Vegetariano" }
+  ],
+  "ask": { "party": "family", "maxAdults": 6, "maxKids": 6, "menu": true, "song": false, "allergy": true },
+  "inviteLink": "",
+  "whatsapp": ""
+}

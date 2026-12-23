@@ -1,0 +1,46 @@
+{
+  "kind": "quince",
+  "hosts": "Camila",
+  "start": "2027-04-16T21:00:00-03:00",
+  "end": "2027-04-17T05:00:00-03:00",
+  "timeZone": "America/Argentina/Buenos_Aires",
+  "rsvpBy": "2027-03-20T23:59:00-03:00",
+  "venue": "Palacio Belgrano",
+  "address": "Calle Sucre 2450, Belgrano Alto",
+  "issue": "Edición especial · Nº 15",
+  "coverLines": [
+    "Exclusiva: la fiesta del año, minuto a minuto",
+    "Dress code: todo lo que hay que saber",
+    "15 preguntas a la cumpleañera",
+    "La playlist: pide tu tema"
+  ],
+  "letter": "Hace meses que pienso en esta noche. Elegí el lugar, la música y hasta el color de las luces. Lo único que falta eres tú. Ven a bailar, a reírte y a quedarte hasta el final: va a ser la fiesta que siempre imaginé.",
+  "qa": [
+    { "id": "q1", "q": "¿Un tema para la entrada?", "a": "Es sorpresa. Pero vas a querer grabarlo." },
+    { "id": "q2", "q": "¿Vals clásico o moderno?", "a": "Los dos: primero con papá, después con mis amigas." },
+    { "id": "q3", "q": "¿Lo que no puede faltar?", "a": "Mis abuelos en primera fila y la mesa dulce." },
+    { "id": "q4", "q": "¿Un deseo para los quince?", "a": "Viajar con mis amigas y no dejar nunca de bailar." }
+  ],
+  "moments": [
+    { "id": "fiesta", "title": "La fiesta", "start": "2027-04-16T21:00:00-03:00", "end": "2027-04-17T05:00:00-03:00", "place": "Palacio Belgrano", "address": "Calle Sucre 2450, Belgrano Alto", "text": "Recepción, entrada, vals, cena y baile hasta el amanecer." }
+  ],
+  "agenda": [
+    { "id": "a1", "time": "21:00", "title": "Recepción", "text": "Fotos en la escalera" },
+    { "id": "a2", "time": "22:00", "title": "La entrada", "text": "Prepara el celular" },
+    { "id": "a3", "time": "22:20", "title": "Vals", "text": "Con la familia y las amigas" },
+    { "id": "a4", "time": "23:00", "title": "Cena", "text": "Y los brindis" },
+    { "id": "a5", "time": "00:30", "title": "Pista abierta", "text": "Hasta que el cuerpo aguante" }
+  ],
+  "dressCode": "Elegante sport con un toque de rosa",
+  "dressText": "Un accesorio, una corbata o un detalle rosa. El vestido largo rosa, para la cumpleañera.",
+  "giftTitle": "Regalos",
+  "giftText": "Habrá una urna para sobres. Todo va a mi viaje de egresados.",
+  "menus": [
+    { "id": "carne", "label": "Carne" },
+    { "id": "pasta", "label": "Pastas" },
+    { "id": "veggie", "label": "Vegetariano" }
+  ],
+  "ask": { "party": "plusOne", "menu": true, "song": true, "allergy": true, "extra": { "question": "¿Te sumas al vals de amigas?", "yes": "¡Sí, cuenta conmigo!", "no": "Miro desde la mesa", "tally": "Vals de amigas" } },
+  "inviteLink": "",
+  "whatsapp": ""
+}

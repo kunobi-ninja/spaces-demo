@@ -1,0 +1,768 @@
+{
+    "guests": {
+        "g001": {
+            "adults": 4,
+            "allergy": "",
+            "at": "2026-12-01T12:34:00-03:00",
+            "extra": "",
+            "first": "Familia Bravo",
+            "going": "misa,almuerzo",
+            "kids": 2,
+            "menu": "pastas",
+            "message": "",
+            "name": "Familia Bravo",
+            "people": 6,
+            "plusMenu": "",
+            "plusOne": "",
+            "rsvp": "yes",
+            "song": ""
+        },
+        "g002": {
+            "adults": 2,
+            "allergy": "",
+            "at": "2026-12-02T02:16:00-03:00",
+            "extra": "",
+            "first": "Familia Bustos",
+            "going": "almuerzo",
+            "kids": 1,
+            "menu": "veggie",
+            "message": "",
+            "name": "Familia Bustos",
+            "people": 3,
+            "plusMenu": "",
+            "plusOne": "",
+            "rsvp": "yes",
+            "song": ""
+        },
+        "g003": {
+            "adults": 1,
+            "allergy": "",
+            "at": "2026-12-02T16:34:00-03:00",
+            "extra": "",
+            "first": "Familia Juárez",
+            "going": "misa,almuerzo",
+            "kids": 1,
+            "menu": "asado",
+            "message": "",
+            "name": "Familia Juárez",
+            "people": 2,
+            "plusMenu": "",
+            "plusOne": "",
+            "rsvp": "yes",
+            "song": ""
+        },
+        "g004": {
+            "adults": 4,
+            "allergy": "",
+            "at": "2026-12-03T04:26:00-03:00",
+            "extra": "",
+            "first": "Luis",
+            "going": "almuerzo",
+            "kids": 1,
+            "menu": "asado",
+            "message": "",
+            "name": "Luis Molina",
+            "people": 5,
+            "plusMenu": "",
+            "plusOne": "",
+            "rsvp": "yes",
+            "song": ""
+        },
+        "g005": {
+            "adults": 0,
+            "allergy": "",
+            "at": "2026-12-03T19:03:00-03:00",
+            "extra": "",
+            "first": "Pedro",
+            "going": "",
+            "kids": 0,
+            "menu": "",
+            "message": "No podemos ir, pero los acompañamos con el corazón.",
+            "name": "Pedro Echeverría",
+            "people": 0,
+            "plusMenu": "",
+            "plusOne": "",
+            "rsvp": "no",
+            "song": ""
+        },
+        "g006": {
+            "adults": 2,
+            "allergy": "",
+            "at": "2026-12-04T08:45:00-03:00",
+            "extra": "",
+            "first": "Ignacio",
+            "going": "misa,almuerzo",
+            "kids": 0,
+            "menu": "asado",
+            "message": "",
+            "name": "Ignacio Barrios",
+            "people": 2,
+            "plusMenu": "",
+            "plusOne": "",
+            "rsvp": "yes",
+            "song": ""
+        },
+        "g007": {
+            "adults": 4,
+            "allergy": "Alergia al maní",
+            "at": "2026-12-05T00:56:00-03:00",
+            "extra": "",
+            "first": "Familia Herrera",
+            "going": "misa",
+            "kids": 2,
+            "menu": "veggie",
+            "message": "",
+            "name": "Familia Herrera",
+            "people": 6,
+            "plusMenu": "",
+            "plusOne": "",
+            "rsvp": "yes",
+            "song": ""
+        },
+        "g008": {
+            "adults": 2,
+            "allergy": "",
+            "at": "2026-12-05T15:02:00-03:00",
+            "extra": "",
+            "first": "Florencia",
+            "going": "misa,almuerzo",
+            "kids": 2,
+            "menu": "asado",
+            "message": "Los abuelos llegan el sábado para no perderse la misa.",
+            "name": "Florencia Oyarzún",
+            "people": 4,
+            "plusMenu": "",
+            "plusOne": "",
+            "rsvp": "yes",
+            "song": ""
+        },
+        "g009": {
+            "adults": 2,
+            "allergy": "",
+            "at": "2026-12-06T03:53:00-03:00",
+            "extra": "",
+            "first": "Pedro",
+            "going": "misa,almuerzo",
+            "kids": 0,
+            "menu": "asado",
+            "message": "",
+            "name": "Pedro Villalba",
+            "people": 2,
+            "plusMenu": "",
+            "plusOne": "",
+            "rsvp": "yes",
+            "song": ""
+        },
+        "g010": {
+            "adults": 2,
+            "allergy": "",
+            "at": "2026-12-06T19:29:00-03:00",
+            "extra": "",
+            "first": "Micaela",
+            "going": "misa,almuerzo",
+            "kids": 1,
+            "menu": "asado",
+            "message": "Un día para recordar siempre. Ahí estaremos.",
+            "name": "Micaela Luna",
+            "people": 3,
+            "plusMenu": "",
+            "plusOne": "",
+            "rsvp": "yes",
+            "song": ""
+        },
+        "g011": {
+            "adults": 2,
+            "allergy": "",
+            "at": "2026-12-07T08:31:00-03:00",
+            "extra": "",
+            "first": "Tomás",
+            "going": "almuerzo",
+            "kids": 2,
+            "menu": "asado",
+            "message": "",
+            "name": "Tomás Bianchi",
+            "people": 4,
+            "plusMenu": "",
+            "plusOne": "",
+            "rsvp": "yes",
+            "song": ""
+        },
+        "g012": {
+            "adults": 2,
+            "allergy": "",
+            "at": "2026-12-07T21:49:00-03:00",
+            "extra": "",
+            "first": "Familia Arias",
+            "going": "misa,almuerzo",
+            "kids": 0,
+            "menu": "asado",
+            "message": "Vamos con los chicos, que no se lo quieren perder.",
+            "name": "Familia Arias",
+            "people": 2,
+            "plusMenu": "",
+            "plusOne": "",
+            "rsvp": "yes",
+            "song": ""
+        },
+        "g013": {
+            "adults": 2,
+            "allergy": "",
+            "at": "2026-12-08T14:21:00-03:00",
+            "extra": "",
+            "first": "Familia Sosa",
+            "going": "misa,almuerzo",
+            "kids": 0,
+            "menu": "asado",
+            "message": "",
+            "name": "Familia Sosa",
+            "people": 2,
+            "plusMenu": "",
+            "plusOne": "",
+            "rsvp": "yes",
+            "song": ""
+        },
+        "g014": {
+            "adults": 0,
+            "allergy": "",
+            "at": "2026-12-09T03:18:00-03:00",
+            "extra": "",
+            "first": "Familia Domínguez",
+            "going": "",
+            "kids": 0,
+            "menu": "",
+            "message": "Ese domingo estamos afuera, pero les mandamos un beso grande.",
+            "name": "Familia Domínguez",
+            "people": 0,
+            "plusMenu": "",
+            "plusOne": "",
+            "rsvp": "no",
+            "song": ""
+        },
+        "g015": {
+            "adults": 4,
+            "allergy": "",
+            "at": "2026-12-09T16:26:00-03:00",
+            "extra": "",
+            "first": "Familia Ibarra",
+            "going": "misa,almuerzo",
+            "kids": 2,
+            "menu": "asado",
+            "message": "",
+            "name": "Familia Ibarra",
+            "people": 6,
+            "plusMenu": "",
+            "plusOne": "",
+            "rsvp": "yes",
+            "song": ""
+        },
+        "g016": {
+            "adults": 2,
+            "allergy": "Sin gluten, por favor",
+            "at": "2026-12-10T08:41:00-03:00",
+            "extra": "",
+            "first": "Sofía",
+            "going": "misa,almuerzo",
+            "kids": 0,
+            "menu": "veggie",
+            "message": "Qué alegría acompañarte en tu primera comunión.",
+            "name": "Sofía Basualdo",
+            "people": 2,
+            "plusMenu": "",
+            "plusOne": "",
+            "rsvp": "yes",
+            "song": ""
+        },
+        "g017": {
+            "adults": 2,
+            "allergy": "",
+            "at": "2026-12-10T20:27:00-03:00",
+            "extra": "",
+            "first": "Abril",
+            "going": "misa,almuerzo",
+            "kids": 0,
+            "menu": "veggie",
+            "message": "",
+            "name": "Abril Cabrera",
+            "people": 2,
+            "plusMenu": "",
+            "plusOne": "",
+            "rsvp": "yes",
+            "song": ""
+        },
+        "g018": {
+            "adults": 1,
+            "allergy": "",
+            "at": "2026-12-11T12:03:00-03:00",
+            "extra": "",
+            "first": "Familia Ponce",
+            "going": "misa,almuerzo",
+            "kids": 2,
+            "menu": "asado",
+            "message": "Felicitaciones por este día tan importante. Allí estaremos.",
+            "name": "Familia Ponce",
+            "people": 3,
+            "plusMenu": "",
+            "plusOne": "",
+            "rsvp": "yes",
+            "song": ""
+        },
+        "g019": {
+            "adults": 1,
+            "allergy": "",
+            "at": "2026-12-12T01:06:00-03:00",
+            "extra": "",
+            "first": "Familia Barrios",
+            "going": "misa,almuerzo",
+            "kids": 1,
+            "menu": "asado",
+            "message": "",
+            "name": "Familia Barrios",
+            "people": 2,
+            "plusMenu": "",
+            "plusOne": "",
+            "rsvp": "yes",
+            "song": ""
+        },
+        "g020": {
+            "adults": 2,
+            "allergy": "",
+            "at": "2026-12-12T16:29:00-03:00",
+            "extra": "",
+            "first": "Nicolás",
+            "going": "almuerzo",
+            "kids": 3,
+            "menu": "pastas",
+            "message": "",
+            "name": "Nicolás Arce",
+            "people": 5,
+            "plusMenu": "",
+            "plusOne": "",
+            "rsvp": "yes",
+            "song": ""
+        },
+        "g021": {
+            "adults": 3,
+            "allergy": "Vegetariana",
+            "at": "2026-12-13T04:27:00-03:00",
+            "extra": "",
+            "first": "Joaquín",
+            "going": "misa,almuerzo",
+            "kids": 1,
+            "menu": "pastas",
+            "message": "",
+            "name": "Joaquín Arias",
+            "people": 4,
+            "plusMenu": "",
+            "plusOne": "",
+            "rsvp": "yes",
+            "song": ""
+        },
+        "g022": {
+            "adults": 3,
+            "allergy": "",
+            "at": "2026-12-13T19:27:00-03:00",
+            "extra": "",
+            "first": "Familia Basualdo",
+            "going": "misa,almuerzo",
+            "kids": 0,
+            "menu": "veggie",
+            "message": "Te queremos mucho. ¡Que sea un día hermoso!",
+            "name": "Familia Basualdo",
+            "people": 3,
+            "plusMenu": "",
+            "plusOne": "",
+            "rsvp": "yes",
+            "song": ""
+        },
+        "g023": {
+            "adults": 0,
+            "allergy": "",
+            "at": "2026-12-14T10:44:00-03:00",
+            "extra": "",
+            "first": "Familia Luna",
+            "going": "",
+            "kids": 0,
+            "menu": "",
+            "message": "",
+            "name": "Familia Luna",
+            "people": 0,
+            "plusMenu": "",
+            "plusOne": "",
+            "rsvp": "no",
+            "song": ""
+        },
+        "g024": {
+            "adults": 3,
+            "allergy": "",
+            "at": "2026-12-15T00:28:00-03:00",
+            "extra": "",
+            "first": "Josefina",
+            "going": "misa,almuerzo",
+            "kids": 2,
+            "menu": "asado",
+            "message": "",
+            "name": "Josefina Mansilla",
+            "people": 5,
+            "plusMenu": "",
+            "plusOne": "",
+            "rsvp": "yes",
+            "song": ""
+        },
+        "g025": {
+            "adults": 3,
+            "allergy": "",
+            "at": "2026-12-15T13:00:00-03:00",
+            "extra": "",
+            "first": "Jorge",
+            "going": "misa,almuerzo",
+            "kids": 1,
+            "menu": "veggie",
+            "message": "",
+            "name": "Jorge Peralta",
+            "people": 4,
+            "plusMenu": "",
+            "plusOne": "",
+            "rsvp": "yes",
+            "song": ""
+        },
+        "g026": {
+            "adults": 2,
+            "allergy": "",
+            "at": "2026-12-16T03:19:00-03:00",
+            "extra": "",
+            "first": "Romina",
+            "going": "misa,almuerzo",
+            "kids": 0,
+            "menu": "asado",
+            "message": "",
+            "name": "Romina Castro",
+            "people": 2,
+            "plusMenu": "",
+            "plusOne": "",
+            "rsvp": "yes",
+            "song": ""
+        },
+        "g027": {
+            "adults": 3,
+            "allergy": "",
+            "at": "2026-12-16T17:58:00-03:00",
+            "extra": "",
+            "first": "Familia Vera",
+            "going": "almuerzo",
+            "kids": 2,
+            "menu": "asado",
+            "message": "",
+            "name": "Familia Vera",
+            "people": 5,
+            "plusMenu": "",
+            "plusOne": "",
+            "rsvp": "yes",
+            "song": ""
+        },
+        "g028": {
+            "adults": 1,
+            "allergy": "",
+            "at": "2026-12-17T08:34:00-03:00",
+            "extra": "",
+            "first": "Familia Urquiza",
+            "going": "misa,almuerzo",
+            "kids": 2,
+            "menu": "pastas",
+            "message": "",
+            "name": "Familia Urquiza",
+            "people": 3,
+            "plusMenu": "",
+            "plusOne": "",
+            "rsvp": "yes",
+            "song": ""
+        },
+        "g029": {
+            "adults": 2,
+            "allergy": "",
+            "at": "2026-12-17T23:45:00-03:00",
+            "extra": "",
+            "first": "Claudia",
+            "going": "misa,almuerzo",
+            "kids": 0,
+            "menu": "pastas",
+            "message": "Gracias por invitarnos. Un abrazo grande para toda la familia.",
+            "name": "Claudia Vázquez",
+            "people": 2,
+            "plusMenu": "",
+            "plusOne": "",
+            "rsvp": "yes",
+            "song": ""
+        },
+        "g030": {
+            "adults": 1,
+            "allergy": "",
+            "at": "2026-12-18T11:29:00-03:00",
+            "extra": "",
+            "first": "Diego",
+            "going": "misa,almuerzo",
+            "kids": 2,
+            "menu": "asado",
+            "message": "Llevamos el postre, si nos dejan.",
+            "name": "Diego Costa",
+            "people": 3,
+            "plusMenu": "",
+            "plusOne": "",
+            "rsvp": "yes",
+            "song": ""
+        },
+        "g031": {
+            "adults": 3,
+            "allergy": "",
+            "at": "2026-12-19T03:39:00-03:00",
+            "extra": "",
+            "first": "Familia Arce",
+            "going": "misa,almuerzo",
+            "kids": 2,
+            "menu": "veggie",
+            "message": "",
+            "name": "Familia Arce",
+            "people": 5,
+            "plusMenu": "",
+            "plusOne": "",
+            "rsvp": "yes",
+            "song": ""
+        },
+        "g032": {
+            "adults": 0,
+            "allergy": "",
+            "at": "2026-12-19T16:50:00-03:00",
+            "extra": "",
+            "first": "Familia Ortiz",
+            "going": "",
+            "kids": 0,
+            "menu": "",
+            "message": "",
+            "name": "Familia Ortiz",
+            "people": 0,
+            "plusMenu": "",
+            "plusOne": "",
+            "rsvp": "no",
+            "song": ""
+        },
+        "g033": {
+            "adults": 4,
+            "allergy": "",
+            "at": "2026-12-20T08:03:00-03:00",
+            "extra": "",
+            "first": "Gustavo",
+            "going": "misa,almuerzo",
+            "kids": 1,
+            "menu": "pastas",
+            "message": "",
+            "name": "Gustavo Rinaldi",
+            "people": 5,
+            "plusMenu": "",
+            "plusOne": "",
+            "rsvp": "yes",
+            "song": ""
+        },
+        "g034": {
+            "adults": 3,
+            "allergy": "",
+            "at": "2026-12-20T19:53:00-03:00",
+            "extra": "",
+            "first": "Familia Montenegro",
+            "going": "misa,almuerzo",
+            "kids": 3,
+            "menu": "pastas",
+            "message": "",
+            "name": "Familia Montenegro",
+            "people": 6,
+            "plusMenu": "",
+            "plusOne": "",
+            "rsvp": "yes",
+            "song": ""
+        }
+    },
+    "invited": {
+        "i001": {
+            "group": "Amigos",
+            "name": "Familia Olmos"
+        },
+        "i002": {
+            "group": "Familia de papá",
+            "name": "Diego Costa"
+        },
+        "i003": {
+            "group": "Amigos",
+            "name": "Nicolás Arce"
+        },
+        "i004": {
+            "group": "Padrinos",
+            "name": "Familia Bustos"
+        },
+        "i005": {
+            "group": "Amigos",
+            "name": "Josefina Mansilla"
+        },
+        "i006": {
+            "group": "Padrinos",
+            "name": "Familia Vázquez"
+        },
+        "i007": {
+            "group": "Padrinos",
+            "name": "Luis Molina"
+        },
+        "i008": {
+            "group": "Familia de papá",
+            "name": "Ignacio Barrios"
+        },
+        "i009": {
+            "group": "Compañeros del colegio",
+            "name": "Familia Arce"
+        },
+        "i010": {
+            "group": "Padrinos",
+            "name": "Familia Urquiza"
+        },
+        "i011": {
+            "group": "Familia de mamá",
+            "name": "Natalia Correa"
+        },
+        "i012": {
+            "group": "Padrinos",
+            "name": "Florencia Oyarzún"
+        },
+        "i013": {
+            "group": "Familia de papá",
+            "name": "Pedro Villalba"
+        },
+        "i014": {
+            "group": "Familia de papá",
+            "name": "Familia Luna"
+        },
+        "i015": {
+            "group": "Padrinos",
+            "name": "Familia Sosa"
+        },
+        "i016": {
+            "group": "Amigos",
+            "name": "Familia Quiroga"
+        },
+        "i017": {
+            "group": "Compañeros del colegio",
+            "name": "Familia Herrera"
+        },
+        "i018": {
+            "group": "Padrinos",
+            "name": "Familia Cabrera"
+        },
+        "i019": {
+            "group": "Padrinos",
+            "name": "Pedro Echeverría"
+        },
+        "i020": {
+            "group": "Familia de mamá",
+            "name": "Sofía Basualdo"
+        },
+        "i021": {
+            "group": "Amigos",
+            "name": "Familia Domínguez"
+        },
+        "i022": {
+            "group": "Padrinos",
+            "name": "Gustavo Rinaldi"
+        },
+        "i023": {
+            "group": "Amigos",
+            "name": "Lucas Navarro"
+        },
+        "i024": {
+            "group": "Amigos",
+            "name": "Familia Montenegro"
+        },
+        "i025": {
+            "group": "Padrinos",
+            "name": "Familia Barrios"
+        },
+        "i026": {
+            "group": "Compañeros del colegio",
+            "name": "Familia Ortiz"
+        },
+        "i027": {
+            "group": "Amigos",
+            "name": "Familia Ponce"
+        },
+        "i028": {
+            "group": "Amigos",
+            "name": "Romina Castro"
+        },
+        "i029": {
+            "group": "Familia de papá",
+            "name": "Familia Ibarra"
+        },
+        "i030": {
+            "group": "Padrinos",
+            "name": "Familia Cornejo"
+        },
+        "i031": {
+            "group": "Familia de papá",
+            "name": "Familia Arias"
+        },
+        "i032": {
+            "group": "Compañeros del colegio",
+            "name": "Abril Cabrera"
+        },
+        "i033": {
+            "group": "Familia de papá",
+            "name": "Benjamín Lucero"
+        },
+        "i034": {
+            "group": "Padrinos",
+            "name": "Familia Juárez"
+        },
+        "i035": {
+            "group": "Compañeros del colegio",
+            "name": "Familia Bravo"
+        },
+        "i036": {
+            "group": "Compañeros del colegio",
+            "name": "Familia Mansilla"
+        },
+        "i037": {
+            "group": "Padrinos",
+            "name": "Tomás Bianchi"
+        },
+        "i038": {
+            "group": "Amigos",
+            "name": "Claudia Vázquez"
+        },
+        "i039": {
+            "group": "Amigos",
+            "name": "Sergio Domínguez"
+        },
+        "i040": {
+            "group": "Compañeros del colegio",
+            "name": "Familia Basualdo"
+        },
+        "i041": {
+            "group": "Compañeros del colegio",
+            "name": "Joaquín Arias"
+        },
+        "i042": {
+            "group": "Compañeros del colegio",
+            "name": "Familia Coronel"
+        },
+        "i043": {
+            "group": "Compañeros del colegio",
+            "name": "Jorge Peralta"
+        },
+        "i044": {
+            "group": "Padrinos",
+            "name": "Familia Vera"
+        },
+        "i045": {
+            "group": "Padrinos",
+            "name": "Micaela Luna"
+        },
+        "i046": {
+            "group": "Familia de papá",
+            "name": "Familia Castro"
+        }
+    }
+}

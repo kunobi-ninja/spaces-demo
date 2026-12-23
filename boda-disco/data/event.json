@@ -1,0 +1,40 @@
+{
+  "kind": "wedding",
+  "hosts": "Paz & Joaquín",
+  "partnerA": "Paz",
+  "partnerB": "Joaquín",
+  "start": "2027-05-22T18:00:00-03:00",
+  "end": "2027-05-23T05:00:00-03:00",
+  "timeZone": "America/Argentina/Cordoba",
+  "rsvpBy": "2027-04-20T23:59:00-03:00",
+  "venue": "Galpón Federal",
+  "address": "Av. del Puerto 2200, Barrio Molinos",
+  "album": "Grandes éxitos de nuestra boda",
+  "label": "Discos Paz & Joaquín · Edición única",
+  "intro": "Grabamos este disco durante diez años, en tres casas y con un gato. Ahora queremos escucharlo en vivo, con toda la gente que queremos.",
+  "moments": [
+    { "id": "ceremonia", "title": "Ceremonia", "start": "2027-05-22T18:00:00-03:00", "end": "2027-05-22T19:00:00-03:00", "place": "Parroquia San Roque", "address": "Calle Mitre 450, Barrio Molinos", "text": "Corta y emotiva, como un buen primer tema." },
+    { "id": "fiesta", "title": "Fiesta", "start": "2027-05-22T20:30:00-03:00", "end": "2027-05-23T05:00:00-03:00", "place": "Galpón Federal", "address": "Av. del Puerto 2200, Barrio Molinos", "text": "Cena, banda en vivo y DJ hasta que se haga de día." }
+  ],
+  "tracks": [
+    { "id": "a1", "side": "A", "time": "18:00", "title": "Sí, acepto", "text": "Parroquia San Roque" },
+    { "id": "a2", "side": "A", "time": "20:30", "title": "Brindis de bienvenida", "text": "Galpón Federal" },
+    { "id": "a3", "side": "A", "time": "21:30", "title": "Cena a la luz de las guirnaldas", "text": "Con discursos cortos, prometido" },
+    { "id": "b1", "side": "B", "time": "23:30", "title": "Nuestro primer baile", "text": "La canción, todavía es secreto" },
+    { "id": "b2", "side": "B", "time": "00:30", "title": "Banda en vivo", "text": "Clásicos para cantar a los gritos" },
+    { "id": "b3", "side": "B", "time": "02:00", "title": "Hasta que salga el sol", "text": "DJ, y tu canción en la lista" }
+  ],
+  "notes": [
+    { "id": "n1", "title": "Dress code", "text": "Formal con brillo. Anímate al color, la pista lo agradece." },
+    { "id": "n2", "title": "Cómo llegar", "text": "El galpón está a diez cuadras de la parroquia. Hay estacionamiento y traslado al centro a las 3 y a las 5." },
+    { "id": "n3", "title": "Regalos", "text": "Si quieres regalarnos algo, estamos juntando para un tocadiscos de verdad. Alias PAZ.JOAQUIN.VINILO." }
+  ],
+  "menus": [
+    { "id": "carne", "label": "Carne" },
+    { "id": "pescado", "label": "Pescado" },
+    { "id": "veggie", "label": "Vegetariano" }
+  ],
+  "ask": { "party": "plusOne", "menu": true, "song": true, "allergy": true },
+  "inviteLink": "",
+  "whatsapp": ""
+}
