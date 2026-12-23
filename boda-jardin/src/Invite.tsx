@@ -1,5 +1,5 @@
 import * as React from 'react'
-import { RsvpForm, calendarFile, copyText, countdown, dateParts, directions, time, useArmed, useComing, useNow } from '../../lib/celebration'
+import { AskHosts, PhotoTag, Portrait, RsvpForm, startMusic, calendarFile, copyText, countdown, dateParts, directions, time, useArmed, useComing, useNow } from '../../lib/celebration'
 import type { Celebration, InvitationProps } from '../../lib/celebration'
 
 /*
@@ -106,6 +106,7 @@ export function Invite({ c, w, locale, onUnlock }: InvitationProps) {
 
   const open = () => {
     if (stage !== 'envelope') return
+    startMusic()
     setStage('opening')
     setTimeout(() => {
       setStage('card')
@@ -152,6 +153,7 @@ export function Invite({ c, w, locale, onUnlock }: InvitationProps) {
               <i>&amp;</i>
               <span>{g.partnerB}</span>
             </h1>
+            {c.photo && <div className="gj-portrait"><Portrait c={c} w={w} /></div>}
             <p className="gj-welcome">{g.welcome}</p>
             <div className="gj-date" aria-label={`${d.weekday} ${d.day} ${d.month} ${d.year}, ${time(c.start, locale, tz)}`}>
               <span>{d.weekday}</span>
@@ -246,7 +248,10 @@ export function Invite({ c, w, locale, onUnlock }: InvitationProps) {
             )}
           </section>
 
+          <section className="gj-section"><PhotoTag c={c} w={w} className="gj-tag" /></section>
+
           <footer className="gj-foot">
+            <AskHosts c={c} w={w} />
             <p className="gj-mono">{g.partnerA.slice(0, 1)} <i>&amp;</i> {g.partnerB.slice(0, 1)}</p>
             <p>{t.thanks}</p>
             {onUnlock && <button type="button" className="gj-unlock" onClick={onUnlock}>{t.unlock}</button>}
@@ -258,6 +263,12 @@ export function Invite({ c, w, locale, onUnlock }: InvitationProps) {
 }
 
 const CSS = `
+.gj-portrait { width: min(240px, 60vw); aspect-ratio: 4 / 5; margin: 22px auto 4px; padding: 8px; border: 1px solid #c9b27c; border-radius: 50%; }
+.gj-portrait .cel-photo { border-radius: 50%; }
+.gj-tag { --cel-line: #c9b27c; background: #fffdf7; }
+.gj-tag .cel-tag-name { font-family: 'Cormorant Garamond', serif; font-style: italic; font-weight: 500; color: #4f6a56; }
+.gj-tag .cel-tag-kicker { color: #9a8350; }
+
 .gj { --ink: #3d3a33; --sage: #6f8a73; --sage-deep: #4f6a56; --gold: #b39a68; --paper: #fbf8f1; --line: #e3dccd;
   --cel-accent: var(--sage-deep); --cel-ink: var(--ink); --cel-paper: #fffdf8; --cel-line: var(--line); --cel-display: 'Cormorant Garamond', Garamond, serif; --cel-body: 'Cormorant Garamond', Garamond, serif; --cel-radius: 4px; --cel-radius-btn: 2px; --cel-radius-card: 6px;
   min-height: 100vh; background: #efe9dc; color: var(--ink); font-family: 'Cormorant Garamond', Garamond, serif; font-size: 19px; line-height: 1.5; font-variant-numeric: lining-nums; }
@@ -352,7 +363,7 @@ const CSS = `
 .gj-coming li { padding: 4px 12px; border: 1px solid var(--line); background: #fffdf8; font-size: 16px; }
 .gj-coming li.is-fresh { animation: gj-fresh 2.4s ease; }
 @keyframes gj-fresh { from { background: #dfe8db; border-color: var(--sage); } }
-.gj-foot { margin-top: 64px; padding: 32px 20px 0; border-top: 1px solid var(--line); text-align: center; }
+.gj-foot { display: grid; justify-items: center; gap: 6px; margin-top: 64px; padding: 32px 20px 100px; border-top: 1px solid var(--line); text-align: center; }
 .gj-mono { margin: 0; font: 400 52px 'Great Vibes', cursive; color: var(--gold); }
 .gj-mono i { font-family: 'Cormorant Garamond', serif; font-size: 28px; }
 .gj-unlock { margin-top: 8px; border: 0; background: none; color: #8a806f; font: inherit; font-size: 14px; text-decoration: underline; cursor: pointer; }

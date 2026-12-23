@@ -54,6 +54,12 @@ export interface Celebration {
   ask: Ask
   inviteLink: string
   whatsapp: string
+  /** The hosts' photo for the invitation's cover (a path in the space, such as assets/foto.jpg); without it the design's own art shows. */
+  photo?: string
+  /** The hashtag guests share their photos with, without the #. */
+  hashtag?: string
+  /** The invitation's music: an audio file in the space (assets/cancion.mp3), or one of the built-in tunes (MELODIES). */
+  music?: string
 }
 
 export interface Reply {
@@ -301,6 +307,298 @@ function useCopied() {
 }
 
 /* ------------------------------------------------------------------------------------------------
+ * What families ask for on top of the design: music, their photo, a hashtag for the guests'
+ * photos and a way to ask them something
+ * --------------------------------------------------------------------------------------------- */
+
+type Voice = 'bell' | 'pluck' | 'keys' | 'pad' | 'bass'
+
+/** A built-in tune: a loop of chords played as an arpeggio over a bass, written for these invitations. */
+interface Melody {
+  bpm: number
+  /** Steps in one bar. */
+  steps: number
+  /** One chord per bar, as MIDI notes from low to high. */
+  chords: number[][]
+  /** For each step, which chord tone the lead plays (counting up past the top an octave higher); -1 rests. */
+  arp: number[]
+  lead: Voice
+  /** Octaves the lead sits above the chord. */
+  lift: number
+  /** Steps where the bass plays the chord's root, two octaves down. */
+  bass: number[]
+  /** Steps where the whole chord sounds on `keys`. */
+  stabs?: number[]
+  /** A held chord under the bar. */
+  pad?: boolean
+  volume?: number
+}
+
+export const MELODIES: Record<string, Melody> = {
+  // A music box waltz under the trees: C, A minor, F, G.
+  romance: { bpm: 84, steps: 6, chords: [[60, 64, 67], [57, 60, 64], [53, 57, 60], [55, 59, 62]], arp: [0, 1, 2, 3, 2, 1], lead: 'bell', lift: 1, bass: [0], pad: true },
+  // Warm plucked guitar at sunset: D, B minor, G, A.
+  sunset: { bpm: 92, steps: 8, chords: [[62, 66, 69], [59, 62, 66], [55, 59, 62], [57, 61, 64]], arp: [0, 2, 1, 2, 3, 2, 1, 2], lead: 'pluck', lift: 0, bass: [0, 4], pad: true },
+  // A soft groove for the record: A minor 7, D 9, F major 7, E 7.
+  groove: { bpm: 108, steps: 8, chords: [[57, 60, 64, 67], [54, 57, 60, 64], [53, 57, 60, 64], [52, 56, 59, 62]], arp: [-1, -1, 4, -1, 3, -1, 2, 1], lead: 'pluck', lift: 0, bass: [0, 3, 4, 6], stabs: [2, 5] },
+  // A ballroom waltz: E flat, C minor, A flat, B flat, oom-pah-pah.
+  waltz: { bpm: 108, steps: 3, chords: [[63, 67, 70], [60, 63, 67], [56, 60, 63], [58, 62, 65]], arp: [2, 3, 4], lead: 'bell', lift: 1, bass: [0], stabs: [1, 2], pad: true },
+  // A night-club arpeggio: F minor, D flat, A flat, E flat.
+  pulse: { bpm: 116, steps: 16, chords: [[53, 56, 60], [49, 53, 56], [56, 60, 63], [51, 55, 58]], arp: [0, 1, 2, 3, 2, 1, 4, 3, 0, 1, 2, 3, 5, 4, 3, 2], lead: 'pluck', lift: 1, bass: [0, 4, 8, 12], pad: true, volume: 0.8 },
+  // Bright pop: A, E, F sharp minor, D.
+  pop: { bpm: 104, steps: 8, chords: [[57, 61, 64], [56, 59, 64], [54, 57, 61], [54, 57, 62]], arp: [0, 1, 2, 1, 3, 2, 4, 2], lead: 'pluck', lift: 1, bass: [0, 3, 4], stabs: [2, 6] },
+  // A slow hymn: F, D minor, B flat, C.
+  hymn: { bpm: 64, steps: 4, chords: [[57, 60, 65], [57, 62, 65], [58, 62, 65], [55, 60, 64]], arp: [0, 2, 1, 3], lead: 'bell', lift: 1, bass: [0], pad: true },
+  // A lullaby on a music box, in six: G, E minor, C, D.
+  lullaby: { bpm: 72, steps: 6, chords: [[55, 59, 62], [55, 59, 64], [55, 60, 64], [54, 57, 62]], arp: [0, 2, 1, 3, 2, 4], lead: 'bell', lift: 1, bass: [0] },
+  // Calm piano: D, A, B minor, G.
+  calm: { bpm: 70, steps: 8, chords: [[62, 66, 69], [61, 64, 69], [59, 62, 66], [59, 62, 67]], arp: [0, -1, 2, -1, 1, -1, 3, -1], lead: 'keys', lift: 0, bass: [0], pad: true },
+}
+
+const hz = (midi: number) => 440 * 2 ** ((midi - 69) / 12)
+
+/** Plays a built-in tune with Web Audio until stopped: a step scheduler a little ahead of the clock. */
+function playMelody(m: Melody) {
+  const AC = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext
+  const ctx = new AC()
+  const master = ctx.createGain()
+  master.gain.setValueAtTime(0, ctx.currentTime)
+  master.gain.linearRampToValueAtTime(0.22 * (m.volume ?? 1), ctx.currentTime + 1.6)
+  const comp = ctx.createDynamicsCompressor()
+  master.connect(comp).connect(ctx.destination)
+  // A small hall: stereo noise fading out over two seconds.
+  const verb = ctx.createConvolver()
+  const len = Math.floor(ctx.sampleRate * 2.2)
+  const ir = ctx.createBuffer(2, len, ctx.sampleRate)
+  for (let ch = 0; ch < 2; ch++) {
+    const d = ir.getChannelData(ch)
+    for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / len) ** 3
+  }
+  verb.buffer = ir
+  const wet = ctx.createGain()
+  wet.gain.value = 0.32
+  verb.connect(wet).connect(master)
+  const out = (node: AudioNode) => { node.connect(master); node.connect(verb) }
+
+  const note = (voice: Voice, midi: number, at: number, length: number, level = 1) => {
+    const g = ctx.createGain()
+    const f = hz(midi)
+    const osc = (type: OscillatorType, freq: number, detune = 0) => { const o = ctx.createOscillator(); o.type = type; o.frequency.value = freq; o.detune.value = detune; return o }
+    let oscs: OscillatorNode[] = []
+    let tail = at + length
+    if (voice === 'bell') {
+      const a = osc('sine', f), b = osc('sine', f * 3.01), bg = ctx.createGain()
+      bg.gain.setValueAtTime(0.18, at); bg.gain.exponentialRampToValueAtTime(0.001, at + 0.6)
+      a.connect(g); b.connect(bg).connect(g); oscs = [a, b]
+      g.gain.setValueAtTime(0.0001, at); g.gain.exponentialRampToValueAtTime(0.16 * level, at + 0.006); g.gain.exponentialRampToValueAtTime(0.0008, at + 1.8)
+      tail = at + 1.9
+    } else if (voice === 'pluck' || voice === 'keys') {
+      const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'
+      lp.frequency.setValueAtTime(voice === 'pluck' ? 3200 : 2000, at); lp.frequency.exponentialRampToValueAtTime(500, at + 0.5)
+      const a = osc('triangle', f, -5), b = osc(voice === 'pluck' ? 'sawtooth' : 'triangle', f, 5)
+      const bg = ctx.createGain(); bg.gain.value = voice === 'pluck' ? 0.25 : 0.6
+      a.connect(lp); b.connect(bg).connect(lp); lp.connect(g); oscs = [a, b]
+      const decay = voice === 'pluck' ? 0.7 : 1.1
+      g.gain.setValueAtTime(0.0001, at); g.gain.exponentialRampToValueAtTime(0.13 * level, at + 0.008); g.gain.exponentialRampToValueAtTime(0.0008, at + decay)
+      tail = at + decay + 0.05
+    } else if (voice === 'pad') {
+      const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 900
+      const a = osc('sawtooth', f, -8), b = osc('sawtooth', f, 8)
+      a.connect(lp); b.connect(lp); lp.connect(g); oscs = [a, b]
+      g.gain.setValueAtTime(0.0001, at); g.gain.linearRampToValueAtTime(0.022 * level, at + 0.7); g.gain.setValueAtTime(0.022 * level, at + length); g.gain.linearRampToValueAtTime(0.0001, at + length + 0.9)
+      tail = at + length + 1
+    } else {
+      const a = osc('sine', f), b = osc('triangle', f), bg = ctx.createGain(); bg.gain.value = 0.35
+      a.connect(g); b.connect(bg).connect(g); oscs = [a, b]
+      g.gain.setValueAtTime(0.0001, at); g.gain.exponentialRampToValueAtTime(0.22 * level, at + 0.01); g.gain.exponentialRampToValueAtTime(0.001, at + Math.min(length, 0.9))
+      tail = at + Math.min(length, 0.9) + 0.05
+    }
+    out(g)
+    for (const o of oscs) { o.start(at); o.stop(tail) }
+  }
+
+  const step = 60 / m.bpm / (m.steps % 3 === 0 ? m.steps / 3 : m.steps / 4)
+  let next = ctx.currentTime + 0.1
+  let i = 0
+  const tick = () => {
+    while (next < ctx.currentTime + 0.15) {
+      const bar = Math.floor(i / m.steps) % m.chords.length
+      const loop = Math.floor(i / (m.steps * m.chords.length))
+      const s = i % m.steps
+      const chord = m.chords[bar]
+      if (s === 0 && m.pad) for (const n of chord) note('pad', n, next, step * m.steps)
+      if (m.bass.includes(s)) note('bass', chord[0] - (s === 0 ? 24 : 12) - (chord[0] > 56 ? 12 : 0), next, step * 2)
+      if (m.stabs?.includes(s)) for (const n of chord) note('keys', n, next, step, 0.6)
+      const k = m.arp[s]
+      if (k >= 0) {
+        const lift = m.lift + (loop % 2 === 1 && m.lead === 'bell' ? 1 : 0)
+        note(m.lead, chord[k % chord.length] + 12 * (Math.floor(k / chord.length) + lift), next, step, s === 0 ? 1 : 0.8)
+      }
+      next += step
+      i++
+    }
+  }
+  tick()
+  const timer = window.setInterval(tick, 25)
+  return {
+    stop() {
+      window.clearInterval(timer)
+      master.gain.cancelScheduledValues(ctx.currentTime)
+      master.gain.setValueAtTime(master.gain.value, ctx.currentTime)
+      master.gain.linearRampToValueAtTime(0, ctx.currentTime + 0.5)
+      window.setTimeout(() => void ctx.close(), 700)
+    },
+  }
+}
+
+const MUSIC_CUE = 'celebration:music'
+
+/** Starts the invitation's music from a guest's own tap (opening the envelope, pulling the record). */
+export const startMusic = () => window.dispatchEvent(new Event(MUSIC_CUE))
+
+/** The tune each kind of event gets when the data names none. */
+const DEFAULT_MUSIC: Record<Celebration['kind'], string> = { wedding: 'romance', quince: 'waltz', communion: 'hymn' }
+
+/**
+ * The music button: guests start the invitation's music with a tap (browsers allow no sound
+ * before one), and it pauses when they leave the tab. A file in the space plays as it is; a
+ * built-in tune is played live. Until the first tap it shows its label.
+ */
+export function MusicButton({ c, w }: { c: Celebration; w: W }) {
+  const [playing, setPlaying] = React.useState(false)
+  const [touched, setTouched] = React.useState(false)
+  const player = React.useRef<{ stop(): void } | null>(null)
+  const audio = React.useRef<HTMLAudioElement | null>(null)
+  const source = c.music || DEFAULT_MUSIC[c.kind]
+  const melody = MELODIES[source]
+
+  const stop = React.useCallback(() => {
+    player.current?.stop()
+    player.current = null
+    audio.current?.pause()
+    setPlaying(false)
+  }, [])
+  const start = () => {
+    if (melody) {
+      try { player.current = playMelody(melody) } catch { return }
+    } else {
+      audio.current ??= Object.assign(new Audio(source), { loop: true, volume: 0.6 })
+      void audio.current.play().catch(() => setPlaying(false))
+    }
+    setPlaying(true)
+  }
+  const startRef = React.useRef(start)
+  startRef.current = start
+  React.useEffect(() => {
+    const cue = () => { setTouched(true); if (!player.current && !(audio.current && !audio.current.paused)) startRef.current() }
+    window.addEventListener(MUSIC_CUE, cue)
+    return () => window.removeEventListener(MUSIC_CUE, cue)
+  }, [])
+  React.useEffect(() => {
+    const away = () => { if (document.visibilityState === 'hidden') stop() }
+    document.addEventListener('visibilitychange', away)
+    return () => { document.removeEventListener('visibilitychange', away); stop() }
+  }, [stop])
+  if (!source) return null
+  return (
+    <button
+      type="button"
+      className={`cel-music ${playing ? 'is-on' : ''} ${touched ? '' : 'is-new'}`}
+      aria-pressed={playing}
+      aria-label={playing ? w.musicOff : w.musicOn}
+      onClick={() => { setTouched(true); if (playing) stop(); else start() }}
+    >
+      <span className="cel-music-icon" aria-hidden="true">
+        {playing ? <><i /><i /><i /><i /></> : (
+          <svg viewBox="0 0 24 24" width="20" height="20"><path d="M9 18.5a3 3 0 1 1-2-2.83V5l12-2v12.5a3 3 0 1 1-2-2.83V6.3l-8 1.33z" fill="currentColor" /></svg>
+        )}
+      </span>
+      {!touched && <span className="cel-music-label">{w.musicOn}</span>}
+    </button>
+  )
+}
+
+/** The hosts' photo when the data has one; the design's own art otherwise. */
+export function Portrait({ c, w, className = '', children }: { c: Celebration; w: W; className?: string; children?: React.ReactNode }) {
+  if (!c.photo) return <>{children}</>
+  return <img className={`cel-photo ${className}`} src={c.photo} alt={w.app.photoAlt({ name: c.hosts })} loading="eager" decoding="async" />
+}
+
+/** "Share your photos": the event's hashtag, to copy. Nothing when the data has none. */
+export function PhotoTag({ c, w, className = '' }: { c: Celebration; w: W; className?: string }) {
+  const [copied, copy] = useCopied()
+  if (!c.hashtag) return null
+  const tag = `#${c.hashtag.replace(/^#/, '')}`
+  return (
+    <section className={`cel-tag ${className}`}>
+      <svg className="cel-tag-icon" viewBox="0 0 48 48" aria-hidden="true">
+        <rect x="6" y="12" width="36" height="28" rx="6" fill="none" stroke="currentColor" strokeWidth="2.5" />
+        <path d="M17 12l3-5h8l3 5" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinejoin="round" />
+        <circle cx="24" cy="26" r="8" fill="none" stroke="currentColor" strokeWidth="2.5" />
+      </svg>
+      <p className="cel-tag-kicker">{w.app.tagKicker}</p>
+      <p className="cel-tag-name" style={{ '--len': tag.length } as React.CSSProperties}>{tag}</p>
+      <p className="cel-tag-line">{w.app.tagLine}</p>
+      <button type="button" className="cel-tag-copy" onClick={() => copy('tag', tag)}>{copied ? w.app.copied : w.app.copyTag}</button>
+    </section>
+  )
+}
+
+/** A quiet link to write to the hosts on WhatsApp. Nothing when the data has no number. */
+export function AskHosts({ c, w, className = '' }: { c: Celebration; w: W; className?: string }) {
+  if (!c.whatsapp) return null
+  return (
+    <a className={`cel-ask ${className}`} href={whatsapp(w.app.askMessage({ name: c.hosts }), c.whatsapp)} target="_blank" rel="noreferrer">
+      <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 3a9 9 0 0 0-7.8 13.5L3 21l4.6-1.2A9 9 0 1 0 12 3z" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" /><path d="M8.8 8.6c.2-.5.5-.5.8-.5h.5c.2 0 .4 0 .5.4l.7 1.6c.1.2 0 .4-.1.6l-.5.6c.6 1.1 1.5 2 2.7 2.6l.6-.6c.2-.2.4-.2.6-.1l1.5.7c.3.1.4.3.4.5 0 .9-.6 1.7-1.6 1.8-1.5.1-3.5-.8-5-2.4-1.3-1.4-2.1-3.1-1.9-4.2z" fill="currentColor" /></svg>
+      {w.app.ask}
+    </a>
+  )
+}
+
+/** A short burst of confetti in the invitation's colours when a guest says yes. */
+function Burst() {
+  const reduced = useReducedMotion()
+  if (reduced) return null
+  return (
+    <div className="cel-burst" aria-hidden="true">
+      {Array.from({ length: 46 }, (_, i) => {
+        const a = (i * 137.5) % 360
+        const d = 120 + ((i * 53) % 220)
+        return <i key={i} style={{ '--x': `${Math.cos((a * Math.PI) / 180) * d}px`, '--y': `${Math.sin((a * Math.PI) / 180) * d - 120}px`, '--r': `${(i * 77) % 540}deg`, '--h': `${(i % 5) * 22 - 44}deg`, animationDelay: `${(i % 7) * 18}ms` } as React.CSSProperties} />
+      })}
+    </div>
+  )
+}
+
+const EXTRAS_CSS = `
+.cel-music { position: fixed; right: max(16px, env(safe-area-inset-right)); bottom: max(16px, env(safe-area-inset-bottom)); z-index: 60; display: inline-flex; align-items: center; gap: 10px; height: 52px; min-width: 52px; padding: 0 16px; border: 0; border-radius: 999px; background: var(--cel-accent, #333); color: var(--cel-on-accent, #fff); font: 600 15px var(--cel-body, system-ui, sans-serif); box-shadow: 0 10px 28px -10px rgb(0 0 0 / .55), 0 0 0 4px color-mix(in oklab, var(--cel-accent, #333) 22%, transparent); cursor: pointer; transition: padding .3s, transform .2s; }
+.cel-music:not(.is-new) { padding: 0; justify-content: center; width: 52px; }
+@media (max-width: 600px) { .cel-music { padding: 0; justify-content: center; width: 52px; } .cel-music-label { display: none; } }
+.cel-music:active { transform: scale(.94); }
+.cel-music:focus-visible { outline: 3px solid var(--cel-ink, #000); outline-offset: 3px; }
+.cel-music-icon { display: inline-flex; align-items: flex-end; justify-content: center; gap: 3px; width: 20px; height: 20px; }
+.cel-music-icon i { width: 3px; height: 100%; border-radius: 2px; background: currentColor; transform-origin: bottom; animation: cel-eq 0.9s ease-in-out infinite alternate; }
+.cel-music-icon i:nth-child(2) { animation-delay: -.3s; } .cel-music-icon i:nth-child(3) { animation-delay: -.6s; } .cel-music-icon i:nth-child(4) { animation-delay: -.15s; }
+@keyframes cel-eq { from { transform: scaleY(.25); } to { transform: scaleY(1); } }
+.cel-music.is-new::after { content: ''; position: absolute; inset: -6px; border-radius: inherit; border: 2px solid var(--cel-accent, #333); opacity: 0; animation: cel-ring 2.4s ease-out 1.2s infinite; pointer-events: none; }
+@keyframes cel-ring { 0% { opacity: .7; transform: scale(.9); } 100% { opacity: 0; transform: scale(1.25); } }
+.cel-photo { display: block; width: 100%; height: 100%; object-fit: cover; }
+.cel-tag { display: grid; justify-items: center; gap: 6px; max-width: 520px; margin: 0 auto; padding: clamp(28px, 6vw, 44px) 24px; border: 1px solid var(--cel-line, rgb(0 0 0 / .15)); border-radius: var(--cel-radius-card, 18px); color: var(--cel-ink, inherit); text-align: center; font-family: var(--cel-body, inherit); }
+.cel-tag-icon { width: 40px; color: var(--cel-accent, currentColor); }
+.cel-tag-kicker { margin: 4px 0 0; font-size: 12px; font-weight: 600; letter-spacing: .22em; text-transform: uppercase; color: var(--cel-accent, currentColor); }
+.cel-tag-name { max-width: 100%; margin: 0; font-family: var(--cel-display, inherit); font-size: max(20px, min(44px, calc(min(100vw, 560px) * 1.45 / var(--len, 14)))); line-height: 1.15; overflow-wrap: break-word; }
+.cel-tag-line { max-width: 34ch; margin: 0; font-size: 16px; line-height: 1.5; opacity: .8; }
+.cel-tag-copy { margin-top: 10px; min-height: 44px; padding: 8px 22px; border: 1px solid var(--cel-accent, currentColor); border-radius: var(--cel-radius-btn, 999px); background: transparent; color: var(--cel-accent, currentColor); font: 600 15px var(--cel-body, inherit); cursor: pointer; }
+.cel-ask { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; color: inherit; font: 500 15px var(--cel-body, inherit); text-decoration: underline; text-underline-offset: 4px; }
+.cel-burst { position: fixed; left: 50%; top: 55%; z-index: 70; width: 0; height: 0; pointer-events: none; }
+.cel-burst i { position: absolute; width: 9px; height: 14px; border-radius: 2px; background: color-mix(in oklch, var(--cel-accent, #e33) 85%, white); filter: hue-rotate(var(--h)); opacity: 0; animation: cel-pop 1.7s cubic-bezier(.15,.7,.3,1) forwards; }
+.cel-burst i:nth-child(3n) { width: 8px; height: 8px; border-radius: 50%; background: #f4c95d; filter: none; }
+.cel-burst i:nth-child(4n) { background: color-mix(in oklch, var(--cel-accent, #e33) 40%, white); }
+@keyframes cel-pop { 0% { opacity: 1; transform: translate(0, 0) rotate(0); } 70% { opacity: 1; } 100% { opacity: 0; transform: translate(var(--x), calc(var(--y) + 260px)) rotate(var(--r)); } }
+@media (prefers-reduced-motion: reduce) { .cel-music-icon i, .cel-music.is-new::after { animation: none; } }
+`
+
+/* ------------------------------------------------------------------------------------------------
  * The shell: guests get the invitation, hosts get the dashboard too
  * --------------------------------------------------------------------------------------------- */
 
@@ -346,7 +644,13 @@ export function CelebrationApp({ store, c, w, locale, localize, Invitation, them
             </div>
           </nav>
         )}
-        {hosts && view === 'organizer' ? <Organizer c={c} w={w.org} locale={locale} /> : <Invitation c={c} w={w} locale={locale} onUnlock={unlock} />}
+        {hosts && view === 'organizer' ? <Organizer c={c} w={w.org} locale={locale} /> : (
+          <div className="cel-invite">
+            <style>{EXTRAS_CSS}</style>
+            <Invitation c={c} w={w} locale={locale} onUnlock={unlock} />
+            <MusicButton c={c} w={w.app} />
+          </div>
+        )}
       </div>
     </Ctx.Provider>
   )
@@ -430,6 +734,8 @@ export function RsvpForm({ c, w, locale, className = '', onSent }: { c: Celebrat
   const [editing, setEditing] = React.useState(false)
   const [error, setError] = React.useState('')
   const [saving, setSaving] = React.useState(false)
+  /** Counts the yeses sent here, to play the confetti once for each. */
+  const [burst, setBurst] = React.useState(0)
   const id = React.useId()
   const set = <K extends keyof Form>(key: K, value: Form[K]) => setForm((f) => ({ ...f, [key]: value }))
   const r = w.rsvp
@@ -473,6 +779,7 @@ export function RsvpForm({ c, w, locale, className = '', onSent }: { c: Celebrat
       at: new Date().toISOString(),
     }
     cel.setOptimistic(replies({ guests: { [actor]: row }, invited: {} })[0] ?? null)
+    if (yes) setBurst((b) => b + 1)
     setEditing(false)
     onSent?.()
     const result = (await kunobi.edit(cel.store, (draft: CelebrationStore) => {
@@ -489,6 +796,7 @@ export function RsvpForm({ c, w, locale, className = '', onSent }: { c: Celebrat
   if (mine && !editing) {
     return (
       <div className={`cel-form cel-thanks ${className}`} role="status">
+        {burst > 0 && <Burst key={burst} />}
         <p className="cel-kicker">{mine.rsvp === 'yes' ? r.thanksYesKicker : r.thanksNoKicker}</p>
         <h3>{mine.rsvp === 'yes' ? r.thanksYes({ name: mine.first }) : r.thanksNo({ name: mine.first })}</h3>
         <dl>

@@ -1,5 +1,5 @@
 import * as React from 'react'
-import { RsvpForm, calendarFile, dateParts, directions, time, useArmed, useComing } from '../../lib/celebration'
+import { AskHosts, Portrait, RsvpForm, calendarFile, dateParts, directions, time, useArmed, useComing } from '../../lib/celebration'
 import type { Celebration, InvitationProps } from '../../lib/celebration'
 
 /*
@@ -42,7 +42,7 @@ export function Invite({ c, w, locale, onUnlock }: InvitationProps) {
       <div className="ca-wash" aria-hidden="true"><i /><i /><i /><i /></div>
       <main className="ca-card">
         <header className="ca-hero">
-          <Dove />
+          {c.photo ? <div className="ca-photo"><Portrait c={c} w={w} /></div> : <Dove />}
           <p className="ca-kicker">{t.kicker}</p>
           <h1>{c.hosts}</h1>
           <p className="ca-invite">{a.invite}</p>
@@ -89,6 +89,7 @@ export function Invite({ c, w, locale, onUnlock }: InvitationProps) {
         <footer className="ca-foot">
           <Dove className="small" />
           <p>{t.thanks}</p>
+          <AskHosts c={c} w={w} />
           {onUnlock && <button type="button" className="ca-unlock" onClick={onUnlock}>{t.unlock}</button>}
         </footer>
       </main>
@@ -97,6 +98,9 @@ export function Invite({ c, w, locale, onUnlock }: InvitationProps) {
 }
 
 const CSS = `
+.ca-photo { width: min(200px, 52vw); aspect-ratio: 1; margin: 0 auto 10px; padding: 6px; border: 1px solid #c9a96a; border-radius: 50%; }
+.ca-photo .cel-photo { border-radius: 50%; }
+
 .ca { --sky: #9fc1d6; --sage: #a9c2a7; --gold: #b8975a; --ink: #2f3d47; --blue: #5b7f95;
   --cel-accent: var(--blue); --cel-ink: var(--ink); --cel-paper: #ffffffd9; --cel-line: #d8e2e6; --cel-display: 'Cormorant Garamond', serif; --cel-body: 'Cormorant Garamond', serif; --cel-radius: 999px; --cel-radius-card: 20px;
   position: relative; min-height: 100vh; overflow: hidden; background: #f7f6f1; color: var(--ink); font-family: 'Cormorant Garamond', serif; font-size: 20px; line-height: 1.5; font-variant-numeric: lining-nums; }
@@ -142,7 +146,7 @@ const CSS = `
 .ca-rsvp .cel-form h3 { font-family: 'Pinyon Script', cursive; font-size: 50px; text-align: center; }
 .ca-rsvp .cel-kicker, .ca-rsvp .cel-by { text-align: center; font-family: 'Marcellus', serif; }
 .ca-coming { margin: 18px 0 0; text-align: center; font-style: italic; }
-.ca-foot { margin-top: 60px; }
+.ca-foot { display: grid; justify-items: center; gap: 6px; margin-top: 60px; padding-bottom: 100px; }
 .ca-unlock { border: 0; background: none; color: #5f6d77; font: inherit; font-size: 15px; text-decoration: underline; cursor: pointer; }
 @media (max-width: 560px) { .ca-family { grid-template-columns: 1fr; } }
 @media (prefers-reduced-motion: reduce) { .ca * { animation: none !important; } }

@@ -32,5 +32,7 @@
   ],
   "ask": { "party": "plusOne", "menu": true, "song": true, "allergy": true, "extra": { "question": "¿Te sumas al flashmob sorpresa?", "yes": "¡Me sumo!", "no": "Yo aplaudo", "tally": "Flashmob sorpresa" } },
   "inviteLink": "",
-  "whatsapp": ""
+  "whatsapp": "",
+  "music": "pulse",
+  "hashtag": "MiaXVAccesoTotal"
 }

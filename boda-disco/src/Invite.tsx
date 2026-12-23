@@ -1,5 +1,5 @@
 import * as React from 'react'
-import { RsvpForm, calendarFile, dateParts, directions, time, useArmed, useComing } from '../../lib/celebration'
+import { AskHosts, PhotoTag, Portrait, RsvpForm, startMusic, calendarFile, dateParts, directions, time, useArmed, useComing } from '../../lib/celebration'
 import type { Celebration, InvitationProps } from '../../lib/celebration'
 
 /*
@@ -31,8 +31,8 @@ export function Invite({ c, w, locale, onUnlock }: InvitationProps) {
       <style>{CSS}</style>
       <header className="gd-hero">
         <div className={`gd-deck ${out ? 'is-out' : ''}`}>
-          <button type="button" className="gd-sleeve" onClick={() => setOut(true)} aria-label={t.pull} disabled={out}>
-            <span className="gd-sun" aria-hidden="true" />
+          <button type="button" className="gd-sleeve" onClick={() => { setOut(true); startMusic() }} aria-label={t.pull} disabled={out}>
+            <Portrait c={c} w={w} className="gd-photo"><span className="gd-sun" aria-hidden="true" /></Portrait>
             <span className="gd-stripes" aria-hidden="true"><i /><i /><i /><i /></span>
             <span className="gd-title">
               <b>{r.partnerA}</b>
@@ -60,7 +60,7 @@ export function Invite({ c, w, locale, onUnlock }: InvitationProps) {
             <div><dt>{t.where}</dt><dd>{c.venue}</dd></div>
           </dl>
           <div className="gd-ctas">
-            {!out && <button type="button" className="gd-btn" onClick={() => setOut(true)}>{t.pull}</button>}
+            {!out && <button type="button" className="gd-btn" onClick={() => { setOut(true); startMusic() }}>{t.pull}</button>}
             <a className={`gd-btn ${out ? '' : 'ghost'}`} href="#gd-rsvp">{coming.mine ? t.seeReply : t.reply}</a>
           </div>
         </div>
@@ -123,7 +123,10 @@ export function Invite({ c, w, locale, onUnlock }: InvitationProps) {
         <RsvpForm c={c} w={w} locale={locale} />
       </section>
 
+      <PhotoTag c={c} w={w} className="gd-tag" />
+
       <footer className="gd-foot">
+        <AskHosts c={c} w={w} />
         <p>{r.label}</p>
         {onUnlock && <button type="button" className="gd-unlock" onClick={onUnlock}>{t.unlock}</button>}
       </footer>
@@ -137,29 +140,31 @@ const CSS = `
   min-height: 100vh; background: var(--navy); color: var(--cream); font-family: 'Bricolage Grotesque', system-ui, sans-serif; font-size: 17px; line-height: 1.5; overflow-x: hidden; }
 .gd * { box-sizing: border-box; }
 .gd-hero { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: clamp(24px, 5vw, 64px); align-items: center; max-width: 1200px; margin: 0 auto; padding: clamp(28px, 6vw, 80px) clamp(18px, 5vw, 48px); }
-.gd-deck { position: relative; width: min(440px, 74vw); aspect-ratio: 1; margin: 0 auto; transition: transform .9s cubic-bezier(.3,.8,.3,1); }
+.gd-deck { position: relative; width: min(440px, 74vw); aspect-ratio: 1; margin: 0 auto; container-type: inline-size; transition: transform .9s cubic-bezier(.3,.8,.3,1); }
 .gd-deck.is-out { transform: translateX(-16%); }
-.gd-sleeve { position: absolute; inset: 0; z-index: 2; display: grid; align-content: end; justify-items: start; gap: 6px; padding: 8%; border: 0; border-radius: 6px; background: var(--cream); color: var(--navy); text-align: left; overflow: hidden; cursor: pointer; box-shadow: 0 30px 60px rgba(0,0,0,.45); }
+.gd-sleeve { position: absolute; inset: 0; z-index: 2; display: grid; align-content: end; justify-items: start; gap: 1.6cqw; padding: 7.5cqw; border: 0; border-radius: 6px; background: var(--cream); color: var(--navy); text-align: left; overflow: hidden; cursor: pointer; box-shadow: 0 30px 60px rgba(0,0,0,.45); }
 .gd-sleeve:disabled { cursor: default; }
-.gd-sun { position: absolute; top: 9%; right: 9%; width: 46%; aspect-ratio: 1; border-radius: 50%; background: var(--coral); }
-.gd-stripes { position: absolute; left: 0; right: 0; top: 27%; display: grid; gap: 5px; }
-.gd-stripes i { display: block; height: 10px; }
+.gd-sun { position: absolute; top: 7%; right: 8%; width: 40%; aspect-ratio: 1; border-radius: 50%; background: var(--coral); }
+.gd-stripes { position: absolute; left: 0; right: 0; top: 24%; display: grid; gap: 1.2cqw; }
+.gd-stripes i { display: block; height: 2.4cqw; }
+.gd-photo { position: absolute; inset: 0 0 42% 0; width: 100%; height: 58%; object-fit: cover; filter: grayscale(1) contrast(1.1); mix-blend-mode: multiply; }
+.gd-sleeve:has(.gd-photo)::before { content: ''; position: absolute; inset: 0 0 42% 0; background: var(--coral); }
 .gd-stripes i:nth-child(1) { background: var(--mustard); }
 .gd-stripes i:nth-child(2) { background: var(--coral); }
 .gd-stripes i:nth-child(3) { background: var(--teal); }
 .gd-stripes i:nth-child(4) { background: var(--navy); }
-.gd-title { position: relative; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 10px; font-weight: 800; font-size: clamp(40px, 7vw, 66px); line-height: .9; letter-spacing: -.04em; }
+.gd-title { position: relative; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 10px; font-weight: 800; font-size: 13.5cqw; line-height: .9; letter-spacing: -.04em; }
 .gd-title em { font: italic 400 .7em 'Fraunces', serif; color: var(--coral); }
-.gd-album { position: relative; font-family: 'Fraunces', serif; font-style: italic; font-size: clamp(16px, 2.2vw, 21px); }
-.gd-cat { position: relative; font-family: 'Space Mono', monospace; font-size: 13px; letter-spacing: .1em; text-transform: uppercase; opacity: .75; }
+.gd-album { position: relative; font-family: 'Fraunces', serif; font-style: italic; font-size: 4.8cqw; }
+.gd-cat { position: relative; font-family: 'Space Mono', monospace; font-size: 3cqw; letter-spacing: .1em; text-transform: uppercase; opacity: .75; }
 .gd-vinyl { position: absolute; z-index: 1; top: 3%; left: 3%; width: 94%; aspect-ratio: 1; border-radius: 50%; background: repeating-radial-gradient(circle, #111 0 2px, #1b1b1b 2px 4px); box-shadow: 0 10px 30px rgba(0,0,0,.4); transition: transform .9s cubic-bezier(.3,.8,.3,1); }
 .gd-vinyl::after { content: ''; position: absolute; inset: 0; border-radius: 50%; background: conic-gradient(from 30deg, transparent 0 20%, rgba(255,255,255,.12) 25%, transparent 32% 70%, rgba(255,255,255,.08) 76%, transparent 82%); }
 .is-out .gd-vinyl { transform: translateX(42%); }
 .is-out .gd-label { animation: gd-spin 3.2s linear infinite .9s; }
 .is-out .gd-vinyl::after { animation: none; }
 .gd-label { position: absolute; z-index: 1; left: 33%; top: 33%; width: 34%; aspect-ratio: 1; display: grid; place-content: center; justify-items: center; border-radius: 50%; background: var(--coral); color: var(--cream); text-align: center; }
-.gd-label b { font-size: clamp(18px, 3vw, 28px); font-weight: 800; letter-spacing: -.03em; }
-.gd-label small { font-family: 'Space Mono', monospace; font-size: 10px; text-transform: uppercase; }
+.gd-label b { font-size: 6.4cqw; font-weight: 800; letter-spacing: -.03em; }
+.gd-label small { font-family: 'Space Mono', monospace; font-size: 2.4cqw; text-transform: uppercase; }
 @keyframes gd-spin { to { transform: rotate(360deg); } }
 .gd-kicker { margin: 0 0 10px; font-family: 'Space Mono', monospace; font-size: 13px; letter-spacing: .14em; text-transform: uppercase; color: var(--mustard); }
 .gd-copy h1 { margin: 0 0 16px; font-weight: 800; font-size: clamp(42px, 6vw, 72px); line-height: .95; letter-spacing: -.04em; }
@@ -202,11 +207,16 @@ const CSS = `
 .gd-latest { margin: 12px 0 0; font-weight: 700; color: var(--mustard); animation: gd-in .5s ease; }
 @keyframes gd-in { from { opacity: 0; transform: translateY(6px); } }
 .gd-rsvp .cel-form h3 { font-weight: 800; letter-spacing: -.03em; }
-.gd-foot { padding: 64px 20px 44px; text-align: center; font-family: 'Space Mono', monospace; font-size: 13px; opacity: .7; }
+.gd-tag { --cel-line: rgba(246,236,215,.25); --cel-ink: var(--cream); margin-top: clamp(48px, 8vw, 80px); background: var(--navy-2); }
+.gd-tag .cel-tag-name { font-weight: 800; letter-spacing: -.03em; color: var(--mustard); }
+.gd-foot { display: grid; justify-items: center; gap: 8px; padding: 64px 20px 96px; text-align: center; font-family: 'Space Mono', monospace; font-size: 13px; }
+.gd-foot p { margin: 0; opacity: .7; }
 .gd-unlock { border: 0; background: none; color: inherit; font: inherit; text-decoration: underline; cursor: pointer; }
 @media (max-width: 820px) {
   .gd-hero, .gd-sides, .gd-rsvp { grid-template-columns: 1fr; }
-  .gd-deck { width: min(340px, 70vw); }
+  .gd-deck { width: min(360px, 78vw); }
+  .gd-deck.is-out { transform: translateX(-12%); }
+  .gd-tag { margin-left: 18px; margin-right: 18px; }
   .gd-facts { grid-template-columns: 1fr 1fr; }
 }
 @media (prefers-reduced-motion: reduce) { .gd * { animation: none !important; transition: none !important; } }

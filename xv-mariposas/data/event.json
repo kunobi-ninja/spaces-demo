@@ -25,5 +25,7 @@
   ],
   "ask": { "party": "plusOne", "menu": true, "song": true, "allergy": true, "extra": { "question": "¿Te sumas a la coreografía sorpresa?", "yes": "¡Sí, quiero bailar!", "no": "Mejor miro", "tally": "Coreografía sorpresa" } },
   "inviteLink": "",
-  "whatsapp": ""
+  "whatsapp": "",
+  "music": "waltz",
+  "hashtag": "LosXVdeValentina"
 }

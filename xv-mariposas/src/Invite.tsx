@@ -1,5 +1,5 @@
 import * as React from 'react'
-import { RsvpForm, calendarFile, countdown, dateParts, directions, time, useArmed, useComing, useNow } from '../../lib/celebration'
+import { AskHosts, PhotoTag, Portrait, RsvpForm, calendarFile, countdown, dateParts, directions, time, useArmed, useComing, useNow } from '../../lib/celebration'
 import type { Celebration, InvitationProps } from '../../lib/celebration'
 
 /*
@@ -89,6 +89,7 @@ export function Invite({ c, w, locale, onUnlock }: InvitationProps) {
       </header>
 
       <section className="xm-section xm-words">
+        {c.photo && <div className="xm-photo"><Portrait c={c} w={w} /></div>}
         <Butterfly className="xm-small" />
         <blockquote>{g.message}</blockquote>
         <p className="xm-sign">{c.hosts}</p>
@@ -152,8 +153,11 @@ export function Invite({ c, w, locale, onUnlock }: InvitationProps) {
         )}
       </section>
 
+      <section className="xm-tagwrap"><PhotoTag c={c} w={w} className="xm-tag" /></section>
+
       <footer className="xm-foot">
         <Crown />
+        <AskHosts c={c} w={w} />
         <p>{t.thanks}</p>
         {onUnlock && <button type="button" className="xm-unlock" onClick={onUnlock}>{t.unlock}</button>}
       </footer>
@@ -162,6 +166,12 @@ export function Invite({ c, w, locale, onUnlock }: InvitationProps) {
 }
 
 const CSS = `
+.xm-tagwrap { padding: clamp(48px, 8vw, 80px) 18px 0; }
+.xm-tag { --cel-line: #d9c8ef; background: #fff; box-shadow: 0 20px 50px -30px rgba(76, 40, 130, .5); }
+.xm-tag .cel-tag-name { font-family: 'Cinzel', serif; letter-spacing: .04em; color: #6c3fa0; }
+.xm-photo { width: min(220px, 56vw); aspect-ratio: 1; margin: 0 auto 18px; padding: 6px; border-radius: 50%; background: linear-gradient(135deg, #e9dcff, #b99be4); box-shadow: 0 16px 40px -18px rgba(76,40,130,.7); }
+.xm-photo .cel-photo { border-radius: 50%; }
+
 .xm { --night: #1d1033; --violet: #3b2058; --plum: #6c3fa0; --lilac: #c9b2ec; --silver: #e7e4ef; --ink: #2a1a3d;
   --cel-accent: var(--plum); --cel-ink: var(--ink); --cel-paper: #fbf9fe; --cel-line: #ddd3ee; --cel-display: 'Cormorant Garamond', serif; --cel-body: 'Cormorant Garamond', serif; --cel-radius: 999px; --cel-radius-card: 24px;
   min-height: 100vh; background: #f6f2fb; color: var(--ink); font-family: 'Cormorant Garamond', serif; font-size: 20px; line-height: 1.5; font-variant-numeric: lining-nums; overflow-x: hidden; }
@@ -176,7 +186,7 @@ const CSS = `
 .xm-crown { width: 92px; color: #d8cdea; }
 .xm-mis { margin: 10px 0 18px; font: 500 15px 'Cinzel', serif; letter-spacing: .4em; text-transform: uppercase; color: var(--lilac); }
 .xm-hero h1 { margin: 0; font: 400 clamp(84px, 16vw, 150px)/1 'Great Vibes', cursive; color: #fff; text-shadow: 0 0 30px rgba(201, 178, 236, .55); }
-.xm-xv { margin: -18px 0 0; font: 500 clamp(40px, 6vw, 58px)/1 'Cinzel', serif; letter-spacing: .3em; background: linear-gradient(90deg, #b8b4c8, #fff, #b8b4c8); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.xm-xv { margin: 4px 0 0; padding-left: .3em; font: 500 clamp(40px, 6vw, 58px)/1 'Cinzel', serif; letter-spacing: .3em; background: linear-gradient(90deg, #b8b4c8, #fff, #b8b4c8); -webkit-background-clip: text; background-clip: text; color: transparent; }
 .xm-date { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 18px; width: min(420px, 90vw); margin: 26px 0 30px; font: 500 14px 'Cinzel', serif; letter-spacing: .24em; text-transform: uppercase; }
 .xm-date span { padding: 8px 0; border-top: 1px solid rgba(231,228,239,.5); border-bottom: 1px solid rgba(231,228,239,.5); }
 .xm-date b { font: 500 60px/1 'Cinzel', serif; color: #fff; }
@@ -228,7 +238,8 @@ const CSS = `
 .xm-coming li { padding: 4px 14px; border-radius: 999px; background: #ece3f8; color: var(--violet); font-size: 17px; }
 .xm-coming li.is-fresh { animation: xm-fresh 2.4s ease; }
 @keyframes xm-fresh { from { background: var(--plum); color: #fff; } }
-.xm-foot { margin-top: 80px; padding: 50px 20px; background: var(--night); color: var(--silver); text-align: center; }
+.xm-foot { display: grid; justify-items: center; gap: 8px; margin-top: 80px; padding: 50px 20px 100px; background: var(--night); color: var(--silver); text-align: center; }
+.xm-foot .cel-ask { color: var(--silver); }
 .xm-foot .xm-crown { display: block; width: 60px; margin: 0 auto; }
 .xm-unlock { border: 0; background: none; color: var(--lilac); font: inherit; font-size: 15px; text-decoration: underline; cursor: pointer; }
 @media (max-width: 680px) {

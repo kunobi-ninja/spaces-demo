@@ -1,5 +1,5 @@
 import * as React from 'react'
-import { RsvpForm, calendarFile, dateParts, directions, time, useArmed, useComing } from '../../lib/celebration'
+import { AskHosts, Portrait, RsvpForm, calendarFile, dateParts, directions, time, useArmed, useComing } from '../../lib/celebration'
 import type { Celebration, InvitationProps } from '../../lib/celebration'
 
 /*
@@ -38,17 +38,17 @@ export function Invite({ c, w, locale, onUnlock }: InvitationProps) {
     <div className={`cz ${armed ? 'is-armed' : ''}`}>
       <style>{CSS}</style>
       <header className="cz-hero">
-        <div className="cz-left">
+        <div className="cz-card">
           <p className="cz-kicker">{t.kicker}</p>
+          <div className="cz-emblem"><Portrait c={c} w={w} className="cz-photo"><Mark /></Portrait></div>
           <h1>{c.hosts}</h1>
           <p className="cz-lead">{b.lead}</p>
-        </div>
-        <div className="cz-right">
-          <Mark />
           <div className="cz-date">
+            <span>{d.weekday}</span>
             <b>{d.day}</b>
-            <span>{d.month}<br />{d.year}</span>
+            <span>{d.month} · {d.year}</span>
           </div>
+          <p className="cz-time">{time(c.start, locale, tz)} · {c.venue}</p>
         </div>
       </header>
 
@@ -97,6 +97,7 @@ export function Invite({ c, w, locale, onUnlock }: InvitationProps) {
 
       <footer className="cz-foot">
         <Mark className="small" />
+        <AskHosts c={c} w={w} />
         <p>{b.family}</p>
         {onUnlock && <button type="button" className="cz-unlock" onClick={onUnlock}>{t.unlock}</button>}
       </footer>
@@ -109,20 +110,25 @@ const CSS = `
   --cel-accent: var(--navy); --cel-ink: var(--ink); --cel-paper: #fff; --cel-line: var(--line); --cel-display: 'Italiana', Georgia, serif; --cel-body: 'Jost', system-ui, sans-serif; --cel-radius: 2px; --cel-radius-btn: 2px; --cel-radius-card: 2px;
   min-height: 100vh; background: #fff; color: var(--ink); font-family: 'Jost', system-ui, sans-serif; font-size: 17px; line-height: 1.6; }
 .cz * { box-sizing: border-box; }
-.cz-hero { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 32px; align-items: end; max-width: 1140px; margin: 0 auto; padding: clamp(40px, 8vw, 100px) clamp(18px, 5vw, 48px) clamp(30px, 5vw, 60px); border-bottom: 1px solid var(--line); }
-.cz-kicker { margin: 0 0 14px; font-size: 13px; font-weight: 500; letter-spacing: .34em; text-transform: uppercase; color: var(--navy-2); }
-.cz-hero h1 { margin: 0; font: 400 clamp(72px, 13vw, 168px)/.9 'Italiana', serif; letter-spacing: -.01em; color: var(--navy); }
+.cz-hero { padding: clamp(18px, 4vw, 48px); background: linear-gradient(180deg, var(--sky), #fff); }
+.cz-card { position: relative; display: grid; justify-items: center; max-width: 760px; margin: 0 auto; padding: clamp(40px, 8vw, 80px) clamp(20px, 5vw, 64px); border: 1px solid var(--navy); background: #fff; text-align: center; }
+.cz-card::before { content: ''; position: absolute; inset: 8px; border: 1px solid color-mix(in oklab, var(--navy) 35%, transparent); pointer-events: none; }
+.cz-kicker { margin: 0; font-size: 13px; font-weight: 500; letter-spacing: .4em; text-transform: uppercase; color: var(--navy-2); }
+.cz-emblem { display: grid; place-items: center; width: clamp(120px, 26vw, 170px); aspect-ratio: 3 / 4; margin: 28px 0 22px; border-radius: 999px 999px 4px 4px; background: var(--sky); overflow: hidden; }
+.cz-emblem .cz-mark { width: 52%; }
+.cz-photo { width: 100%; height: 100%; object-fit: cover; }
+.cz-hero h1 { margin: 0; font: 400 clamp(64px, 14vw, 140px)/.95 'Italiana', serif; letter-spacing: .01em; color: var(--navy); }
 .is-armed .cz-hero h1 { animation: cz-rise 1.2s cubic-bezier(.2,.8,.2,1) both; }
 @keyframes cz-rise { from { opacity: 0; transform: translateY(24px); letter-spacing: .08em; } }
-.cz-lead { margin: 18px 0 0; font-size: 22px; font-weight: 300; }
-.cz-right { display: grid; justify-items: end; gap: 22px; }
+.cz-lead { margin: 14px 0 0; font-size: clamp(18px, 3vw, 22px); font-weight: 300; }
 .cz-mark { width: 110px; color: var(--navy); }
 .cz-foot .cz-mark.small { display: block; width: 54px; margin: 0 auto; }
-.is-armed .cz-right .cz-mark circle:first-child { stroke-dasharray: 160; stroke-dashoffset: 160; animation: cz-draw 1.6s ease .3s forwards; }
+.is-armed .cz-emblem .cz-mark circle:first-child { stroke-dasharray: 160; stroke-dashoffset: 160; animation: cz-draw 1.6s ease .3s forwards; }
 @keyframes cz-draw { to { stroke-dashoffset: 0; } }
-.cz-date { display: flex; align-items: center; gap: 16px; }
-.cz-date b { font: 400 96px/1 'Italiana', serif; color: var(--navy); }
-.cz-date span { padding-left: 16px; border-left: 1px solid var(--navy); font-size: 14px; letter-spacing: .26em; text-transform: uppercase; line-height: 1.7; }
+.cz-date { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: clamp(12px, 3vw, 22px); width: min(100%, 460px); margin-top: 30px; }
+.cz-date span { padding: 8px 0; border-top: 1px solid var(--navy); border-bottom: 1px solid var(--navy); font-size: 13px; letter-spacing: .26em; text-transform: uppercase; }
+.cz-date b { font: 400 clamp(64px, 14vw, 92px)/1 'Italiana', serif; color: var(--navy); }
+.cz-time { margin: 18px 0 0; font-size: 14px; letter-spacing: .22em; text-transform: uppercase; color: var(--navy-2); }
 .cz-band { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 20px; max-width: 1140px; margin: 0 auto; padding: 28px clamp(18px, 5vw, 48px); }
 .cz-band p { max-width: 620px; margin: 0; font-size: 20px; font-weight: 300; }
 .cz-btn { display: inline-flex; align-items: center; min-height: 50px; padding: 10px 28px; background: var(--navy); color: #fff; font-size: 14px; font-weight: 500; letter-spacing: .2em; text-transform: uppercase; text-decoration: none; }
@@ -144,13 +150,13 @@ const CSS = `
 .cz-count { display: grid; margin-top: 24px; }
 .cz-count b { font: 400 96px/1 'Italiana', serif; color: var(--navy); }
 .cz-rsvp .cel-form { border: 1px solid var(--line); }
+.cz-rsvp .cel-form:not(.cel-thanks) > .cel-kicker, .cz-rsvp .cel-form:not(.cel-thanks) > h3 { display: none; }
 .cz-rsvp .cel-btn { letter-spacing: .2em; text-transform: uppercase; font-size: 14px; }
-.cz-foot { margin-top: 90px; padding: 40px 20px; background: var(--sky); text-align: center; color: var(--navy); }
+.cz-foot { display: grid; justify-items: center; gap: 6px; margin-top: 90px; padding: 40px 20px 100px; background: var(--sky); text-align: center; color: var(--navy); }
 .cz-foot p { margin: 8px 0 0; letter-spacing: .2em; text-transform: uppercase; font-size: 13px; }
 .cz-unlock { margin-top: 10px; border: 0; background: none; color: var(--navy); font: inherit; font-size: 14px; text-decoration: underline; cursor: pointer; }
 @media (max-width: 760px) {
-  .cz-hero, .cz-rsvp { grid-template-columns: 1fr; }
-  .cz-right { justify-items: start; }
+  .cz-rsvp { grid-template-columns: 1fr; }
   .cz-line li { grid-template-columns: 1fr; gap: 6px; }
   .cz-cols { grid-template-columns: 1fr; }
   .cz-cols article + article { padding-left: 0; border-left: 0; border-top: 1px solid var(--line); }

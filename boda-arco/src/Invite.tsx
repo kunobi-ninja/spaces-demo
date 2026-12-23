@@ -1,5 +1,5 @@
 import * as React from 'react'
-import { RsvpForm, copyText, dateParts, directions, calendarFile, time, useArmed, useComing, useNow, daysUntil } from '../../lib/celebration'
+import { AskHosts, PhotoTag, RsvpForm, copyText, dateParts, directions, calendarFile, time, useArmed, useComing, useNow, daysUntil } from '../../lib/celebration'
 import type { Celebration, InvitationProps } from '../../lib/celebration'
 
 /*
@@ -28,7 +28,7 @@ type Arch = Celebration & {
 export const theme = { '--cel-accent': '#b4603f', '--cel-display': "'Fraunces', Georgia, serif" } as React.CSSProperties
 
 /** Stacked arches around a setting sun: the page's doorway. */
-function Doorway({ armed }: { armed: boolean }) {
+function Doorway({ armed, photo }: { armed: boolean; photo?: string }) {
   return (
     <svg className={`ga-door ${armed ? 'is-armed' : ''}`} viewBox="0 0 400 480" aria-hidden="true">
       <defs>
@@ -50,6 +50,7 @@ function Doorway({ armed }: { armed: boolean }) {
         {Array.from({ length: 7 }, (_, i) => (
           <path key={i} d={`M${112 + i * 28} 480 L${190 + i * 4} 420`} stroke="#4e3127" strokeWidth="2" opacity=".55" />
         ))}
+        {photo && <image href={photo} x="110" y="160" width="180" height="320" preserveAspectRatio="xMidYMid slice" />}
       </g>
     </svg>
   )
@@ -66,8 +67,6 @@ export function Invite({ c, w, locale, onUnlock }: InvitationProps) {
   const tz = c.timeZone
   const d = dateParts(c.start, locale, tz)
   const days = daysUntil(c.start, now)
-  const pad = (n: string) => n.padStart(2, '0')
-  const numeric = `${pad(d.day)}.${pad(String(new Date(c.start).getMonth() + 1))}.${d.year.slice(-2)}`
 
   const copyGift = async () => {
     if (await copyText(a.giftValue)) {
@@ -81,7 +80,7 @@ export function Invite({ c, w, locale, onUnlock }: InvitationProps) {
       <style>{CSS}</style>
       <header className="ga-hero">
         <div className="ga-hero-art">
-          <Doorway armed={armed} />
+          <Doorway armed={armed} photo={c.photo} />
           <p className="ga-names" aria-label={c.hosts}>
             <span>{a.partnerA}</span>
             <i>&amp;</i>
@@ -94,7 +93,7 @@ export function Invite({ c, w, locale, onUnlock }: InvitationProps) {
           <p className="ga-intro">{a.intro}</p>
           <p className="ga-sign">— {a.signature}</p>
           <div className="ga-when">
-            <b>{numeric}</b>
+            <b>{d.day}<small>{d.monthShort}</small></b>
             <span>{d.weekday} · {time(c.start, locale, tz)}<br />{c.venue}, {c.address.split(',').slice(-1)[0]?.trim()}</span>
           </div>
           <div className="ga-ctas">
@@ -169,8 +168,11 @@ export function Invite({ c, w, locale, onUnlock }: InvitationProps) {
         )}
       </section>
 
+      <section className="ga-section"><PhotoTag c={c} w={w} className="ga-tag" /></section>
+
       <footer className="ga-foot">
         <p className="ga-hand big">{t.see}</p>
+        <AskHosts c={c} w={w} />
         {onUnlock && <button type="button" className="ga-unlock" onClick={onUnlock}>{t.unlock}</button>}
       </footer>
     </div>
@@ -178,6 +180,9 @@ export function Invite({ c, w, locale, onUnlock }: InvitationProps) {
 }
 
 const CSS = `
+.ga-tag { --cel-line: transparent; border-radius: 220px 220px 24px 24px; padding-top: 64px; background: #ead7c2; }
+.ga-tag .cel-tag-name { font: italic 400 clamp(32px, 7vw, 46px)/1.1 'Fraunces', serif; color: var(--mocha); }
+
 .ga { --mocha: #5b3b2f; --terra: #b4603f; --sand: #ead9c4; --cream: #f7efe5; --olive: #6f6b45; --ink: #3a2a23;
   --cel-accent: var(--terra); --cel-ink: var(--ink); --cel-paper: #fffaf3; --cel-line: #e5d4c1; --cel-display: 'Fraunces', Georgia, serif; --cel-body: 'Jost', system-ui, sans-serif; --cel-radius: 14px; --cel-radius-card: 220px 220px 24px 24px;
   min-height: 100vh; background: var(--cream); color: var(--ink); font-family: 'Jost', system-ui, sans-serif; font-size: 17px; line-height: 1.55; overflow-x: hidden; }
@@ -199,6 +204,7 @@ const CSS = `
 .ga-sign { margin: 6px 0 0; font: 400 30px 'Caveat', cursive; color: var(--terra); }
 .ga-when { display: flex; align-items: center; gap: 18px; margin-top: 26px; padding: 16px 0; border-top: 1px solid #dcc7b0; border-bottom: 1px solid #dcc7b0; }
 .ga-when b { font: 500 clamp(40px, 6vw, 58px)/1 'Fraunces', serif; letter-spacing: -.02em; color: var(--mocha); font-variant-numeric: lining-nums; }
+.ga-when b small { display: block; margin-top: 4px; font: 600 13px 'Jost', sans-serif; letter-spacing: .24em; text-transform: uppercase; text-align: center; color: var(--terra); }
 .ga-when span { font-size: 15px; line-height: 1.4; }
 .ga-when span::first-letter { text-transform: uppercase; }
 .ga-ctas { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; margin-top: 24px; }
@@ -239,7 +245,7 @@ const CSS = `
 .ga-coming ul { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 0; padding: 0; list-style: none; font: 400 24px 'Caveat', cursive; color: var(--terra); }
 .ga-coming li.is-fresh { animation: ga-fresh 2.4s ease; }
 @keyframes ga-fresh { from { color: var(--olive); transform: scale(1.15); } }
-.ga-foot { padding: 70px 20px 50px; text-align: center; }
+.ga-foot { display: grid; justify-items: center; gap: 8px; padding: 70px 20px 100px; text-align: center; }
 .ga-unlock { border: 0; background: none; color: var(--olive); font: inherit; font-size: 14px; text-decoration: underline; cursor: pointer; }
 @media (max-width: 820px) {
   .ga-hero, .ga-gift, .ga-rsvp { grid-template-columns: 1fr; }

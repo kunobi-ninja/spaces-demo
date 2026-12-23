@@ -42,5 +42,7 @@
   ],
   "ask": { "party": "plusOne", "menu": true, "song": true, "allergy": true, "extra": { "question": "¿Te sumas al vals de amigas?", "yes": "¡Sí, cuenta conmigo!", "no": "Miro desde la mesa", "tally": "Vals de amigas" } },
   "inviteLink": "",
-  "whatsapp": ""
+  "whatsapp": "",
+  "music": "pop",
+  "hashtag": "CamilaXVEdicionEspecial"
 }

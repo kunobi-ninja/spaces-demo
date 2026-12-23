@@ -26,5 +26,6 @@
   ],
   "ask": { "party": "family", "maxAdults": 6, "maxKids": 6, "menu": true, "song": false, "allergy": true },
   "inviteLink": "",
-  "whatsapp": ""
+  "whatsapp": "",
+  "music": "calm"
 }

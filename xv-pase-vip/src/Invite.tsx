@@ -1,5 +1,5 @@
 import * as React from 'react'
-import { RsvpForm, calendarFile, copyText, countdown, dateParts, directions, time, useArmed, useComing, useMyReply, useNow } from '../../lib/celebration'
+import { AskHosts, PhotoTag, Portrait, RsvpForm, calendarFile, copyText, countdown, dateParts, directions, time, useArmed, useComing, useMyReply, useNow } from '../../lib/celebration'
 import type { Celebration, InvitationProps } from '../../lib/celebration'
 
 /*
@@ -111,6 +111,7 @@ export function Invite({ c, w, locale, onUnlock }: InvitationProps) {
         </h1>
         <p className="xp-tag">{p.tagline}</p>
         <Ticket title={`XV ${c.hosts.toUpperCase()}`} sub={`${d.day} ${d.monthShort.toUpperCase()} ${d.year} · ${time(c.start, locale, tz)}`} number="015">
+          {c.photo && <span className="xp-face"><Portrait c={c} w={w} /></span>}
           <p className="xp-venue">{c.venue}</p>
           <p className="xp-admit">{t.admit}</p>
         </Ticket>
@@ -179,7 +180,10 @@ export function Invite({ c, w, locale, onUnlock }: InvitationProps) {
         <RsvpForm c={c} w={w} locale={locale} />
       </section>
 
+      <section className="xp-section"><PhotoTag c={c} w={w} className="xp-tagbox" /></section>
+
       <footer className="xp-foot">
+        <AskHosts c={c} w={w} />
         <p>XV · {c.hosts} · {d.year}</p>
         {onUnlock && <button type="button" className="xp-unlock" onClick={onUnlock}>{t.unlock}</button>}
       </footer>
@@ -227,12 +231,12 @@ const CSS = `
 .xp-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 52px; padding: 10px 30px; border: 0; border-radius: 999px; background: linear-gradient(100deg, var(--pink), var(--violet)); color: #fff; font: 700 17px 'Bricolage Grotesque', sans-serif; text-decoration: none; cursor: pointer; box-shadow: 0 10px 30px rgba(255,61,139,.35); }
 .xp-btn.small { min-height: 44px; padding: 8px 18px; font-size: 15px; box-shadow: none; }
 .xp-btn.ghost { background: transparent; box-shadow: inset 0 0 0 2px var(--pink); color: #fff; }
-.xp-count { position: relative; z-index: 1; display: flex; justify-content: center; gap: clamp(10px, 3vw, 26px); padding: 26px 16px; }
+.xp-count { position: relative; z-index: 1; display: flex; justify-content: center; gap: clamp(8px, 3vw, 26px); padding: 26px 12px; }
 .xp-count span { display: grid; justify-items: center; gap: 6px; }
-.xp-count b { display: flex; gap: 4px; }
-.xp-count em { display: grid; place-items: center; width: clamp(34px, 7vw, 56px); height: clamp(48px, 10vw, 76px); border-radius: 10px; background: linear-gradient(180deg, #24203a 50%, #1b1830 50%); font: 800 clamp(30px, 6vw, 50px) 'Bricolage Grotesque', sans-serif; font-style: normal; box-shadow: inset 0 0 0 1px rgba(255,255,255,.08); animation: xp-flip .5s ease; }
+.xp-count b { display: flex; gap: clamp(2px, .8vw, 4px); }
+.xp-count em { display: grid; place-items: center; width: clamp(26px, 8vw, 56px); height: clamp(40px, 11.5vw, 76px); border-radius: clamp(6px, 2vw, 10px); background: linear-gradient(180deg, #24203a 50%, #1b1830 50%); font: 800 clamp(22px, 6.4vw, 50px) 'Bricolage Grotesque', sans-serif; font-style: normal; font-variant-numeric: tabular-nums; box-shadow: inset 0 0 0 1px rgba(255,255,255,.08); animation: xp-flip .5s ease; }
 @keyframes xp-flip { from { transform: rotateX(-90deg); } }
-.xp-count small { font-family: 'Space Mono', monospace; font-size: 12px; letter-spacing: .2em; text-transform: uppercase; opacity: .7; }
+.xp-count small { font-family: 'Space Mono', monospace; font-size: 11px; letter-spacing: .16em; text-transform: uppercase; opacity: .7; }
 .xp-section { position: relative; z-index: 1; max-width: 1100px; margin: 0 auto; padding: clamp(40px, 7vw, 80px) clamp(18px, 5vw, 40px) 0; }
 .xp-section h2 { margin: 0 0 24px; font-weight: 800; font-size: clamp(40px, 7vw, 80px); line-height: .95; letter-spacing: -.04em; text-transform: uppercase; }
 .xp-lineup { margin: 0; padding: 0; list-style: none; }
@@ -260,7 +264,12 @@ const CSS = `
 .xp-meter em { font-style: normal; color: var(--cyan); }
 .xp-rsvp .cel-form h3 { font-weight: 800; letter-spacing: -.03em; }
 .xp-rsvp .cel-btn { background: linear-gradient(100deg, var(--pink), var(--violet)); border: 0; }
-.xp-foot { position: relative; z-index: 1; padding: 70px 20px 44px; text-align: center; font-family: 'Space Mono', monospace; font-size: 13px; opacity: .7; }
+.xp-face { float: right; width: 64px; height: 64px; margin: 0 0 8px 12px; border-radius: 50%; overflow: hidden; box-shadow: 0 0 0 3px rgba(255,255,255,.7); }
+.xp-tagbox { --cel-line: rgba(255,255,255,.16); --cel-ink: var(--text); --cel-accent: var(--pink); background: rgba(255,255,255,.05); backdrop-filter: blur(6px); }
+.xp-tagbox .cel-tag-name { font-weight: 800; letter-spacing: -.03em; background: linear-gradient(100deg, var(--pink), var(--violet) 50%, var(--cyan)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.xp-tagbox .cel-tag-copy { color: #fff; }
+.xp-foot { position: relative; z-index: 1; display: grid; justify-items: center; gap: 8px; padding: 70px 20px 96px; text-align: center; font-family: 'Space Mono', monospace; font-size: 13px; }
+.xp-foot p { margin: 0; opacity: .7; }
 .xp-unlock { border: 0; background: none; color: inherit; font: inherit; text-decoration: underline; cursor: pointer; }
 @media (max-width: 820px) {
   .xp-grid, .xp-rsvp { grid-template-columns: 1fr; }

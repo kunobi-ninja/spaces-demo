@@ -1,5 +1,5 @@
 import * as React from 'react'
-import { RsvpForm, calendarFile, directions, longDate, time, useArmed, useComing } from '../../lib/celebration'
+import { AskHosts, RsvpForm, calendarFile, directions, longDate, time, useArmed, useComing } from '../../lib/celebration'
 import type { Celebration, InvitationProps } from '../../lib/celebration'
 
 /*
@@ -67,7 +67,7 @@ function Scene({ found, onFind }: { found: boolean[]; onFind: (i: number) => voi
       {DOVES.map((d, i) => (
         <g key={i} transform={`translate(${d.x} ${d.y}) rotate(${d.r}) scale(${d.s})`}>
           <g className="cc-dove-hit" role="button" tabIndex={0} aria-label={`${i + 1}`} onClick={() => onFind(i)} onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && onFind(i)}>
-            <circle r="34" fill="transparent" />
+            <circle r="62" fill="transparent" />
             <DoveMark found={found[i]} />
           </g>
         </g>
@@ -135,6 +135,7 @@ export function Invite({ c, w, locale, onUnlock }: InvitationProps) {
 
       <footer className="cc-foot">
         <p>{t.thanks}</p>
+        <AskHosts c={c} w={w} />
         {onUnlock && <button type="button" className="cc-unlock" onClick={onUnlock}>{t.unlock}</button>}
       </footer>
     </div>
@@ -190,7 +191,8 @@ const CSS = `
 .cc-coming li { padding: 4px 12px; border: 2px solid var(--ink); border-radius: 999px; background: #fff; font-weight: 500; }
 .cc-coming li.is-fresh { animation: cc-fresh 2.4s ease; }
 @keyframes cc-fresh { from { background: #f6c454; } }
-.cc-foot { padding: 60px 20px 40px; text-align: center; font: 400 26px 'Gochi Hand', cursive; }
+.cc-foot { display: grid; justify-items: center; gap: 8px; padding: 60px 20px 100px; text-align: center; font: 400 26px 'Gochi Hand', cursive; }
+.cc-foot .cel-ask { font-family: 'Fredoka', sans-serif; }
 .cc-unlock { border: 0; background: none; color: inherit; font: 500 15px 'Fredoka', sans-serif; text-decoration: underline; cursor: pointer; }
 @media (max-width: 560px) { .cc-page { padding-left: 24px; padding-top: 70px; } }
 @media (prefers-reduced-motion: reduce) { .cc * { animation: none !important; } .cc-page { transform: none !important; } }
