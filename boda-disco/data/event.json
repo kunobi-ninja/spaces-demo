@@ -8,7 +8,7 @@
   "timeZone": "America/New_York",
   "rsvpBy": "2027-04-20T23:59:00-04:00",
   "venue": "The Foundry",
-  "address": "Kent Avenue 120, Brooklyn, Nueva York",
+  "address": "Williamsburg, Brooklyn, Nueva York",
   "album": "Grandes éxitos de nuestra boda",
   "label": "Discos Paz & Joaquín · Edición única · Brooklyn",
   "intro": "Grabamos este disco durante diez años, en tres ciudades y con un gato. Ahora queremos escucharlo en vivo, con toda la gente que queremos.",
@@ -19,7 +19,7 @@
       "start": "2027-05-22T18:00:00-04:00",
       "end": "2027-05-22T19:00:00-04:00",
       "place": "Jardín de la azotea",
-      "address": "The Foundry, Kent Avenue 120, Brooklyn",
+      "address": "The Foundry, Williamsburg, Brooklyn",
       "text": "Corta y emotiva, como un buen primer tema, con el skyline de fondo."
     },
     {
@@ -28,7 +28,7 @@
       "start": "2027-05-22T20:30:00-04:00",
       "end": "2027-05-23T05:00:00-04:00",
       "place": "The Foundry",
-      "address": "Kent Avenue 120, Brooklyn, Nueva York",
+      "address": "Williamsburg, Brooklyn, Nueva York",
       "text": "Cena, banda en vivo y DJ hasta que se haga de día."
     }
   ],

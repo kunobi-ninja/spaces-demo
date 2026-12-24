@@ -6,7 +6,7 @@
   "timeZone": "America/New_York",
   "rsvpBy": "2027-03-20T23:59:00-04:00",
   "venue": "The Meridian",
-  "address": "Fifth Avenue 768, Nueva York",
+  "address": "Quinta Avenida, Nueva York",
   "city": "Nueva York",
   "issue": "Edición de colección · Nº 15",
   "coverLines": [
@@ -45,7 +45,7 @@
       "start": "2027-04-16T21:00:00-04:00",
       "end": "2027-04-17T05:00:00-04:00",
       "place": "The Meridian",
-      "address": "Fifth Avenue 768, Nueva York",
+      "address": "Quinta Avenida, Nueva York",
       "text": "Recepción, entrada, vals, cena y baile hasta la madrugada."
     }
   ],

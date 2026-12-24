@@ -5,8 +5,8 @@
   "end": "2027-05-16T18:00:00+02:00",
   "timeZone": "Europe/Madrid",
   "rsvpBy": "2027-05-02T23:59:00+02:00",
-  "venue": "Parroquia de San Jerónimo",
-  "address": "Calle Moreto 4, Madrid, España",
+  "venue": "Parroquia de Santa Clara",
+  "address": "Barrio de Salamanca, Madrid, España",
   "verse": "Dejad los niños venir, y no se lo estorbéis; porque de los tales es el reino de Dios.",
   "verseBy": "Marcos 10:14 · Reina-Valera 1909",
   "invite": "Con mucha alegría te invito a acompañarme en el día de mi primera comunión.",
@@ -24,8 +24,8 @@
       "title": "Misa",
       "start": "2027-05-16T11:00:00+02:00",
       "end": "2027-05-16T12:15:00+02:00",
-      "place": "Parroquia de San Jerónimo",
-      "address": "Calle Moreto 4, Madrid, España",
+      "place": "Parroquia de Santa Clara",
+      "address": "Barrio de Salamanca, Madrid, España",
       "text": "Te pedimos llegar unos minutos antes para ubicarnos juntos."
     },
     {
@@ -34,7 +34,7 @@
       "start": "2027-05-16T13:00:00+02:00",
       "end": "2027-05-16T18:00:00+02:00",
       "place": "Casa de la familia",
-      "address": "Calle de Serrano 85, Madrid, España",
+      "address": "Barrio de Salamanca, Madrid, España",
       "text": "Almuerzo en la terraza, con mesa dulce y juegos para los chicos."
     }
   ],

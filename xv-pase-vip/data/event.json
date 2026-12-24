@@ -6,7 +6,7 @@
   "timeZone": "America/New_York",
   "rsvpBy": "2027-09-10T23:59:00-04:00",
   "venue": "Skyline Rooftop",
-  "address": "Hudson Yards, West 33rd Street 30, Nueva York",
+  "address": "Hudson Yards, Nueva York",
   "tagline": "Una noche. Quince años. Acceso total.",
   "moments": [
     {
@@ -15,7 +15,7 @@
       "start": "2027-10-09T21:30:00-04:00",
       "end": "2027-10-10T05:30:00-04:00",
       "place": "Skyline Rooftop",
-      "address": "Hudson Yards, West 33rd Street 30, Nueva York",
+      "address": "Hudson Yards, Nueva York",
       "text": "Recepción, vals, cena, show sorpresa y DJ con la ciudad a tus pies."
     }
   ],

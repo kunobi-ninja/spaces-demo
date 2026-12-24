@@ -194,7 +194,7 @@
   "data.event.verse": { "text": "Suffer the little children to come unto me, and forbid them not: for of such is the kingdom of God.", "from": "c067e941" },
   "data.event.invite": { "text": "With great joy I invite you to join me on the day of my First Communion.", "from": "b9f69f3b" },
   "data.event.moments[misa].title": { "text": "Mass", "from": "19d53486" },
-  "data.event.moments[misa].place": { "text": "St Jerome's Parish", "from": "627a47a0" },
+  "data.event.moments[misa].place": { "text": "St Clare's Parish", "from": "9d03de06" },
   "data.event.moments[misa].text": { "text": "Please arrive a few minutes early so we can sit together.", "from": "5d08202f" },
   "data.event.moments[almuerzo].title": { "text": "Lunch", "from": "479411d5" },
   "data.event.moments[almuerzo].place": { "text": "The family home", "from": "58b06d1f" },

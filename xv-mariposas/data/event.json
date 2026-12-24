@@ -6,7 +6,7 @@
   "timeZone": "America/New_York",
   "rsvpBy": "2027-07-15T23:59:00-04:00",
   "venue": "The Coral Ballroom",
-  "address": "Biltmore Way 1200, Coral Gables, Miami",
+  "address": "Coral Gables, Miami",
   "message": "Hay noches que se esperan toda la vida. La mía llega con quince años, un vestido que elegí sin dudar y las personas que más quiero alrededor. Me encantaría que estés.",
   "parents": [
     "Carolina Ledesma",
@@ -23,7 +23,7 @@
       "start": "2027-08-14T19:00:00-04:00",
       "end": "2027-08-14T20:00:00-04:00",
       "place": "Iglesia de Santa Teresa",
-      "address": "Alhambra Circle 225, Coral Gables, Miami",
+      "address": "Coral Gables, Miami",
       "text": "Una misa corta para dar gracias, con la familia."
     },
     {
@@ -32,7 +32,7 @@
       "start": "2027-08-14T21:00:00-04:00",
       "end": "2027-08-15T05:00:00-04:00",
       "place": "The Coral Ballroom",
-      "address": "Biltmore Way 1200, Coral Gables, Miami",
+      "address": "Coral Gables, Miami",
       "text": "Recepción, vals, cena y baile hasta la madrugada."
     }
   ],

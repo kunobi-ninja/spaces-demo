@@ -8,7 +8,7 @@
   "timeZone": "Europe/Rome",
   "rsvpBy": "2027-03-15T23:59:00+02:00",
   "venue": "Villa Aurelia",
-  "address": "Via di Vincigliata 14, Fiesole, Florencia, Italia",
+  "address": "Fiesole, Florencia, Italia",
   "families": "Junto a sus familias",
   "welcome": "tienen el honor de invitarte a celebrar su boda en la Toscana",
   "moments": [
@@ -18,7 +18,7 @@
       "start": "2027-04-17T18:00:00+02:00",
       "end": "2027-04-17T19:00:00+02:00",
       "place": "Capilla de San Miguel",
-      "address": "Piazza Mino 1, Fiesole, Italia",
+      "address": "Fiesole, Italia",
       "text": "Te pedimos llegar 20 minutos antes."
     },
     {
@@ -27,7 +27,7 @@
       "start": "2027-04-17T20:00:00+02:00",
       "end": "2027-04-18T04:00:00+02:00",
       "place": "Villa Aurelia",
-      "address": "Via di Vincigliata 14, Fiesole, Italia",
+      "address": "Fiesole, Italia",
       "text": "Aperitivo en el jardín, cena bajo los cipreses y fiesta hasta que salga el sol."
     }
   ],

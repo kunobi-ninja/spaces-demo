@@ -6,7 +6,7 @@
   "timeZone": "America/Mexico_City",
   "rsvpBy": "2027-10-10T23:59:00-06:00",
   "venue": "Capilla del Rosario",
-  "address": "Callejón del Cardo 12, San Miguel de Allende, México",
+  "address": "San Miguel de Allende, México",
   "pages": [
     {
       "id": "p1",
@@ -31,7 +31,7 @@
       "start": "2027-10-24T10:30:00-06:00",
       "end": "2027-10-24T11:45:00-06:00",
       "place": "Capilla del Rosario",
-      "address": "Callejón del Cardo 12, San Miguel de Allende, México",
+      "address": "San Miguel de Allende, México",
       "text": "La capilla de la loma."
     },
     {
@@ -40,7 +40,7 @@
       "start": "2027-10-24T13:00:00-06:00",
       "end": "2027-10-24T19:00:00-06:00",
       "place": "Casa de los abuelos",
-      "address": "Calle del Molino 88, San Miguel de Allende, México",
+      "address": "San Miguel de Allende, México",
       "text": "Comida, juegos, piñata y pastel."
     }
   ],
