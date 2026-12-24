@@ -1,0 +1,118 @@
+{
+  "kind": "wedding",
+  "hosts": "Lucía & Martín",
+  "partnerA": "Lucía",
+  "partnerB": "Martín",
+  "start": "2027-04-17T18:00:00+02:00",
+  "end": "2027-04-18T04:00:00+02:00",
+  "timeZone": "Europe/Rome",
+  "rsvpBy": "2027-03-15T23:59:00+02:00",
+  "venue": "Villa Aurelia",
+  "address": "Fiesole, Florencia, Italia",
+  "families": "Junto a sus familias",
+  "welcome": "tienen el honor de invitarte a celebrar su boda en la Toscana",
+  "moments": [
+    {
+      "id": "ceremonia",
+      "title": "Ceremonia",
+      "start": "2027-04-17T18:00:00+02:00",
+      "end": "2027-04-17T19:00:00+02:00",
+      "place": "Capilla de San Miguel",
+      "address": "Fiesole, Italia",
+      "text": "Te pedimos llegar 20 minutos antes."
+    },
+    {
+      "id": "fiesta",
+      "title": "Celebración",
+      "start": "2027-04-17T20:00:00+02:00",
+      "end": "2027-04-18T04:00:00+02:00",
+      "place": "Villa Aurelia",
+      "address": "Fiesole, Italia",
+      "text": "Aperitivo en el jardín, cena bajo los cipreses y fiesta hasta que salga el sol."
+    }
+  ],
+  "program": [
+    {
+      "id": "p1",
+      "time": "18:00",
+      "title": "Ceremonia",
+      "text": "En la capilla, con cuarteto de cuerdas."
+    },
+    {
+      "id": "p2",
+      "time": "19:30",
+      "title": "Aperitivo al atardecer",
+      "text": "En la terraza, con vista a Florencia."
+    },
+    {
+      "id": "p3",
+      "time": "21:00",
+      "title": "Cena",
+      "text": "Bajo los cipreses, con los brindis de los padrinos."
+    },
+    {
+      "id": "p4",
+      "time": "23:30",
+      "title": "Primer baile",
+      "text": "Y después, la pista es de todos."
+    },
+    {
+      "id": "p5",
+      "time": "03:00",
+      "title": "Fin de fiesta",
+      "text": "Con traslado de vuelta a Florencia."
+    }
+  ],
+  "dressCode": "Black tie",
+  "dressText": "Tonos suaves, telas livianas y zapatos para caminar sobre el jardín. El blanco y el marfil, para la novia.",
+  "dressColors": [
+    "#a3b59b",
+    "#d9c7a7",
+    "#c9a9a6",
+    "#7d8f9b",
+    "#e8dfd0"
+  ],
+  "giftTitle": "Mesa de regalos",
+  "giftText": "Tu presencia es nuestro mejor regalo. Si además quieres acompañarnos en la luna de miel por Japón, aquí está nuestra mesa de regalos.",
+  "giftLabel": "Mesa de regalos",
+  "giftValue": "luciaymartin.com/regalos",
+  "giftHolder": "Lucía Bianchi & Martín Ferrer",
+  "stays": [
+    {
+      "id": "s1",
+      "name": "Hotel Villa Fiesole",
+      "distance": "A 8 minutos",
+      "text": "Vistas a Florencia. Menciona la boda para una tarifa especial."
+    },
+    {
+      "id": "s2",
+      "name": "Palazzo Corsini Suites",
+      "distance": "Florencia, a 25 minutos",
+      "text": "En el centro histórico, con traslado ida y vuelta a la villa."
+    }
+  ],
+  "menus": [
+    {
+      "id": "carne",
+      "label": "Carne"
+    },
+    {
+      "id": "pescado",
+      "label": "Pescado"
+    },
+    {
+      "id": "veggie",
+      "label": "Vegetariano"
+    }
+  ],
+  "ask": {
+    "party": "plusOne",
+    "menu": true,
+    "song": true,
+    "allergy": true
+  },
+  "inviteLink": "",
+  "whatsapp": "",
+  "music": "romance",
+  "hashtag": "LuciaYMartin2027"
+}

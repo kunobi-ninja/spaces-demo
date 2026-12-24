@@ -1,0 +1,96 @@
+{
+  "kind": "quince",
+  "hosts": "Mía",
+  "start": "2027-10-09T21:30:00-04:00",
+  "end": "2027-10-10T05:30:00-04:00",
+  "timeZone": "America/New_York",
+  "rsvpBy": "2027-09-10T23:59:00-04:00",
+  "venue": "Skyline Rooftop",
+  "address": "Hudson Yards, Nueva York",
+  "tagline": "Una noche. Quince años. Acceso total.",
+  "moments": [
+    {
+      "id": "fiesta",
+      "title": "La fiesta",
+      "start": "2027-10-09T21:30:00-04:00",
+      "end": "2027-10-10T05:30:00-04:00",
+      "place": "Skyline Rooftop",
+      "address": "Hudson Yards, Nueva York",
+      "text": "Recepción, vals, cena, show sorpresa y DJ con la ciudad a tus pies."
+    }
+  ],
+  "lineup": [
+    {
+      "id": "l1",
+      "time": "21:30",
+      "title": "Puertas abiertas",
+      "text": "Recepción y fotos con el skyline"
+    },
+    {
+      "id": "l2",
+      "time": "22:15",
+      "title": "Entrada de Mía",
+      "text": "Que nadie se lo pierda"
+    },
+    {
+      "id": "l3",
+      "time": "22:30",
+      "title": "El vals",
+      "text": "Con papá, los abuelos y los padrinos"
+    },
+    {
+      "id": "l4",
+      "time": "23:00",
+      "title": "Cena",
+      "text": "Y los brindis"
+    },
+    {
+      "id": "l5",
+      "time": "00:30",
+      "title": "Show sorpresa",
+      "text": "No preguntes, no vamos a contar"
+    },
+    {
+      "id": "l6",
+      "time": "01:00",
+      "title": "DJ set",
+      "text": "Hasta que salga el sol"
+    }
+  ],
+  "dressCode": "Brilla",
+  "dressText": "Elegante con brillo: lentejuelas, metalizados, lo que te haga sentir de fiesta. Zapatos cómodos, que se baila.",
+  "giftTitle": "Regalos",
+  "giftText": "Lo que más quiero es que vengas. Si quieres regalarme algo, estoy juntando para mi viaje de quince.",
+  "giftLabel": "Mi fondo de viaje",
+  "giftValue": "miaxv.com/viaje",
+  "menus": [
+    {
+      "id": "carne",
+      "label": "Carne"
+    },
+    {
+      "id": "pasta",
+      "label": "Pastas"
+    },
+    {
+      "id": "veggie",
+      "label": "Vegetariano"
+    }
+  ],
+  "ask": {
+    "party": "plusOne",
+    "menu": true,
+    "song": true,
+    "allergy": true,
+    "extra": {
+      "question": "¿Te sumas al flashmob sorpresa?",
+      "yes": "¡Me sumo!",
+      "no": "Yo aplaudo",
+      "tally": "Flashmob sorpresa"
+    }
+  },
+  "inviteLink": "",
+  "whatsapp": "",
+  "music": "pulse",
+  "hashtag": "MiaXVAccesoTotal"
+}

@@ -1,0 +1,237 @@
+---
+title: "Primera comunión de Benjamín"
+description: "Una invitación de primera comunión moderna y minimalista: azul marino y blanco, un símbolo geométrico, tipografía grande y tranquila, el día como una línea de tiempo limpia y lo esencial en tres columnas. Cada familia confirma cuántos adultos y niños vienen y su menú; la familia ve las respuestas en vivo."
+category: invitations
+lang: es
+prompts:
+  - "Es la comunión de Pilar: cambia el nombre, la frase y pon la misa el 21 de agosto a las 11 h."
+  - "Cambia el restaurante por Quinta La Esperanza, Ruta 8 km 52."
+  - "Agrega en lo esencial: «Fotos: habrá un fotógrafo, ¡sonríe!»."
+  - "Cambia el azul por verde oscuro."
+i18n:
+  data:
+    rsvp: ['guests.*.message', 'guests.*.allergy']
+    event: [lead, invite, 'moments[*].title', 'moments[*].place', 'moments[*].text', 'essentials[*].title', 'essentials[*].text', 'menus[*].label']
+kunobi:
+  page-layout: full
+  stores: [comunion-azul-rsvp]
+  webEdits: write
+---
+
+import * as React from 'react'
+import '@fontsource/italiana/400.css'
+import '@fontsource/jost/300.css'
+import '@fontsource/jost/400.css'
+import '@fontsource/jost/500.css'
+import '@fontsource/hanken-grotesk/400.css'
+import '@fontsource/hanken-grotesk/600.css'
+import event from './data/event.json'
+import { Invite, theme } from './src/Invite'
+import { CelebrationApp } from '../lib/celebration'
+import { useI18n } from '../lib/i18n'
+import translations from './locales/index'
+
+{/* A modern, minimal First Communion built on lib/celebration: the design is src/Invite.tsx, everything about the day is in data/event.json, and replies live in the comunion-azul-rsvp LiveStore (one reply per family, counting adults and children). The family gets the Panel view in Kunobi or with the link's Editor password. */}
+export const WORDS = {
+  blue: {
+    kicker: 'Primera comunión',
+    reply: 'Confirmar asistencia',
+    seeReply: 'Ver mi respuesta',
+    day: 'El día',
+    directions: 'Cómo llegar',
+    calendar: 'Agendar',
+    calendarTitle: 'Primera comunión de {{name}}',
+    essentials: 'Lo esencial',
+    rsvpTitle: '¿Nos acompañan?',
+    rsvpLine: 'Una respuesta por familia: cuántos adultos, cuántos niños y el menú de los grandes.',
+    coming_one: 'persona confirmada',
+    coming_other: 'personas confirmadas',
+    unlock: '¿Eres de la familia? Entrar',
+  },
+  rsvp: {
+    kicker: 'Confirma tu asistencia',
+    title: '¿Nos acompañas?',
+    replyBy: 'Responde antes del {{date}}',
+    yourName: 'Tu nombre y apellido',
+    namePlaceholder: 'Como figura en la invitación',
+    familyName: 'Nombre de la familia o de quien responde',
+    familyPlaceholder: 'Por ejemplo: Familia Rinaldi',
+    willYou: '¿Vienes?',
+    yes: 'Sí, ahí estaré',
+    no: 'No podré ir',
+    which: '¿A qué momentos vienes?',
+    howMany: '¿Cuántos son?',
+    adults: 'Adultos',
+    kids: 'Niños',
+    less: 'Uno menos: {{what}}',
+    more: 'Uno más: {{what}}',
+    menu: 'Tu menú',
+    menuFamily: 'Menú de los adultos',
+    kidsMenu: 'Los niños reciben el menú infantil.',
+    bringing: 'Voy con acompañante',
+    plusName: 'Nombre de tu acompañante',
+    plusPlaceholder: 'Nombre y apellido de tu acompañante',
+    plusMenu: 'Menú de tu acompañante',
+    allergy: 'Alergias o comidas especiales',
+    allergyPlaceholder: 'Sin gluten, vegetariano, alergia a…',
+    song: 'Una canción que no puede faltar',
+    songPlaceholder: 'Tema y artista',
+    message: 'Un mensaje para la familia',
+    messagePlaceholder: 'Unas palabras que van a guardar',
+    send: 'Enviar mi respuesta',
+    save: 'Guardar cambios',
+    sending: 'Enviando…',
+    private: 'Tu respuesta la ve la familia. Los demás invitados solo ven tu nombre y si vienes.',
+    errName: 'Escribe tu nombre.',
+    errRsvp: 'Cuéntanos si vienes.',
+    errMoments: 'Elige al menos un momento.',
+    errMenu: 'Elige un menú.',
+    errPlusOne: 'Escribe el nombre de tu acompañante.',
+    connecting: 'Conectando con las respuestas… prueba en un momento.',
+    readOnly: 'Esta invitación no recibe respuestas desde aquí.',
+    notSaved: 'No se pudo guardar tu respuesta. Prueba de nuevo.',
+    thanksYesKicker: '¡Respuesta recibida!',
+    thanksNoKicker: 'Respuesta recibida',
+    thanksYes: '¡Gracias, {{name}}! Te esperamos.',
+    thanksNo: 'Gracias por avisar, {{name}}.',
+    sumMoments: 'Vienes a',
+    sumPeople: 'Quiénes',
+    familyLine: 'Adultos: {{adults}} · Niños: {{kids}}',
+    withPlus: 'Tú y {{name}}',
+    justYou: 'Solo tú',
+    sumMenu: 'Menú',
+    sumAllergy: 'Alergias',
+    sumSong: 'Canción',
+    sumMessage: 'Tu mensaje',
+    change: 'Cambiar mi respuesta',
+  },
+  org: {
+    kicker: 'Panel de la familia · solo para ustedes',
+    title: 'La primera comunión de {{hosts}}',
+    live: 'En vivo',
+    liveYes: '{{name}} acaba de confirmar',
+    liveNo: '{{name}} avisó que no puede ir',
+    liveChanged: '{{name}} cambió su respuesta',
+    justNow: 'ahora',
+    heroPeople_one: 'invitado viene',
+    heroPeople_other: 'invitados vienen',
+    heroLine_one: 'de {{count}} respuesta, con acompañantes',
+    heroLine_other: 'de {{count}} respuestas, con acompañantes',
+    heroFamily_one: 'de {{count}} familia, {{kids}} niños incluidos',
+    heroFamily_other: 'de {{count}} familias, {{kids}} niños incluidos',
+    heroReplied: '{{count}} de {{total}} respondieron',
+    heroRepliedShort: 'respondieron',
+    toEvent_one: 'día para la comunión',
+    toEvent_other: 'días para la comunión',
+    eventToday: '¡Hoy es la comunión!',
+    toRsvp_one: 'día para responder',
+    toRsvp_other: 'días para responder',
+    rsvpClosed: 'Ya no se reciben respuestas',
+    rsvpBy: 'Hasta el {{date}}',
+    connecting: 'Conectando con las respuestas…',
+    unavailable: 'Las respuestas no están disponibles aquí: {{reason}}',
+    repliesTitle: 'Respuestas',
+    tileComing_one: 'respuesta que viene',
+    tileComing_other: 'respuestas que vienen',
+    tilePeople_one: '{{count}} invitado con acompañantes',
+    tilePeople_other: '{{count}} invitados con acompañantes',
+    tileFamily: '{{adults}} adultos y {{kids}} niños',
+    tileNo_one: 'no puede ir',
+    tileNo_other: 'no pueden ir',
+    tileWaiting_one: 'sin responder',
+    tileWaiting_other: 'sin responder',
+    tileInvited_one: 'de {{count}} invitación',
+    tileInvited_other: 'de {{count}} invitaciones',
+    tilePlus_one: 'acompañante',
+    tilePlus_other: 'acompañantes',
+    tileKids_one: 'niño viene',
+    tileKids_other: 'niños vienen',
+    momentsTitle: 'Quién viene a qué',
+    momentsLine: 'Personas en cada momento, con acompañantes y niños.',
+    menuTitle: 'Para el catering',
+    menuLine_one: '{{count}} plato hasta ahora.',
+    menuLine_other: '{{count}} platos hasta ahora.',
+    plates: 'platos',
+    kidsMenu: 'Menú infantil',
+    copyCaterer: 'Copiar para el catering',
+    catererHead_one: 'Comunión de {{hosts}}, {{date}}: {{count}} plato',
+    catererHead_other: 'Comunión de {{hosts}}, {{date}}: {{count}} platos',
+    allergiesTitle: 'Alergias y notas',
+    noAllergies: 'Nadie anotó alergias todavía.',
+    noExtra: 'Todavía nadie se sumó.',
+    plusTitle: 'Acompañantes',
+    plusLine: 'A quién traen tus invitados.',
+    withGuest: 'con {{name}}',
+    noPlus: 'Nadie suma acompañante todavía.',
+    songsTitle: 'Para la pista',
+    songsLine: 'Las canciones que pidieron tus invitados.',
+    copySongs: 'Copiar para el DJ',
+    copied: '¡Copiado!',
+    noSongs: 'Aquí aparecen los primeros pedidos.',
+    shareTitle: 'Comparte la invitación',
+    shareLine: 'Copia este mensaje y mándalo a tu familia y amigos.',
+    shareMessage: '🕊️ {{hosts}} hace su primera comunión\n\nLo celebramos el {{date}} en {{venue}}.\n\nAbre la invitación y confirma antes del {{rsvp}}:\n{{link}}',
+    linkPlaceholder: '[el link de tu invitación]',
+    nudgeMessage: '¡Hola, {{name}}! ¿Vienes a la primera comunión de {{hosts}}? Nos encantaría saberlo antes del {{rsvp}}. Responde en la invitación: {{link}} — {{hosts}}',
+    copy: 'Copiar mensaje',
+    openWhatsapp: 'Enviar por WhatsApp',
+    noLink: 'El mensaje todavía no tiene el link de tu invitación. Créalo (mira cómo) y pégalo en inviteLink de data/event.json, o pídeselo a tu IA.',
+    howTitle: 'Cómo compartirla y dejar entrar a quien organiza',
+    howSteps: [
+      'En Kunobi, abre esta página y elige Enviar un link.',
+      'Activa «Dejar que respondan», para que los invitados contesten desde su navegador.',
+      'En Roles de este link, pon una contraseña para Editores. Mándala solo a quien organiza con ustedes, aparte del link.',
+      'Elige Crear link, luego Copiar link, y pégalo en inviteLink de data/event.json (o pídeselo a tu IA).',
+      'Quien tenga la contraseña abre el mismo link, elige «¿Organizas? Entrar», la escribe y ve este panel.',
+    ],
+    howPrivate: 'Los invitados ven la invitación, su propia respuesta y, de los demás, solo el nombre y si vienen. Apellidos, menús, acompañantes, alergias, canciones, mensajes y la lista de invitados los ven solo ustedes en Kunobi y quien tenga la contraseña de Editor del link.',
+    guestsTitle: 'Lista de invitados',
+    all: 'Todos',
+    yes: 'Viene',
+    no: 'No viene',
+    noReply: 'Sin responder',
+    colName: 'Nombre',
+    colReply: 'Respuesta',
+    colMoments: 'Momentos',
+    colPeople: 'Personas',
+    colDetails: 'Menú y notas',
+    colMessage: 'Mensaje',
+    replied: 'Respondió el {{date}}',
+    notYet: 'Todavía no respondió',
+    nudge: 'Recordar',
+    nobody: 'Nadie por aquí todavía.',
+    searchGuests: 'Buscar un invitado',
+    showMore_one: 'Ver {{count}} más',
+    showMore_other: 'Ver {{count}} más',
+    showLess: 'Ver menos',
+    people_one: '{{count}} persona',
+    people_other: '{{count}} personas',
+    familyLine: 'Adultos: {{adults}} · Niños: {{kids}}',
+    wallTitle: 'Palabras para ustedes',
+    wallLine: 'Los mensajes que dejaron con su respuesta.',
+    noMessages: 'Aquí aparecen los primeros mensajes.',
+  },
+  app: {
+    views: 'Vistas',
+    invite: 'Invitación',
+    organizer: 'Panel',
+    musicOn: 'Música',
+    musicOff: 'Pausar la música',
+    photoAlt: 'Foto de {{name}}',
+    tagKicker: 'Comparte tus fotos',
+    tagLine: 'Sube tus fotos y videos de la fiesta con este hashtag, así la familia puede verlos todos.',
+    copyTag: 'Copiar hashtag',
+    copied: '¡Copiado!',
+    ask: '¿Tienes una duda? Escríbenos',
+    askMessage: '¡Hola! Tengo una pregunta sobre la invitación de {{name}}.',
+  },
+}
+
+export const Page = () => {
+  const t = useI18n(WORDS, translations)
+  const c = React.useMemo(() => t.data('event', event), [t])
+  const localize = React.useCallback((live) => t.data('rsvp', live), [t])
+  return <CelebrationApp store="comunion-azul-rsvp" c={c} w={t.w} locale={t.locale} localize={localize} Invitation={Invite} theme={theme} />
+}
+
+<Page />

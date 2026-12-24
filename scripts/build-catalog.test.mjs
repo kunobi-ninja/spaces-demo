@@ -35,7 +35,8 @@ test('catalog lists the gallery picks first, then every other page in the index 
       'close-enough', 'make-believe', 'where-in-the-world', 'relay-team', 'timeline-shuffle', 'harbor-builders',
       'advent-calendar', 'christmas-card', 'santa-letter', 'family-quiz', 'catch-the-presents', 'daisy-birthday',
       'superhero-birthday', 'cat-dollhouse-birthday', 'dino-birthday', 'football-birthday',
-      'wedding-booklet', 'wedding-quiz', 'gender-reveal', 'baby-shower', 'cafe-brunch', 'nineties-forty',
+      'wedding-booklet', 'wedding-quiz', 'boda-jardin', 'boda-arco', 'boda-disco', 'xv-mariposas', 'xv-pase-vip', 'xv-revista',
+      'comunion-acuarela', 'comunion-cuento', 'comunion-azul', 'gender-reveal', 'baby-shower', 'cafe-brunch', 'nineties-forty',
       'asado-potluck', 'housewarming', 'watch-party', 'reunion-boarding',
     ]
   )
@@ -198,7 +199,10 @@ test('translations come from the locale files, prompts included', () => {
   assert.equal(demo('hiring').translations.es.title, 'Contratación en Linden & Co')
   assert.equal(demo('hiring').translations.es.prompts.length, demo('hiring').prompts.length)
   // English pages carry no lang; the pages written in Spanish say so.
-  const spanish = ['castillos', 'kunobitos', 'juego-de-la-oca', 'pasalacabra']
+  const spanish = [
+    'castillos', 'kunobitos', 'juego-de-la-oca', 'pasalacabra', 'boda-jardin', 'boda-arco', 'boda-disco',
+    'xv-mariposas', 'xv-pase-vip', 'xv-revista', 'comunion-acuarela', 'comunion-cuento', 'comunion-azul',
+  ]
   for (const d of catalog.demos) assert.equal(d.lang, spanish.includes(d.id) ? 'es' : undefined, d.id)
 })
 

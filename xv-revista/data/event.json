@@ -1,0 +1,118 @@
+{
+  "kind": "quince",
+  "hosts": "Camila",
+  "start": "2027-04-16T21:00:00-04:00",
+  "end": "2027-04-17T05:00:00-04:00",
+  "timeZone": "America/New_York",
+  "rsvpBy": "2027-03-20T23:59:00-04:00",
+  "venue": "The Meridian",
+  "address": "Quinta Avenida, Nueva York",
+  "city": "Nueva York",
+  "issue": "Edición de colección · Nº 15",
+  "coverLines": [
+    "La fiesta del año, hora por hora",
+    "Black tie, rosa y brillo: qué ponerse",
+    "Camila, a corazón abierto",
+    "Pide tu canción para la pista"
+  ],
+  "letter": "Hace meses que pienso en esta noche. Elegí el lugar, la música y hasta el color de las luces. Lo único que falta eres tú. Ven a bailar, a reírte y a quedarte hasta el final: va a ser la noche que siempre imaginé.",
+  "qa": [
+    {
+      "id": "q1",
+      "q": "¿Una canción para la entrada?",
+      "a": "Es sorpresa. Pero vas a querer grabarla."
+    },
+    {
+      "id": "q2",
+      "q": "¿Vals clásico o moderno?",
+      "a": "Los dos: primero con papá, después con mis amigas."
+    },
+    {
+      "id": "q3",
+      "q": "¿Lo que no puede faltar?",
+      "a": "Mis abuelos en primera fila y una mesa dulce enorme."
+    },
+    {
+      "id": "q4",
+      "q": "¿Un deseo para los quince?",
+      "a": "Viajar por el mundo con mis amigas y no dejar nunca de bailar."
+    }
+  ],
+  "moments": [
+    {
+      "id": "fiesta",
+      "title": "La fiesta",
+      "start": "2027-04-16T21:00:00-04:00",
+      "end": "2027-04-17T05:00:00-04:00",
+      "place": "The Meridian",
+      "address": "Quinta Avenida, Nueva York",
+      "text": "Recepción, entrada, vals, cena y baile hasta la madrugada."
+    }
+  ],
+  "agenda": [
+    {
+      "id": "a1",
+      "time": "21:00",
+      "title": "Recepción",
+      "text": "Fotos en la gran escalera"
+    },
+    {
+      "id": "a2",
+      "time": "22:00",
+      "title": "La entrada",
+      "text": "Prepara el celular"
+    },
+    {
+      "id": "a3",
+      "time": "22:20",
+      "title": "Vals",
+      "text": "Con la familia y las amigas"
+    },
+    {
+      "id": "a4",
+      "time": "23:00",
+      "title": "Cena",
+      "text": "Y los brindis"
+    },
+    {
+      "id": "a5",
+      "time": "00:30",
+      "title": "Pista abierta",
+      "text": "Hasta que la ciudad despierte"
+    }
+  ],
+  "dressCode": "Black tie con un toque de rosa",
+  "dressText": "Vestido largo o de cóctel, traje oscuro y un detalle rosa: un accesorio, una corbata, una flor. El rosa intenso, para la cumpleañera.",
+  "giftTitle": "Regalos",
+  "giftText": "Lo que más quiero es que vengas. Habrá una caja de sobres para mi viaje de quince.",
+  "menus": [
+    {
+      "id": "carne",
+      "label": "Carne"
+    },
+    {
+      "id": "pasta",
+      "label": "Pastas"
+    },
+    {
+      "id": "veggie",
+      "label": "Vegetariano"
+    }
+  ],
+  "ask": {
+    "party": "plusOne",
+    "menu": true,
+    "song": true,
+    "allergy": true,
+    "extra": {
+      "question": "¿Te sumas al vals de amigas?",
+      "yes": "¡Sí, cuenta conmigo!",
+      "no": "Miro desde la mesa",
+      "tally": "Vals de amigas"
+    }
+  },
+  "inviteLink": "",
+  "whatsapp": "",
+  "music": "pop",
+  "hashtag": "CamilaXVEdicionEspecial"
+}

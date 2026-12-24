@@ -1,0 +1,768 @@
+{
+  "guests": {
+    "g001": {
+      "name": "Familia Hughes",
+      "first": "Familia Hughes",
+      "rsvp": "yes",
+      "going": "misa,festejo",
+      "adults": 2,
+      "kids": 1,
+      "people": 3,
+      "menu": "veggie",
+      "plusOne": "",
+      "plusMenu": "",
+      "extra": "",
+      "allergy": "",
+      "song": "",
+      "message": "",
+      "at": "2026-12-01T11:09:00-03:00"
+    },
+    "g002": {
+      "name": "Familia Müller",
+      "first": "Familia Müller",
+      "rsvp": "yes",
+      "going": "misa,festejo",
+      "adults": 2,
+      "kids": 0,
+      "people": 2,
+      "menu": "veggie",
+      "plusOne": "",
+      "plusMenu": "",
+      "extra": "",
+      "allergy": "",
+      "song": "",
+      "message": "",
+      "at": "2026-12-02T02:38:00-03:00"
+    },
+    "g003": {
+      "name": "Fernando Sato",
+      "first": "Fernando",
+      "rsvp": "yes",
+      "going": "misa",
+      "adults": 2,
+      "kids": 3,
+      "people": 5,
+      "menu": "veggie",
+      "plusOne": "",
+      "plusMenu": "",
+      "extra": "",
+      "allergy": "",
+      "song": "",
+      "message": "Los abuelos llegan el sábado para no perderse la misa.",
+      "at": "2026-12-02T16:11:00-03:00"
+    },
+    "g004": {
+      "name": "Arjun Almeida",
+      "first": "Arjun",
+      "rsvp": "yes",
+      "going": "misa,festejo",
+      "adults": 2,
+      "kids": 0,
+      "people": 2,
+      "menu": "veggie",
+      "plusOne": "",
+      "plusMenu": "",
+      "extra": "",
+      "allergy": "",
+      "song": "",
+      "message": "",
+      "at": "2026-12-03T06:11:00-03:00"
+    },
+    "g005": {
+      "name": "Familia Carter",
+      "first": "Familia Carter",
+      "rsvp": "no",
+      "going": "",
+      "adults": 0,
+      "kids": 0,
+      "people": 0,
+      "menu": "",
+      "plusOne": "",
+      "plusMenu": "",
+      "extra": "",
+      "allergy": "",
+      "song": "",
+      "message": "No podemos ir, pero los acompañamos con el corazón.",
+      "at": "2026-12-03T21:08:00-03:00"
+    },
+    "g006": {
+      "name": "Familia Smith",
+      "first": "Familia Smith",
+      "rsvp": "yes",
+      "going": "misa,festejo",
+      "adults": 4,
+      "kids": 2,
+      "people": 6,
+      "menu": "asado",
+      "plusOne": "",
+      "plusMenu": "",
+      "extra": "",
+      "allergy": "",
+      "song": "",
+      "message": "Un día para recordar siempre. Ahí estaremos.",
+      "at": "2026-12-04T10:46:00-03:00"
+    },
+    "g007": {
+      "name": "Familia Chen",
+      "first": "Familia Chen",
+      "rsvp": "yes",
+      "going": "misa,festejo",
+      "adults": 3,
+      "kids": 0,
+      "people": 3,
+      "menu": "asado",
+      "plusOne": "",
+      "plusMenu": "",
+      "extra": "",
+      "allergy": "",
+      "song": "",
+      "message": "",
+      "at": "2026-12-04T22:49:00-03:00"
+    },
+    "g008": {
+      "name": "Rosa Haddad",
+      "first": "Rosa",
+      "rsvp": "yes",
+      "going": "misa",
+      "adults": 2,
+      "kids": 2,
+      "people": 4,
+      "menu": "asado",
+      "plusOne": "",
+      "plusMenu": "",
+      "extra": "",
+      "allergy": "",
+      "song": "",
+      "message": "Felicitaciones por este día tan importante. Allí estaremos.",
+      "at": "2026-12-05T15:39:00-03:00"
+    },
+    "g009": {
+      "name": "Max Reyes",
+      "first": "Max",
+      "rsvp": "yes",
+      "going": "misa,festejo",
+      "adults": 2,
+      "kids": 3,
+      "people": 5,
+      "menu": "asado",
+      "plusOne": "",
+      "plusMenu": "",
+      "extra": "",
+      "allergy": "",
+      "song": "",
+      "message": "Te queremos mucho. ¡Que sea un día hermoso!",
+      "at": "2026-12-06T04:19:00-03:00"
+    },
+    "g010": {
+      "name": "Familia Fischer",
+      "first": "Familia Fischer",
+      "rsvp": "yes",
+      "going": "misa,festejo",
+      "adults": 2,
+      "kids": 0,
+      "people": 2,
+      "menu": "asado",
+      "plusOne": "",
+      "plusMenu": "",
+      "extra": "",
+      "allergy": "",
+      "song": "",
+      "message": "Qué alegría acompañarte en tu primera comunión.",
+      "at": "2026-12-06T19:50:00-03:00"
+    },
+    "g011": {
+      "name": "Anna Dubois",
+      "first": "Anna",
+      "rsvp": "yes",
+      "going": "misa,festejo",
+      "adults": 3,
+      "kids": 3,
+      "people": 6,
+      "menu": "asado",
+      "plusOne": "",
+      "plusMenu": "",
+      "extra": "",
+      "allergy": "Alérgico a los frutos secos",
+      "song": "",
+      "message": "",
+      "at": "2026-12-07T09:33:00-03:00"
+    },
+    "g012": {
+      "name": "Familia Lindqvist",
+      "first": "Familia Lindqvist",
+      "rsvp": "yes",
+      "going": "misa,festejo",
+      "adults": 1,
+      "kids": 0,
+      "people": 1,
+      "menu": "veggie",
+      "plusOne": "",
+      "plusMenu": "",
+      "extra": "",
+      "allergy": "",
+      "song": "",
+      "message": "",
+      "at": "2026-12-07T22:37:00-03:00"
+    },
+    "g013": {
+      "name": "Familia Bernard",
+      "first": "Familia Bernard",
+      "rsvp": "yes",
+      "going": "misa,festejo",
+      "adults": 1,
+      "kids": 1,
+      "people": 2,
+      "menu": "asado",
+      "plusOne": "",
+      "plusMenu": "",
+      "extra": "",
+      "allergy": "",
+      "song": "",
+      "message": "",
+      "at": "2026-12-08T12:23:00-03:00"
+    },
+    "g014": {
+      "name": "Noah López",
+      "first": "Noah",
+      "rsvp": "no",
+      "going": "",
+      "adults": 0,
+      "kids": 0,
+      "people": 0,
+      "menu": "",
+      "plusOne": "",
+      "plusMenu": "",
+      "extra": "",
+      "allergy": "",
+      "song": "",
+      "message": "Ese domingo estamos afuera, pero les mandamos un beso grande.",
+      "at": "2026-12-09T02:29:00-03:00"
+    },
+    "g015": {
+      "name": "Lucía Carter",
+      "first": "Lucía",
+      "rsvp": "yes",
+      "going": "festejo",
+      "adults": 4,
+      "kids": 3,
+      "people": 7,
+      "menu": "asado",
+      "plusOne": "",
+      "plusMenu": "",
+      "extra": "",
+      "allergy": "",
+      "song": "",
+      "message": "",
+      "at": "2026-12-09T15:39:00-03:00"
+    },
+    "g016": {
+      "name": "Familia Schmidt",
+      "first": "Familia Schmidt",
+      "rsvp": "yes",
+      "going": "misa,festejo",
+      "adults": 2,
+      "kids": 1,
+      "people": 3,
+      "menu": "asado",
+      "plusOne": "",
+      "plusMenu": "",
+      "extra": "",
+      "allergy": "",
+      "song": "",
+      "message": "",
+      "at": "2026-12-10T06:11:00-03:00"
+    },
+    "g017": {
+      "name": "Olivia Navarro",
+      "first": "Olivia",
+      "rsvp": "yes",
+      "going": "misa,festejo",
+      "adults": 3,
+      "kids": 0,
+      "people": 3,
+      "menu": "asado",
+      "plusOne": "",
+      "plusMenu": "",
+      "extra": "",
+      "allergy": "",
+      "song": "",
+      "message": "",
+      "at": "2026-12-10T22:18:00-03:00"
+    },
+    "g018": {
+      "name": "Familia Andersson",
+      "first": "Familia Andersson",
+      "rsvp": "yes",
+      "going": "misa,festejo",
+      "adults": 1,
+      "kids": 2,
+      "people": 3,
+      "menu": "veggie",
+      "plusOne": "",
+      "plusMenu": "",
+      "extra": "",
+      "allergy": "",
+      "song": "",
+      "message": "Gracias por invitarnos. Un abrazo grande para toda la familia.",
+      "at": "2026-12-11T10:45:00-03:00"
+    },
+    "g019": {
+      "name": "Familia Marino",
+      "first": "Familia Marino",
+      "rsvp": "yes",
+      "going": "misa,festejo",
+      "adults": 2,
+      "kids": 1,
+      "people": 3,
+      "menu": "veggie",
+      "plusOne": "",
+      "plusMenu": "",
+      "extra": "",
+      "allergy": "",
+      "song": "",
+      "message": "",
+      "at": "2026-12-12T03:03:00-03:00"
+    },
+    "g020": {
+      "name": "Familia Castro",
+      "first": "Familia Castro",
+      "rsvp": "yes",
+      "going": "misa,festejo",
+      "adults": 1,
+      "kids": 1,
+      "people": 2,
+      "menu": "veggie",
+      "plusOne": "",
+      "plusMenu": "",
+      "extra": "",
+      "allergy": "",
+      "song": "",
+      "message": "",
+      "at": "2026-12-12T15:14:00-03:00"
+    },
+    "g021": {
+      "name": "Tomás Ferreira",
+      "first": "Tomás",
+      "rsvp": "yes",
+      "going": "misa,festejo",
+      "adults": 2,
+      "kids": 1,
+      "people": 3,
+      "menu": "asado",
+      "plusOne": "",
+      "plusMenu": "",
+      "extra": "",
+      "allergy": "Celíaca, nada con gluten",
+      "song": "",
+      "message": "",
+      "at": "2026-12-13T05:35:00-03:00"
+    },
+    "g022": {
+      "name": "Grace Nilsson",
+      "first": "Grace",
+      "rsvp": "yes",
+      "going": "misa,festejo",
+      "adults": 1,
+      "kids": 3,
+      "people": 4,
+      "menu": "veggie",
+      "plusOne": "",
+      "plusMenu": "",
+      "extra": "",
+      "allergy": "",
+      "song": "",
+      "message": "",
+      "at": "2026-12-13T20:09:00-03:00"
+    },
+    "g023": {
+      "name": "Familia Bennett",
+      "first": "Familia Bennett",
+      "rsvp": "no",
+      "going": "",
+      "adults": 0,
+      "kids": 0,
+      "people": 0,
+      "menu": "",
+      "plusOne": "",
+      "plusMenu": "",
+      "extra": "",
+      "allergy": "",
+      "song": "",
+      "message": "",
+      "at": "2026-12-14T09:09:00-03:00"
+    },
+    "g024": {
+      "name": "Valentina Andersson",
+      "first": "Valentina",
+      "rsvp": "yes",
+      "going": "misa,festejo",
+      "adults": 3,
+      "kids": 3,
+      "people": 6,
+      "menu": "veggie",
+      "plusOne": "",
+      "plusMenu": "",
+      "extra": "",
+      "allergy": "Vegetariana",
+      "song": "",
+      "message": "Llevamos el postre, si nos dejan.",
+      "at": "2026-12-14T23:30:00-03:00"
+    },
+    "g025": {
+      "name": "Pierre Rivera",
+      "first": "Pierre",
+      "rsvp": "yes",
+      "going": "misa,festejo",
+      "adults": 2,
+      "kids": 2,
+      "people": 4,
+      "menu": "asado",
+      "plusOne": "",
+      "plusMenu": "",
+      "extra": "",
+      "allergy": "",
+      "song": "",
+      "message": "Vamos con los chicos, que no se lo quieren perder.",
+      "at": "2026-12-15T13:37:00-03:00"
+    },
+    "g026": {
+      "name": "Matteo Tanaka",
+      "first": "Matteo",
+      "rsvp": "yes",
+      "going": "misa,festejo",
+      "adults": 2,
+      "kids": 3,
+      "people": 5,
+      "menu": "veggie",
+      "plusOne": "",
+      "plusMenu": "",
+      "extra": "",
+      "allergy": "",
+      "song": "",
+      "message": "",
+      "at": "2026-12-16T03:49:00-03:00"
+    },
+    "g027": {
+      "name": "Jonas Hayes",
+      "first": "Jonas",
+      "rsvp": "yes",
+      "going": "misa,festejo",
+      "adults": 3,
+      "kids": 2,
+      "people": 5,
+      "menu": "asado",
+      "plusOne": "",
+      "plusMenu": "",
+      "extra": "",
+      "allergy": "",
+      "song": "",
+      "message": "",
+      "at": "2026-12-16T18:37:00-03:00"
+    },
+    "g028": {
+      "name": "Familia Laurent",
+      "first": "Familia Laurent",
+      "rsvp": "yes",
+      "going": "misa,festejo",
+      "adults": 3,
+      "kids": 1,
+      "people": 4,
+      "menu": "asado",
+      "plusOne": "",
+      "plusMenu": "",
+      "extra": "",
+      "allergy": "",
+      "song": "",
+      "message": "",
+      "at": "2026-12-17T09:10:00-03:00"
+    },
+    "g029": {
+      "name": "Ethan Ricci",
+      "first": "Ethan",
+      "rsvp": "yes",
+      "going": "misa,festejo",
+      "adults": 2,
+      "kids": 3,
+      "people": 5,
+      "menu": "asado",
+      "plusOne": "",
+      "plusMenu": "",
+      "extra": "",
+      "allergy": "",
+      "song": "",
+      "message": "",
+      "at": "2026-12-17T23:51:00-03:00"
+    },
+    "g030": {
+      "name": "Julián Kim",
+      "first": "Julián",
+      "rsvp": "yes",
+      "going": "misa,festejo",
+      "adults": 4,
+      "kids": 3,
+      "people": 7,
+      "menu": "asado",
+      "plusOne": "",
+      "plusMenu": "",
+      "extra": "",
+      "allergy": "",
+      "song": "",
+      "message": "",
+      "at": "2026-12-18T11:43:00-03:00"
+    },
+    "g031": {
+      "name": "Familia Kim",
+      "first": "Familia Kim",
+      "rsvp": "yes",
+      "going": "misa,festejo",
+      "adults": 2,
+      "kids": 0,
+      "people": 2,
+      "menu": "asado",
+      "plusOne": "",
+      "plusMenu": "",
+      "extra": "",
+      "allergy": "",
+      "song": "",
+      "message": "",
+      "at": "2026-12-19T04:08:00-03:00"
+    },
+    "g032": {
+      "name": "Gabriela Lambert",
+      "first": "Gabriela",
+      "rsvp": "no",
+      "going": "",
+      "adults": 0,
+      "kids": 0,
+      "people": 0,
+      "menu": "",
+      "plusOne": "",
+      "plusMenu": "",
+      "extra": "",
+      "allergy": "",
+      "song": "",
+      "message": "",
+      "at": "2026-12-19T17:44:00-03:00"
+    },
+    "g033": {
+      "name": "Olivia Martin",
+      "first": "Olivia",
+      "rsvp": "yes",
+      "going": "misa,festejo",
+      "adults": 4,
+      "kids": 2,
+      "people": 6,
+      "menu": "asado",
+      "plusOne": "",
+      "plusMenu": "",
+      "extra": "",
+      "allergy": "",
+      "song": "",
+      "message": "",
+      "at": "2026-12-20T06:46:00-03:00"
+    },
+    "g034": {
+      "name": "Paula Delgado",
+      "first": "Paula",
+      "rsvp": "yes",
+      "going": "misa,festejo",
+      "adults": 2,
+      "kids": 3,
+      "people": 5,
+      "menu": "asado",
+      "plusOne": "",
+      "plusMenu": "",
+      "extra": "",
+      "allergy": "",
+      "song": "",
+      "message": "",
+      "at": "2026-12-20T20:54:00-03:00"
+    }
+  },
+  "invited": {
+    "i001": {
+      "name": "Víctor Bernard",
+      "group": "Padrinos"
+    },
+    "i002": {
+      "name": "Familia Lindqvist",
+      "group": "Padrinos"
+    },
+    "i003": {
+      "name": "Noah Almeida",
+      "group": "Familia de mamá"
+    },
+    "i004": {
+      "name": "Familia Laurent",
+      "group": "Compañeros del colegio"
+    },
+    "i005": {
+      "name": "Noah López",
+      "group": "Familia de mamá"
+    },
+    "i006": {
+      "name": "Arjun Almeida",
+      "group": "Familia de papá"
+    },
+    "i007": {
+      "name": "Víctor Torres",
+      "group": "Familia de papá"
+    },
+    "i008": {
+      "name": "Pierre Rivera",
+      "group": "Amigos"
+    },
+    "i009": {
+      "name": "Isabella Rivera",
+      "group": "Padrinos"
+    },
+    "i010": {
+      "name": "Nicolás García",
+      "group": "Familia de papá"
+    },
+    "i011": {
+      "name": "Familia Almeida",
+      "group": "Padrinos"
+    },
+    "i012": {
+      "name": "Familia Sato",
+      "group": "Padrinos"
+    },
+    "i013": {
+      "name": "Lucía Carter",
+      "group": "Familia de papá"
+    },
+    "i014": {
+      "name": "Paula Delgado",
+      "group": "Amigos"
+    },
+    "i015": {
+      "name": "Anna Dubois",
+      "group": "Familia de mamá"
+    },
+    "i016": {
+      "name": "Olivia García",
+      "group": "Familia de mamá"
+    },
+    "i017": {
+      "name": "Valentina Andersson",
+      "group": "Padrinos"
+    },
+    "i018": {
+      "name": "Familia Castro",
+      "group": "Compañeros del colegio"
+    },
+    "i019": {
+      "name": "Jonas Hayes",
+      "group": "Familia de papá"
+    },
+    "i020": {
+      "name": "Familia Bennett",
+      "group": "Compañeros del colegio"
+    },
+    "i021": {
+      "name": "Ethan Ricci",
+      "group": "Compañeros del colegio"
+    },
+    "i022": {
+      "name": "Familia Larsen",
+      "group": "Amigos"
+    },
+    "i023": {
+      "name": "Julián Kim",
+      "group": "Familia de papá"
+    },
+    "i024": {
+      "name": "Familia Smith",
+      "group": "Familia de mamá"
+    },
+    "i025": {
+      "name": "Olivia Navarro",
+      "group": "Familia de papá"
+    },
+    "i026": {
+      "name": "Familia Andersson",
+      "group": "Compañeros del colegio"
+    },
+    "i027": {
+      "name": "Matteo Tanaka",
+      "group": "Familia de papá"
+    },
+    "i028": {
+      "name": "Familia Hughes",
+      "group": "Padrinos"
+    },
+    "i029": {
+      "name": "Gabriela Lambert",
+      "group": "Familia de mamá"
+    },
+    "i030": {
+      "name": "Familia Carter",
+      "group": "Padrinos"
+    },
+    "i031": {
+      "name": "Familia Rinaldi",
+      "group": "Padrinos"
+    },
+    "i032": {
+      "name": "Max Reyes",
+      "group": "Familia de papá"
+    },
+    "i033": {
+      "name": "Familia Chen",
+      "group": "Familia de mamá"
+    },
+    "i034": {
+      "name": "Familia Marino",
+      "group": "Familia de papá"
+    },
+    "i035": {
+      "name": "Familia Kim",
+      "group": "Familia de papá"
+    },
+    "i036": {
+      "name": "Familia Müller",
+      "group": "Compañeros del colegio"
+    },
+    "i037": {
+      "name": "Familia Schmidt",
+      "group": "Familia de papá"
+    },
+    "i038": {
+      "name": "Familia Lambert",
+      "group": "Compañeros del colegio"
+    },
+    "i039": {
+      "name": "Grace Nilsson",
+      "group": "Compañeros del colegio"
+    },
+    "i040": {
+      "name": "Rosa Haddad",
+      "group": "Padrinos"
+    },
+    "i041": {
+      "name": "Familia Bernard",
+      "group": "Padrinos"
+    },
+    "i042": {
+      "name": "Tomás Ferreira",
+      "group": "Compañeros del colegio"
+    },
+    "i043": {
+      "name": "Fernando Sato",
+      "group": "Familia de mamá"
+    },
+    "i044": {
+      "name": "Aiko Rivera",
+      "group": "Familia de papá"
+    },
+    "i045": {
+      "name": "Familia Fischer",
+      "group": "Familia de mamá"
+    },
+    "i046": {
+      "name": "Olivia Martin",
+      "group": "Amigos"
+    }
+  }
+}

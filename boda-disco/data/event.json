@@ -1,0 +1,120 @@
+{
+  "kind": "wedding",
+  "hosts": "Paz & Joaquín",
+  "partnerA": "Paz",
+  "partnerB": "Joaquín",
+  "start": "2027-05-22T18:00:00-04:00",
+  "end": "2027-05-23T05:00:00-04:00",
+  "timeZone": "America/New_York",
+  "rsvpBy": "2027-04-20T23:59:00-04:00",
+  "venue": "The Foundry",
+  "address": "Williamsburg, Brooklyn, Nueva York",
+  "album": "Grandes éxitos de nuestra boda",
+  "label": "Discos Paz & Joaquín · Edición única · Brooklyn",
+  "intro": "Grabamos este disco durante diez años, en tres ciudades y con un gato. Ahora queremos escucharlo en vivo, con toda la gente que queremos.",
+  "moments": [
+    {
+      "id": "ceremonia",
+      "title": "Ceremonia",
+      "start": "2027-05-22T18:00:00-04:00",
+      "end": "2027-05-22T19:00:00-04:00",
+      "place": "Jardín de la azotea",
+      "address": "The Foundry, Williamsburg, Brooklyn",
+      "text": "Corta y emotiva, como un buen primer tema, con el skyline de fondo."
+    },
+    {
+      "id": "fiesta",
+      "title": "Fiesta",
+      "start": "2027-05-22T20:30:00-04:00",
+      "end": "2027-05-23T05:00:00-04:00",
+      "place": "The Foundry",
+      "address": "Williamsburg, Brooklyn, Nueva York",
+      "text": "Cena, banda en vivo y DJ hasta que se haga de día."
+    }
+  ],
+  "tracks": [
+    {
+      "id": "a1",
+      "side": "A",
+      "time": "18:00",
+      "title": "Sí, acepto",
+      "text": "En la azotea"
+    },
+    {
+      "id": "a2",
+      "side": "A",
+      "time": "20:30",
+      "title": "Brindis de bienvenida",
+      "text": "The Foundry"
+    },
+    {
+      "id": "a3",
+      "side": "A",
+      "time": "21:30",
+      "title": "Cena a la luz de las guirnaldas",
+      "text": "Con discursos cortos, prometido"
+    },
+    {
+      "id": "b1",
+      "side": "B",
+      "time": "23:30",
+      "title": "Nuestro primer baile",
+      "text": "La canción, todavía es secreto"
+    },
+    {
+      "id": "b2",
+      "side": "B",
+      "time": "00:30",
+      "title": "Banda en vivo",
+      "text": "Clásicos para cantar a los gritos"
+    },
+    {
+      "id": "b3",
+      "side": "B",
+      "time": "02:00",
+      "title": "Hasta que salga el sol",
+      "text": "DJ, y tu canción en la lista"
+    }
+  ],
+  "notes": [
+    {
+      "id": "n1",
+      "title": "Dress code",
+      "text": "Formal con brillo. Anímate al color, la pista lo agradece."
+    },
+    {
+      "id": "n2",
+      "title": "Cómo llegar",
+      "text": "A cinco minutos del metro Bedford Av (línea L) y con ferry desde Manhattan. Hay autos a la salida a las 2 y a las 4."
+    },
+    {
+      "id": "n3",
+      "title": "Regalos",
+      "text": "Si quieres regalarnos algo, estamos juntando para un tocadiscos de verdad: pazyjoaquin.com/vinilo."
+    }
+  ],
+  "menus": [
+    {
+      "id": "carne",
+      "label": "Carne"
+    },
+    {
+      "id": "pescado",
+      "label": "Pescado"
+    },
+    {
+      "id": "veggie",
+      "label": "Vegetariano"
+    }
+  ],
+  "ask": {
+    "party": "plusOne",
+    "menu": true,
+    "song": true,
+    "allergy": true
+  },
+  "inviteLink": "",
+  "whatsapp": "",
+  "music": "groove",
+  "hashtag": "PazYJoaquinEnVivo"
+}

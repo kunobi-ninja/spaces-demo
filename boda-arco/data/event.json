@@ -1,0 +1,92 @@
+{
+  "kind": "wedding",
+  "hosts": "Inés & Bruno",
+  "partnerA": "Inés",
+  "partnerB": "Bruno",
+  "start": "2027-11-06T17:30:00-07:00",
+  "end": "2027-11-07T03:00:00-07:00",
+  "timeZone": "America/Los_Angeles",
+  "rsvpBy": "2027-09-30T23:59:00-07:00",
+  "venue": "Rancho Las Dunas",
+  "address": "Joshua Tree, California",
+  "headline": "Sí, nos casamos.",
+  "intro": "Después de ocho años, un perro llamado Malbec y una mudanza de más, queremos hacer una fiesta en el desierto con toda la gente que queremos. Y eso te incluye.",
+  "signature": "Inés y Bruno",
+  "moments": [
+    {
+      "id": "bienvenida",
+      "title": "Bienvenida",
+      "start": "2027-11-05T20:00:00-07:00",
+      "end": "2027-11-05T23:30:00-07:00",
+      "place": "Patio del rancho",
+      "text": "Tacos, mezcal y abrazos para los que llegan de lejos."
+    },
+    {
+      "id": "boda",
+      "title": "La boda",
+      "start": "2027-11-06T17:30:00-07:00",
+      "end": "2027-11-07T03:00:00-07:00",
+      "place": "Bajo las palmeras",
+      "text": "Ceremonia al atardecer, cena larga bajo las estrellas y pista hasta tarde."
+    },
+    {
+      "id": "domingo",
+      "title": "Brunch del domingo",
+      "start": "2027-11-07T13:00:00-07:00",
+      "end": "2027-11-07T18:00:00-07:00",
+      "place": "La galería",
+      "text": "Para estirar el fin de semana un poco más."
+    }
+  ],
+  "faq": [
+    {
+      "id": "f1",
+      "q": "¿Qué me pongo?",
+      "a": "Elegante pero cómodo: estaremos al aire libre, sobre arena y piedra. Tacos anchos y un abrigo liviano para la noche, que en el desierto refresca."
+    },
+    {
+      "id": "f2",
+      "q": "¿Puedo ir con chicos?",
+      "a": "Los queremos mucho, pero esta vez es una fiesta para grandes. Los bebés en brazos son bienvenidos."
+    },
+    {
+      "id": "f3",
+      "q": "¿Cómo llego?",
+      "a": "El aeropuerto más cercano es Palm Springs, a una hora. Hay traslado desde los hoteles a las 16:30 y de vuelta a la 1 y a las 3."
+    },
+    {
+      "id": "f4",
+      "q": "¿Dónde me quedo?",
+      "a": "Reservamos habitaciones en un hotel de Palm Springs y casas en Joshua Tree. Escríbenos y te pasamos el código."
+    }
+  ],
+  "giftTitle": "Si quieres hacernos un regalo",
+  "giftText": "Estamos ahorrando para recorrer Japón en tren. Cualquier aporte nos acerca una estación.",
+  "giftLabel": "Fondo de viaje",
+  "giftValue": "inesybruno.com/viaje",
+  "giftHolder": "Inés & Bruno",
+  "menus": [
+    {
+      "id": "carne",
+      "label": "Carne"
+    },
+    {
+      "id": "pasta",
+      "label": "Pastas"
+    },
+    {
+      "id": "veggie",
+      "label": "Vegetariano"
+    }
+  ],
+  "ask": {
+    "party": "plusOne",
+    "menu": true,
+    "song": true,
+    "allergy": true
+  },
+  "inviteLink": "",
+  "whatsapp": "",
+  "music": "sunset",
+  "hashtag": "InesYBrunoSeCasan"
+}

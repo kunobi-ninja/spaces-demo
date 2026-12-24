@@ -1,0 +1,118 @@
+{
+  "data": "boda-jardin/data/rsvp.start.json",
+  "fields": {
+    "guests": {
+      "fields": {
+        "adults": {
+          "kind": "int",
+          "min": 0,
+          "max": 12
+        },
+        "allergy": {
+          "kind": "text"
+        },
+        "at": {
+          "kind": "text"
+        },
+        "extra": {
+          "kind": "enum",
+          "values": [
+            "yes",
+            "no"
+          ]
+        },
+        "first": {
+          "kind": "text"
+        },
+        "going": {
+          "kind": "text"
+        },
+        "kids": {
+          "kind": "int",
+          "min": 0,
+          "max": 12
+        },
+        "menu": {
+          "kind": "text"
+        },
+        "message": {
+          "kind": "text"
+        },
+        "name": {
+          "kind": "text"
+        },
+        "people": {
+          "kind": "int",
+          "min": 0,
+          "max": 24
+        },
+        "plusMenu": {
+          "kind": "text"
+        },
+        "plusOne": {
+          "kind": "text"
+        },
+        "rsvp": {
+          "kind": "enum",
+          "values": [
+            "yes",
+            "no"
+          ]
+        },
+        "song": {
+          "kind": "text"
+        }
+      },
+      "kind": "rows"
+    },
+    "invited": {
+      "fields": {
+        "group": {
+          "kind": "text"
+        },
+        "name": {
+          "kind": "text"
+        }
+      },
+      "kind": "rows"
+    }
+  },
+  "rules": {
+    "own": [
+      "guests"
+    ],
+    "read": {
+      "guests": {
+        "others": [
+          "first",
+          "rsvp",
+          "going"
+        ]
+      },
+      "invited": {}
+    },
+    "totals": {
+      "coming": {
+        "count": "guests",
+        "where": {
+          "rsvp": "yes"
+        }
+      },
+      "declined": {
+        "count": "guests",
+        "where": {
+          "rsvp": "no"
+        }
+      },
+      "people": {
+        "sum": "guests.people",
+        "where": {
+          "rsvp": "yes"
+        }
+      }
+    }
+  },
+  "types": "boda-jardin/types/boda-jardin-rsvp.store.d.ts",
+  "version": 1,
+  "view": "boda-jardin/data/rsvp.json"
+}
