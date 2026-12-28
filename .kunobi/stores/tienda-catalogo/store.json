@@ -1,0 +1,170 @@
+{
+  "data": "tienda/data/catalogo.start.json",
+  "fields": {
+    "nombre": {
+      "kind": "text"
+    },
+    "lema": {
+      "kind": "text"
+    },
+    "color": {
+      "kind": "text"
+    },
+    "whatsapp": {
+      "kind": "text"
+    },
+    "instagram": {
+      "kind": "text"
+    },
+    "alias": {
+      "kind": "text"
+    },
+    "titular": {
+      "kind": "text"
+    },
+    "acepta_transferencia": {
+      "kind": "enum",
+      "values": [
+        "si",
+        "no"
+      ]
+    },
+    "acepta_efectivo": {
+      "kind": "enum",
+      "values": [
+        "si",
+        "no"
+      ]
+    },
+    "acepta_link": {
+      "kind": "enum",
+      "values": [
+        "si",
+        "no"
+      ]
+    },
+    "hace_envios": {
+      "kind": "enum",
+      "values": [
+        "si",
+        "no"
+      ]
+    },
+    "envio_nota": {
+      "kind": "text"
+    },
+    "hace_retiro": {
+      "kind": "enum",
+      "values": [
+        "si",
+        "no"
+      ]
+    },
+    "retiro_nota": {
+      "kind": "text"
+    },
+    "categorias": {
+      "kind": "rows",
+      "fields": {
+        "nombre": {
+          "kind": "text"
+        },
+        "orden": {
+          "kind": "int",
+          "min": 0
+        }
+      }
+    },
+    "productos": {
+      "kind": "rows",
+      "fields": {
+        "nombre": {
+          "kind": "text"
+        },
+        "desc": {
+          "kind": "text"
+        },
+        "precio": {
+          "kind": "money",
+          "currency": "ARS"
+        },
+        "categoria": {
+          "kind": "text"
+        },
+        "foto": {
+          "kind": "text"
+        },
+        "estado": {
+          "kind": "enum",
+          "values": [
+            "disponible",
+            "nuevo",
+            "pocas",
+            "agotado"
+          ]
+        },
+        "visible": {
+          "kind": "enum",
+          "values": [
+            "si",
+            "no"
+          ]
+        },
+        "opcion": {
+          "kind": "text"
+        },
+        "valores": {
+          "kind": "text"
+        },
+        "opcion2": {
+          "kind": "text"
+        },
+        "valores2": {
+          "kind": "text"
+        },
+        "agotadas": {
+          "kind": "text"
+        },
+        "orden": {
+          "kind": "int",
+          "min": 0
+        }
+      }
+    },
+    "costos": {
+      "kind": "rows",
+      "fields": {
+        "costo": {
+          "kind": "money",
+          "currency": "ARS"
+        }
+      }
+    },
+    "ajustes": {
+      "kind": "rows",
+      "fields": {
+        "margen": {
+          "kind": "int",
+          "min": 0,
+          "max": 500
+        },
+        "redondeo": {
+          "kind": "int",
+          "min": 1
+        }
+      }
+    }
+  },
+  "rules": {
+    "read": {
+      "costos": {},
+      "ajustes": {}
+    },
+    "roles": {
+      "editor": true
+    }
+  },
+  "types": "tienda/types/tienda-catalogo.store.d.ts",
+  "version": 1,
+  "view": "tienda/data/catalogo.json"
+}

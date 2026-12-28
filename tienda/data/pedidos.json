@@ -1,0 +1,30 @@
+{
+  "clientes": {
+    "muestra-1": {
+      "nombre": "Ana (ejemplo)",
+      "telefono": "",
+      "entrega": "envio",
+      "direccion": "Rosario, Santa Fe",
+      "pago": "transferencia",
+      "carrito": "{}",
+      "actualizado": "2026-12-20T14:10:00.000Z",
+      "pedidos": "[{\"id\": \"muestra-1:a\", \"numero\": \"T-0001\", \"fecha\": \"2026-12-20T14:10:00.000Z\", \"items\": [{\"id\": \"remera\", \"nombre\": \"Remera de algodón\", \"opciones\": \"Talle M · Color Negro\", \"n\": 2, \"precio\": 18000}, {\"id\": \"taza\", \"nombre\": \"Taza de cerámica\", \"opciones\": \"Color Verde\", \"n\": 1, \"precio\": 9500}], \"total\": 45500, \"pago\": \"transferencia\", \"entrega\": \"envio\", \"direccion\": \"Rosario, Santa Fe\", \"nota\": \"Es para regalar\"}]"
+    },
+    "muestra-2": {
+      "nombre": "Martín (ejemplo)",
+      "telefono": "",
+      "entrega": "retiro",
+      "direccion": "",
+      "pago": "efectivo",
+      "carrito": "{}",
+      "actualizado": "2026-12-22T18:30:00.000Z",
+      "pedidos": "[{\"id\": \"muestra-2:a\", \"numero\": \"T-0002\", \"fecha\": \"2026-12-22T18:30:00.000Z\", \"items\": [{\"id\": \"caja\", \"nombre\": \"Caja de regalo\", \"opciones\": \"\", \"n\": 1, \"precio\": 16500}], \"total\": 16500, \"pago\": \"efectivo\", \"entrega\": \"retiro\", \"direccion\": \"\", \"nota\": \"\"}]"
+    }
+  },
+  "estados": {
+    "muestra-1:a": {
+      "estado": "pagado",
+      "nota": ""
+    }
+  }
+}

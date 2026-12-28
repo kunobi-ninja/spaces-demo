@@ -1,0 +1,33 @@
+{
+  "data": "tienda/data/visitas.start.json",
+  "fields": {
+    "visitantes": {
+      "kind": "rows",
+      "fields": {
+        "dias": {
+          "kind": "text"
+        },
+        "origen": {
+          "kind": "text"
+        },
+        "productos": {
+          "kind": "text"
+        }
+      }
+    }
+  },
+  "rules": {
+    "own": [
+      "visitantes"
+    ],
+    "read": {
+      "visitantes": {}
+    },
+    "roles": {
+      "editor": true
+    }
+  },
+  "types": "tienda/types/tienda-visitas.store.d.ts",
+  "version": 1,
+  "view": "tienda/data/visitas.json"
+}

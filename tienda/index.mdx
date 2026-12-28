@@ -1,0 +1,271 @@
+---
+title: Tu tienda online
+description: "Una tienda para vender por WhatsApp e Instagram: tus productos con fotos, precios, talles y colores, un carrito que no se borra y el pedido que te llega por WhatsApp, ordenado y con el total. Vos cobrás como siempre. En el mismo link tenés tu panel: pedidos, stock, visitas y de dónde viene cada venta."
+category: work
+lang: es
+prompts:
+  - "Mi tienda se llama Alma Deco, vendo cosas para la casa y mi alias es alma.deco: cambiá el nombre, la frase y el alias."
+  - "Borrá los productos de ejemplo y cargá estos: almohadón de lino a $15.000 en beige y gris, y manta tejida a $32.000."
+  - "Agregá la categoría «Ofertas», pasá la remera y el buzo ahí y bajales el precio un 20%."
+  - "No hago envíos: dejá solo retiro en Villa Crespo, y que se pueda pagar con transferencia o efectivo."
+i18n:
+  data:
+    catalogo: [lema, envio_nota, retiro_nota, 'categorias.*.nombre', 'productos.*.nombre', 'productos.*.desc', 'productos.*.opcion', 'productos.*.opcion2', 'productos.*.valores', 'productos.*.valores2', 'productos.*.agotadas']
+kunobi:
+  page-layout: full
+  stores: [tienda-catalogo, tienda-pedidos, tienda-visitas]
+  webEdits: write
+  notify:
+    tienda-pedidos:
+      field: clientes.pedidos
+      text: "Pedido nuevo en la tienda"
+  items:
+    store: tienda-catalogo
+    rows: productos
+    title: nombre
+    description: desc
+    price: precio
+    image: fotos/{foto}
+---
+
+import * as React from 'react'
+import '@fontsource/figtree/400.css'
+import '@fontsource/figtree/600.css'
+import '@fontsource/figtree/700.css'
+import '@fontsource/figtree/800.css'
+import { TiendaApp } from './src/App'
+import { useI18n } from '../lib/i18n'
+import translations from './locales/index'
+
+{/* A shop that sells over WhatsApp. The shop itself (name, WhatsApp, payment, delivery, categories and products) is the tienda-catalogo LiveStore, started from data/catalogo.start.json; the seller changes it from the panel. Orders are tienda-pedidos: each customer writes only their own row (their cart and the orders they sent) and the seller sets each order's state. Visits are tienda-visitas. The seller gets the panel in Kunobi, or on the link with the Editor password set in Get link. Product photos are in fotos/ and listed in src/fotos.ts. Words under `msg` make the WhatsApp message; under `panel`, the seller's panel. */}
+
+export const WORDS = {
+  loading: 'Abriendo la tienda…',
+  closed: 'La tienda no se puede abrir ahora. Probá de nuevo en un rato.',
+  home: 'Inicio',
+  search: 'Buscar',
+  cart: 'Carrito',
+  cartCount_one: 'Carrito, {{count}} producto',
+  cartCount_other: 'Carrito, {{count}} productos',
+  cartBar_one: 'Ver carrito · {{count}} producto · {{total}}',
+  cartBar_other: 'Ver carrito · {{count}} productos · {{total}}',
+  heroCta: 'Ver productos',
+  perkShipping: 'Envíos',
+  perkPickup: 'Retiro',
+  perkPay: 'Pagás con',
+  perkWhatsapp: 'Por WhatsApp',
+  perkWhatsappText: 'Te respondemos y coordinamos todo.',
+  allProducts: 'Todos los productos',
+  resultsFor: 'Resultados para «{{q}}»',
+  categories: 'Categorías',
+  all: 'Todo',
+  sortLabel: 'Ordenar',
+  sortFeatured: 'Destacados',
+  sortLow: 'Menor precio',
+  sortHigh: 'Mayor precio',
+  noResults: 'No encontramos productos con esa búsqueda.',
+  noProducts: 'Todavía no hay productos.',
+  seeAll: 'Ver todos los productos',
+  status: { nuevo: 'Nuevo', pocas: 'Últimas unidades', agotado: 'Sin stock' },
+  add: 'Agregar',
+  choose: 'Elegir',
+  inCart_one: '✓ {{count}} en el carrito',
+  inCart_other: '✓ {{count}} en el carrito',
+  soldOut: 'Sin stock',
+  optionCount_one: '{{count}} {{option}}',
+  optionCount_other: '{{count}} opciones de {{option}}',
+  optionSoldOut: '{{value}}: sin stock',
+  choosePrompt: 'Elegí {{option}}',
+  quantity: 'Cantidad',
+  addToCart: 'Agregar al carrito · {{total}}',
+  added: '¡Listo! Ya está en tu carrito.',
+  keepShopping: 'Seguir mirando',
+  viewCart: 'Ver carrito',
+  share: 'Mandárselo a alguien',
+  shareText: 'Mirá {{name}} en {{shop}}: {{link}}',
+  addPhoto: 'Agregá tu foto',
+  close: 'Cerrar',
+  cartTitle: 'Tu carrito',
+  cartEmpty: 'Tu carrito está vacío.',
+  less: 'Uno menos',
+  more: 'Uno más',
+  remove: 'Quitar',
+  total: 'Total',
+  totalNote: 'El envío, si hay, lo coordinamos por WhatsApp.',
+  continue: 'Seguir',
+  detailsTitle: 'Tus datos',
+  name: 'Tu nombre',
+  phone: 'Tu WhatsApp',
+  delivery: '¿Cómo lo recibís?',
+  shipping: 'Envío a domicilio',
+  pickup: 'Retiro',
+  address: 'Dirección y localidad',
+  payment: '¿Cómo pagás?',
+  pay: { transferencia: 'Transferencia', efectivo: 'Efectivo', link: 'Tarjeta o link de pago' },
+  note: 'Algo más que nos quieras contar (opcional)',
+  itemsCount_one: '{{count}} producto',
+  itemsCount_other: '{{count}} productos',
+  back: 'Volver',
+  confirm: 'Hacer el pedido',
+  needName: 'Escribí tu nombre y tu WhatsApp para que te podamos responder.',
+  needAddress: 'Escribí la dirección y la localidad para el envío.',
+  notSaved: 'No pudimos anotar el pedido. Probá de nuevo en un momento.',
+  doneTitle: '¡Pedido listo!',
+  doneSaved: 'Lo anotamos con el número {{number}}.',
+  doneSend: 'Último paso: mandalo por WhatsApp y te confirmamos stock, envío y pago.',
+  sendWhatsapp: 'Mandar el pedido por WhatsApp',
+  copy: 'Copiar el mensaje',
+  copied: '¡Copiado!',
+  transferTitle: 'Para transferir',
+  alias: 'Alias',
+  holder: 'A nombre de',
+  copyAlias: 'Copiar el alias',
+  transferAfter: 'Transferí cuando te confirmemos el pedido.',
+  ownerNoWhatsapp: 'Esto lo ves solo vos: escribí tu WhatsApp en «Mi tienda» para que los pedidos te lleguen directo.',
+  howTitle: 'Cómo comprar',
+  how: ['Elegí lo que te gusta y sumalo al carrito.', 'Contanos cómo lo querés recibir y pagar.', 'Mandanos el pedido por WhatsApp y te confirmamos.'],
+  sellerAccess: 'Entrar como vendedor',
+  msg: {
+    hello: '¡Hola {{shop}}! Quiero hacer este pedido ({{number}}):',
+    line: '• {{n}} × {{name}}{{options}}: {{price}}',
+    total: 'Total: {{total}}',
+    delivery: 'Entrega: {{delivery}}',
+    shippingTo: 'envío a {{address}}',
+    pickup: 'retiro',
+    payment: 'Pago: {{payment}}',
+    name: 'Nombre: {{name}}',
+    note: 'Nota: {{note}}',
+  },
+  panel: {
+    sections: 'Tu tienda',
+    tabs: { tienda: 'Tienda', pedidos: 'Pedidos', productos: 'Productos', visitas: 'Visitas', ajustes: 'Mi tienda' },
+    ordersTitle: 'Pedidos',
+    ordersIntro: 'Los pedidos llegan acá en el momento. Cambiá el estado de cada uno a medida que avanza.',
+    noWhatsapp: 'Falta tu WhatsApp: escribilo en «Mi tienda» para que los pedidos te lleguen directo.',
+    kpiNew: 'Nuevos',
+    kpiNewHint: 'para responder',
+    kpiPending: 'Por cobrar',
+    kpiPendingHint: 'nuevos y confirmados',
+    kpiSold: 'Cobrado',
+    ordersCount_one: '{{count}} pedido',
+    ordersCount_other: '{{count}} pedidos',
+    kpiCarts: 'Carritos sin terminar',
+    kpiCartsHint: 'gente que eligió y no pidió',
+    samples: 'Estos son pedidos de ejemplo, para que veas cómo se ven.',
+    deleteSamples: 'Borrar los ejemplos',
+    filter: 'Mostrar',
+    filters: { activos: 'Abiertos', todos: 'Todos', nuevo: 'Nuevo', confirmado: 'Confirmado', pagado: 'Pagado', enviado: 'Enviado', entregado: 'Entregado', cancelado: 'Cancelado' },
+    state: 'Estado del pedido',
+    noOrders: 'Todavía no hay pedidos. Compartí el link de tu tienda y van a aparecer acá.',
+    noneHere: 'No hay pedidos así.',
+    noName: 'Sin nombre',
+    shipTo: 'Envío a {{address}}',
+    pickup: 'Retira',
+    reply: 'Escribirle por WhatsApp',
+    replyText: '¡Hola {{name}}! Te escribo de {{shop}} por tu pedido {{number}}.',
+    noPhone: 'No dejó teléfono.',
+    productsTitle: 'Productos',
+    productsIntro: 'Cambiá precios, stock y talles cuando quieras. Tu tienda se actualiza al instante.',
+    addProduct: 'Agregar un producto',
+    newProduct: 'Producto nuevo',
+    noPrice: 'sin precio (no se muestra)',
+    noCategory: 'Sin categoría',
+    hidden: 'oculto',
+    stock: 'Stock',
+    stockStates: { disponible: 'Hay stock', nuevo: 'Nuevo', pocas: 'Quedan pocos', agotado: 'Sin stock' },
+    edit: 'Editar',
+    done: 'Listo',
+    fName: 'Nombre',
+    fPrice: 'Precio',
+    fPriceHelp: 'En pesos, sin puntos. Sin precio, el producto no se muestra.',
+    fDesc: 'Descripción',
+    fCategory: 'Categoría',
+    fVisible: 'Mostrar en la tienda',
+    fVisibleHelp: 'Apagalo para esconderlo sin borrarlo.',
+    fOptions: 'Talles, colores y otras opciones',
+    fOptionsHelp: 'El cliente elige una de cada. Separá las opciones con comas.',
+    fOption1: 'Opción',
+    fOption1Ph: 'Talle',
+    fOption2: 'Otra opción',
+    fOption2Ph: 'Color',
+    fValues: 'Valores',
+    fValues1Ph: 'S, M, L',
+    fValues2Ph: 'Blanco, Negro',
+    fSoldOutValues: 'Tocá las que no tenés para marcarlas sin stock:',
+    fPhoto: 'Foto',
+    fPhotoHas: 'Usa la foto {{file}}. Para cambiarla, reemplazá ese archivo en la carpeta fotos.',
+    fPhotoHelp: 'Para poner la foto, pedile a tu IA: «Poné esta foto en {{name}}» y adjuntala.',
+    fCost: 'Precio desde el costo (opcional)',
+    fCostHelp: 'Solo lo ves vos. Escribí lo que te cuesta y te sugerimos un precio con tu ganancia.',
+    fCostLabel: 'Te cuesta',
+    suggested: 'Precio sugerido: {{price}} ({{margin}}% de ganancia)',
+    useSuggested: 'Usar este precio',
+    deleteProduct: 'Borrar este producto',
+    deleteConfirm: '¿Borrar {{name}}? No se puede deshacer.',
+    categoriesTitle: 'Categorías',
+    categoryName: 'Nombre',
+    categoryInUse: 'Tiene productos: pasalos a otra categoría primero.',
+    remove: 'Quitar',
+    newCategory: 'Categoría nueva',
+    addCategory: 'Agregar',
+    visitsTitle: 'Visitas',
+    visitsIntro: 'Quién entra a tu tienda desde el link y cuántos terminan pidiendo. Últimos {{days}} días.',
+    kpiPeople: 'Personas',
+    visitsCount_one: '{{count}} visita',
+    visitsCount_other: '{{count}} visitas',
+    kpiOpened: 'Miraron un producto',
+    kpiBought: 'Hicieron un pedido',
+    ofPeople: '{{pct}} de las personas',
+    noVisits: 'Todavía no hay visitas. Compartí el link de tu tienda y acá vas a ver quién entra.',
+    visitsOnLink: 'Las visitas se cuentan en el link de tu tienda.',
+    perDay: 'Visitas por día',
+    fromWhere: 'De dónde vienen',
+    originRow: '{{people}} · {{bought}} compraron',
+    origins: { directo: 'Sin dato', instagram: 'Instagram', facebook: 'Facebook', whatsapp: 'WhatsApp', tiktok: 'TikTok', google: 'Google', x: 'X' },
+    noData: 'Sin datos todavía.',
+    mostSeen: 'Lo más mirado',
+    noneOpened: 'Nadie abrió un producto todavía.',
+    peopleCount_one: '{{count}} persona',
+    peopleCount_other: '{{count}} personas',
+    utmTip: 'Para saber qué publicación te trae gente, agregá ?utm_source=instagram (o el nombre que quieras) al final del link que compartís.',
+    shopTitle: 'Mi tienda',
+    shopIntro: 'Tus datos, cómo cobrás y cómo entregás. Los clientes ven los cambios al instante.',
+    startTitle: 'Para empezar',
+    stepName: 'Ponele nombre a tu tienda',
+    stepWhatsapp: 'Escribí tu WhatsApp',
+    stepProducts: 'Cargá tus productos con precio',
+    stepPhotos: 'Poné una foto en cada producto',
+    stepShare: 'Compartí el link en tu Instagram y tus estados',
+    aboutTitle: 'Tu tienda',
+    fShopName: 'Nombre de la tienda',
+    fTagline: 'Una frase que la presente',
+    fWhatsapp: 'Tu WhatsApp',
+    fWhatsappPh: 'Con código de área, sin 0 ni 15',
+    fWhatsappHelp: 'Los pedidos llegan a este número.',
+    fInstagram: 'Tu Instagram (opcional)',
+    fInstagramPh: 'tutienda',
+    fColor: 'Color de la tienda',
+    fColorReset: 'Usar el del tema',
+    fColorHelp: 'Botones y detalles van en este color.',
+    payTitle: 'Cómo te pagan',
+    fAlias: 'Alias o CBU',
+    fAliasHelp: 'Se lo mostramos al cliente después de pedir.',
+    fHolder: 'A nombre de',
+    linkHelp: 'Le mandás el link de pago por WhatsApp. Kunobi no cobra ni toca tu plata.',
+    deliveryTitle: 'Cómo entregás',
+    fShippingNote: 'Qué decir sobre el envío',
+    fPickupNote: 'Qué decir sobre el retiro',
+    pricesTitle: 'Tu ganancia',
+    pricesHelp: 'Para el precio sugerido de cada producto: costo más este porcentaje, redondeado.',
+    fMargin: 'Ganancia (%)',
+    fRounding: 'Redondear a (pesos)',
+  },
+}
+
+export const Tienda = () => {
+  const t = useI18n(WORDS, translations)
+  const traducir = React.useCallback((d) => t.data('catalogo', d), [t])
+  return <TiendaApp w={t.w} locale={t.locale} traducir={traducir} />
+}
+
+<Tienda />

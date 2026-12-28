@@ -1,0 +1,188 @@
+{
+  "nombre": "La Tiendita",
+  "lema": "Cosas lindas, hechas a mano y listas para regalar.",
+  "color": "",
+  "whatsapp": "",
+  "instagram": "",
+  "alias": "",
+  "titular": "",
+  "acepta_transferencia": "si",
+  "acepta_efectivo": "si",
+  "acepta_link": "no",
+  "hace_envios": "si",
+  "envio_nota": "A todo el país. El costo te lo pasamos por WhatsApp.",
+  "hace_retiro": "si",
+  "retiro_nota": "Sin cargo. Coordinamos el día y el lugar por WhatsApp.",
+  "categorias": {
+    "ropa": {
+      "nombre": "Ropa",
+      "orden": 1
+    },
+    "hogar": {
+      "nombre": "Hogar",
+      "orden": 2
+    },
+    "accesorios": {
+      "nombre": "Accesorios",
+      "orden": 3
+    },
+    "regalos": {
+      "nombre": "Para regalar",
+      "orden": 4
+    }
+  },
+  "productos": {
+    "remera": {
+      "nombre": "Remera de algodón",
+      "desc": "Algodón suave y fresco, de corte recto. Va con todo.",
+      "precio": 1800000,
+      "categoria": "ropa",
+      "foto": "remera.jpg",
+      "estado": "disponible",
+      "visible": "si",
+      "opcion": "Talle",
+      "valores": "S, M, L, XL",
+      "opcion2": "Color",
+      "valores2": "Blanco, Negro, Verde",
+      "agotadas": "XL",
+      "orden": 1
+    },
+    "buzo": {
+      "nombre": "Buzo con capucha",
+      "desc": "Por dentro es suave y abrigado. Tiene bolsillo adelante y capucha con cordón.",
+      "precio": 3900000,
+      "categoria": "ropa",
+      "foto": "buzo.jpg",
+      "estado": "nuevo",
+      "visible": "si",
+      "opcion": "Talle",
+      "valores": "S, M, L",
+      "opcion2": "Color",
+      "valores2": "Gris, Azul",
+      "agotadas": "",
+      "orden": 2
+    },
+    "taza": {
+      "nombre": "Taza de cerámica",
+      "desc": "Hecha a mano, de 350 ml. Se puede lavar en el lavavajillas. Cada una es única.",
+      "precio": 950000,
+      "categoria": "hogar",
+      "foto": "taza.jpg",
+      "estado": "disponible",
+      "visible": "si",
+      "opcion": "Color",
+      "valores": "Crema, Verde, Terracota",
+      "opcion2": "",
+      "valores2": "",
+      "agotadas": "",
+      "orden": 3
+    },
+    "vela": {
+      "nombre": "Vela de soja",
+      "desc": "En frasco de vidrio. Dura unas 30 horas encendida.",
+      "precio": 750000,
+      "categoria": "hogar",
+      "foto": "vela.jpg",
+      "estado": "pocas",
+      "visible": "si",
+      "opcion": "Aroma",
+      "valores": "Lavanda, Vainilla, Limón",
+      "opcion2": "",
+      "valores2": "",
+      "agotadas": "Limón",
+      "orden": 4
+    },
+    "bolso": {
+      "nombre": "Bolso de tela",
+      "desc": "Tela resistente, manijas largas y un bolsillo adentro. Entra todo.",
+      "precio": 1200000,
+      "categoria": "accesorios",
+      "foto": "bolso.jpg",
+      "estado": "disponible",
+      "visible": "si",
+      "opcion": "Color",
+      "valores": "Natural, Negro",
+      "opcion2": "",
+      "valores2": "",
+      "agotadas": "",
+      "orden": 5
+    },
+    "gorro": {
+      "nombre": "Gorro tejido",
+      "desc": "Tejido a mano, abrigado y elástico. Talle único.",
+      "precio": 1100000,
+      "categoria": "accesorios",
+      "foto": "gorro.jpg",
+      "estado": "agotado",
+      "visible": "si",
+      "opcion": "Color",
+      "valores": "Mostaza, Gris",
+      "opcion2": "",
+      "valores2": "",
+      "agotadas": "",
+      "orden": 6
+    },
+    "caja": {
+      "nombre": "Caja de regalo",
+      "desc": "Una taza, una vela y una tarjeta escrita a mano, en una caja lista para regalar.",
+      "precio": 1650000,
+      "categoria": "regalos",
+      "foto": "caja.jpg",
+      "estado": "nuevo",
+      "visible": "si",
+      "opcion": "",
+      "valores": "",
+      "opcion2": "",
+      "valores2": "",
+      "agotadas": "",
+      "orden": 7
+    },
+    "tarjeta": {
+      "nombre": "Tarjeta de regalo",
+      "desc": "Para que elijan lo que más les guste. Te la mandamos por WhatsApp.",
+      "precio": 1000000,
+      "categoria": "regalos",
+      "foto": "",
+      "estado": "disponible",
+      "visible": "si",
+      "opcion": "",
+      "valores": "",
+      "opcion2": "",
+      "valores2": "",
+      "agotadas": "",
+      "orden": 8
+    }
+  },
+  "costos": {
+    "remera": {
+      "costo": 900000
+    },
+    "buzo": {
+      "costo": 2100000
+    },
+    "taza": {
+      "costo": 450000
+    },
+    "vela": {
+      "costo": 320000
+    },
+    "bolso": {
+      "costo": 600000
+    },
+    "gorro": {
+      "costo": 500000
+    },
+    "caja": {
+      "costo": 850000
+    },
+    "tarjeta": {
+      "costo": 0
+    }
+  },
+  "ajustes": {
+    "general": {
+      "margen": 90,
+      "redondeo": 500
+    }
+  }
+}
