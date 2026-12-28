@@ -9,13 +9,16 @@ import {
   busyOf,
   clock,
   copyText,
-  decisionKey,
-  fingerprint,
-  parseList,
+  decisionFor,
+  orphans,
+  readDecisions,
+  readSlots,
+  withoutSlot,
   dateLabel,
   dayKey,
   fromKey,
   isLive,
+  isOpen,
   mins,
   money,
   newId,
@@ -101,7 +104,7 @@ function Agenda({ data, raw, w, locale, saver, writable, setTab }: { data: Studi
   const [week, setWeek] = React.useState(0)
   const all = turns(raw)
   const live = all.filter((t) => isLive(t.state))
-  const pending = live.filter((t) => (t.state === 'pending' || t.state === 'changed') && t.date >= today)
+  const pending = live.filter((t) => isOpen(t.state) && t.date >= today)
   const upcoming = live.filter((t) => t.state === 'confirmed' && t.date >= today)
   const start = plus(today, -((weekday(today) + 6) % 7) + week * 7)
   const dates = Array.from({ length: 7 }, (_, i) => plus(start, i))
@@ -121,13 +124,37 @@ function Agenda({ data, raw, w, locale, saver, writable, setTab }: { data: Studi
     saver.run((x) => {
       if (state === 'confirmed') {
         if (fromKey(t.date, t.start) <= new Date()) throw new Error(w.errPast)
-        if (turns(x).some((a) => a.id !== t.id && a.state === 'confirmed' && overlap(a, t))) throw new Error(w.errOverlap)
+        if (turns(x).some((a) => !(a.owner === t.owner && a.id === t.id) && a.state === 'confirmed' && overlap(a, t))) throw new Error(w.errOverlap)
       }
-      x.decisions[decisionKey(t.owner, t.id)] = { state, fp: fingerprint(t) }
-      // A declined or cancelled request frees its time for other clients.
+      const answers = readDecisions(x, t.owner)
+      const before = answers.find((a) => a.id === t.id)
+      // A confirmed time blocks the diary from the studio's own `agenda`, never from what the client wrote.
+      if (before?.slot && x.agenda && Object.hasOwn(x.agenda, before.slot)) delete x.agenda[before.slot]
+      const slot = state === 'confirmed' ? newId('a') : undefined
+      if (slot) x.agenda[slot] = { date: t.date, start: t.start, duration: t.duration }
+      x.decisions[t.owner] = { items: JSON.stringify([...answers.filter((a) => a.id !== t.id), decisionFor(t, state, slot)]) }
+      // Once answered, the request no longer holds the client's own slot.
       const row = Object.hasOwn(x.requests, t.owner) ? x.requests[t.owner] : undefined
-      if (row && state !== 'confirmed') row.busy = busyOf(parseList(row.busy).filter((b) => b.id !== t.id))
+      if (row) row.busy = busyOf(withoutSlot(readSlots(row.busy), t))
     }, w.decided[state])
+
+  // Blocked times nothing explains, one line per client (or per agenda row), each freed in one go.
+  const free = Object.values(
+    orphans(raw).filter((o) => o.date >= today).reduce<Record<string, { kind: 'busy' | 'agenda'; key: string; name: string; slots: { date: string; start: number; duration: number }[] }>>((groups, o) => {
+      const id = `${o.kind}|${o.key}`
+      ;(groups[id] ??= { kind: o.kind, key: o.key, name: o.name, slots: [] }).slots.push(o)
+      return groups
+    }, {})
+  )
+  const release = (g: (typeof free)[number]) =>
+    saver.run((x) => {
+      if (g.kind === 'agenda') {
+        if (x.agenda && Object.hasOwn(x.agenda, g.key)) delete x.agenda[g.key]
+        return
+      }
+      const row = Object.hasOwn(x.requests, g.key) ? x.requests[g.key] : undefined
+      if (row) row.busy = busyOf(g.slots.reduce((left, slot) => withoutSlot(left, slot), readSlots(row.busy)))
+    }, w.released)
 
   const message = (t: Turn) => {
     const vars = { name: t.name.split(' ')[0] || '', studio: data.name ?? '', when: `${dateLabel(t.date, locale)} ${w.at({ time: clock(t.start) })}`, services: t.services.map((s) => s.name).join(' + '), deposit: raw.deposit ?? '' }
@@ -138,7 +165,7 @@ function Agenda({ data, raw, w, locale, saver, writable, setTab }: { data: Studi
   }
 
   const turn = (t: Turn) => (
-    <article key={t.id} className="eb-turn">
+    <article className="eb-turn">
       <div className="eb-turn-time">{clock(t.start)}<small>{clock(t.start + t.duration)}</small></div>
       <div className="eb-turn-info">
         <strong>{t.name || w.someone}</strong>
@@ -190,7 +217,7 @@ function Agenda({ data, raw, w, locale, saver, writable, setTab }: { data: Studi
             <div key={d} className={`eb-wday${d === today ? ' is-today' : ''}`}>
               <div className="eb-wday-head"><small>{weekdayName(weekday(d), locale, 'short')}</small><strong>{fromKey(d).getDate()}</strong></div>
               {live.filter((t) => t.date === d).map((t) => (
-                <div key={t.id} className={`eb-mini is-${t.state}`}>
+                <div key={`${t.owner}|${t.id}`} className={`eb-mini is-${t.state}`}>
                   <strong>{clock(t.start)}</strong>
                   <span>{t.name}</span>
                   <small>{t.services.map((s) => s.name).join(' + ')}</small>
@@ -203,12 +230,28 @@ function Agenda({ data, raw, w, locale, saver, writable, setTab }: { data: Studi
       </section>
       <section className="eb-panel">
         <h2>{w.pendingTitle} <span className="eb-count">{pending.length}</span></h2>
-        {pending.length ? pending.map((t) => <div key={t.id}><p className="eb-date">{dateLabel(t.date, locale)}</p>{turn(t)}</div>) : <div className="eb-empty"><span>♡</span><h3>{w.allDone}</h3><p>{w.allDoneLine}</p></div>}
+        {pending.length ? pending.map((t) => <div key={`${t.owner}|${t.id}`}><p className="eb-date">{dateLabel(t.date, locale)}</p>{turn(t)}</div>) : <div className="eb-empty"><span>♡</span><h3>{w.allDone}</h3><p>{w.allDoneLine}</p></div>}
       </section>
       {upcoming.length > 0 && (
         <section className="eb-panel">
           <h2>{w.upcomingTitle} <span className="eb-count">{upcoming.length}</span></h2>
-          {upcoming.map((t) => <div key={t.id}><p className="eb-date">{dateLabel(t.date, locale)}</p>{turn(t)}</div>)}
+          {upcoming.map((t) => <div key={`${t.owner}|${t.id}`}><p className="eb-date">{dateLabel(t.date, locale)}</p>{turn(t)}</div>)}
+        </section>
+      )}
+      {free.length > 0 && (
+        <section className="eb-panel">
+          <h2>{w.orphansTitle}</h2>
+          <p>{w.orphansLine}</p>
+          {free.map((g) => (
+            <div key={`${g.kind}|${g.key}`} className="eb-hours-row">
+              <span>
+                {g.name ? <strong>{g.name}</strong> : null}
+                {g.name ? ' · ' : ''}
+                {g.slots.length === 1 ? `${dateLabel(g.slots[0].date, locale)} · ${clock(g.slots[0].start)}–${clock(g.slots[0].start + g.slots[0].duration)}` : w.blockedTimes({ count: g.slots.length })}
+              </span>
+              <button type="button" className="eb-link" disabled={saver.busy || !writable} onClick={() => release(g)}>{w.release}</button>
+            </div>
+          ))}
         </section>
       )}
     </>

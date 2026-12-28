@@ -7,6 +7,24 @@
     "address": {
       "kind": "text"
     },
+    "agenda": {
+      "kind": "rows",
+      "fields": {
+        "date": {
+          "kind": "text"
+        },
+        "duration": {
+          "kind": "int",
+          "max": 720,
+          "min": 1
+        },
+        "start": {
+          "kind": "int",
+          "max": 1439,
+          "min": 0
+        }
+      }
+    },
     "area": {
       "kind": "text"
     },
@@ -25,20 +43,12 @@
       "kind": "rows"
     },
     "decisions": {
+      "kind": "rows",
       "fields": {
-        "fp": {
+        "items": {
           "kind": "text"
-        },
-        "state": {
-          "kind": "enum",
-          "values": [
-            "confirmed",
-            "declined",
-            "cancelled"
-          ]
         }
-      },
-      "kind": "rows"
+      }
     },
     "deposit": {
       "kind": "text"
@@ -242,6 +252,7 @@
       "requests"
     ],
     "read": {
+      "decisions": {},
       "requests": {
         "others": [
           "busy"

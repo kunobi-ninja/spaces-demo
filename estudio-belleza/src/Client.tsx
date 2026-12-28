@@ -7,7 +7,10 @@ import {
   type Category,
   type Studio,
   type StoreStatus,
+  MAX_PENDING,
+  MAX_PENDING_MINUTES,
   busyOf,
+  pendingSlots,
   clock,
   dateLabel,
   dayKey,
@@ -36,7 +39,6 @@ import {
 type W = Record<string, any>
 type Service = Studio['services'][string] & { id: string }
 
-const MAX_FUTURE = 6
 
 export function duration(min: number, w: W) {
   const h = Math.floor(min / 60)
@@ -127,11 +129,11 @@ export function Client({ data, raw, status, w, locale, onUnlock }: { data: Studi
     const failed = await save((x) => {
       const prior = x.requests[actorId] ?? { name: '', phone: '', list: '[]', busy: '[]' }
       const list = parseList(prior.list)
-      const future = list.filter((b) => b.date >= today)
-      if (future.length >= MAX_FUTURE) throw new Error(w.errTooMany({ count: MAX_FUTURE }))
+      const open = pendingSlots(x, actorId, list).filter((b) => b.date >= today)
+      if (open.length >= MAX_PENDING || open.reduce((n, b) => n + b.duration, 0) + booking.duration > MAX_PENDING_MINUTES) throw new Error(w.errTooMany)
       if (!freeTimes(x, booking.date, booking.duration, new Date()).includes(booking.start)) throw new Error(w.errTaken)
       const next = [...list.filter((b) => b.date >= plus(today, -60)), booking]
-      x.requests[actorId] = { name: me.name.trim().slice(0, 100), phone: me.phone.trim().slice(0, 40), list: JSON.stringify(next), busy: busyOf(next) }
+      x.requests[actorId] = { name: me.name.trim().slice(0, 100), phone: me.phone.trim().slice(0, 40), list: JSON.stringify(next), busy: busyOf([...open, booking]) }
     }, w.errSave)
     setBusy(false)
     if (failed) {
@@ -154,7 +156,7 @@ export function Client({ data, raw, status, w, locale, onUnlock }: { data: Studi
       if (!row) return
       const next = parseList(row.list).filter((a) => a.id !== b.id)
       row.list = JSON.stringify(next)
-      row.busy = busyOf(next)
+      row.busy = busyOf(pendingSlots(x, actorId, next).filter((a) => a.date >= today))
     }, w.errSave)
     setNotice(failed ?? w.cancelled)
   }

@@ -130,7 +130,7 @@ export function money(cents: number | null | undefined, locale: string) {
 
 /* ------------------------------------------------------------------------------------------------
  * Turns: each client keeps their requests in their own row; `busy` (what other clients may read)
- * holds only when they are, so others never see names, phones or services
+ * holds only when they are, without ids, so others never see names, phones, services or answers
  * --------------------------------------------------------------------------------------------- */
 
 export interface Booking {
@@ -175,37 +175,85 @@ function readBooking(x: unknown): Booking | null {
   return { id: s.id, date: s.date, start: s.start as number, duration: s.duration as number, services, ...(s.note ? { note: text(s.note) } : {}), ...(typeof s.at === 'string' ? { at: s.at.slice(0, 40) } : {}) }
 }
 
+/** A client's requests, each id once (the first one wins), so a repeated id cannot borrow an answer. */
 function readList(raw: string | null | undefined): Booking[] {
   try {
     const list = JSON.parse(raw || '[]')
-    return Array.isArray(list) ? (list.map(readBooking).filter(Boolean) as Booking[]) : []
+    if (!Array.isArray(list)) return []
+    const seen = new Set<string>()
+    return (list.map(readBooking).filter(Boolean) as Booking[]).filter((b) => !seen.has(b.id) && !!seen.add(b.id))
   } catch {
     return []
   }
 }
 export const parseList = readList
-export const busyOf = (list: Booking[]) => JSON.stringify(list.map(({ id, date, start, duration }) => ({ id, date, start, duration })))
 
-/** FNV-1a, as hex: short, stable ids for keys and fingerprints (not a secret). */
-function fnv(s: string) {
-  let h = 0x811c9dc5
-  for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 0x01000193) >>> 0
-  return h.toString(16).padStart(8, '0')
+/* The times a client's row tells others are taken: no ids, so nothing links them to the request. */
+export interface Slot {
+  date: string
+  start: number
+  duration: number
 }
-/**
- * The studio's answer to a request is kept under a key made from the client's own row and the
- * request's id, so one client cannot borrow another's confirmation by reusing its id.
- */
-export const decisionKey = (owner: string, id: string) => `d-${fnv(`${owner}\n${id}`)}`
-/** What the studio said yes or no to: when it no longer matches, the client changed the request. */
-export const fingerprint = (b: Booking) => fnv([b.date, b.start, b.duration, b.services.map((s) => s.id).sort().join(',')].join('|'))
+const sameSlot = (a: Slot, b: Slot) => a.date === b.date && a.start === b.start && a.duration === b.duration
+function readSlot(x: unknown): Slot | null {
+  const s = x as Record<string, unknown>
+  if (!s || typeof s !== 'object' || typeof s.date !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(s.date)) return null
+  if (!Number.isInteger(s.start) || (s.start as number) < 0 || (s.start as number) >= 24 * 60) return null
+  if (!Number.isInteger(s.duration) || (s.duration as number) <= 0 || (s.duration as number) > 12 * 60) return null
+  return { date: s.date, start: s.start as number, duration: s.duration as number }
+}
+export function readSlots(raw: string | null | undefined): Slot[] {
+  try {
+    const list = JSON.parse(raw || '[]')
+    return Array.isArray(list) ? (list.map(readSlot).filter(Boolean) as Slot[]) : []
+  } catch {
+    return []
+  }
+}
+export const busyOf = (list: Slot[]) => JSON.stringify(list.map(({ date, start, duration }) => ({ date, start, duration })))
 
-function stateOf(d: Studio, owner: string, b: Booking): State {
-  const decision = d.decisions?.[decisionKey(owner, b.id)]
-  if (!decision?.state) return 'pending'
-  return decision.fp === fingerprint(b) ? (decision.state as State) : 'changed'
+/** A client may hold at most this many unanswered requests, and this many minutes of them. */
+export const MAX_PENDING = 3
+export const MAX_PENDING_MINUTES = 240
+
+/*
+ * The studio's answers: `decisions` has one row per client, under that client's own row key, which
+ * the store's rules let only that client (and the studio) read. Each answer keeps exactly what the
+ * studio said yes or no to; a request that no longer matches it shows as changed.
+ */
+export interface Decision {
+  id: string
+  state: 'confirmed' | 'declined' | 'cancelled'
+  date: string
+  start: number
+  duration: number
+  services: string
+  /** The studio's own `agenda` row that blocks a confirmed time for everyone. */
+  slot?: string
+}
+const serviceIds = (b: Booking) => b.services.map((s) => s.id).sort().join(',')
+export function readDecisions(d: Studio, owner: string): Decision[] {
+  const row = d.decisions && Object.hasOwn(d.decisions, owner) ? d.decisions[owner] : undefined
+  try {
+    const list = JSON.parse(row?.items || '[]')
+    if (!Array.isArray(list)) return []
+    return list.filter((x) => {
+      const slot = readSlot(x)
+      return slot && typeof x.id === 'string' && ['confirmed', 'declined', 'cancelled'].includes(x.state) && typeof x.services === 'string'
+    })
+  } catch {
+    return []
+  }
+}
+export const decisionFor = (b: Booking, state: Decision['state'], slot?: string): Decision => ({ id: b.id, state, date: b.date, start: b.start, duration: b.duration, services: serviceIds(b), ...(slot ? { slot } : {}) })
+
+function stateOf(decisions: Decision[], b: Booking): State {
+  const answer = decisions.find((x) => x.id === b.id)
+  if (!answer) return 'pending'
+  return sameSlot(answer, b) && answer.services === serviceIds(b) ? answer.state : 'changed'
 }
 export const isLive = (s: State) => s === 'pending' || s === 'confirmed' || s === 'changed'
+export const isOpen = (s: State) => s === 'pending' || s === 'changed'
 
 /** What the studio should check: services it does not offer, prices or lengths that differ, times it is closed. */
 function check(d: Studio, b: Booking): { total: number; flags: Flag[]; services: Booking['services'] } {
@@ -235,36 +283,80 @@ function check(d: Studio, b: Booking): { total: number; flags: Flag[]; services:
 /** Every request the store lets this viewer read: the owner reads them all, a client only their own. */
 export function turns(d: Studio): Turn[] {
   return rows(d.requests)
-    .flatMap((r) =>
-      readList(r.list).map((b) => ({ ...b, owner: r.id, name: text(r.name, 100), phone: text(r.phone, 40), state: stateOf(d, r.id, b), ...check(d, b) }))
-    )
+    .flatMap((r) => {
+      const decisions = readDecisions(d, r.id)
+      return readList(r.list).map((b) => ({ ...b, owner: r.id, name: text(r.name, 100), phone: text(r.phone, 40), state: stateOf(decisions, b), ...check(d, b) }))
+    })
     .sort((a, b) => (a.date + clock(a.start)).localeCompare(b.date + clock(b.start)))
+}
+/** A client's unanswered requests, as the slots their row publishes. */
+export const pendingSlots = (d: Studio, owner: string, list: Booking[]) => {
+  const decisions = readDecisions(d, owner)
+  return list.filter((b) => isOpen(stateOf(decisions, b)))
+}
+
+/** A row's published slots, as far as they count: future, within the booking window, and capped. */
+function capped(slots: Slot[], now: Date) {
+  const today = dayKey(now)
+  const last = plus(today, BOOK_AHEAD_DAYS)
+  const out: Slot[] = []
+  let minutes = 0
+  for (const s of slots) {
+    if (s.date < today || s.date > last) continue
+    if (out.length >= MAX_PENDING || minutes + s.duration > MAX_PENDING_MINUTES) break
+    out.push(s)
+    minutes += s.duration
+  }
+  return out
 }
 
 /**
- * When the studio is taken: every client's `busy` copy, which other clients may read. The studio
- * removes a request from it when it declines or cancels one, so the time frees up for others.
+ * When the studio is taken: the times it confirmed (its own `agenda`, which only it writes), plus
+ * each client's unanswered requests, at most a few per client, so no one client can fill the diary.
  */
-function taken(d: Studio) {
-  return rows(d.requests).flatMap((r) => {
-    try {
-      const list = JSON.parse(r.busy || '[]')
-      return Array.isArray(list) ? (list.map((x) => readBooking({ services: [], ...x })).filter(Boolean) as Booking[]) : []
-    } catch {
-      return []
-    }
-  })
+function taken(d: Studio, now: Date): Slot[] {
+  const confirmed = rows(d.agenda).map(readSlot).filter(Boolean) as Slot[]
+  return [...confirmed, ...rows(d.requests).flatMap((r) => capped(readSlots(r.busy), now))]
 }
 
-export const overlap = (a: { date: string; start: number; duration: number }, b: { date: string; start: number; duration: number }) =>
-  a.date === b.date && a.start < b.start + b.duration && b.start < a.start + a.duration
+/** Blocked times nothing explains: a client's slot without a matching open request, or an agenda row no confirmation names. */
+export interface Orphan extends Slot {
+  kind: 'busy' | 'agenda'
+  /** The client's row (busy) or the agenda row (agenda). */
+  key: string
+  name: string
+}
+export function orphans(d: Studio): Orphan[] {
+  const out: Orphan[] = []
+  const slots = new Set<string>()
+  for (const r of rows(d.requests)) {
+    const list = readList(r.list)
+    const decisions = readDecisions(d, r.id)
+    const open = list.filter((b) => isOpen(stateOf(decisions, b)))
+    for (const s of readSlots(r.busy)) if (!open.some((b) => sameSlot(b, s))) out.push({ ...s, kind: 'busy', key: r.id, name: text(r.name, 100) })
+    // An agenda row is explained only while the request it confirmed is still there, unchanged.
+    for (const x of decisions) if (x.state === 'confirmed' && x.slot && list.some((b) => b.id === x.id && stateOf(decisions, b) === 'confirmed')) slots.add(x.slot)
+  }
+  for (const a of rows(d.agenda)) {
+    const s = readSlot(a)
+    if (s && !slots.has(a.id)) out.push({ ...s, kind: 'agenda', key: a.id, name: '' })
+  }
+  return out.sort((a, b) => (a.date + clock(a.start)).localeCompare(b.date + clock(b.start)))
+}
+/** `slots` without the first one equal to `slot`. */
+export const withoutSlot = (slots: Slot[], slot: Slot) => {
+  const i = slots.findIndex((s) => sameSlot(s, slot))
+  return i < 0 ? slots : [...slots.slice(0, i), ...slots.slice(i + 1)]
+}
+
+export const overlap = (a: Slot, b: Slot) => a.date === b.date && a.start < b.start + b.duration && b.start < a.start + a.duration
 
 /** The start times free for `duration` minutes on `date`, within the opening hours. */
-export function freeTimes(d: Studio, date: string, duration: number, now = new Date(), ignore?: string): number[] {
+export function freeTimes(d: Studio, date: string, duration: number, now = new Date()): number[] {
   const today = dayKey(now)
   if (duration < 15 || date < today || date > plus(today, BOOK_AHEAD_DAYS)) return []
   if (rows(d.closures).some((c) => c.date === date)) return []
-  const busy = taken(d).filter((b) => b.id !== ignore)
+  const busy = taken(d, now)
   const out = new Set<number>()
   for (const h of rows(d.hours).filter((h) => h.weekday === weekday(date))) {
     const open = mins(h.start)

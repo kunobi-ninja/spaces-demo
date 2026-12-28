@@ -2,10 +2,11 @@
 export interface EstudioBellezaStore {
   about: string | null;
   address: string | null;
+  agenda: Record<string, { date: string | null; duration: number | null; start: number | null }>;
   area: string | null;
   clientUrl: string | null;
   closures: Record<string, { date: string | null; note: string | null }>;
-  decisions: Record<string, { fp: string | null; state: "confirmed" | "declined" | "cancelled" | null }>;
+  decisions: Record<string, { items: string | null }>;
   deposit: string | null;
   directions: string | null;
   faqs: Record<string, { a: string | null; q: string | null }>;
