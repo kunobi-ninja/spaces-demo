@@ -30,7 +30,7 @@ test('catalog lists the gallery picks first, then every other page in the index 
     [
       ...GALLERY,
       'home-hunt', 'team', 'expenses', 'meals', 'flat-tour', 'this-week', 'monthly-report', 'hiring', 'content-calendar',
-      'projects', 'launch-room', 'quarter-goals', 'team-pulse', 'cluster-dashboard', 'runbook', 'incident', 'blast-radius', 'on-call-handover',
+      'projects', 'tienda', 'estudio-belleza', 'launch-room', 'quarter-goals', 'team-pulse', 'cluster-dashboard', 'runbook', 'incident', 'blast-radius', 'on-call-handover',
       'quiz-night', 'music-jam', 'scan-viewer', 'study-group', 'castillos', 'kunobitos', 'juego-de-la-oca', 'live-quiz', 'pasalacabra',
       'close-enough', 'make-believe', 'where-in-the-world', 'relay-team', 'timeline-shuffle', 'harbor-builders',
       'advent-calendar', 'christmas-card', 'santa-letter', 'family-quiz', 'catch-the-presents', 'daisy-birthday',
