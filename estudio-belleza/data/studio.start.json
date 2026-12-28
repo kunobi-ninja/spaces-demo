@@ -9,6 +9,9 @@
   "directions": "Timbre «Malva». Hay lugar para estacionar en la cuadra y la parada del colectivo está a media cuadra.",
   "deposit": "Para confirmar tu turno te pedimos una seña del 30 % por transferencia. Te pasamos los datos por WhatsApp.",
   "clientUrl": "",
+  "buffer": 10,
+  "notice": 120,
+  "maxPerDay": 0,
   "services": {
     "01-masaje-relajante": {
       "name": "Masaje relajante",
@@ -19,7 +22,8 @@
       "from": "no",
       "photo": "masajes.webp",
       "active": "yes",
-      "popular": "yes"
+      "popular": "yes",
+      "staff": ""
     },
     "02-masaje-descontracturante": {
       "name": "Masaje descontracturante",
@@ -30,7 +34,8 @@
       "from": "no",
       "photo": "masajes.webp",
       "active": "yes",
-      "popular": "no"
+      "popular": "no",
+      "staff": ""
     },
     "03-piedras-calientes": {
       "name": "Masaje con piedras calientes",
@@ -41,7 +46,8 @@
       "from": "no",
       "photo": "masajes.webp",
       "active": "yes",
-      "popular": "no"
+      "popular": "no",
+      "staff": ""
     },
     "04-drenaje-linfatico": {
       "name": "Drenaje linfático",
@@ -52,7 +58,8 @@
       "from": "no",
       "photo": "masajes.webp",
       "active": "yes",
-      "popular": "no"
+      "popular": "no",
+      "staff": ""
     },
     "05-reflexologia": {
       "name": "Masaje de pies (reflexología)",
@@ -63,7 +70,8 @@
       "from": "no",
       "photo": "masajes.webp",
       "active": "yes",
-      "popular": "no"
+      "popular": "no",
+      "staff": "1-sol,2-mica"
     },
     "06-semi-manos": {
       "name": "Esmaltado semipermanente en manos",
@@ -74,7 +82,8 @@
       "from": "no",
       "photo": "unas.webp",
       "active": "yes",
-      "popular": "yes"
+      "popular": "yes",
+      "staff": ""
     },
     "07-kapping": {
       "name": "Kapping gel",
@@ -85,7 +94,8 @@
       "from": "no",
       "photo": "unas.webp",
       "active": "yes",
-      "popular": "no"
+      "popular": "no",
+      "staff": ""
     },
     "08-esculpidas": {
       "name": "Uñas esculpidas",
@@ -96,7 +106,8 @@
       "from": "yes",
       "photo": "unas.webp",
       "active": "yes",
-      "popular": "no"
+      "popular": "no",
+      "staff": ""
     },
     "09-pedicura-spa": {
       "name": "Pedicura spa con semipermanente",
@@ -107,7 +118,8 @@
       "from": "no",
       "photo": "unas.webp",
       "active": "yes",
-      "popular": "no"
+      "popular": "no",
+      "staff": ""
     },
     "10-retiro": {
       "name": "Retiro de semipermanente o gel",
@@ -118,7 +130,8 @@
       "from": "no",
       "photo": "unas.webp",
       "active": "yes",
-      "popular": "no"
+      "popular": "no",
+      "staff": ""
     },
     "11-limpieza-facial": {
       "name": "Limpieza facial profunda",
@@ -129,7 +142,8 @@
       "from": "no",
       "photo": "faciales.webp",
       "active": "yes",
-      "popular": "yes"
+      "popular": "yes",
+      "staff": ""
     },
     "12-hidratacion": {
       "name": "Hidratación con máscara",
@@ -140,7 +154,8 @@
       "from": "no",
       "photo": "faciales.webp",
       "active": "yes",
-      "popular": "no"
+      "popular": "no",
+      "staff": ""
     },
     "13-dermaplaning": {
       "name": "Dermaplaning",
@@ -151,7 +166,8 @@
       "from": "no",
       "photo": "faciales.webp",
       "active": "yes",
-      "popular": "no"
+      "popular": "no",
+      "staff": ""
     },
     "14-cera-piernas": {
       "name": "Cera en piernas completas",
@@ -162,7 +178,8 @@
       "from": "no",
       "photo": "depilacion.webp",
       "active": "yes",
-      "popular": "no"
+      "popular": "no",
+      "staff": ""
     },
     "15-cera-axilas-cavado": {
       "name": "Cera en axilas y cavado",
@@ -173,7 +190,8 @@
       "from": "no",
       "photo": "depilacion.webp",
       "active": "yes",
-      "popular": "no"
+      "popular": "no",
+      "staff": ""
     },
     "16-cera-rostro": {
       "name": "Cera en rostro (bozo o mentón)",
@@ -184,7 +202,8 @@
       "from": "no",
       "photo": "depilacion.webp",
       "active": "yes",
-      "popular": "no"
+      "popular": "no",
+      "staff": ""
     },
     "17-lifting-pestanas": {
       "name": "Lifting de pestañas",
@@ -195,7 +214,8 @@
       "from": "no",
       "photo": "pestanas.webp",
       "active": "yes",
-      "popular": "yes"
+      "popular": "yes",
+      "staff": ""
     },
     "18-perfilado-cejas": {
       "name": "Perfilado de cejas",
@@ -206,7 +226,8 @@
       "from": "no",
       "photo": "pestanas.webp",
       "active": "yes",
-      "popular": "no"
+      "popular": "no",
+      "staff": ""
     },
     "19-laminado-cejas": {
       "name": "Laminado de cejas",
@@ -217,7 +238,8 @@
       "from": "no",
       "photo": "pestanas.webp",
       "active": "yes",
-      "popular": "no"
+      "popular": "no",
+      "staff": ""
     },
     "20-henna-cejas": {
       "name": "Henna de cejas",
@@ -228,59 +250,88 @@
       "from": "no",
       "photo": "pestanas.webp",
       "active": "yes",
-      "popular": "no"
+      "popular": "no",
+      "staff": ""
     }
   },
   "hours": {
     "dia-1": {
       "weekday": 1,
       "start": "10:00",
-      "end": "19:00"
+      "end": "19:00",
+      "member": ""
     },
     "dia-2": {
       "weekday": 2,
       "start": "10:00",
-      "end": "19:00"
+      "end": "19:00",
+      "member": ""
     },
     "dia-3": {
       "weekday": 3,
       "start": "10:00",
-      "end": "19:00"
+      "end": "19:00",
+      "member": ""
     },
     "dia-4": {
       "weekday": 4,
       "start": "10:00",
-      "end": "20:00"
+      "end": "20:00",
+      "member": ""
     },
     "dia-5": {
       "weekday": 5,
       "start": "10:00",
-      "end": "20:00"
+      "end": "20:00",
+      "member": ""
     },
     "dia-6": {
       "weekday": 6,
       "start": "09:00",
-      "end": "14:00"
+      "end": "14:00",
+      "member": ""
+    },
+    "vale-2": {
+      "weekday": 2,
+      "start": "10:00",
+      "end": "19:00",
+      "member": "3-vale"
+    },
+    "vale-4": {
+      "weekday": 4,
+      "start": "12:00",
+      "end": "20:00",
+      "member": "3-vale"
+    },
+    "vale-6": {
+      "weekday": 6,
+      "start": "09:00",
+      "end": "14:00",
+      "member": "3-vale"
     }
   },
   "closures": {},
+  "absences": {},
   "requests": {},
   "decisions": {},
   "team": {
     "1-sol": {
       "name": "Sol",
       "role": "Uñas y pies",
-      "bio": "Hace semipermanente, kapping y esculpidas. Ama el nail art fino."
+      "bio": "Hace semipermanente, kapping y esculpidas. Ama el nail art fino.",
+      "categories": "unas"
     },
     "2-mica": {
       "name": "Mica",
       "role": "Masajes",
-      "bio": "Masoterapeuta. Especialista en descontracturante y drenaje linfático."
+      "bio": "Masoterapeuta. Especialista en descontracturante y drenaje linfático.",
+      "categories": "masajes,depilacion"
     },
     "3-vale": {
       "name": "Vale",
       "role": "Piel, cejas y pestañas",
-      "bio": "Cosmetóloga. Te arma una rutina para tu tipo de piel."
+      "bio": "Cosmetóloga. Te arma una rutina para tu tipo de piel.",
+      "categories": "faciales,depilacion,pestanas"
     }
   },
   "packages": {

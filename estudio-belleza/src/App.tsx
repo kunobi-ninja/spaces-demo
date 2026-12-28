@@ -22,6 +22,10 @@ export function BeautyStudio({ w, locale, localize }: { w: W; locale: string; lo
   // The owner lands on the requests while some wait for an answer, else on the page as clients see it.
   const pending = raw ? turns(raw).some((t) => (t.state === 'pending' || t.state === 'changed') && t.date >= dayKey()) : false
   const shown = owner ? (view ?? (pending ? 'agenda' : 'page')) : 'page'
+  // Keep the first choice: answering the last request must not jump the owner to the page.
+  React.useEffect(() => {
+    if (owner && raw && view === null) setView(shown)
+  }, [owner, !!raw])
   const wasOwner = React.useRef(owner)
   React.useEffect(() => {
     if (owner && !wasOwner.current && roles) setView('agenda')

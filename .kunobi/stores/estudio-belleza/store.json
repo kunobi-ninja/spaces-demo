@@ -4,11 +4,33 @@
     "about": {
       "kind": "text"
     },
+    "absences": {
+      "fields": {
+        "end": {
+          "kind": "text"
+        },
+        "from": {
+          "kind": "text"
+        },
+        "member": {
+          "kind": "text"
+        },
+        "reason": {
+          "kind": "text"
+        },
+        "start": {
+          "kind": "text"
+        },
+        "to": {
+          "kind": "text"
+        }
+      },
+      "kind": "rows"
+    },
     "address": {
       "kind": "text"
     },
     "agenda": {
-      "kind": "rows",
       "fields": {
         "date": {
           "kind": "text"
@@ -18,15 +40,24 @@
           "max": 720,
           "min": 1
         },
+        "member": {
+          "kind": "text"
+        },
         "start": {
           "kind": "int",
           "max": 1439,
           "min": 0
         }
-      }
+      },
+      "kind": "rows"
     },
     "area": {
       "kind": "text"
+    },
+    "buffer": {
+      "kind": "int",
+      "max": 120,
+      "min": 0
     },
     "clientUrl": {
       "kind": "text"
@@ -43,12 +74,12 @@
       "kind": "rows"
     },
     "decisions": {
-      "kind": "rows",
       "fields": {
         "items": {
           "kind": "text"
         }
-      }
+      },
+      "kind": "rows"
     },
     "deposit": {
       "kind": "text"
@@ -72,6 +103,9 @@
         "end": {
           "kind": "text"
         },
+        "member": {
+          "kind": "text"
+        },
         "start": {
           "kind": "text"
         },
@@ -86,8 +120,18 @@
     "instagram": {
       "kind": "text"
     },
+    "maxPerDay": {
+      "kind": "int",
+      "max": 50,
+      "min": 0
+    },
     "name": {
       "kind": "text"
+    },
+    "notice": {
+      "kind": "int",
+      "max": 10080,
+      "min": 0
     },
     "packages": {
       "fields": {
@@ -222,6 +266,9 @@
         "price": {
           "currency": "ARS",
           "kind": "money"
+        },
+        "staff": {
+          "kind": "text"
         }
       },
       "kind": "rows"
@@ -232,6 +279,9 @@
     "team": {
       "fields": {
         "bio": {
+          "kind": "text"
+        },
+        "categories": {
           "kind": "text"
         },
         "name": {

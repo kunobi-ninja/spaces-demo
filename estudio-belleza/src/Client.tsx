@@ -1,32 +1,43 @@
 import * as React from 'react'
 import {
+  ANY,
   BOOK_AHEAD_DAYS,
   CATEGORIES,
   HERO,
   type Booking,
   type Category,
+  type Hint,
   type Studio,
   type StoreStatus,
   MAX_PENDING,
   MAX_PENDING_MINUTES,
   busyOf,
-  pendingSlots,
   clock,
   dateLabel,
+  dayHints,
   dayKey,
+  firstFree,
+  freeSlots,
   freeTimes,
   fromKey,
   hoursOn,
   instagram,
   isLive,
+  isMember,
+  isSolo,
   mapsLink,
+  memberName,
   money,
   newId,
   parseList,
+  pendingSlots,
+  personOfTurn,
   photoOf,
   plus,
   rows,
   save,
+  slotOf,
+  staffFor,
   turns,
   useLinkItem,
   useNow,
@@ -38,7 +49,6 @@ import {
 
 type W = Record<string, any>
 type Service = Studio['services'][string] & { id: string }
-
 
 export function duration(min: number, w: W) {
   const h = Math.floor(min / 60)
@@ -52,6 +62,17 @@ export function priceText(s: { price?: number | null; from?: string | null }, w:
 }
 
 const scrollTo = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+const daysBetween = (a: string, b: string) => Math.round((fromKey(b).getTime() - fromKey(a).getTime()) / 86400000)
+const mondayOf = (date: string) => plus(date, -((weekday(date) + 6) % 7))
+/** Mañana before 13:00, tarde before 19:00, noche after. */
+const partOf = (t: number) => (t < 13 * 60 ? 'morning' : t < 19 * 60 ? 'afternoon' : 'night')
+const PARTS = ['morning', 'afternoon', 'night'] as const
+
+/** «hoy 16:00», «mañana 10:30» or «jue 8 ene 10:30». */
+export function whenText(date: string, start: number, today: string, w: W, locale: string) {
+  const day = date === today ? w.relToday : date === plus(today, 1) ? w.relTomorrow : dateLabel(date, locale, 'short')
+  return `${day} ${clock(start)}`
+}
 
 /** Everything a client sees: the studio, its services with prices, and a turn request to WhatsApp. */
 export function Client({ data, raw, status, w, locale, onUnlock }: { data: Studio; raw: Studio; status: StoreStatus; w: W; locale: string; onUnlock?: () => void }) {
@@ -63,23 +84,30 @@ export function Client({ data, raw, status, w, locale, onUnlock }: { data: Studi
   const actorId = status.actor?.id ?? 'yo'
   const ig = instagram(data.instagram)
   const studio = data.name || w.studioFallback
+  const solo = isSolo(raw)
 
   const [cart, setCart] = useSaved<string[]>('turno', [])
   const chosen = cart.map((id) => byId.get(id)).filter(Boolean) as Service[]
+  const ids = chosen.map((s) => s.id)
   const total = chosen.reduce((sum, s) => sum + (s.price ?? 0), 0)
   const minutes = chosen.reduce((sum, s) => sum + (s.duration ?? 0), 0)
   const fromTotal = chosen.some((s) => s.from === 'yes' || !s.price)
   const toggle = (id: string) => setCart((c) => (c.includes(id) ? c.filter((x) => x !== id) : [...c, id]))
 
+  // The person: only people who do every chosen service; a choice that no longer fits falls back to anyone.
+  const able = solo ? [] : staffFor(raw, ids)
+  const [choice, setChoice] = useSaved<string>('persona', ANY)
+  const person = !solo && choice !== ANY && able.includes(choice) ? choice : ANY
+  const personLabel = person === ANY ? w.anyone : w.withPerson({ name: memberName(raw, person) })
+
   const [filter, setFilter] = React.useState<'all' | Category>('all')
   const [date, setDate] = React.useState(today)
-  const [time, setTime] = React.useState<number | null>(null)
+  const [picked, setPicked] = React.useState<{ date: string; start: number } | null>(null)
   const [me, setMe] = useSaved<{ name: string; phone: string }>('datos', { name: '', phone: '' })
   const [note, setNote] = React.useState('')
   const [busy, setBusy] = React.useState(false)
   const [notice, setNotice] = React.useState('')
   const [sent, setSent] = React.useState<(Booking & { kept: boolean }) | null>(null)
-  React.useEffect(() => setTime(null), [date, minutes])
 
   const { item, setItem, linkTo } = useLinkItem()
   const open = item ? byId.get(item) : undefined
@@ -87,8 +115,29 @@ export function Client({ data, raw, status, w, locale, onUnlock }: { data: Studi
     if (item && byId.has(item)) document.getElementById(`s-${item}`)?.scrollIntoView({ block: 'center' })
   }, [item])
 
-  const times = minutes ? freeTimes(raw, date, minutes, now) : []
-  const days = Array.from({ length: BOOK_AHEAD_DAYS + 1 }, (_, i) => plus(today, i))
+  // One week at a time, from this week to the one the booking window ends in.
+  const thisMonday = mondayOf(today)
+  const lastWeek = Math.floor(daysBetween(thisMonday, plus(today, BOOK_AHEAD_DAYS)) / 7)
+  const [week, setWeek] = React.useState(0)
+  const days = Array.from({ length: 7 }, (_, i) => plus(thisMonday, week * 7 + i))
+  const hints = dayHints(raw, days, ids, minutes, person, now)
+  const slots = minutes ? freeSlots(raw, date, ids, minutes, person, now) : []
+  const time = picked && picked.date === date && slots.some((s) => s.start === picked.start) ? picked.start : null
+  const first = minutes && (solo || able.length) ? firstFree(raw, ids, minutes, person, now) : null
+  const dayHint = days.includes(date) ? hints[days.indexOf(date)] : dayHints(raw, [date], ids, minutes, person, now)[0]
+  const pickDay = (day: string) => {
+    setDate(day)
+    setNotice('')
+  }
+  const goFirst = () => {
+    if (!first) return
+    setWeek(Math.floor(daysBetween(thisMonday, first.date) / 7))
+    setDate(first.date)
+    setPicked({ date: first.date, start: first.start })
+  }
+  const monthHead = `${fromKey(days[0]).toLocaleDateString(locale, { month: 'long' })} · ${fromKey(days[0]).toLocaleDateString(locale, { day: 'numeric', month: 'short' })} – ${fromKey(days[6]).toLocaleDateString(locale, { day: 'numeric', month: 'short' })}`
+  const hintText = (h: Hint) => (h.kind === 'many' ? w.hintMany : h.kind === 'few' ? w.hintFew : h.kind === 'full' ? w.hintFull : h.kind === 'closed' ? w.hintClosed : h.kind === 'open' ? w.hintOpen : '')
+
   const mine = turns(raw).filter((t) => t.owner === actorId && t.date >= today)
   const shown = services.filter((s) => filter === 'all' || s.category === filter)
   const categories = CATEGORIES.filter((c) => services.some((s) => s.category === c))
@@ -100,7 +149,8 @@ export function Client({ data, raw, status, w, locale, onUnlock }: { data: Studi
       studio,
       name: name || w.someone,
       services: b.services.map((s) => `• ${s.name}`).join('\n'),
-      when: `${dateLabel(b.date, locale)}, ${clock(b.start)}`,
+      when: `${dateLabel(b.date, locale)}, ${clock(b.start)} – ${clock(b.start + b.duration)}`,
+      person: solo ? '' : `\n👤 ${b.member === ANY ? w.anyone : w.withPerson({ name: memberName(raw, b.member) })}`,
       duration: duration(b.duration, w),
       total: b.services.some((s) => s.from || !s.price) ? w.fromPrice({ price: money(b.services.reduce((n, s) => n + s.price, 0), locale) }) : money(b.services.reduce((n, s) => n + s.price, 0), locale),
       note: b.note ? `\n${w.notePrefix} ${b.note}` : '',
@@ -111,13 +161,18 @@ export function Client({ data, raw, status, w, locale, onUnlock }: { data: Studi
     setNotice('')
     if (!chosen.length) return setNotice(w.errService)
     if (time === null) return setNotice(w.errTime)
-    if (!me.name.trim() || me.phone.replace(/\D/g, '').length < 8) return setNotice(w.errContact)
+    if (!me.name.trim() || me.phone.replace(/\D/g, '').length < 8) {
+      document.getElementById('eb-datos')?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+      return setNotice(w.errContact)
+    }
     const booking: Booking = {
       id: newId('t'),
       date,
       start: time,
       duration: minutes,
       services: chosen.map((s) => ({ id: s.id, name: raw.services?.[s.id]?.name ?? s.name ?? '', price: s.price ?? 0, ...(s.from === 'yes' || !s.price ? { from: true } : {}) })),
+      // When only one person does it, the request names her, so the studio and the message do too.
+      member: person === ANY && able.length === 1 ? able[0] : person,
       ...(note.trim() ? { note: note.trim().slice(0, 300) } : {}),
       at: new Date().toISOString(),
     }
@@ -131,20 +186,22 @@ export function Client({ data, raw, status, w, locale, onUnlock }: { data: Studi
       const list = parseList(prior.list)
       const open = pendingSlots(x, actorId, list).filter((b) => b.date >= today)
       if (open.length >= MAX_PENDING || open.reduce((n, b) => n + b.duration, 0) + booking.duration > MAX_PENDING_MINUTES) throw new Error(w.errTooMany)
-      if (!freeTimes(x, booking.date, booking.duration, new Date()).includes(booking.start)) throw new Error(w.errTaken)
+      // Only someone on the team who does these services, and only a time they are free.
+      if (booking.member !== ANY && (!isMember(x, booking.member) || !staffFor(x, ids).includes(booking.member))) throw new Error(w.errPerson)
+      if (!freeTimes(x, booking.date, ids, booking.duration, booking.member, new Date()).includes(booking.start)) throw new Error(w.errTaken)
       const next = [...list.filter((b) => b.date >= plus(today, -60)), booking]
-      x.requests[actorId] = { name: me.name.trim().slice(0, 100), phone: me.phone.trim().slice(0, 40), list: JSON.stringify(next), busy: busyOf([...open, booking]) }
+      x.requests[actorId] = { name: me.name.trim().slice(0, 100), phone: me.phone.trim().slice(0, 40), list: JSON.stringify(next), busy: busyOf([...open, booking].map((b) => slotOf(x, b))) }
     }, w.errSave)
     setBusy(false)
     if (failed) {
       setNotice(failed)
-      if (failed === w.errTaken) setTime(null)
+      if (failed === w.errTaken || failed === w.errPerson) setPicked(null)
       return
     }
     setSent({ ...booking, kept: true })
     setCart([])
     setNote('')
-    setTime(null)
+    setPicked(null)
   }
 
   const [asking, setAsking] = React.useState<string | null>(null)
@@ -156,7 +213,7 @@ export function Client({ data, raw, status, w, locale, onUnlock }: { data: Studi
       if (!row) return
       const next = parseList(row.list).filter((a) => a.id !== b.id)
       row.list = JSON.stringify(next)
-      row.busy = busyOf(pendingSlots(x, actorId, next).filter((a) => a.date >= today))
+      row.busy = busyOf(pendingSlots(x, actorId, next).filter((a) => a.date >= today).map((a) => slotOf(x, a)))
     }, w.errSave)
     setNotice(failed ?? w.cancelled)
   }
@@ -273,93 +330,149 @@ export function Client({ data, raw, status, w, locale, onUnlock }: { data: Studi
             <span className="eb-big" aria-hidden="true">♡</span>
             <h3>{sent.kept ? w.sentTitle : w.sendTitle}</h3>
             <p>{sent.kept ? w.sentLine({ studio }) : w.sendLine}</p>
-            <p className="eb-when">{dateLabel(sent.date, locale)} · {clock(sent.start)}</p>
+            <p className="eb-when">{dateLabel(sent.date, locale)} · {clock(sent.start)} – {clock(sent.start + sent.duration)}{!solo ? ` · ${sent.member === ANY ? w.anyone : w.withPerson({ name: memberName(raw, sent.member) })}` : ''}</p>
             <a className="eb-btn is-wide" href={whatsapp(bookingMessage(sent, me.name), data.whatsapp)} target="_blank" rel="noreferrer">{w.sendWhatsapp}</a>
             {data.deposit && <p className="eb-muted">{data.deposit}</p>}
             <button type="button" className="eb-link" onClick={() => setSent(null)}>{w.another}</button>
           </div>
         ) : (
-          <div className="eb-book-grid">
-            <form className="eb-steps" onSubmit={submit}>
-              <section className="eb-panel">
-                <p className="eb-eyebrow">{w.step1}</p>
-                <h3>{w.step1Title}</h3>
-                {chosen.length ? (
-                  <ul className="eb-cart">
-                    {chosen.map((s) => (
-                      <li key={s.id}>
-                        <span><strong>{s.name}</strong><small>{duration(s.duration ?? 0, w)} · {priceText(s, w, locale)}</small></span>
-                        <button type="button" className="eb-x" onClick={() => toggle(s.id)} aria-label={w.remove({ service: s.name })}>×</button>
-                      </li>
-                    ))}
-                  </ul>
-                ) : (
-                  <p className="eb-muted">{w.pickFirst}</p>
-                )}
-                <button type="button" className="eb-link" onClick={() => scrollTo('servicios')}>{chosen.length ? w.addMore : w.goPick}</button>
-              </section>
+          <form className="eb-steps" id="eb-book-form" onSubmit={submit}>
+            <section className="eb-panel">
+              <p className="eb-eyebrow">{w.step1}</p>
+              <h3>{w.step1Title}</h3>
+              {chosen.length ? (
+                <ul className="eb-cart">
+                  {chosen.map((s) => (
+                    <li key={s.id}>
+                      <span><strong>{s.name}</strong><small>{duration(s.duration ?? 0, w)} · {priceText(s, w, locale)}</small></span>
+                      <button type="button" className="eb-x" onClick={() => toggle(s.id)} aria-label={w.remove({ service: s.name })}>×</button>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p className="eb-muted">{w.pickFirst}</p>
+              )}
+              <button type="button" className="eb-link" onClick={() => scrollTo('servicios')}>{chosen.length ? w.addMore : w.goPick}</button>
+            </section>
 
+            {!solo && chosen.length > 0 && (
               <section className="eb-panel">
-                <p className="eb-eyebrow">{w.step2}</p>
-                <h3>{w.step2Title}</h3>
-                <div className="eb-days" role="listbox" aria-label={w.step2Title}>
-                  {days.map((day) => {
-                    const free = minutes ? freeTimes(raw, day, minutes, now).length : hoursOn(raw, day) ? 1 : 0
+                <p className="eb-eyebrow">{w.stepPerson}</p>
+                <h3>{w.stepPersonTitle}</h3>
+                {able.length === 1 ? (
+                  <p className="eb-only">
+                    <span className="eb-avatar is-small" aria-hidden="true">{memberName(raw, able[0]).slice(0, 1)}</span>
+                    {w.onlyPerson({ name: memberName(raw, able[0]) })}
+                  </p>
+                ) : able.length ? (
+                  <div className="eb-people" role="radiogroup" aria-label={w.stepPersonTitle}>
+                    {[ANY, ...able].map((id) => (
+                      <button key={id} type="button" role="radio" aria-checked={person === id} className="eb-person" onClick={() => setChoice(id)}>
+                        <span className="eb-avatar is-small" aria-hidden="true">{id === ANY ? '✿' : memberName(raw, id).slice(0, 1)}</span>
+                        <span>
+                          <strong>{id === ANY ? w.anyoneTitle : memberName(raw, id)}</strong>
+                          <small>{id === ANY ? w.anyoneLine : data.team?.[id]?.role}</small>
+                        </span>
+                      </button>
+                    ))}
+                  </div>
+                ) : (
+                  <p className="eb-notice">{w.noOneDoesAll}</p>
+                )}
+              </section>
+            )}
+
+            <section className="eb-panel">
+              <p className="eb-eyebrow">{solo ? w.step2 : w.step2Team}</p>
+              <h3>{w.step2Title}</h3>
+              {first && (
+                <button type="button" className="eb-first" onClick={goFirst} aria-pressed={time !== null && date === first.date && time === first.start}>
+                  <span aria-hidden="true">✦</span>
+                  {w.firstFree({ when: whenText(first.date, first.start, today, w, locale) })}
+                  {person === ANY && able.length > 1 && first.members.length === 1 ? ` · ${w.withPerson({ name: memberName(raw, first.members[0]) })}` : ''}
+                </button>
+              )}
+              <div className="eb-cal">
+                <div className="eb-cal-head">
+                  <button type="button" className="eb-x" disabled={week <= 0} onClick={() => setWeek(week - 1)} aria-label={w.prevWeek}>‹</button>
+                  <strong aria-live="polite">{monthHead}</strong>
+                  <button type="button" className="eb-x" disabled={week >= lastWeek} onClick={() => setWeek(week + 1)} aria-label={w.nextWeek}>›</button>
+                </div>
+                <div className="eb-cal-days" role="group" aria-label={w.step2Title}>
+                  {days.map((day, i) => {
+                    const h = hints[i]
+                    const off = h.kind === 'out' || h.kind === 'closed' || h.kind === 'full'
+                    const label = `${dateLabel(day, locale)}${hintText(h) ? `, ${hintText(h)}` : ''}${h.kind === 'closed' && h.reason ? `: ${h.reason}` : ''}`
                     return (
-                      <button key={day} type="button" role="option" aria-selected={date === day} disabled={!free} className="eb-day" onClick={() => setDate(day)}>
+                      <button key={day} type="button" aria-pressed={date === day} aria-label={label} disabled={h.kind === 'out'} className={`eb-cal-day is-${h.kind}${off ? ' is-off' : ''}${day === today ? ' is-today' : ''}`} onClick={() => pickDay(day)}>
                         <small>{weekdayName(weekday(day), locale, 'short')}</small>
                         <strong>{fromKey(day).getDate()}</strong>
-                        <small>{fromKey(day).toLocaleDateString(locale, { month: 'short' })}</small>
+                        <em>{hintText(h)}</em>
                       </button>
                     )
                   })}
                 </div>
-                <p className="eb-date">{dateLabel(date, locale)}</p>
-                {!minutes ? (
-                  <p className="eb-muted">{w.pickFirst}</p>
-                ) : times.length ? (
-                  <div className="eb-times">
-                    {times.map((t) => (
-                      <button key={t} type="button" aria-pressed={time === t} className="eb-time" onClick={() => setTime(t)}>{clock(t)}</button>
-                    ))}
-                  </div>
-                ) : (
-                  <p className="eb-muted">
-                    {w.noTimes}{' '}
-                    <a href={whatsapp(w.noTimeMessage({ studio, date: dateLabel(date, locale) }), data.whatsapp)} target="_blank" rel="noreferrer">{w.askWhatsapp}</a>
-                  </p>
-                )}
-              </section>
-
-              <section className="eb-panel">
-                <p className="eb-eyebrow">{w.step3}</p>
-                <h3>{w.step3Title}</h3>
-                <div className="eb-two">
-                  <label>{w.yourName}<input value={me.name} maxLength={100} autoComplete="name" placeholder={w.namePlaceholder} onChange={(e) => setMe({ ...me, name: e.target.value })} /></label>
-                  <label>{w.yourPhone}<input value={me.phone} type="tel" maxLength={40} autoComplete="tel" placeholder={w.phonePlaceholder} onChange={(e) => setMe({ ...me, phone: e.target.value })} /></label>
-                </div>
-                <label>{w.note} <span className="eb-muted">{w.optional}</span><textarea value={note} maxLength={300} rows={2} placeholder={w.notePlaceholder} onChange={(e) => setNote(e.target.value)} /></label>
-                <p className="eb-muted">{w.privacy}</p>
-                {notice && <p className="eb-notice" role="alert">{notice}</p>}
-                <button className="eb-btn is-wide" disabled={busy}>{busy ? w.sending : w.request}</button>
-              </section>
-            </form>
-
-            <aside className="eb-summary">
-              <div className="eb-summary-art"><span aria-hidden="true">✿</span><p>{w.summaryArt}</p></div>
-              <div className="eb-summary-body">
-                <p className="eb-eyebrow">{w.summaryTitle}</p>
-                <h3>{chosen.length ? chosen.map((s) => s.name).join(' + ') : w.summaryEmpty}</h3>
-                <p>{minutes ? duration(minutes, w) : w.summaryWait}</p>
-                <hr />
-                <p>{dateLabel(date, locale, 'short')}</p>
-                <strong>{time !== null ? w.at({ time: clock(time) }) : w.timeToPick}</strong>
-                <hr />
-                <strong className="eb-total">{chosen.length ? (fromTotal ? w.fromPrice({ price: money(total, locale) }) : money(total, locale)) : '—'}</strong>
-                {data.deposit && <p className="eb-muted">{data.deposit}</p>}
               </div>
-            </aside>
-          </div>
+              <p className="eb-date">
+                {dateLabel(date, locale)}
+                {dayHint.kind === 'closed' && <span className="eb-closed"> · {dayHint.reason ? w.closedBecause({ reason: dayHint.reason }) : w.hintClosed}</span>}
+              </p>
+              {!minutes ? (
+                <p className="eb-muted">{w.pickFirst}</p>
+              ) : !solo && !able.length ? null : slots.length ? (
+                PARTS.map((part) => {
+                  const list = slots.filter((s) => partOf(s.start) === part)
+                  if (!list.length) return null
+                  return (
+                    <div key={part} className="eb-part">
+                      <p className="eb-part-title">{w.parts[part]}</p>
+                      <div className="eb-times">
+                        {list.map((s) => (
+                          <button key={s.start} type="button" aria-pressed={time === s.start} className="eb-time" onClick={() => setPicked({ date, start: s.start })}>
+                            {clock(s.start)} – {clock(s.start + minutes)}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  )
+                })
+              ) : dayHint.kind !== 'closed' && dayHint.kind !== 'out' ? (
+                <p className="eb-muted">
+                  {w.noTimes}{' '}
+                  <a href={whatsapp(w.noTimeMessage({ studio, date: dateLabel(date, locale) }), data.whatsapp)} target="_blank" rel="noreferrer">{w.askWhatsapp}</a>
+                </p>
+              ) : null}
+            </section>
+
+            <section className="eb-panel" id="eb-datos">
+              <p className="eb-eyebrow">{solo ? w.step3 : w.step3Team}</p>
+              <h3>{w.step3Title}</h3>
+              <div className="eb-two">
+                <label>{w.yourName}<input value={me.name} maxLength={100} autoComplete="name" placeholder={w.namePlaceholder} onChange={(e) => setMe({ ...me, name: e.target.value })} /></label>
+                <label>{w.yourPhone}<input value={me.phone} type="tel" maxLength={40} autoComplete="tel" placeholder={w.phonePlaceholder} onChange={(e) => setMe({ ...me, phone: e.target.value })} /></label>
+              </div>
+              <label>{w.note} <span className="eb-muted">{w.optional}</span><textarea value={note} maxLength={300} rows={2} placeholder={w.notePlaceholder} onChange={(e) => setNote(e.target.value)} /></label>
+              <p className="eb-muted">{w.privacy}</p>
+              {data.deposit && <p className="eb-muted">{data.deposit}</p>}
+            </section>
+
+            <div className={`eb-bar${chosen.length ? '' : ' is-empty'}`} role="region" aria-label={w.summaryTitle}>
+              {notice && <p className="eb-notice" role="alert">{notice}</p>}
+              <div className="eb-bar-row">
+                <div className="eb-bar-info">
+                  <strong>{chosen.length ? chosen.map((s) => s.name).join(' + ') : w.summaryEmpty}</strong>
+                  {chosen.length > 0 && <span>{duration(minutes, w)} · {fromTotal ? w.fromPrice({ price: money(total, locale) }) : money(total, locale)}</span>}
+                  {chosen.length > 0 && (
+                    <span>
+                      {time !== null ? `${dateLabel(date, locale, 'short')} · ${clock(time)} – ${clock(time + minutes)}` : w.timeToPick}
+                      {able.length > 1 ? ` · ${personLabel}` : able.length === 1 ? ` · ${w.withPerson({ name: memberName(raw, able[0]) })}` : ''}
+                    </span>
+                  )}
+                </div>
+                <button className="eb-btn" disabled={busy || !chosen.length}>{busy ? w.sending : w.request}</button>
+              </div>
+            </div>
+          </form>
         )}
         {notice && sent && <p className="eb-notice" role="status">{notice}</p>}
         {mine.length > 0 && (
@@ -370,7 +483,9 @@ export function Client({ data, raw, status, w, locale, onUnlock }: { data: Studi
                 <div className="eb-turn-time">{clock(t.start)}<small>{dateLabel(t.date, locale, 'short')}</small></div>
                 <div className="eb-turn-info">
                   <strong>{t.services.map((s) => s.name).join(' + ')}</strong>
+                  {!solo && <small>{personOfTurn(t) ? w.withPerson({ name: memberName(raw, personOfTurn(t)) }) : w.anyone}</small>}
                   <span className={`eb-badge is-${t.state}`}>{w.states[t.state === 'changed' ? 'pending' : t.state]}</span>
+                  {t.reason && <small>{t.reason}</small>}
                 </div>
                 {isLive(t.state) && writable && <button type="button" className="eb-link" onClick={() => cancel(t)}>{asking === t.id ? w.cancelAsk : w.cancel}</button>}
               </div>

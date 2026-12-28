@@ -129,8 +129,110 @@ export function money(cents: number | null | undefined, locale: string) {
 }
 
 /* ------------------------------------------------------------------------------------------------
- * Turns: each client keeps their requests in their own row; `busy` (what other clients may read)
- * holds only when they are, without ids, so others never see names, phones, services or answers
+ * The team: who does what, and when
+ * --------------------------------------------------------------------------------------------- */
+
+const ID = /^[\w-]{1,40}$/
+/** A request's person: a team member's row key, or `any` («Con quien esté libre»). */
+export const ANY = 'any'
+
+export interface Member {
+  id: string
+  name: string
+  /** The kinds of service this person does when a service does not name its people; none means all. */
+  categories: string[]
+}
+const listOf = (s: string | null | undefined) =>
+  (s ?? '')
+    .split(',')
+    .map((x) => x.trim())
+    .filter(Boolean)
+
+export function teamOf(d: Studio): Member[] {
+  return rows(d.team)
+    .filter((m) => m.name?.trim())
+    .map((m) => ({ id: m.id, name: m.name!.trim(), categories: listOf(m.categories).filter((c) => (CATEGORIES as string[]).includes(c)) }))
+}
+/** With nobody or one person on the team, the studio books as one diary and nobody picks a person. */
+export const isSolo = (d: Studio) => teamOf(d).length < 2
+export const isMember = (d: Studio, id: unknown): id is string =>
+  typeof id === 'string' && ID.test(id) && !!d.team && Object.hasOwn(d.team, id) && !!d.team[id]?.name?.trim()
+export const memberName = (d: Studio, id: string | null | undefined) => (isMember(d, id) ? d.team[id].name!.trim() : '')
+
+/** Whether `member` does the service: the service's own people when it names them, else the member's kinds. */
+export function does(d: Studio, member: Member, serviceId: string) {
+  const s = d.services && Object.hasOwn(d.services, serviceId) ? d.services[serviceId] : undefined
+  if (!s) return false
+  const staff = listOf(s.staff).filter((id) => isMember(d, id))
+  if (staff.length) return staff.includes(member.id)
+  return !member.categories.length || member.categories.includes(s.category ?? '')
+}
+/** The people who do every one of these services (one turn is one person); `['']` when the studio is one diary. */
+export function staffFor(d: Studio, serviceIds: string[]): string[] {
+  const team = teamOf(d)
+  if (team.length < 2) return ['']
+  return team.filter((m) => serviceIds.every((id) => does(d, m, id))).map((m) => m.id)
+}
+
+/** A member's opening hours on `date`: their own week when they have one, else the studio's. */
+function rangesFor(d: Studio, member: string, date: string): [number, number][] {
+  const all = rows(d.hours)
+  const own = member ? all.filter((h) => h.member === member) : []
+  const week = own.length ? own : all.filter((h) => !h.member)
+  return week
+    .filter((h) => h.weekday === weekday(date))
+    .map((h) => [mins(h.start), mins(h.end)] as [number, number])
+    .filter(([a, b]) => Number.isFinite(a) && Number.isFinite(b) && b > a)
+    .sort((a, b) => a[0] - b[0])
+}
+/** Whether the studio (member '') or a member has their own week of hours. */
+export const hasOwnHours = (d: Studio, member: string) => rows(d.hours).some((h) => h.member === member)
+
+/* ------------------------------------------------------------------------------------------------
+ * Absences: days or hours the studio or one person is out, with the reason clients see
+ * --------------------------------------------------------------------------------------------- */
+
+export interface Absence {
+  id: string
+  from: string
+  to: string
+  /** Minutes; null both for the whole day. */
+  start: number | null
+  end: number | null
+  /** '' for the whole studio. */
+  member: string
+  reason: string
+  /** A day off saved before absences existed (`closures`). */
+  legacy: boolean
+}
+const DATE = /^\d{4}-\d{2}-\d{2}$/
+export function absences(d: Studio): Absence[] {
+  const out: Absence[] = []
+  for (const a of rows(d.absences)) {
+    if (!a.from || !DATE.test(a.from)) continue
+    const to = a.to && DATE.test(a.to) && a.to >= a.from ? a.to : a.from
+    // An absence for someone no longer on the team means nothing: never let it close the whole studio.
+    if (a.member && !isMember(d, a.member)) continue
+    const start = mins(a.start)
+    const end = mins(a.end)
+    const timed = Number.isFinite(start) && Number.isFinite(end) && end > start
+    out.push({ id: a.id, from: a.from, to, start: timed ? start : null, end: timed ? end : null, member: a.member ?? '', reason: text(a.reason, 120), legacy: false })
+  }
+  for (const c of rows(d.closures)) if (c.date && DATE.test(c.date)) out.push({ id: c.id, from: c.date, to: c.date, start: null, end: null, member: '', reason: text(c.note, 120), legacy: true })
+  return out.sort((a, b) => a.from.localeCompare(b.from))
+}
+const hits = (a: Absence, member: string, solo: boolean) => solo || !a.member || a.member === member
+/** The absence that covers `member` on `date` (between `start` and `end`, or any part of it). */
+function absentAt(list: Absence[], member: string, solo: boolean, date: string, start = 0, end = 24 * 60) {
+  return list.find((a) => a.from <= date && date <= a.to && hits(a, member, solo) && (a.start === null || (start < a.end! && a.start < end)))
+}
+/** Whether an absence (or legacy day off) closes `date` for the whole studio. */
+const studioClosed = (list: Absence[], date: string) => list.find((a) => !a.member && a.start === null && a.from <= date && date <= a.to)
+
+/* ------------------------------------------------------------------------------------------------
+ * Requests and answers: each client keeps their requests in their own row; `busy` (what other
+ * clients may read) holds only when they are and with whom, without ids, so others never see
+ * names, phones, services or answers
  * --------------------------------------------------------------------------------------------- */
 
 export interface Booking {
@@ -139,13 +241,15 @@ export interface Booking {
   start: number
   duration: number
   services: { id: string; name: string; price: number; from?: boolean }[]
+  /** The person the client asked for, or `any`. */
+  member: string
   note?: string
   at?: string
 }
 /** `changed`: the client edited the request after the studio confirmed or declined it. */
 export type State = 'pending' | 'confirmed' | 'declined' | 'cancelled' | 'changed'
 /** What the owner should look at twice: a request the client wrote can say anything. */
-export type Flag = 'unknownService' | 'priceDiffers' | 'tooShort' | 'outsideHours'
+export type Flag = 'unknownService' | 'priceDiffers' | 'tooShort' | 'outsideHours' | 'unqualified'
 export interface Turn extends Booking {
   owner: string
   name: string
@@ -154,25 +258,30 @@ export interface Turn extends Booking {
   /** The price of the services as the studio lists them now, never the one the client wrote. */
   total: number
   flags: Flag[]
+  /** Who the studio gave a confirmed turn to ('' when the studio is one diary or not confirmed). */
+  assigned: string
+  /** The studio's reason, when it declined or cancelled for an absence. */
+  reason: string
 }
 
 const MAX_TEXT = 300
 const MAX_SERVICES = 8
 const text = (v: unknown, max = MAX_TEXT) => (typeof v === 'string' ? v.slice(0, max) : '')
+const personOf = (v: unknown) => (typeof v === 'string' && (v === ANY || ID.test(v)) ? v : ANY)
 
 /** A request as the client wrote it, kept only where every field has the expected shape. */
 function readBooking(x: unknown): Booking | null {
   if (!x || typeof x !== 'object') return null
   const s = x as Record<string, unknown>
-  if (typeof s.id !== 'string' || !/^[\w-]{1,40}$/.test(s.id)) return null
-  if (typeof s.date !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(s.date)) return null
+  if (typeof s.id !== 'string' || !ID.test(s.id)) return null
+  if (typeof s.date !== 'string' || !DATE.test(s.date)) return null
   if (!Number.isInteger(s.start) || (s.start as number) < 0 || (s.start as number) >= 24 * 60) return null
   if (!Number.isInteger(s.duration) || (s.duration as number) <= 0 || (s.duration as number) > 12 * 60) return null
   const services = (Array.isArray(s.services) ? s.services : []).slice(0, MAX_SERVICES).flatMap((v) => {
     const o = v as Record<string, unknown>
     return o && typeof o.id === 'string' ? [{ id: o.id.slice(0, 80), name: text(o.name, 120), price: Number.isInteger(o.price) ? (o.price as number) : 0, ...(o.from === true ? { from: true } : {}) }] : []
   })
-  return { id: s.id, date: s.date, start: s.start as number, duration: s.duration as number, services, ...(s.note ? { note: text(s.note) } : {}), ...(typeof s.at === 'string' ? { at: s.at.slice(0, 40) } : {}) }
+  return { id: s.id, date: s.date, start: s.start as number, duration: s.duration as number, services, member: personOf(s.member), ...(s.note ? { note: text(s.note) } : {}), ...(typeof s.at === 'string' ? { at: s.at.slice(0, 40) } : {}) }
 }
 
 /** A client's requests, each id once (the first one wins), so a repeated id cannot borrow an answer. */
@@ -193,14 +302,20 @@ export interface Slot {
   date: string
   start: number
   duration: number
+  /** The person it holds: a member id, `any`, or absent (the studio is one diary). */
+  member?: string
+  /** For `any`: who could do it, so a free person of another kind is not held up. */
+  can?: string[]
 }
 const sameSlot = (a: Slot, b: Slot) => a.date === b.date && a.start === b.start && a.duration === b.duration
 function readSlot(x: unknown): Slot | null {
   const s = x as Record<string, unknown>
-  if (!s || typeof s !== 'object' || typeof s.date !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(s.date)) return null
+  if (!s || typeof s !== 'object' || typeof s.date !== 'string' || !DATE.test(s.date)) return null
   if (!Number.isInteger(s.start) || (s.start as number) < 0 || (s.start as number) >= 24 * 60) return null
   if (!Number.isInteger(s.duration) || (s.duration as number) <= 0 || (s.duration as number) > 12 * 60) return null
-  return { date: s.date, start: s.start as number, duration: s.duration as number }
+  const member = typeof s.member === 'string' && (s.member === ANY || ID.test(s.member)) ? s.member : undefined
+  const can = Array.isArray(s.can) ? (s.can.filter((v) => typeof v === 'string' && ID.test(v)).slice(0, 10) as string[]) : undefined
+  return { date: s.date, start: s.start as number, duration: s.duration as number, ...(member ? { member } : {}), ...(can?.length ? { can } : {}) }
 }
 export function readSlots(raw: string | null | undefined): Slot[] {
   try {
@@ -210,7 +325,14 @@ export function readSlots(raw: string | null | undefined): Slot[] {
     return []
   }
 }
-export const busyOf = (list: Slot[]) => JSON.stringify(list.map(({ date, start, duration }) => ({ date, start, duration })))
+export const busyOf = (list: Slot[]) =>
+  JSON.stringify(list.map(({ date, start, duration, member, can }) => ({ date, start, duration, ...(member ? { member } : {}), ...(can?.length ? { can } : {}) })))
+/** The slot a request publishes: its time and its person, never its id or services. */
+export function slotOf(d: Studio, b: Booking): Slot {
+  if (isSolo(d)) return { date: b.date, start: b.start, duration: b.duration }
+  if (b.member !== ANY) return { date: b.date, start: b.start, duration: b.duration, member: b.member }
+  return { date: b.date, start: b.start, duration: b.duration, member: ANY, can: staffFor(d, b.services.map((s) => s.id)) }
+}
 
 /** A client may hold at most this many unanswered requests, and this many minutes of them. */
 export const MAX_PENDING = 3
@@ -228,6 +350,12 @@ export interface Decision {
   start: number
   duration: number
   services: string
+  /** The person the client asked for when the studio answered. */
+  asked?: string
+  /** The person the studio gave the turn to. */
+  member?: string
+  /** Why the studio said no, shown to that client only. */
+  reason?: string
   /** The studio's own `agenda` row that blocks a confirmed time for everyone. */
   slot?: string
 }
@@ -237,25 +365,45 @@ export function readDecisions(d: Studio, owner: string): Decision[] {
   try {
     const list = JSON.parse(row?.items || '[]')
     if (!Array.isArray(list)) return []
-    return list.filter((x) => {
+    return list.flatMap((x): Decision[] => {
       const slot = readSlot(x)
-      return slot && typeof x.id === 'string' && ['confirmed', 'declined', 'cancelled'].includes(x.state) && typeof x.services === 'string'
+      if (!slot || typeof x.id !== 'string' || !['confirmed', 'declined', 'cancelled'].includes(x.state) || typeof x.services !== 'string') return []
+      return [{ id: x.id, state: x.state, date: slot.date, start: slot.start, duration: slot.duration, services: x.services, ...(typeof x.asked === 'string' ? { asked: x.asked } : {}), ...(typeof x.member === 'string' ? { member: x.member } : {}), ...(typeof x.reason === 'string' ? { reason: x.reason.slice(0, 200) } : {}), ...(typeof x.slot === 'string' ? { slot: x.slot } : {}) }]
     })
   } catch {
     return []
   }
 }
-export const decisionFor = (b: Booking, state: Decision['state'], slot?: string): Decision => ({ id: b.id, state, date: b.date, start: b.start, duration: b.duration, services: serviceIds(b), ...(slot ? { slot } : {}) })
+export const decisionFor = (b: Booking, state: Decision['state'], opts: { slot?: string; member?: string; reason?: string } = {}): Decision => ({
+  id: b.id,
+  state,
+  date: b.date,
+  start: b.start,
+  duration: b.duration,
+  services: serviceIds(b),
+  asked: b.member,
+  ...(opts.member ? { member: opts.member } : {}),
+  ...(opts.reason ? { reason: opts.reason.slice(0, 200) } : {}),
+  ...(opts.slot ? { slot: opts.slot } : {}),
+})
 
 function stateOf(decisions: Decision[], b: Booking): State {
   const answer = decisions.find((x) => x.id === b.id)
   if (!answer) return 'pending'
-  return sameSlot(answer, b) && answer.services === serviceIds(b) ? answer.state : 'changed'
+  return sameSlot(answer, b) && answer.services === serviceIds(b) && (answer.asked ?? ANY) === b.member ? answer.state : 'changed'
 }
 export const isLive = (s: State) => s === 'pending' || s === 'confirmed' || s === 'changed'
 export const isOpen = (s: State) => s === 'pending' || s === 'changed'
 
-/** What the studio should check: services it does not offer, prices or lengths that differ, times it is closed. */
+/** Whether someone who could do the turn works then and is not away (the studio's hours when it is one diary). */
+function inHours(d: Studio, b: Booking) {
+  const solo = isSolo(d)
+  const people = solo ? [''] : b.member !== ANY ? [b.member] : staffFor(d, b.services.map((s) => s.id))
+  const away = absences(d)
+  return people.some((m) => rangesFor(d, m, b.date).some(([a, z]) => a <= b.start && b.start + b.duration <= z) && !absentAt(away, m, solo, b.date, b.start, b.start + b.duration))
+}
+
+/** What the studio should check: services it does not offer, prices or lengths that differ, times it is closed, a person who does not do it. */
 function check(d: Studio, b: Booking): { total: number; flags: Flag[]; services: Booking['services'] } {
   const flags = new Set<Flag>()
   let total = 0
@@ -275,25 +423,36 @@ function check(d: Studio, b: Booking): { total: number; flags: Flag[]; services:
   }
   if (!b.services.length) flags.add('unknownService')
   if (b.duration < minutes) flags.add('tooShort')
-  const open = rows(d.hours).some((h) => h.weekday === weekday(b.date) && mins(h.start) <= b.start && b.start + b.duration <= mins(h.end))
-  if (!open || rows(d.closures).some((c) => c.date === b.date)) flags.add('outsideHours')
+  if (!isSolo(d)) {
+    const able = staffFor(d, b.services.map((s) => s.id))
+    if (b.member === ANY ? !able.length : !isMember(d, b.member) || !able.includes(b.member)) flags.add('unqualified')
+  }
+  if (!inHours(d, b)) flags.add('outsideHours')
   return { total, flags: [...flags], services }
 }
 
 /** Every request the store lets this viewer read: the owner reads them all, a client only their own. */
 export function turns(d: Studio): Turn[] {
+  const solo = isSolo(d)
   return rows(d.requests)
     .flatMap((r) => {
       const decisions = readDecisions(d, r.id)
-      return readList(r.list).map((b) => ({ ...b, owner: r.id, name: text(r.name, 100), phone: text(r.phone, 40), state: stateOf(decisions, b), ...check(d, b) }))
+      return readList(r.list).map((b) => {
+        const state = stateOf(decisions, b)
+        const answer = decisions.find((x) => x.id === b.id)
+        const assigned = state === 'confirmed' && !solo && isMember(d, answer?.member) ? answer!.member! : ''
+        return { ...b, owner: r.id, name: text(r.name, 100), phone: text(r.phone, 40), state, assigned, reason: state === 'declined' || state === 'cancelled' ? answer?.reason ?? '' : '', ...check(d, b) }
+      })
     })
     .sort((a, b) => (a.date + clock(a.start)).localeCompare(b.date + clock(b.start)))
 }
-/** A client's unanswered requests, as the slots their row publishes. */
+/** A client's unanswered requests. */
 export const pendingSlots = (d: Studio, owner: string, list: Booking[]) => {
   const decisions = readDecisions(d, owner)
   return list.filter((b) => isOpen(stateOf(decisions, b)))
 }
+/** Who a turn is with: the person the studio gave it, else the one the client asked for ('' for anyone). */
+export const personOfTurn = (t: Turn) => t.assigned || (t.member !== ANY ? t.member : '')
 
 /** A row's published slots, as far as they count: future, within the booking window, and capped. */
 function capped(slots: Slot[], now: Date) {
@@ -308,15 +467,6 @@ function capped(slots: Slot[], now: Date) {
     minutes += s.duration
   }
   return out
-}
-
-/**
- * When the studio is taken: the times it confirmed (its own `agenda`, which only it writes), plus
- * each client's unanswered requests, at most a few per client, so no one client can fill the diary.
- */
-function taken(d: Studio, now: Date): Slot[] {
-  const confirmed = rows(d.agenda).map(readSlot).filter(Boolean) as Slot[]
-  return [...confirmed, ...rows(d.requests).flatMap((r) => capped(readSlots(r.busy), now))]
 }
 
 /** Blocked times nothing explains: a client's slot without a matching open request, or an agenda row no confirmation names. */
@@ -343,7 +493,7 @@ export function orphans(d: Studio): Orphan[] {
   }
   return out.sort((a, b) => (a.date + clock(a.start)).localeCompare(b.date + clock(b.start)))
 }
-/** `slots` without the first one equal to `slot`. */
+/** `slots` without the first one at the same time as `slot`. */
 export const withoutSlot = (slots: Slot[], slot: Slot) => {
   const i = slots.findIndex((s) => sameSlot(s, slot))
   return i < 0 ? slots : [...slots.slice(0, i), ...slots.slice(i + 1)]
@@ -351,32 +501,206 @@ export const withoutSlot = (slots: Slot[], slot: Slot) => {
 
 export const overlap = (a: Slot, b: Slot) => a.date === b.date && a.start < b.start + b.duration && b.start < a.start + a.duration
 
-/** The start times free for `duration` minutes on `date`, within the opening hours. */
-export function freeTimes(d: Studio, date: string, duration: number, now = new Date()): number[] {
-  const today = dayKey(now)
-  if (duration < 15 || date < today || date > plus(today, BOOK_AHEAD_DAYS)) return []
-  if (rows(d.closures).some((c) => c.date === date)) return []
-  const busy = taken(d, now)
-  const out = new Set<number>()
-  for (const h of rows(d.hours).filter((h) => h.weekday === weekday(date))) {
-    const open = mins(h.start)
-    const close = mins(h.end)
-    if (!Number.isFinite(open) || !Number.isFinite(close)) continue
-    for (let t = open; t + duration <= close; t += STEP) {
-      if (fromKey(date, t) <= now) continue
-      if (!busy.some((b) => overlap({ date, start: t, duration }, b))) out.add(t)
-    }
-  }
-  return [...out].sort((a, b) => a - b)
+/* ------------------------------------------------------------------------------------------------
+ * Free times. A time is free when at least one person who does the services works then, is not
+ * away, has no turn there (with the studio's break after each one), and has room left that day.
+ * Turns come from the studio's own `agenda` (confirmed, it alone writes it) and from what each
+ * client's row publishes, at most a few per client, so no one client can fill a diary.
+ * --------------------------------------------------------------------------------------------- */
+
+export const DEFAULT_BUFFER = 10
+export const DEFAULT_NOTICE = 120
+const clampInt = (v: unknown, min: number, max: number, fallback: number) => (Number.isInteger(v) ? Math.max(min, Math.min(max, v as number)) : fallback)
+export const settingsOf = (d: Studio) => ({
+  /** Minutes kept free after each turn, to clean up and get ready. */
+  buffer: clampInt(d.buffer, 0, 120, DEFAULT_BUFFER),
+  /** Minutes from now before the first time a client may ask for. */
+  notice: clampInt(d.notice, 0, 7 * 24 * 60, DEFAULT_NOTICE),
+  /** Turns per person per day; 0 for no limit. */
+  maxPerDay: clampInt(d.maxPerDay, 0, 50, 0),
+})
+
+interface Load {
+  start: number
+  end: number
+}
+interface Ctx {
+  d: Studio
+  now: Date
+  solo: boolean
+  ids: string[]
+  away: Absence[]
+  set: ReturnType<typeof settingsOf>
+  /** Clients' unanswered requests count too (clients asking); the studio confirming looks at its agenda only. */
+  pending: boolean
+  /** Applies the minimum notice (clients asking). */
+  notice: boolean
+  skipAgenda?: string
+  days: Map<string, Map<string, Load[]>>
+}
+function context(d: Studio, now: Date, opts: { pending: boolean; notice: boolean; skipAgenda?: string }): Ctx {
+  const solo = isSolo(d)
+  return { d, now, solo, ids: solo ? [''] : teamOf(d).map((m) => m.id), away: absences(d), set: settingsOf(d), days: new Map(), ...opts }
 }
 
-/** Today's opening hours, as `10:00–19:00`, or null when closed today. */
+/** Each person's turns on `date`: fixed ones where they are, then «anyone» ones on the first of their people free then. */
+function loadOn(ctx: Ctx, date: string): Map<string, Load[]> {
+  const cached = ctx.days.get(date)
+  if (cached) return cached
+  const { d, solo, ids, set } = ctx
+  const slots = [
+    ...rows(d.agenda).flatMap((a) => (a.id === ctx.skipAgenda ? [] : [readSlot(a)].filter(Boolean) as Slot[])),
+    ...(ctx.pending ? rows(d.requests).flatMap((r) => capped(readSlots(r.busy), ctx.now)) : []),
+  ].filter((s) => s.date === date)
+  const load = new Map(ids.map((id) => [id, [] as Load[]]))
+  const put = (id: string, s: Slot) => load.get(id)!.push({ start: s.start, end: s.start + s.duration + set.buffer })
+  const anyone: Slot[] = []
+  for (const s of slots) {
+    if (solo) put('', s)
+    else if (s.member && s.member !== ANY && load.has(s.member)) put(s.member, s)
+    else anyone.push(s)
+  }
+  for (const s of anyone.sort((a, b) => a.start - b.start)) {
+    const people = s.can?.filter((id) => load.has(id)) ?? []
+    const pool = people.length ? people : ids
+    const end = s.start + s.duration + set.buffer
+    put(pool.find((id) => !load.get(id)!.some((l) => s.start < l.end && l.start < end)) ?? pool[0], s)
+  }
+  ctx.days.set(date, load)
+  return load
+}
+
+function isFree(ctx: Ctx, member: string, date: string, start: number, duration: number) {
+  if (!rangesFor(ctx.d, member, date).some(([a, z]) => a <= start && start + duration <= z)) return false
+  if (absentAt(ctx.away, member, ctx.solo, date, start, start + duration)) return false
+  const load = loadOn(ctx, date).get(member) ?? []
+  if (ctx.set.maxPerDay && load.length >= ctx.set.maxPerDay) return false
+  const end = start + duration + ctx.set.buffer
+  return !load.some((l) => start < l.end && l.start < end)
+}
+
+export interface Free {
+  start: number
+  /** Who is free then ('' when the studio is one diary). */
+  members: string[]
+}
+/** The people a client may be booked with: the one they chose when they do the services, else all who do. */
+function candidates(d: Studio, serviceIds: string[], choice: string) {
+  const able = staffFor(d, serviceIds)
+  if (isSolo(d) || choice === ANY) return able
+  return able.includes(choice) ? [choice] : []
+}
+function scan(ctx: Ctx, date: string, serviceIds: string[], duration: number, choice: string) {
+  const today = dayKey(ctx.now)
+  const free: Free[] = []
+  let total = 0
+  if (duration < 15 || date < today || date > plus(today, BOOK_AHEAD_DAYS)) return { free, total }
+  const people = candidates(ctx.d, serviceIds, choice)
+  const starts = new Set<number>()
+  for (const m of people) for (const [a, z] of rangesFor(ctx.d, m, date)) for (let t = a; t + duration <= z; t += STEP) starts.add(t)
+  const earliest = ctx.now.getTime() + (ctx.notice ? ctx.set.notice * 60000 : 0)
+  for (const t of [...starts].sort((a, b) => a - b)) {
+    total++
+    if (fromKey(date, t).getTime() < earliest) continue
+    const members = people.filter((m) => isFree(ctx, m, date, t, duration))
+    if (members.length) free.push({ start: t, members })
+  }
+  return { free, total }
+}
+
+/** The start times a client may ask for, `duration` minutes of these services with `choice` (a member or `any`). */
+export function freeSlots(d: Studio, date: string, serviceIds: string[], duration: number, choice = ANY, now = new Date()): Free[] {
+  return scan(context(d, now, { pending: true, notice: true }), date, serviceIds, duration, choice).free
+}
+export const freeTimes = (d: Studio, date: string, serviceIds: string[], duration: number, choice = ANY, now = new Date()) =>
+  freeSlots(d, date, serviceIds, duration, choice, now).map((f) => f.start)
+
+export type Hint = { kind: 'many' | 'few' | 'full' | 'open' | 'out' } | { kind: 'closed'; reason: string }
+/** How much room a day has for these services, or why it is closed. */
+export function dayHints(d: Studio, dates: string[], serviceIds: string[], duration: number, choice = ANY, now = new Date()): Hint[] {
+  const ctx = context(d, now, { pending: true, notice: true })
+  const today = dayKey(now)
+  const people = serviceIds.length ? candidates(d, serviceIds, choice) : ctx.ids
+  return dates.map((date): Hint => {
+    if (date < today || date > plus(today, BOOK_AHEAD_DAYS)) return { kind: 'out' }
+    const shut = studioClosed(ctx.away, date)
+    if (shut) return { kind: 'closed', reason: shut.reason }
+    // Nobody does all of these together: the page says so; the days stay neutral.
+    if (!people.length) return { kind: 'open' }
+    const working = people.filter((m) => rangesFor(d, m, date).length && !absentAt(ctx.away, m, ctx.solo, date))
+    if (!working.length) {
+      const away = people.length === 1 ? absentAt(ctx.away, people[0], ctx.solo, date) : undefined
+      return { kind: 'closed', reason: away?.reason ?? '' }
+    }
+    if (!serviceIds.length || duration < 15) return { kind: 'open' }
+    const { free, total } = scan(ctx, date, serviceIds, duration, choice)
+    return { kind: !free.length ? 'full' : free.length * 2 >= total ? 'many' : 'few' }
+  })
+}
+
+/** The first time free from `from` on, within the booking window. */
+export function firstFree(d: Studio, serviceIds: string[], duration: number, choice = ANY, now = new Date(), from = dayKey(now)) {
+  const ctx = context(d, now, { pending: true, notice: true })
+  const last = plus(dayKey(now), BOOK_AHEAD_DAYS)
+  for (let date = from < dayKey(now) ? dayKey(now) : from; date <= last; date = plus(date, 1)) {
+    const hit = scan(ctx, date, serviceIds, duration, choice).free[0]
+    if (hit) return { date, ...hit }
+  }
+  return null
+}
+
+/** The person to give a request to: the one asked for when free, else the first who does it and is free. */
+export function suggestMember(d: Studio, t: Turn, skipAgenda?: string): string {
+  if (isSolo(d)) return ''
+  const ctx = context(d, new Date(), { pending: false, notice: false, skipAgenda })
+  const able = staffFor(d, t.services.map((s) => s.id))
+  const order = t.member !== ANY && able.includes(t.member) ? [t.member, ...able.filter((m) => m !== t.member)] : able
+  return order.find((m) => isFree(ctx, m, t.date, t.start, t.duration)) ?? order[0] ?? teamOf(d)[0]?.id ?? ''
+}
+
+/**
+ * Writes the studio's answer to a turn into `x` (inside an edit): the decision the client reads, the
+ * `agenda` row that blocks a confirmed time for the person it is with, and the client's slot freed.
+ */
+export function applyDecision(x: Studio, t: Turn, state: Decision['state'], opts: { member?: string; reason?: string; errors: { past: string; overlap: string; member: string } }) {
+  const answers = readDecisions(x, t.owner)
+  const before = answers.find((a) => a.id === t.id)
+  const solo = isSolo(x)
+  const member = solo ? '' : opts.member ?? ''
+  if (state === 'confirmed') {
+    if (fromKey(t.date, t.start) <= new Date()) throw new Error(opts.errors.past)
+    if (!solo && !isMember(x, member)) throw new Error(opts.errors.member)
+    const clash = rows(x.agenda).some((a) => {
+      const s = readSlot(a)
+      return a.id !== before?.slot && s && overlap(s, t) && (solo || a.member === member || !isMember(x, a.member))
+    })
+    if (clash) throw new Error(opts.errors.overlap)
+  }
+  if (before?.slot && x.agenda && Object.hasOwn(x.agenda, before.slot)) delete x.agenda[before.slot]
+  const slot = state === 'confirmed' ? newId('a') : undefined
+  if (slot) x.agenda[slot] = { date: t.date, start: t.start, duration: t.duration, member }
+  x.decisions[t.owner] = { items: JSON.stringify([...answers.filter((a) => a.id !== t.id), decisionFor(t, state, { slot, member: state === 'confirmed' ? member : undefined, reason: opts.reason })]) }
+  // Once answered, the request no longer holds the client's own slot.
+  const row = Object.hasOwn(x.requests, t.owner) ? x.requests[t.owner] : undefined
+  if (row) row.busy = busyOf(withoutSlot(readSlots(row.busy), t))
+}
+
+/** The live turns an absence falls on: whole studio, or the person the turn is with. */
+export function turnsInside(d: Studio, a: Absence, now = new Date()): Turn[] {
+  const solo = isSolo(d)
+  return turns(d).filter((t) => {
+    if (!isLive(t.state) || fromKey(t.date, t.start) <= now) return false
+    if (t.date < a.from || t.date > a.to) return false
+    if (a.start !== null && !(t.start < a.end! && a.start < t.start + t.duration)) return false
+    return solo || !a.member || personOfTurn(t) === a.member
+  })
+}
+
+/** The studio's own hours on `date`, as `10:00–19:00`, or null when it is closed then. */
 export function hoursOn(d: Studio, date: string) {
-  if (rows(d.closures).some((c) => c.date === date)) return null
-  const today = rows(d.hours)
-    .filter((h) => h.weekday === weekday(date))
-    .sort((a, b) => mins(a.start) - mins(b.start))
-  return today.length ? today.map((h) => `${h.start}–${h.end}`).join(' · ') : null
+  if (studioClosed(absences(d), date)) return null
+  const today = rangesFor(d, '', date)
+  return today.length ? today.map(([a, z]) => `${clock(a)}–${clock(z)}`).join(' · ') : null
 }
 
 /* ------------------------------------------------------------------------------------------------
