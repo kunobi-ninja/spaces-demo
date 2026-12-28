@@ -55,6 +55,9 @@
         },
         "nota": {
           "kind": "text"
+        },
+        "huella": {
+          "kind": "text"
         }
       }
     }

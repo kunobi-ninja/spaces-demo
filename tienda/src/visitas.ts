@@ -1,6 +1,6 @@
 import * as React from 'react'
 import { edit, useStore, useStoreStatus } from 'kunobi'
-import { leerCarrito, VISITAS } from './datos'
+import { leerCarrito, propio, VISITAS } from './datos'
 
 /*
  * Visits to the shop's link. Each visitor has one row, their own: which days they came, which
@@ -24,7 +24,7 @@ export function sumarVisita(fila: any, { hoy, entra, producto, origen }: { hoy: 
   const dias = leerCarrito(fila?.dias)
   const productos = leerCarrito(fila?.productos)
   if (entra) dias[hoy] = (dias[hoy] ?? 0) + 1
-  if (producto) productos[producto] = (productos[producto] ?? 0) + 1
+  if (producto) productos[producto] = (propio(productos, producto) ?? 0) + 1
   return {
     // The first known origin: what brought this customer.
     origen: fila?.origen || origen || null,
@@ -60,8 +60,9 @@ export function resumirVisitas(visitantes: Record<string, any>, compraron: (id: 
   const dias = ultimosDias(n, ahora)
   const enPeriodo = new Set(dias)
   const porDia: Record<string, number> = Object.fromEntries(dias.map((d) => [d, 0]))
-  const porProducto: Record<string, number> = {}
-  const porOrigen: Record<string, { origen: string; visitantes: number; compraron: number }> = {}
+  // Maps, not objects: product ids and origins come from visitors' rows (`__proto__` included).
+  const porProducto = new Map<string, number>()
+  const porOrigen = new Map<string, { origen: string; visitantes: number; compraron: number }>()
   const total = { visitantes: 0, visitas: 0, abrieron: 0, compraron: 0 }
   for (const [id, fila] of Object.entries(visitantes)) {
     const visitas = Object.entries(leerCarrito(fila?.dias)).filter(([d]) => enPeriodo.has(d))
@@ -70,23 +71,22 @@ export function resumirVisitas(visitantes: Record<string, any>, compraron: (id: 
     const compro = compraron(id, enPeriodo)
     total.visitantes += 1
     for (const [d, veces] of visitas) {
-      porDia[d] += veces
+      if (Object.hasOwn(porDia, d)) porDia[d] += veces
       total.visitas += veces
     }
     if (productos.length) total.abrieron += 1
     if (compro) total.compraron += 1
-    for (const p of productos) porProducto[p] = (porProducto[p] ?? 0) + 1
+    for (const p of productos) porProducto.set(p, (porProducto.get(p) ?? 0) + 1)
     const origen = typeof fila?.origen === 'string' && fila.origen ? fila.origen.slice(0, 40) : 'directo'
-    const o = (porOrigen[origen] ??= { origen, visitantes: 0, compraron: 0 })
+    const o = porOrigen.get(origen) ?? { origen, visitantes: 0, compraron: 0 }
+    porOrigen.set(origen, o)
     o.visitantes += 1
     if (compro) o.compraron += 1
   }
   return {
     ...total,
     porDia: dias.map((d) => ({ dia: d, visitas: porDia[d] })),
-    productos: Object.entries(porProducto)
-      .map(([id, personas]) => ({ id, personas }))
-      .sort((a, b) => b.personas - a.personas),
-    origenes: Object.values(porOrigen).sort((a, b) => b.visitantes - a.visitantes),
+    productos: [...porProducto].map(([id, personas]) => ({ id, personas })).sort((a, b) => b.personas - a.personas),
+    origenes: [...porOrigen.values()].sort((a, b) => b.visitantes - a.visitantes),
   }
 }

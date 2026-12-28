@@ -205,26 +205,61 @@ export interface Pedido {
   direccion: string
   nota: string
 }
-const numero = (x: unknown) => (Number.isFinite(x) ? (x as number) : 0)
-/** The orders of a customer's row, each field of the type the seller's panel expects. */
-export const leerPedidos = (txt: unknown): Pedido[] => {
+const MAX_PEDIDOS = 200
+const MAX_LINEAS = 50
+const MAX_UNIDADES = 999
+const PAGOS: Pago[] = ['transferencia', 'efectivo', 'link']
+const ENTREGAS: Entrega[] = ['envio', 'retiro']
+const precioValido = (x: unknown) => (Number.isFinite(x) && (x as number) >= 0 ? (x as number) : 0)
+
+/** `map[key]` only when `key` is the map's own: a visitor's text never reaches `__proto__` or `constructor`. */
+export const propio = <T>(map: Record<string, T> | null | undefined, key: unknown): T | undefined => (map && typeof key === 'string' && Object.hasOwn(map, key) ? map[key] : undefined)
+
+/**
+ * The orders of a customer's row, each field of the type the seller's panel expects. A customer
+ * writes their own row, so nothing here is trusted: given the row's key, only orders whose id
+ * starts with it are kept (an order cannot claim another row's id), each id once; quantities are
+ * whole and positive, prices not negative, payment and delivery one of the shop's values.
+ */
+export const leerPedidos = (txt: unknown, fila?: string): Pedido[] => {
   const l = json(txt)
   if (!Array.isArray(l)) return []
-  return l
-    .filter((p) => p && typeof p === 'object')
-    .map((p) => ({
-      id: texto(p.id),
-      numero: texto(p.numero),
+  const vistos = new Set<string>()
+  const pedidos: Pedido[] = []
+  for (const p of l.slice(0, MAX_PEDIDOS)) {
+    if (!p || typeof p !== 'object') continue
+    const id = texto(p.id)
+    if (fila !== undefined && !id.startsWith(`${fila}:`)) continue
+    if (vistos.has(id)) continue
+    vistos.add(id)
+    pedidos.push({
+      id,
+      numero: texto(p.numero).slice(0, 20),
       fecha: texto(p.fecha),
-      pago: texto(p.pago),
-      entrega: texto(p.entrega),
-      direccion: texto(p.direccion),
-      nota: texto(p.nota),
-      total: numero(p.total),
+      pago: PAGOS.includes(p.pago) ? p.pago : '',
+      entrega: ENTREGAS.includes(p.entrega) ? p.entrega : '',
+      direccion: texto(p.direccion).slice(0, 200),
+      nota: texto(p.nota).slice(0, 500),
+      total: precioValido(p.total),
       items: (Array.isArray(p.items) ? p.items : [])
-        .filter((it: any) => it && typeof it === 'object')
-        .map((it: any) => ({ id: texto(it.id), nombre: texto(it.nombre), opciones: texto(it.opciones), n: numero(it.n), precio: numero(it.precio) })),
-    }))
+        .filter((it: any) => it && typeof it === 'object' && Number.isInteger(it.n) && it.n > 0 && it.n <= MAX_UNIDADES)
+        .slice(0, MAX_LINEAS)
+        .map((it: any) => ({ id: texto(it.id), nombre: texto(it.nombre).slice(0, 120), opciones: texto(it.opciones).slice(0, 120), n: it.n, precio: precioValido(it.precio) })),
+    })
+  }
+  return pedidos
+}
+
+/**
+ * A short fingerprint of what an order asks for: products, options, quantities, total, delivery and
+ * payment. The seller's state of an order keeps it, so an order its customer changes afterwards
+ * shows as new again instead of keeping a "paid" it was never given.
+ */
+export function huella(p: Pedido) {
+  const txt = JSON.stringify([p.items.map((it) => [it.id, it.opciones, it.n, it.precio]), p.total, p.entrega, p.direccion, p.pago])
+  let h = 0x811c9dc5
+  for (let i = 0; i < txt.length; i++) h = Math.imul(h ^ txt.charCodeAt(i), 0x01000193)
+  return (h >>> 0).toString(36)
 }
 
 // Kunobi's hooks for a cart that survives a reload and a link per product, with a stand-in where a
@@ -303,7 +338,7 @@ export async function guardarPedido(yo: string, pedido: Pedido, cliente: { nombr
       ...antes,
       ...cliente,
       carrito: '{}',
-      pedidos: JSON.stringify([...leerPedidos(antes.pedidos), pedido]),
+      pedidos: JSON.stringify([...leerPedidos(antes.pedidos, yo), pedido]),
       actualizado: pedido.fecha,
     }
   })

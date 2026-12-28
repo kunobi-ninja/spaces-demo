@@ -1,7 +1,7 @@
 import * as React from 'react'
 import { edit, useStore, useStoreStatus } from 'kunobi'
 import { Foto } from './art'
-import { CATALOGO, PEDIDOS, VISITAS, cents, leerCarrito, leerPedidos, lista, precioSugerido, usePedidos, waDe } from './datos'
+import { CATALOGO, PEDIDOS, VISITAS, cents, huella, leerCarrito, leerPedidos, lista, precioSugerido, propio, usePedidos, waDe } from './datos'
 import type { Categoria, Producto, Tienda } from './datos'
 import { dia, resumirVisitas } from './visitas'
 
@@ -99,13 +99,39 @@ export function Panel(props: Props) {
 
 // ── Orders ──────────────────────────────────────────────────────────────────
 
-function Pedidos({ w, dinero, locale, tienda }: Props) {
+function Pedidos({ w, dinero, locale, tienda, productos }: Props) {
   const p = w.panel
   const { clientes, estados, estado } = usePedidos()
   const [filtro, setFiltro] = React.useState('activos')
+  const delCatalogo = new Map(productos.map((x) => [x.id, x]))
+  // Each order as the seller should read it. Its customer wrote it, so the prices are worked out
+  // again from the catalog (by product id), and the seller's state counts only while the order is
+  // still the one it was given to.
   const todos = Object.entries(clientes)
     .flatMap(([id, c]) =>
-      leerPedidos(c?.pedidos).map((o) => ({ ...o, cliente: id, nombre: String(c?.nombre ?? ''), telefono: String(c?.telefono ?? ''), estado: (estados[o.id]?.estado ?? 'nuevo') as string })),
+      leerPedidos(c?.pedidos, id).map((o) => {
+        const lineas = o.items.map((it) => {
+          const x = delCatalogo.get(it.id)
+          return { ...it, nombre: x?.nombre ?? (it.nombre || it.id), catalogo: x?.precio }
+        })
+        const total = lineas.reduce((s, it) => s + (it.catalogo ?? 0) * it.n, 0)
+        const distinto = o.total !== total || lineas.some((it) => it.catalogo === undefined || it.catalogo !== it.precio)
+        const guardado = propio(estados, o.id)
+        const vigente = guardado && guardado.huella === huella(o) && (ESTADOS as readonly string[]).includes(guardado.estado)
+        return {
+          ...o,
+          lineas,
+          huella: huella(o),
+          enviado: o.total,
+          total,
+          distinto,
+          cambiado: Boolean(guardado?.estado) && !vigente,
+          cliente: id,
+          nombre: typeof c?.nombre === 'string' ? c.nombre.slice(0, 80) : '',
+          telefono: typeof c?.telefono === 'string' ? c.telefono : '',
+          estado: (vigente ? guardado.estado : 'nuevo') as string,
+        }
+      }),
     )
     .sort((a, b) => b.fecha.localeCompare(a.fecha))
   const suma = (xs: typeof todos) => xs.reduce((s, o) => s + o.total, 0)
@@ -116,11 +142,11 @@ function Pedidos({ w, dinero, locale, tienda }: Props) {
   const ejemplos = Object.keys(clientes).filter((id) => id.startsWith('muestra-'))
   const mostrados = todos.filter((o) => (filtro === 'todos' ? true : filtro === 'activos' ? !['entregado', 'cancelado'].includes(o.estado) : o.estado === filtro))
 
-  const cambiarEstado = (id: string, e: string) => void edit(PEDIDOS, (d: any) => void (d.estados[id] = { ...d.estados[id], estado: e }))
+  const cambiarEstado = (o: (typeof todos)[number], e: string) => void edit(PEDIDOS, (d: any) => void (d.estados[o.id] = { ...propio(d.estados, o.id), estado: e, huella: o.huella }))
   const borrarEjemplos = () =>
     void edit(PEDIDOS, (d: any) => {
       for (const id of ejemplos) {
-        for (const o of leerPedidos(d.clientes[id]?.pedidos)) delete d.estados[o.id]
+        for (const o of leerPedidos(d.clientes[id]?.pedidos, id)) delete d.estados[o.id]
         delete d.clientes[id]
       }
     })
@@ -185,7 +211,7 @@ function Pedidos({ w, dinero, locale, tienda }: Props) {
                     <b>{o.numero}</b> · {o.nombre || p.noName}
                     <small>{fecha(o.fecha)}</small>
                   </div>
-                  <select className="td-estado" value={o.estado} onChange={(e) => cambiarEstado(o.id, e.target.value)} disabled={!estado.canEdit} aria-label={p.state}>
+                  <select className="td-estado" value={o.estado} onChange={(e) => cambiarEstado(o, e.target.value)} disabled={!estado.canEdit} aria-label={p.state}>
                     {ESTADOS.map((e) => (
                       <option key={e} value={e}>
                         {p.filters[e]}
@@ -194,19 +220,26 @@ function Pedidos({ w, dinero, locale, tienda }: Props) {
                   </select>
                 </header>
                 <ul>
-                  {o.items.map((it, i) => (
+                  {o.lineas.map((it, i) => (
                     <li key={i}>
                       <span>
                         {it.n} × {it.nombre}
                         {it.opciones && <small> ({it.opciones})</small>}
+                        {it.catalogo === undefined && <small className="td-alerta"> · {p.notInCatalog}</small>}
                       </span>
-                      <span>{dinero(it.precio * it.n)}</span>
+                      <span>{dinero((it.catalogo ?? 0) * it.n)}</span>
                     </li>
                   ))}
                 </ul>
+                {o.distinto && (
+                  <p className="td-alerta" role="alert">
+                    {p.priceMismatch({ sent: dinero(o.enviado) })}
+                  </p>
+                )}
+                {o.cambiado && <p className="td-alerta">{p.orderChanged}</p>}
                 <footer>
                   <span>
-                    {o.entrega === 'envio' ? p.shipTo({ address: o.direccion }) : p.pickup} · {w.pay[o.pago] ?? o.pago}
+                    {o.entrega === 'envio' ? p.shipTo({ address: o.direccion }) : o.entrega === 'retiro' ? p.pickup : p.noDelivery} · {propio(w.pay, o.pago) ?? p.noPayment}
                     {o.nota && <em> · “{o.nota}”</em>}
                   </span>
                   <b>{dinero(o.total)}</b>
@@ -450,10 +483,10 @@ function Visitas({ w, productos, locale }: Props) {
   const datos = useStore(VISITAS) as any
   const estado: any = useStoreStatus(VISITAS) ?? {}
   const { clientes } = usePedidos()
-  const compraron = (id: string, dias: Set<string>) => leerPedidos(clientes[id]?.pedidos).some((o) => o.fecha && dias.has(dia(new Date(o.fecha))))
+  const compraron = (id: string, dias: Set<string>) => leerPedidos(propio(clientes, id)?.pedidos, id).some((o) => o.fecha && dias.has(dia(new Date(o.fecha))))
   const r = resumirVisitas(datos?.visitantes ?? {}, compraron, PERIODO)
   const porc = (a: number, b: number) => `${b ? Math.round((a / b) * 100) : 0}%`
-  const nombreDe = Object.fromEntries(productos.map((x) => [x.id, x.nombre]))
+  const nombreDe = new Map(productos.map((x) => [x.id, x.nombre]))
   const fecha = (d: string) => new Date(`${d}T12:00:00`).toLocaleDateString(locale, { day: 'numeric', month: 'short' })
   return (
     <>
@@ -495,15 +528,17 @@ function Visitas({ w, productos, locale }: Props) {
             <h3>{p.fromWhere}</h3>
             <Barras
               vacio={p.noData}
-              filas={r.origenes.slice(0, 8).map((o) => ({ id: o.origen, nombre: p.origins[o.origen] ?? o.origen, n: o.visitantes, texto: p.originRow({ people: o.visitantes, bought: o.compraron }) }))}
+              filas={r.origenes
+                .slice(0, 8)
+                .map((o) => ({ id: o.origen, nombre: propio(p.origins, o.origen) ?? o.origen, n: o.visitantes, texto: p.originRow({ people: o.visitantes, bought: o.compraron }) }))}
             />
             <h3>{p.mostSeen}</h3>
             <Barras
               vacio={p.noneOpened}
               filas={r.productos
-                .filter((x) => nombreDe[x.id])
+                .filter((x) => nombreDe.has(x.id))
                 .slice(0, 8)
-                .map((x) => ({ id: x.id, nombre: nombreDe[x.id], n: x.personas, texto: p.peopleCount({ count: x.personas }) }))}
+                .map((x) => ({ id: x.id, nombre: nombreDe.get(x.id) as string, n: x.personas, texto: p.peopleCount({ count: x.personas }) }))}
             />
           </section>
         </div>

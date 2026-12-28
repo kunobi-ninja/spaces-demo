@@ -1,6 +1,6 @@
 import * as React from 'react'
 import { Foto, Formas, IconoBuscar, IconoCarrito, IconoCompartir, IconoWhatsapp, Marca } from './art'
-import { claveLinea, guardarPedido, medir, numeroPedido, partirClave, useCliente, useProductoDelLink } from './datos'
+import { claveLinea, guardarPedido, medir, numeroPedido, partirClave, propio, useCliente, useProductoDelLink } from './datos'
 import type { Categoria, Entrega, Pago, Pedido, Producto, Tienda } from './datos'
 import { useContarVisita } from './visitas'
 
@@ -49,7 +49,7 @@ export function mensajePedido(w: W, dinero: (n: number) => string, tienda: Tiend
     '',
     m.total({ total: dinero(pedido.total) }),
     m.delivery({ delivery: entrega }),
-    m.payment({ payment: w.pay[pedido.pago] ?? pedido.pago }),
+    m.payment({ payment: propio(w.pay, pedido.pago) ?? pedido.pago }),
     m.name({ name: nombre }),
     ...(pedido.nota ? [m.note({ note: pedido.nota })] : []),
   ].join('\n')
@@ -75,8 +75,9 @@ export function Shop({ w, dinero, tienda, productos: todos, categorias, vendedor
   const listaRef = React.useRef<HTMLElement>(null)
 
   const productos = React.useMemo(() => todos.filter((p) => p.visible && p.precio > 0), [todos])
-  const porId = React.useMemo(() => Object.fromEntries(productos.map((p) => [p.id, p])), [productos])
-  useContarVisita({ producto: detalle && porId[detalle] ? detalle : null, origen })
+  // A Map, not an object: a product id comes from the address (`?item=`) and must never reach `__proto__`.
+  const porId = React.useMemo(() => new Map(productos.map((p) => [p.id, p])), [productos])
+  useContarVisita({ producto: detalle && porId.has(detalle) ? detalle : null, origen })
 
   const conProductos = categorias.filter((c) => productos.some((p) => p.categoria === c.id))
   const visibles = React.useMemo(() => {
@@ -90,8 +91,10 @@ export function Shop({ w, dinero, tienda, productos: todos, categorias, vendedor
 
   const lineas: Linea[] = Object.entries(carrito)
     .map(([clave, n]) => ({ clave, n, ...partirClave(clave) }))
-    .filter((l) => porId[l.id] && porId[l.id].estado !== 'agotado')
-    .map((l) => ({ clave: l.clave, p: porId[l.id], elegidas: l.elegidas, n: l.n }))
+    .flatMap((l) => {
+      const p = porId.get(l.id)
+      return p && p.estado !== 'agotado' ? [{ clave: l.clave, p, elegidas: l.elegidas, n: l.n }] : []
+    })
   const unidades = lineas.reduce((s, l) => s + l.n, 0)
   const total = lineas.reduce((s, l) => s + l.p.precio * l.n, 0)
   const enCarrito = (id: string) => lineas.filter((l) => l.p.id === id).reduce((s, l) => s + l.n, 0)
@@ -169,7 +172,7 @@ export function Shop({ w, dinero, tienda, productos: todos, categorias, vendedor
     )
   }
 
-  const p = detalle ? porId[detalle] : undefined
+  const p = detalle ? porId.get(detalle) : undefined
   return (
     <div className="td-tienda">
       <header className="td-top">

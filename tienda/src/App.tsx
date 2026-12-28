@@ -246,6 +246,7 @@ const CSS = `
 .td-aviso { background: var(--td-suave); border-radius: 14px; padding: 12px 14px; font-size: 14px; color: hsl(var(--foreground)); }
 .td-aviso-accion { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
 .td-tenue { color: var(--td-tenue); }
+.td-alerta { color: hsl(var(--destructive)); font-weight: 700; font-size: 13px; }
 
 .td-panel { padding: 24px 0 80px; }
 .td-panel .td-wrap { display: grid; gap: 16px; }

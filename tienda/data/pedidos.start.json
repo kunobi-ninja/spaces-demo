@@ -24,7 +24,8 @@
   "estados": {
     "muestra-1:a": {
       "estado": "pagado",
-      "nota": ""
+      "nota": "",
+      "huella": "qi677n"
     }
   }
 }
