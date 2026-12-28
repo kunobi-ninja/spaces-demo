@@ -32,6 +32,7 @@ import {
   readDecisions,
   readSlots,
   rows,
+  sameRequest,
   save,
   settingsOf,
   staffFor,
@@ -150,8 +151,10 @@ function Agenda({ data, raw, w, locale, saver, writable, setTab }: { data: Studi
   const errors = { past: w.errPast, overlap: w.errOverlap, member: w.errMember }
   const decide = (t: Turn, state: 'confirmed' | 'declined' | 'cancelled') =>
     saver.run((x) => {
+      // Decide only on what the owner saw: a request the client changed meanwhile must be looked at again.
       const fresh = turns(x).find((a) => a.owner === t.owner && a.id === t.id)
       if (!fresh) throw new Error(w.errGone)
+      if (!sameRequest(fresh, t)) throw new Error(w.errChanged)
       applyDecision(x, fresh, state, { member: state === 'confirmed' ? memberFor(t) : undefined, errors })
     }, state === 'confirmed' && !solo ? w.decidedWith({ name: memberName(raw, memberFor(t)) }) : w.decided[state])
 
@@ -606,7 +609,9 @@ function Conflicts({ raw, absence, w, locale, saver, writable, onClose }: { raw:
     if (t.state !== 'confirmed' || !writable) return
     void saver.run((x) => {
       const fresh = turns(x).find((a) => a.owner === t.owner && a.id === t.id)
-      if (fresh && fresh.state === 'confirmed') applyDecision(x, fresh, 'cancelled', { reason: absence.reason, errors })
+      if (!fresh) throw new Error(w.errGone)
+      if (!sameRequest(fresh, t)) throw new Error(w.errChanged)
+      if (fresh.state === 'confirmed') applyDecision(x, fresh, 'cancelled', { reason: absence.reason, errors })
     }, w.awayCancelled)
   }
   const reason = absence.reason ? w.reasonPart({ reason: absence.reason }) : ''

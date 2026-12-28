@@ -387,6 +387,9 @@ export const decisionFor = (b: Booking, state: Decision['state'], opts: { slot?:
   ...(opts.slot ? { slot: opts.slot } : {}),
 })
 
+/** Whether two copies of a request ask for the same thing: time, services and person. */
+export const sameRequest = (a: Booking, b: Booking) => sameSlot(a, b) && serviceIds(a) === serviceIds(b) && a.member === b.member
+
 function stateOf(decisions: Decision[], b: Booking): State {
   const answer = decisions.find((x) => x.id === b.id)
   if (!answer) return 'pending'
@@ -523,6 +526,8 @@ export const settingsOf = (d: Studio) => ({
 interface Load {
   start: number
   end: number
+  /** A turn the studio confirmed (its own `agenda`), the only kind that counts toward the daily limit. */
+  confirmed: boolean
 }
 interface Ctx {
   d: Studio
@@ -548,23 +553,30 @@ function loadOn(ctx: Ctx, date: string): Map<string, Load[]> {
   const cached = ctx.days.get(date)
   if (cached) return cached
   const { d, solo, ids, set } = ctx
-  const slots = [
-    ...rows(d.agenda).flatMap((a) => (a.id === ctx.skipAgenda ? [] : [readSlot(a)].filter(Boolean) as Slot[])),
-    ...(ctx.pending ? rows(d.requests).flatMap((r) => capped(readSlots(r.busy), ctx.now)) : []),
-  ].filter((s) => s.date === date)
+  const confirmed = rows(d.agenda).flatMap((a) => (a.id === ctx.skipAgenda ? [] : ([readSlot(a)].filter(Boolean) as Slot[])))
+  // What clients publish counts only where it could be a real request: at least the shortest service, within someone's hours.
+  const shortest = Math.min(...rows(d.services).filter((x) => x.active === 'yes' && (x.duration ?? 0) >= 15).map((x) => x.duration!), 15)
+  const works = (id: string, x: Slot) => rangesFor(d, id, date).some(([a, z]) => a <= x.start && x.start + x.duration <= z)
+  const pending = ctx.pending ? rows(d.requests).flatMap((r) => capped(readSlots(r.busy), ctx.now)).filter((x) => x.duration >= shortest) : []
   const load = new Map(ids.map((id) => [id, [] as Load[]]))
-  const put = (id: string, s: Slot) => load.get(id)!.push({ start: s.start, end: s.start + s.duration + set.buffer })
-  const anyone: Slot[] = []
-  for (const s of slots) {
-    if (solo) put('', s)
-    else if (s.member && s.member !== ANY && load.has(s.member)) put(s.member, s)
-    else anyone.push(s)
+  const put = (id: string, x: Slot, isConfirmed: boolean) => load.get(id)!.push({ start: x.start, end: x.start + x.duration + set.buffer, confirmed: isConfirmed })
+  const anyone: { slot: Slot; confirmed: boolean }[] = []
+  for (const [list, isConfirmed] of [[confirmed, true], [pending, false]] as const) {
+    for (const x of list) {
+      if (x.date !== date) continue
+      if (solo) {
+        if (isConfirmed || works('', x)) put('', x, isConfirmed)
+      } else if (x.member && x.member !== ANY && load.has(x.member)) {
+        if (isConfirmed || works(x.member, x)) put(x.member, x, isConfirmed)
+      } else anyone.push({ slot: x, confirmed: isConfirmed })
+    }
   }
-  for (const s of anyone.sort((a, b) => a.start - b.start)) {
-    const people = s.can?.filter((id) => load.has(id)) ?? []
-    const pool = people.length ? people : ids
-    const end = s.start + s.duration + set.buffer
-    put(pool.find((id) => !load.get(id)!.some((l) => s.start < l.end && l.start < end)) ?? pool[0], s)
+  for (const { slot: x, confirmed: isConfirmed } of anyone.sort((a, b) => a.slot.start - b.slot.start)) {
+    const people = x.can?.filter((id) => load.has(id)) ?? []
+    const pool = (people.length ? people : ids).filter((id) => isConfirmed || works(id, x))
+    if (!pool.length) continue
+    const end = x.start + x.duration + set.buffer
+    put(pool.find((id) => !load.get(id)!.some((l) => x.start < l.end && l.start < end)) ?? pool[0], x, isConfirmed)
   }
   ctx.days.set(date, load)
   return load
@@ -574,7 +586,7 @@ function isFree(ctx: Ctx, member: string, date: string, start: number, duration:
   if (!rangesFor(ctx.d, member, date).some(([a, z]) => a <= start && start + duration <= z)) return false
   if (absentAt(ctx.away, member, ctx.solo, date, start, start + duration)) return false
   const load = loadOn(ctx, date).get(member) ?? []
-  if (ctx.set.maxPerDay && load.length >= ctx.set.maxPerDay) return false
+  if (ctx.set.maxPerDay && load.filter((l) => l.confirmed).length >= ctx.set.maxPerDay) return false
   const end = start + duration + ctx.set.buffer
   return !load.some((l) => start < l.end && l.start < end)
 }

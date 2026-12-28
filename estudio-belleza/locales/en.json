@@ -220,6 +220,7 @@
   "words.errOverlap": { "text": "That person already has a confirmed turn at that time.", "from": "9150ab16" },
   "words.errMember": { "text": "Choose who does the turn.", "from": "42d9304c" },
   "words.errGone": { "text": "That request is no longer there.", "from": "cb6107da" },
+  "words.errChanged": { "text": "This request changed. Please check it again.", "from": "a21477e7" },
   "words.msgPending": { "text": "Hi {{name}}! It's {{studio}}, about your booking on {{when}} ({{services}}).", "from": "6e97837b" },
   "words.msgConfirmed": { "text": "Hi {{name}}! Your turn at {{studio}} is confirmed: {{services}}{{with}}, {{when}}. {{deposit}} See you soon!", "from": "970aee51" },
   "words.msgReminder": { "text": "Hi {{name}}! A reminder of your turn tomorrow at {{studio}}: {{services}}{{with}}, {{when}}. If you cannot come, let me know. Thanks!", "from": "b6d44743" },
