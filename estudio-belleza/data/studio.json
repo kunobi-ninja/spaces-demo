@@ -1,0 +1,371 @@
+{
+  "name": "Estudio Malva",
+  "tagline": "Un rato solo para vos.",
+  "about": "Uñas, masajes, piel, cejas y pestañas en un lugar tranquilo, con turnos sin apuro y materiales esterilizados.",
+  "whatsapp": "",
+  "instagram": "",
+  "address": "Calle de las Magnolias 250, planta baja",
+  "area": "Barrio Jardín",
+  "directions": "Timbre «Malva». Hay lugar para estacionar en la cuadra y la parada del colectivo está a media cuadra.",
+  "deposit": "Para confirmar tu turno te pedimos una seña del 30 % por transferencia. Te pasamos los datos por WhatsApp.",
+  "clientUrl": "",
+  "services": {
+    "01-masaje-relajante": {
+      "name": "Masaje relajante",
+      "category": "masajes",
+      "description": "Movimientos suaves y lentos con aceite tibio para soltar el cansancio y dormir mejor.",
+      "duration": 60,
+      "price": 2800000,
+      "from": "no",
+      "photo": "masajes.webp",
+      "active": "yes",
+      "popular": "yes"
+    },
+    "02-masaje-descontracturante": {
+      "name": "Masaje descontracturante",
+      "category": "masajes",
+      "description": "Más firme, para cuello, espalda y hombros cargados por el estrés o la compu.",
+      "duration": 60,
+      "price": 3000000,
+      "from": "no",
+      "photo": "masajes.webp",
+      "active": "yes",
+      "popular": "no"
+    },
+    "03-piedras-calientes": {
+      "name": "Masaje con piedras calientes",
+      "category": "masajes",
+      "description": "Piedras tibias que relajan los músculos en profundidad. Ideal en invierno.",
+      "duration": 75,
+      "price": 3400000,
+      "from": "no",
+      "photo": "masajes.webp",
+      "active": "yes",
+      "popular": "no"
+    },
+    "04-drenaje-linfatico": {
+      "name": "Drenaje linfático",
+      "category": "masajes",
+      "description": "Masaje suave que ayuda a desinflamar piernas y abdomen. Recomendamos varias sesiones.",
+      "duration": 50,
+      "price": 2600000,
+      "from": "no",
+      "photo": "masajes.webp",
+      "active": "yes",
+      "popular": "no"
+    },
+    "05-reflexologia": {
+      "name": "Masaje de pies (reflexología)",
+      "category": "masajes",
+      "description": "Presión en puntos del pie para relajar todo el cuerpo. Perfecto para regalar.",
+      "duration": 40,
+      "price": 1800000,
+      "from": "no",
+      "photo": "masajes.webp",
+      "active": "yes",
+      "popular": "no"
+    },
+    "06-semi-manos": {
+      "name": "Esmaltado semipermanente en manos",
+      "category": "unas",
+      "description": "Brillo que dura de 2 a 3 semanas, sin descascararse. Incluye limado y cutículas.",
+      "duration": 60,
+      "price": 1400000,
+      "from": "no",
+      "photo": "unas.webp",
+      "active": "yes",
+      "popular": "yes"
+    },
+    "07-kapping": {
+      "name": "Kapping gel",
+      "category": "unas",
+      "description": "Una capa de gel sobre tu uña natural para que crezca fuerte. Con el color que elijas.",
+      "duration": 75,
+      "price": 1700000,
+      "from": "no",
+      "photo": "unas.webp",
+      "active": "yes",
+      "popular": "no"
+    },
+    "08-esculpidas": {
+      "name": "Uñas esculpidas",
+      "category": "unas",
+      "description": "Alargamos tus uñas con gel o acrílico, con la forma y el largo que quieras.",
+      "duration": 120,
+      "price": 2200000,
+      "from": "yes",
+      "photo": "unas.webp",
+      "active": "yes",
+      "popular": "no"
+    },
+    "09-pedicura-spa": {
+      "name": "Pedicura spa con semipermanente",
+      "category": "unas",
+      "description": "Baño de pies, exfoliación, limado, cutículas y semipermanente. Pies como nuevos.",
+      "duration": 75,
+      "price": 1800000,
+      "from": "no",
+      "photo": "unas.webp",
+      "active": "yes",
+      "popular": "no"
+    },
+    "10-retiro": {
+      "name": "Retiro de semipermanente o gel",
+      "category": "unas",
+      "description": "Retiramos el esmalte sin dañar tu uña. Si después hacés un servicio nuevo, sumalo.",
+      "duration": 20,
+      "price": 400000,
+      "from": "no",
+      "photo": "unas.webp",
+      "active": "yes",
+      "popular": "no"
+    },
+    "11-limpieza-facial": {
+      "name": "Limpieza facial profunda",
+      "category": "faciales",
+      "description": "Limpieza, exfoliación, extracción de puntos negros y máscara según tu piel.",
+      "duration": 60,
+      "price": 2200000,
+      "from": "no",
+      "photo": "faciales.webp",
+      "active": "yes",
+      "popular": "yes"
+    },
+    "12-hidratacion": {
+      "name": "Hidratación con máscara",
+      "category": "faciales",
+      "description": "Para piel seca o apagada: sérum, masaje facial y máscara hidratante.",
+      "duration": 45,
+      "price": 1800000,
+      "from": "no",
+      "photo": "faciales.webp",
+      "active": "yes",
+      "popular": "no"
+    },
+    "13-dermaplaning": {
+      "name": "Dermaplaning",
+      "category": "faciales",
+      "description": "Exfoliación suave que quita piel muerta y pelusa. El maquillaje queda perfecto.",
+      "duration": 45,
+      "price": 2000000,
+      "from": "no",
+      "photo": "faciales.webp",
+      "active": "yes",
+      "popular": "no"
+    },
+    "14-cera-piernas": {
+      "name": "Cera en piernas completas",
+      "category": "depilacion",
+      "description": "Cera tibia descartable. Traé el vello de unos 5 mm (unas 3 semanas sin depilar).",
+      "duration": 40,
+      "price": 1200000,
+      "from": "no",
+      "photo": "depilacion.webp",
+      "active": "yes",
+      "popular": "no"
+    },
+    "15-cera-axilas-cavado": {
+      "name": "Cera en axilas y cavado",
+      "category": "depilacion",
+      "description": "Cera de baja temperatura para zonas sensibles, rápido y prolijo.",
+      "duration": 30,
+      "price": 1000000,
+      "from": "no",
+      "photo": "depilacion.webp",
+      "active": "yes",
+      "popular": "no"
+    },
+    "16-cera-rostro": {
+      "name": "Cera en rostro (bozo o mentón)",
+      "category": "depilacion",
+      "description": "Zona chica, unos minutos. Se puede sumar a cualquier otro servicio.",
+      "duration": 15,
+      "price": 400000,
+      "from": "no",
+      "photo": "depilacion.webp",
+      "active": "yes",
+      "popular": "no"
+    },
+    "17-lifting-pestanas": {
+      "name": "Lifting de pestañas",
+      "category": "pestanas",
+      "description": "Curvamos y teñimos tus pestañas naturales. Dura de 6 a 8 semanas, sin máscara.",
+      "duration": 60,
+      "price": 1600000,
+      "from": "no",
+      "photo": "pestanas.webp",
+      "active": "yes",
+      "popular": "yes"
+    },
+    "18-perfilado-cejas": {
+      "name": "Perfilado de cejas",
+      "category": "pestanas",
+      "description": "Diseñamos tus cejas según tu cara, con pinza y cera.",
+      "duration": 30,
+      "price": 700000,
+      "from": "no",
+      "photo": "pestanas.webp",
+      "active": "yes",
+      "popular": "no"
+    },
+    "19-laminado-cejas": {
+      "name": "Laminado de cejas",
+      "category": "pestanas",
+      "description": "Peinamos y fijamos las cejas para que se vean más llenas y prolijas por semanas.",
+      "duration": 45,
+      "price": 1300000,
+      "from": "no",
+      "photo": "pestanas.webp",
+      "active": "yes",
+      "popular": "no"
+    },
+    "20-henna-cejas": {
+      "name": "Henna de cejas",
+      "category": "pestanas",
+      "description": "Color que rellena los huecos y tiñe la piel unos días. Incluye perfilado.",
+      "duration": 30,
+      "price": 800000,
+      "from": "no",
+      "photo": "pestanas.webp",
+      "active": "yes",
+      "popular": "no"
+    }
+  },
+  "hours": {
+    "dia-1": {
+      "weekday": 1,
+      "start": "10:00",
+      "end": "19:00"
+    },
+    "dia-2": {
+      "weekday": 2,
+      "start": "10:00",
+      "end": "19:00"
+    },
+    "dia-3": {
+      "weekday": 3,
+      "start": "10:00",
+      "end": "19:00"
+    },
+    "dia-4": {
+      "weekday": 4,
+      "start": "10:00",
+      "end": "20:00"
+    },
+    "dia-5": {
+      "weekday": 5,
+      "start": "10:00",
+      "end": "20:00"
+    },
+    "dia-6": {
+      "weekday": 6,
+      "start": "09:00",
+      "end": "14:00"
+    }
+  },
+  "closures": {},
+  "requests": {},
+  "decisions": {},
+  "team": {
+    "1-sol": {
+      "name": "Sol",
+      "role": "Uñas y pies",
+      "bio": "Hace semipermanente, kapping y esculpidas. Ama el nail art fino."
+    },
+    "2-mica": {
+      "name": "Mica",
+      "role": "Masajes",
+      "bio": "Masoterapeuta. Especialista en descontracturante y drenaje linfático."
+    },
+    "3-vale": {
+      "name": "Vale",
+      "role": "Piel, cejas y pestañas",
+      "bio": "Cosmetóloga. Te arma una rutina para tu tipo de piel."
+    }
+  },
+  "packages": {
+    "1-mimo": {
+      "name": "Pack Mimo total",
+      "description": "Masaje relajante + limpieza facial + semipermanente en manos, en una misma visita.",
+      "price": 5600000,
+      "kind": "pack"
+    },
+    "2-cuatro-masajes": {
+      "name": "Pack 4 masajes",
+      "description": "Cuatro masajes de 60 minutos para usar en dos meses. Pagás 3 y medio.",
+      "price": 9800000,
+      "kind": "pack"
+    },
+    "3-gift": {
+      "name": "Gift card",
+      "description": "Para regalar el servicio que quieras. Te la mandamos lista por WhatsApp con el nombre de quien la recibe.",
+      "price": 2500000,
+      "kind": "gift"
+    }
+  },
+  "promos": {
+    "1-martes": {
+      "title": "Martes de pies",
+      "text": "15 % menos en pedicura spa todos los martes.",
+      "until": ""
+    }
+  },
+  "reviews": {
+    "1-ejemplo": {
+      "name": "Clienta de ejemplo",
+      "text": "Reemplazá esta reseña por una de tus clientas reales, con su permiso.",
+      "service": "Masaje relajante",
+      "stars": 5
+    },
+    "2-ejemplo": {
+      "name": "Otra clienta de ejemplo",
+      "text": "Copiá acá lo que te escriben por WhatsApp o Instagram cuando les encanta.",
+      "service": "Semipermanente",
+      "stars": 5
+    }
+  },
+  "policies": {
+    "1-sena": {
+      "title": "Seña",
+      "text": "El turno se confirma con la seña. Se descuenta del total el día de tu visita."
+    },
+    "2-cancelar": {
+      "title": "Si no podés venir",
+      "text": "Avisanos con 24 horas para cambiar el turno sin perder la seña."
+    },
+    "3-llegada": {
+      "title": "Llegada",
+      "text": "Te esperamos hasta 10 minutos. Después puede que tengamos que acortar el servicio."
+    },
+    "4-higiene": {
+      "title": "Higiene",
+      "text": "Esterilizamos el instrumental en cada turno y usamos limas y cera descartables."
+    },
+    "5-salud": {
+      "title": "Contanos antes",
+      "text": "Si estás embarazada, tenés alergias o alguna lesión, avisanos así adaptamos el servicio."
+    }
+  },
+  "faqs": {
+    "1-pago": {
+      "q": "¿Cómo puedo pagar?",
+      "a": "Efectivo, transferencia o tarjeta en el estudio. La seña es por transferencia."
+    },
+    "2-semi": {
+      "q": "¿Cuánto dura el semipermanente?",
+      "a": "De 2 a 3 semanas. Usá guantes para limpiar y no lo arranques: vení a retirarlo."
+    },
+    "3-cera": {
+      "q": "¿Qué hago antes de la depilación?",
+      "a": "No te depiles con máquina unas 3 semanas y no te pongas crema ese día."
+    },
+    "4-masaje": {
+      "q": "¿Qué llevo al masaje?",
+      "a": "Nada. Tenemos bata, toallas y un lugar para dejar tus cosas. Vení cómoda."
+    },
+    "5-regalo": {
+      "q": "¿Puedo regalar un turno?",
+      "a": "Sí, con la gift card. Elegís el monto o el servicio y te la mandamos por WhatsApp."
+    }
+  }
+}

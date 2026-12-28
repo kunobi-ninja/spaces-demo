@@ -1,0 +1,546 @@
+import * as React from 'react'
+import {
+  BOOK_AHEAD_DAYS,
+  CATEGORIES,
+  HERO,
+  type Booking,
+  type Category,
+  type Studio,
+  type StoreStatus,
+  busyOf,
+  clock,
+  dateLabel,
+  dayKey,
+  freeTimes,
+  fromKey,
+  hoursOn,
+  instagram,
+  isLive,
+  mapsLink,
+  money,
+  newId,
+  parseList,
+  photoOf,
+  plus,
+  rows,
+  save,
+  turns,
+  useLinkItem,
+  useNow,
+  useSaved,
+  weekday,
+  weekdayName,
+  whatsapp,
+} from './model'
+
+type W = Record<string, any>
+type Service = Studio['services'][string] & { id: string }
+
+const MAX_FUTURE = 6
+
+export function duration(min: number, w: W) {
+  const h = Math.floor(min / 60)
+  const m = min % 60
+  return h && m ? w.durHM({ h, m }) : h ? w.durH({ h }) : w.durM({ m })
+}
+
+export function priceText(s: { price?: number | null; from?: string | null }, w: W, locale: string) {
+  if (!s.price) return w.askPrice
+  return s.from === 'yes' ? w.fromPrice({ price: money(s.price, locale) }) : money(s.price, locale)
+}
+
+const scrollTo = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+
+/** Everything a client sees: the studio, its services with prices, and a turn request to WhatsApp. */
+export function Client({ data, raw, status, w, locale, onUnlock }: { data: Studio; raw: Studio; status: StoreStatus; w: W; locale: string; onUnlock?: () => void }) {
+  const now = useNow()
+  const today = dayKey(now)
+  const services = rows(data.services).filter((s) => s.active === 'yes' && (s.duration ?? 0) >= 15)
+  const byId = React.useMemo(() => new Map(services.map((s) => [s.id, s])), [services])
+  const writable = status.status === 'open' && !!status.canEdit
+  const actorId = status.actor?.id ?? 'yo'
+  const ig = instagram(data.instagram)
+  const studio = data.name || w.studioFallback
+
+  const [cart, setCart] = useSaved<string[]>('turno', [])
+  const chosen = cart.map((id) => byId.get(id)).filter(Boolean) as Service[]
+  const total = chosen.reduce((sum, s) => sum + (s.price ?? 0), 0)
+  const minutes = chosen.reduce((sum, s) => sum + (s.duration ?? 0), 0)
+  const fromTotal = chosen.some((s) => s.from === 'yes' || !s.price)
+  const toggle = (id: string) => setCart((c) => (c.includes(id) ? c.filter((x) => x !== id) : [...c, id]))
+
+  const [filter, setFilter] = React.useState<'all' | Category>('all')
+  const [date, setDate] = React.useState(today)
+  const [time, setTime] = React.useState<number | null>(null)
+  const [me, setMe] = useSaved<{ name: string; phone: string }>('datos', { name: '', phone: '' })
+  const [note, setNote] = React.useState('')
+  const [busy, setBusy] = React.useState(false)
+  const [notice, setNotice] = React.useState('')
+  const [sent, setSent] = React.useState<(Booking & { kept: boolean }) | null>(null)
+  React.useEffect(() => setTime(null), [date, minutes])
+
+  const { item, setItem, linkTo } = useLinkItem()
+  const open = item ? byId.get(item) : undefined
+  React.useEffect(() => {
+    if (item && byId.has(item)) document.getElementById(`s-${item}`)?.scrollIntoView({ block: 'center' })
+  }, [item])
+
+  const times = minutes ? freeTimes(raw, date, minutes, now) : []
+  const days = Array.from({ length: BOOK_AHEAD_DAYS + 1 }, (_, i) => plus(today, i))
+  const mine = turns(raw).filter((t) => t.owner === actorId && t.date >= today)
+  const shown = services.filter((s) => filter === 'all' || s.category === filter)
+  const categories = CATEGORIES.filter((c) => services.some((s) => s.category === c))
+  const openToday = hoursOn(raw, today)
+  const promos = rows(data.promos).filter((p) => p.title && (!p.until || p.until >= today))
+
+  const bookingMessage = (b: Booking, name: string) =>
+    w.bookingMessage({
+      studio,
+      name: name || w.someone,
+      services: b.services.map((s) => `• ${s.name}`).join('\n'),
+      when: `${dateLabel(b.date, locale)}, ${clock(b.start)}`,
+      duration: duration(b.duration, w),
+      total: b.services.some((s) => s.from || !s.price) ? w.fromPrice({ price: money(b.services.reduce((n, s) => n + s.price, 0), locale) }) : money(b.services.reduce((n, s) => n + s.price, 0), locale),
+      note: b.note ? `\n${w.notePrefix} ${b.note}` : '',
+    })
+
+  async function submit(e: React.FormEvent) {
+    e.preventDefault()
+    setNotice('')
+    if (!chosen.length) return setNotice(w.errService)
+    if (time === null) return setNotice(w.errTime)
+    if (!me.name.trim() || me.phone.replace(/\D/g, '').length < 8) return setNotice(w.errContact)
+    const booking: Booking = {
+      id: newId('t'),
+      date,
+      start: time,
+      duration: minutes,
+      services: chosen.map((s) => ({ id: s.id, name: raw.services?.[s.id]?.name ?? s.name ?? '', price: s.price ?? 0, ...(s.from === 'yes' || !s.price ? { from: true } : {}) })),
+      ...(note.trim() ? { note: note.trim().slice(0, 300) } : {}),
+      at: new Date().toISOString(),
+    }
+    if (!writable) {
+      setSent({ ...booking, kept: false })
+      return
+    }
+    setBusy(true)
+    const failed = await save((x) => {
+      const prior = x.requests[actorId] ?? { name: '', phone: '', list: '[]', busy: '[]' }
+      const list = parseList(prior.list)
+      const future = list.filter((b) => b.date >= today)
+      if (future.length >= MAX_FUTURE) throw new Error(w.errTooMany({ count: MAX_FUTURE }))
+      if (!freeTimes(x, booking.date, booking.duration, new Date()).includes(booking.start)) throw new Error(w.errTaken)
+      const next = [...list.filter((b) => b.date >= plus(today, -60)), booking]
+      x.requests[actorId] = { name: me.name.trim().slice(0, 100), phone: me.phone.trim().slice(0, 40), list: JSON.stringify(next), busy: busyOf(next) }
+    }, w.errSave)
+    setBusy(false)
+    if (failed) {
+      setNotice(failed)
+      if (failed === w.errTaken) setTime(null)
+      return
+    }
+    setSent({ ...booking, kept: true })
+    setCart([])
+    setNote('')
+    setTime(null)
+  }
+
+  const [asking, setAsking] = React.useState<string | null>(null)
+  async function cancel(b: Booking) {
+    if (asking !== b.id) return setAsking(b.id)
+    setAsking(null)
+    const failed = await save((x) => {
+      const row = x.requests[actorId]
+      if (!row) return
+      const next = parseList(row.list).filter((a) => a.id !== b.id)
+      row.list = JSON.stringify(next)
+      row.busy = busyOf(next)
+    }, w.errSave)
+    setNotice(failed ?? w.cancelled)
+  }
+
+  const shareService = (s: Service) => {
+    const link = linkTo(s.id)
+    return link ? whatsapp(w.shareService({ service: s.name, price: priceText(s, w, locale), link })) : null
+  }
+
+  const card = (s: Service) => {
+    const inCart = cart.includes(s.id)
+    return (
+      <article key={s.id} id={`s-${s.id}`} className={`eb-svc${inCart ? ' is-in' : ''}${item === s.id ? ' is-open' : ''}`}>
+        <button type="button" className="eb-svc-photo" onClick={() => setItem(s.id)} aria-label={w.seeService({ service: s.name })}>
+          <img src={photoOf(s.photo, s.category)} alt="" loading="lazy" />
+          {s.popular === 'yes' && <span className="eb-tag">{w.popular}</span>}
+        </button>
+        <div className="eb-svc-body">
+          <p className="eb-eyebrow">{w.cats[s.category ?? 'masajes']}</p>
+          <h3>{s.name}</h3>
+          <p className="eb-svc-desc">{s.description}</p>
+          <div className="eb-svc-meta">
+            <span>{duration(s.duration ?? 0, w)}</span>
+            <strong>{priceText(s, w, locale)}</strong>
+          </div>
+          <button type="button" className={inCart ? 'eb-btn is-soft' : 'eb-btn'} onClick={() => toggle(s.id)} aria-pressed={inCart}>
+            {inCart ? w.added : w.add}
+          </button>
+        </div>
+      </article>
+    )
+  }
+
+  return (
+    <div className="eb-client">
+      <header className="eb-top">
+        <button type="button" className="eb-brand" onClick={() => scrollTo('inicio')}>
+          <span className="eb-mark" aria-hidden="true">{studio.slice(0, 1)}</span>
+          <span>
+            {studio}
+            <small>{data.area || w.brandLine}</small>
+          </span>
+        </button>
+        <nav className="eb-nav" aria-label={w.navLabel}>
+          <button type="button" onClick={() => scrollTo('servicios')}>{w.navServices}</button>
+          <button type="button" onClick={() => scrollTo('reservar')}>{w.navBook}</button>
+          <button type="button" onClick={() => scrollTo('donde')}>{w.navWhere}</button>
+        </nav>
+        <a className="eb-btn is-small" href={whatsapp(w.helloMessage({ studio }), data.whatsapp)} target="_blank" rel="noreferrer">{w.whatsapp}</a>
+      </header>
+
+      <section className="eb-hero" id="inicio">
+        <div>
+          <p className="eb-eyebrow">{w.heroEyebrow}</p>
+          <h1>{data.tagline || w.taglineFallback}</h1>
+          <p className="eb-lead">{data.about}</p>
+          <div className="eb-row">
+            <button type="button" className="eb-btn" onClick={() => scrollTo('servicios')}>{w.heroBook}</button>
+            <a className="eb-btn is-outline" href={whatsapp(w.helloMessage({ studio }), data.whatsapp)} target="_blank" rel="noreferrer">{w.heroAsk}</a>
+          </div>
+          <ul className="eb-chips">
+            <li>{openToday ? w.openToday({ hours: openToday }) : w.closedToday}</li>
+            {data.address && <li>{data.area ? `${data.address} · ${data.area}` : data.address}</li>}
+            {ig && <li><a href={ig.url} target="_blank" rel="noreferrer">{ig.handle}</a></li>}
+          </ul>
+        </div>
+        <div className="eb-hero-art">
+          <img src={HERO} alt="" />
+          <span className="eb-flower" aria-hidden="true">✿</span>
+        </div>
+      </section>
+
+      {promos.length > 0 && (
+        <section className="eb-promos" aria-label={w.promosTitle}>
+          {promos.map((p) => (
+            <div key={p.id} className="eb-promo">
+              <strong>{p.title}</strong>
+              <span>{p.text}</span>
+              {p.until && <small>{w.until({ date: dateLabel(p.until, locale, 'short') })}</small>}
+            </div>
+          ))}
+        </section>
+      )}
+
+      <section className="eb-section" id="servicios">
+        <div className="eb-head">
+          <p className="eb-eyebrow">{w.servicesEyebrow}</p>
+          <h2>{w.servicesTitle}</h2>
+          <p>{w.servicesLine}</p>
+        </div>
+        {services.length === 0 ? (
+          <div className="eb-empty"><span>✧</span><h3>{w.noServices}</h3><p>{w.noServicesLine}</p></div>
+        ) : (
+          <>
+            <div className="eb-filter" role="tablist" aria-label={w.servicesTitle}>
+              <button type="button" role="tab" aria-selected={filter === 'all'} onClick={() => setFilter('all')}>{w.all}</button>
+              {categories.map((c) => (
+                <button key={c} type="button" role="tab" aria-selected={filter === c} onClick={() => setFilter(c)}>{w.cats[c]}</button>
+              ))}
+            </div>
+            <div className="eb-grid">{shown.map(card)}</div>
+          </>
+        )}
+      </section>
+
+      <section className="eb-section eb-book" id="reservar">
+        <div className="eb-head">
+          <p className="eb-eyebrow">{w.bookEyebrow}</p>
+          <h2>{w.bookTitle}</h2>
+          <p>{w.bookLine}</p>
+        </div>
+        {sent ? (
+          <div className="eb-panel eb-sent" role="status">
+            <span className="eb-big" aria-hidden="true">♡</span>
+            <h3>{sent.kept ? w.sentTitle : w.sendTitle}</h3>
+            <p>{sent.kept ? w.sentLine({ studio }) : w.sendLine}</p>
+            <p className="eb-when">{dateLabel(sent.date, locale)} · {clock(sent.start)}</p>
+            <a className="eb-btn is-wide" href={whatsapp(bookingMessage(sent, me.name), data.whatsapp)} target="_blank" rel="noreferrer">{w.sendWhatsapp}</a>
+            {data.deposit && <p className="eb-muted">{data.deposit}</p>}
+            <button type="button" className="eb-link" onClick={() => setSent(null)}>{w.another}</button>
+          </div>
+        ) : (
+          <div className="eb-book-grid">
+            <form className="eb-steps" onSubmit={submit}>
+              <section className="eb-panel">
+                <p className="eb-eyebrow">{w.step1}</p>
+                <h3>{w.step1Title}</h3>
+                {chosen.length ? (
+                  <ul className="eb-cart">
+                    {chosen.map((s) => (
+                      <li key={s.id}>
+                        <span><strong>{s.name}</strong><small>{duration(s.duration ?? 0, w)} · {priceText(s, w, locale)}</small></span>
+                        <button type="button" className="eb-x" onClick={() => toggle(s.id)} aria-label={w.remove({ service: s.name })}>×</button>
+                      </li>
+                    ))}
+                  </ul>
+                ) : (
+                  <p className="eb-muted">{w.pickFirst}</p>
+                )}
+                <button type="button" className="eb-link" onClick={() => scrollTo('servicios')}>{chosen.length ? w.addMore : w.goPick}</button>
+              </section>
+
+              <section className="eb-panel">
+                <p className="eb-eyebrow">{w.step2}</p>
+                <h3>{w.step2Title}</h3>
+                <div className="eb-days" role="listbox" aria-label={w.step2Title}>
+                  {days.map((day) => {
+                    const free = minutes ? freeTimes(raw, day, minutes, now).length : hoursOn(raw, day) ? 1 : 0
+                    return (
+                      <button key={day} type="button" role="option" aria-selected={date === day} disabled={!free} className="eb-day" onClick={() => setDate(day)}>
+                        <small>{weekdayName(weekday(day), locale, 'short')}</small>
+                        <strong>{fromKey(day).getDate()}</strong>
+                        <small>{fromKey(day).toLocaleDateString(locale, { month: 'short' })}</small>
+                      </button>
+                    )
+                  })}
+                </div>
+                <p className="eb-date">{dateLabel(date, locale)}</p>
+                {!minutes ? (
+                  <p className="eb-muted">{w.pickFirst}</p>
+                ) : times.length ? (
+                  <div className="eb-times">
+                    {times.map((t) => (
+                      <button key={t} type="button" aria-pressed={time === t} className="eb-time" onClick={() => setTime(t)}>{clock(t)}</button>
+                    ))}
+                  </div>
+                ) : (
+                  <p className="eb-muted">
+                    {w.noTimes}{' '}
+                    <a href={whatsapp(w.noTimeMessage({ studio, date: dateLabel(date, locale) }), data.whatsapp)} target="_blank" rel="noreferrer">{w.askWhatsapp}</a>
+                  </p>
+                )}
+              </section>
+
+              <section className="eb-panel">
+                <p className="eb-eyebrow">{w.step3}</p>
+                <h3>{w.step3Title}</h3>
+                <div className="eb-two">
+                  <label>{w.yourName}<input value={me.name} maxLength={100} autoComplete="name" placeholder={w.namePlaceholder} onChange={(e) => setMe({ ...me, name: e.target.value })} /></label>
+                  <label>{w.yourPhone}<input value={me.phone} type="tel" maxLength={40} autoComplete="tel" placeholder={w.phonePlaceholder} onChange={(e) => setMe({ ...me, phone: e.target.value })} /></label>
+                </div>
+                <label>{w.note} <span className="eb-muted">{w.optional}</span><textarea value={note} maxLength={300} rows={2} placeholder={w.notePlaceholder} onChange={(e) => setNote(e.target.value)} /></label>
+                <p className="eb-muted">{w.privacy}</p>
+                {notice && <p className="eb-notice" role="alert">{notice}</p>}
+                <button className="eb-btn is-wide" disabled={busy}>{busy ? w.sending : w.request}</button>
+              </section>
+            </form>
+
+            <aside className="eb-summary">
+              <div className="eb-summary-art"><span aria-hidden="true">✿</span><p>{w.summaryArt}</p></div>
+              <div className="eb-summary-body">
+                <p className="eb-eyebrow">{w.summaryTitle}</p>
+                <h3>{chosen.length ? chosen.map((s) => s.name).join(' + ') : w.summaryEmpty}</h3>
+                <p>{minutes ? duration(minutes, w) : w.summaryWait}</p>
+                <hr />
+                <p>{dateLabel(date, locale, 'short')}</p>
+                <strong>{time !== null ? w.at({ time: clock(time) }) : w.timeToPick}</strong>
+                <hr />
+                <strong className="eb-total">{chosen.length ? (fromTotal ? w.fromPrice({ price: money(total, locale) }) : money(total, locale)) : '—'}</strong>
+                {data.deposit && <p className="eb-muted">{data.deposit}</p>}
+              </div>
+            </aside>
+          </div>
+        )}
+        {notice && sent && <p className="eb-notice" role="status">{notice}</p>}
+        {mine.length > 0 && (
+          <section className="eb-panel eb-mine">
+            <h3>{w.mineTitle}</h3>
+            {mine.map((t) => (
+              <div key={t.id} className="eb-turn">
+                <div className="eb-turn-time">{clock(t.start)}<small>{dateLabel(t.date, locale, 'short')}</small></div>
+                <div className="eb-turn-info">
+                  <strong>{t.services.map((s) => s.name).join(' + ')}</strong>
+                  <span className={`eb-badge is-${t.state}`}>{w.states[t.state === 'changed' ? 'pending' : t.state]}</span>
+                </div>
+                {isLive(t.state) && writable && <button type="button" className="eb-link" onClick={() => cancel(t)}>{asking === t.id ? w.cancelAsk : w.cancel}</button>}
+              </div>
+            ))}
+          </section>
+        )}
+      </section>
+
+      <Extras data={data} w={w} locale={locale} studio={studio} />
+
+      <section className="eb-section eb-where" id="donde">
+        <div className="eb-head">
+          <p className="eb-eyebrow">{w.whereEyebrow}</p>
+          <h2>{w.whereTitle}</h2>
+        </div>
+        <div className="eb-where-grid">
+          <div className="eb-panel">
+            <h3>{data.address || w.addressMissing}</h3>
+            {data.area && <p>{data.area}</p>}
+            {data.directions && <p className="eb-muted">{data.directions}</p>}
+            <div className="eb-row">
+              {data.address && <a className="eb-btn is-outline" href={mapsLink(data.address, data.area)} target="_blank" rel="noreferrer">{w.directions}</a>}
+              {ig && <a className="eb-btn is-outline" href={ig.url} target="_blank" rel="noreferrer">{w.instagram}</a>}
+            </div>
+          </div>
+          <div className="eb-panel">
+            <h3>{w.hoursTitle}</h3>
+            <dl className="eb-hours">
+              {[1, 2, 3, 4, 5, 6, 0].map((day) => {
+                const ranges = rows(raw.hours).filter((h) => h.weekday === day).map((h) => `${h.start}–${h.end}`)
+                return (
+                  <div key={day} className={day === weekday(today) ? 'is-today' : ''}>
+                    <dt>{weekdayName(day, locale)}</dt>
+                    <dd>{ranges.length ? ranges.join(' · ') : w.closed}</dd>
+                  </div>
+                )
+              })}
+            </dl>
+          </div>
+        </div>
+      </section>
+
+      <footer className="eb-foot">
+        <span>{studio}</span>
+        <span className="eb-muted">
+          {w.madeWith} <a href="https://kunobi.ninja" target="_blank" rel="noopener">{w.makeYours}</a>
+          {onUnlock && <> · <button type="button" className="eb-link" onClick={onUnlock}>{w.ownerUnlock}</button></>}
+        </span>
+      </footer>
+
+      {open && (
+        <div className="eb-backdrop" onClick={() => setItem(null)}>
+          <section className="eb-sheet" role="dialog" aria-modal="true" aria-label={open.name ?? ''} onClick={(e) => e.stopPropagation()}>
+            <img src={photoOf(open.photo, open.category)} alt="" />
+            <div className="eb-sheet-body">
+              <p className="eb-eyebrow">{w.cats[open.category ?? 'masajes']}</p>
+              <h2>{open.name}</h2>
+              <p>{open.description}</p>
+              <div className="eb-svc-meta"><span>{duration(open.duration ?? 0, w)}</span><strong>{priceText(open, w, locale)}</strong></div>
+              <div className="eb-row">
+                <button type="button" className="eb-btn" onClick={() => { if (!cart.includes(open.id)) toggle(open.id); setItem(null); scrollTo('reservar') }}>{w.bookThis}</button>
+                {shareService(open) && <a className="eb-btn is-outline" href={shareService(open)!} target="_blank" rel="noreferrer">{w.share}</a>}
+              </div>
+            </div>
+            <button type="button" className="eb-x eb-close" onClick={() => setItem(null)} aria-label={w.close}>×</button>
+          </section>
+        </div>
+      )}
+    </div>
+  )
+}
+
+/** Packs and gift cards, the team, reviews, policies and questions: each shows only once it has rows. */
+function Extras({ data, w, locale, studio }: { data: Studio; w: W; locale: string; studio: string }) {
+  const packages = rows(data.packages).filter((p) => p.name)
+  const team = rows(data.team).filter((p) => p.name)
+  const reviews = rows(data.reviews).filter((r) => r.text)
+  const policies = rows(data.policies).filter((p) => p.title)
+  const faqs = rows(data.faqs).filter((f) => f.q)
+  return (
+    <>
+      {packages.length > 0 && (
+        <section className="eb-section" id="regalos">
+          <div className="eb-head">
+            <p className="eb-eyebrow">{w.packsEyebrow}</p>
+            <h2>{w.packsTitle}</h2>
+            <p>{w.packsLine}</p>
+          </div>
+          <div className="eb-packs">
+            {packages.map((p) => (
+              <article key={p.id} className={`eb-pack is-${p.kind ?? 'pack'}`}>
+                <span className="eb-eyebrow">{p.kind === 'gift' ? w.gift : w.pack}</span>
+                <h3>{p.name}</h3>
+                <p>{p.description}</p>
+                <strong>{p.price ? (p.kind === 'gift' ? w.fromPrice({ price: money(p.price, locale) }) : money(p.price, locale)) : w.askPrice}</strong>
+                <a className="eb-btn is-outline" href={whatsapp(w.packMessage({ studio, pack: p.name }), data.whatsapp)} target="_blank" rel="noreferrer">{p.kind === 'gift' ? w.giftCta : w.packCta}</a>
+              </article>
+            ))}
+          </div>
+        </section>
+      )}
+
+      {team.length > 0 && (
+        <section className="eb-section">
+          <div className="eb-head">
+            <p className="eb-eyebrow">{w.teamEyebrow}</p>
+            <h2>{w.teamTitle}</h2>
+          </div>
+          <div className="eb-team">
+            {team.map((p) => (
+              <article key={p.id}>
+                <span className="eb-avatar" aria-hidden="true">{(p.name ?? '?').slice(0, 1)}</span>
+                <h3>{p.name}</h3>
+                <p className="eb-eyebrow">{p.role}</p>
+                <p>{p.bio}</p>
+              </article>
+            ))}
+          </div>
+        </section>
+      )}
+
+      {reviews.length > 0 && (
+        <section className="eb-section">
+          <div className="eb-head">
+            <p className="eb-eyebrow">{w.reviewsEyebrow}</p>
+            <h2>{w.reviewsTitle}</h2>
+          </div>
+          <div className="eb-reviews">
+            {reviews.map((r) => (
+              <figure key={r.id}>
+                <span className="eb-stars" aria-label={w.stars({ count: r.stars ?? 5 })}>{'★'.repeat(Math.max(1, Math.min(5, r.stars ?? 5)))}</span>
+                <blockquote>{r.text}</blockquote>
+                <figcaption>{r.name}{r.service ? ` · ${r.service}` : ''}</figcaption>
+              </figure>
+            ))}
+          </div>
+        </section>
+      )}
+
+      {(policies.length > 0 || faqs.length > 0) && (
+        <section className="eb-section eb-before">
+          {policies.length > 0 && (
+            <div>
+              <div className="eb-head">
+                <p className="eb-eyebrow">{w.policiesEyebrow}</p>
+                <h2>{w.policiesTitle}</h2>
+              </div>
+              <ul className="eb-policies">
+                {policies.map((p) => (
+                  <li key={p.id}><strong>{p.title}</strong><span>{p.text}</span></li>
+                ))}
+              </ul>
+            </div>
+          )}
+          {faqs.length > 0 && (
+            <div>
+              <div className="eb-head">
+                <p className="eb-eyebrow">{w.faqEyebrow}</p>
+                <h2>{w.faqTitle}</h2>
+              </div>
+              <div className="eb-faq">
+                {faqs.map((f) => (
+                  <details key={f.id}>
+                    <summary>{f.q}</summary>
+                    <p>{f.a}</p>
+                  </details>
+                ))}
+              </div>
+            </div>
+          )}
+        </section>
+      )}
+    </>
+  )
+}

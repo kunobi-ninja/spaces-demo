@@ -1,0 +1,258 @@
+{
+  "data": "estudio-belleza/data/studio.start.json",
+  "fields": {
+    "about": {
+      "kind": "text"
+    },
+    "address": {
+      "kind": "text"
+    },
+    "area": {
+      "kind": "text"
+    },
+    "clientUrl": {
+      "kind": "text"
+    },
+    "closures": {
+      "fields": {
+        "date": {
+          "kind": "text"
+        },
+        "note": {
+          "kind": "text"
+        }
+      },
+      "kind": "rows"
+    },
+    "decisions": {
+      "fields": {
+        "fp": {
+          "kind": "text"
+        },
+        "state": {
+          "kind": "enum",
+          "values": [
+            "confirmed",
+            "declined",
+            "cancelled"
+          ]
+        }
+      },
+      "kind": "rows"
+    },
+    "deposit": {
+      "kind": "text"
+    },
+    "directions": {
+      "kind": "text"
+    },
+    "faqs": {
+      "fields": {
+        "a": {
+          "kind": "text"
+        },
+        "q": {
+          "kind": "text"
+        }
+      },
+      "kind": "rows"
+    },
+    "hours": {
+      "fields": {
+        "end": {
+          "kind": "text"
+        },
+        "start": {
+          "kind": "text"
+        },
+        "weekday": {
+          "kind": "int",
+          "max": 6,
+          "min": 0
+        }
+      },
+      "kind": "rows"
+    },
+    "instagram": {
+      "kind": "text"
+    },
+    "name": {
+      "kind": "text"
+    },
+    "packages": {
+      "fields": {
+        "description": {
+          "kind": "text"
+        },
+        "kind": {
+          "kind": "enum",
+          "values": [
+            "pack",
+            "gift"
+          ]
+        },
+        "name": {
+          "kind": "text"
+        },
+        "price": {
+          "currency": "ARS",
+          "kind": "money"
+        }
+      },
+      "kind": "rows"
+    },
+    "policies": {
+      "fields": {
+        "text": {
+          "kind": "text"
+        },
+        "title": {
+          "kind": "text"
+        }
+      },
+      "kind": "rows"
+    },
+    "promos": {
+      "fields": {
+        "text": {
+          "kind": "text"
+        },
+        "title": {
+          "kind": "text"
+        },
+        "until": {
+          "kind": "text"
+        }
+      },
+      "kind": "rows"
+    },
+    "requests": {
+      "fields": {
+        "busy": {
+          "kind": "text"
+        },
+        "list": {
+          "kind": "text"
+        },
+        "name": {
+          "kind": "text"
+        },
+        "phone": {
+          "kind": "text"
+        }
+      },
+      "kind": "rows"
+    },
+    "reviews": {
+      "fields": {
+        "name": {
+          "kind": "text"
+        },
+        "service": {
+          "kind": "text"
+        },
+        "stars": {
+          "kind": "int",
+          "max": 5,
+          "min": 1
+        },
+        "text": {
+          "kind": "text"
+        }
+      },
+      "kind": "rows"
+    },
+    "services": {
+      "fields": {
+        "active": {
+          "kind": "enum",
+          "values": [
+            "yes",
+            "no"
+          ]
+        },
+        "category": {
+          "kind": "enum",
+          "values": [
+            "masajes",
+            "unas",
+            "faciales",
+            "depilacion",
+            "pestanas"
+          ]
+        },
+        "description": {
+          "kind": "text"
+        },
+        "duration": {
+          "kind": "int",
+          "max": 480,
+          "min": 0
+        },
+        "from": {
+          "kind": "enum",
+          "values": [
+            "yes",
+            "no"
+          ]
+        },
+        "name": {
+          "kind": "text"
+        },
+        "photo": {
+          "kind": "text"
+        },
+        "popular": {
+          "kind": "enum",
+          "values": [
+            "yes",
+            "no"
+          ]
+        },
+        "price": {
+          "currency": "ARS",
+          "kind": "money"
+        }
+      },
+      "kind": "rows"
+    },
+    "tagline": {
+      "kind": "text"
+    },
+    "team": {
+      "fields": {
+        "bio": {
+          "kind": "text"
+        },
+        "name": {
+          "kind": "text"
+        },
+        "role": {
+          "kind": "text"
+        }
+      },
+      "kind": "rows"
+    },
+    "whatsapp": {
+      "kind": "text"
+    }
+  },
+  "rules": {
+    "own": [
+      "requests"
+    ],
+    "read": {
+      "requests": {
+        "others": [
+          "busy"
+        ]
+      }
+    },
+    "roles": {
+      "editor": true
+    }
+  },
+  "types": "estudio-belleza/types/estudio-belleza.store.d.ts",
+  "version": 1,
+  "view": "estudio-belleza/data/studio.json"
+}
