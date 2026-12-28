@@ -202,6 +202,7 @@ test('translations come from the locale files, prompts included', () => {
   const spanish = [
     'castillos', 'kunobitos', 'juego-de-la-oca', 'pasalacabra', 'boda-jardin', 'boda-arco', 'boda-disco',
     'xv-mariposas', 'xv-pase-vip', 'xv-revista', 'comunion-acuarela', 'comunion-cuento', 'comunion-azul',
+    'tienda', 'estudio-belleza',
   ]
   for (const d of catalog.demos) assert.equal(d.lang, spanish.includes(d.id) ? 'es' : undefined, d.id)
 })
