@@ -11,6 +11,11 @@ i18n:
   data:
     quiz: [title, host, "teams[*].name", "rounds[*].theme", "rounds[*].questions[*].q", "rounds[*].questions[*].options", "rounds[*].questions[*].fact"]
 kunobi:
+  form:
+    file: data/quiz.json
+    fields:
+      - { kind: title, key: title }
+      - { kind: hosts, key: host }
   page-layout: wide
   stores: [quiz-night-scores]
   rooms:

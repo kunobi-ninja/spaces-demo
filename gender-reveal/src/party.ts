@@ -16,6 +16,7 @@ export interface Party {
   parents: string
   start: string
   end: string
+  /** When the answer is revealed: `start` plus `revealAfterMinutes` (see `withReveal`). */
   revealAt: string
   timeZone: string
   rsvpBy: string
@@ -27,6 +28,10 @@ export interface Party {
   inviteLink: string
   whatsapp: string
 }
+
+/** data/party.json: the reveal is minutes after `start`, so it moves with the party. */
+export type PartyFile = Omit<Party, 'revealAt'> & { revealAfterMinutes: number }
+export const withReveal = (file: PartyFile): Party => ({ ...file, revealAt: new Date(new Date(file.start).getTime() + file.revealAfterMinutes * 60000).toISOString() })
 
 export type Data = GenderRevealVotesStore
 export type Rsvp = 'yes' | 'maybe' | 'no'

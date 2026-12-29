@@ -11,6 +11,15 @@ i18n:
   data:
     party: [welcome, 'teams.*.label', 'details[*].title', 'details[*].text']
 kunobi:
+  form:
+    file: data/party.json
+    fields:
+      - { kind: honoree, key: parents }
+      - { kind: when, start: start, end: end, timeZone: timeZone }
+      - { kind: rsvpBy, key: rsvpBy }
+      - { kind: venue, key: venue }
+      - { kind: address, key: address }
+      - { kind: message, key: welcome }
   page-layout: full
   stores: [gender-reveal-votes]
   webEdits: write
@@ -24,10 +33,11 @@ import '@fontsource/dm-sans/700.css'
 import '@fontsource/gochi-hand/400.css'
 import party from './data/party.json'
 import { GenderReveal } from './src/App'
+import { withReveal } from './src/party'
 import { useI18n } from '../lib/i18n'
 import translations from './locales/index'
 
-{/* A baby reveal invitation guests open from a web link, and the parents' Organizer on the same page. Everything about the party (parents, dates, the reveal moment, place, the two teams' names, emoji and colours, details) is in data/party.json: change a team's label, emoji or colour there and the whole page re-tints. Replies, votes and hunches live in the gender-reveal-votes LiveStore: each guest writes only their own row and sees, of the others, first names, replies, teams and hunches. The answer is written to the store only when the parents press Reveal now in the Organizer (see src/Organizer.tsx). Words under `org` are the Organizer's. */}
+{/* A baby reveal invitation guests open from a web link, and the parents' Organizer on the same page. Everything about the party (parents, dates, the reveal moment as minutes after the start (revealAfterMinutes), place, the two teams' names, emoji and colours, details) is in data/party.json: change a team's label, emoji or colour there and the whole page re-tints. Replies, votes and hunches live in the gender-reveal-votes LiveStore: each guest writes only their own row and sees, of the others, first names, replies, teams and hunches. The answer is written to the store only when the parents press Reveal now in the Organizer (see src/Organizer.tsx). Words under `org` are the Organizer's. */}
 
 export const WORDS = {
   secret: '{{parents}} have a secret',
@@ -232,13 +242,13 @@ export const WORDS = {
     copy: 'Copy message',
     copied: 'Copied!',
     openWhatsapp: 'Send on WhatsApp',
-    noLink: "Your invitation link isn't in the message yet. Create it (see how), then paste it into inviteLink in data/party.json, or ask your AI to do it.",
+    noLink: "Your invitation link isn't in the message yet. Create it (see how) and ask your AI to add it, or send the link straight from Kunobi.",
     howTitle: 'How to share it, and let a co-host in',
     howSteps: [
       'In Kunobi, open this page and choose Send a link.',
       'Turn on “Let people respond”, so guests can reply from their browser.',
       'Under Roles on this link, set a password for Editors. Send it only to your partner or co-host, separately from the link.',
-      'Choose Create link, then Copy link, and paste it into inviteLink in data/party.json (or ask your AI to).',
+      'Choose Create link, then Copy link, and ask your AI to put it in the invitation message.',
       'On the day, open the Organizer (in Kunobi, or on the link with “Parents? Unlock”) and press Reveal now.',
     ],
     howPrivate: 'Guests see the invitation, their own reply and, of everyone else, only first names, replies, teams and hunches. Surnames, messages and the invited list reach only you, in Kunobi, and whoever has the Editor password. The answer stays out of the invitation until you press Reveal now.',
@@ -260,7 +270,7 @@ export const WORDS = {
 
 export const Page = () => {
   const t = useI18n(WORDS, translations)
-  const data = React.useMemo(() => t.data('party', party), [t])
+  const data = React.useMemo(() => withReveal(t.data('party', party)), [t])
   return <GenderReveal party={data} w={t.w} locale={t.locale} />
 }
 

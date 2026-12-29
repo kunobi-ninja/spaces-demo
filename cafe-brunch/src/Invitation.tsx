@@ -196,7 +196,7 @@ function MadeWith({ w }: { w: W }) {
     <aside className="cf-made">
       <Bean size={20} className="cf-made-bean" />
       <p>{w.madeWith}</p>
-      <a className="cf-made-btn" href="https://kunobi.ninja" target="_blank" rel="noopener">{w.makeYours}</a>
+      <a className="cf-made-btn" href="https://kunobi.com" target="_blank" rel="noopener">{w.makeYours}</a>
     </aside>
   )
 }

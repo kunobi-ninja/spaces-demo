@@ -31,7 +31,7 @@ interface Form {
 const EMPTY: Form = { name: '', votes: {}, rsvp: '', plusOne: 0, now: '', memory: '' }
 const fromGuest = (g: Guest): Form => ({ name: g.name, votes: { ...g.votes }, rsvp: g.rsvp ?? '', plusOne: g.plusOne, now: g.now, memory: g.memory })
 
-const KUNOBI = 'https://kunobi.ninja'
+const KUNOBI = 'https://kunobi.com'
 
 type IconName = 'calendar' | 'clock' | 'pin' | 'dinner' | 'slides' | 'shirt' | 'star'
 const ICONS: Record<IconName, React.ReactNode> = {

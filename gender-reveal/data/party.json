@@ -2,7 +2,7 @@
   "parents": "Inés & Tomás",
   "start": "2027-02-20T16:00:00-03:00",
   "end": "2027-02-20T19:30:00-03:00",
-  "revealAt": "2027-02-20T18:00:00-03:00",
+  "revealAfterMinutes": 120,
   "timeZone": "America/Argentina/Buenos_Aires",
   "rsvpBy": "2027-02-10T23:59:00-03:00",
   "venue": "Patio Las Glicinas",

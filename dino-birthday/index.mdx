@@ -11,6 +11,16 @@ i18n:
     replies: ['replies.*.message', 'replies.*.allergy']
 category: invitations
 kunobi:
+  form:
+    file: data/party.json
+    fields:
+      - { kind: honoree, key: child }
+      - { kind: age, key: age }
+      - { kind: hosts, key: hosts }
+      - { kind: when, start: start, end: end, timeZone: timeZone }
+      - { kind: rsvpBy, key: rsvpBy }
+      - { kind: venue, key: place.name }
+      - { kind: address, key: place.address }
   page-layout: full
   stores: [dino-birthday-replies]
   webEdits: write

@@ -327,7 +327,7 @@ function MadeWith({ w }: { w: W }) {
     <aside className="hw-made">
       <span className="hw-made-icon" aria-hidden="true"><Glyph name="home" size={22} /></span>
       <p>{w.madeWith}</p>
-      <a className="hw-btn" href="https://kunobi.ninja" target="_blank" rel="noopener">{w.makeYours}</a>
+      <a className="hw-btn" href="https://kunobi.com" target="_blank" rel="noopener">{w.makeYours}</a>
     </aside>
   )
 }

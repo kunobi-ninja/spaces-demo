@@ -189,7 +189,6 @@ export const CSS = `
 .lq-notes { display: flex; flex-direction: column; gap: 8px; margin-top: 16px; }
 .lq-note { margin: 0; color: var(--lq-soft); font-size: 14px; line-height: 1.55; }
 .lq-note b { color: var(--lq-ink); }
-.lq-note code { font-size: 13px; }
 .lq-prompt { display: inline-block; margin: 4px 6px 0 0; padding: 3px 10px; border-radius: 99px; background: var(--lq-glass); border: 1px solid var(--lq-line); color: var(--lq-ink); }
 
 @keyframes lq-pop { from { opacity: 0; transform: scale(.85); } to { opacity: 1; transform: none; } }

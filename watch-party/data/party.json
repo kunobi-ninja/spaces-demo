@@ -14,7 +14,7 @@
     { "id": "fox-5", "team": "away", "name": "Pato Leiva", "number": 5 }
   ],
   "start": "2027-01-16T16:15:00-03:00",
-  "kickoff": "2027-01-16T17:00:00-03:00",
+  "kickoffAfterMinutes": 45,
   "end": "2027-01-16T19:30:00-03:00",
   "timeZone": "America/Argentina/Buenos_Aires",
   "rsvpBy": "2027-01-13T23:59:00-03:00",

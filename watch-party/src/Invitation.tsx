@@ -32,7 +32,7 @@ interface Form {
 const EMPTY: Form = { name: '', rsvp: '', people: 1, team: '', home: 0, away: 0, scorer: NO_GOALS, snack: '' }
 const fromPick = (p: Pick): Form => ({ name: p.name, rsvp: p.rsvp, people: Math.max(1, p.people), team: p.team, home: p.home, away: p.away, scorer: p.scorer, snack: p.snack })
 const pad = (n: number) => String(n).padStart(2, '0')
-const KUNOBI = 'https://kunobi.ninja'
+const KUNOBI = 'https://kunobi.com'
 
 /** The LED scoreboard: the clubs, the score (0–0 until the hosts enter the final), and the clock. */
 export function Scoreboard({ party, w, locale, final, tick = 1000 }: { party: Party; w: W; locale: string; final?: Final; tick?: number }) {

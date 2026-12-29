@@ -11,6 +11,16 @@ i18n:
   data:
     party: [welcome, venue, 'details[*].title', 'details[*].text', 'drinks[*].name', 'drinks[*].note', 'pastries[*].name', 'pastries[*].note']
 kunobi:
+  form:
+    file: data/party.json
+    fields:
+      - { kind: title, key: cafe }
+      - { kind: hosts, key: hosts }
+      - { kind: when, start: start, end: end, timeZone: timeZone }
+      - { kind: rsvpBy, key: rsvpBy }
+      - { kind: venue, key: venue }
+      - { kind: address, key: address }
+      - { kind: message, key: welcome }
   page-layout: full
   stores: [cafe-brunch-orders]
   webEdits: write
@@ -218,13 +228,13 @@ export const WORDS = {
     copy: 'Copy message',
     copied: 'Copied!',
     openWhatsapp: 'Send on WhatsApp',
-    noLink: "Your invitation link isn't in the message yet. Create it (see how), then paste it into inviteLink in data/party.json, or ask your AI to do it.",
+    noLink: "Your invitation link isn't in the message yet. Create it (see how) and ask your AI to add it, or send the link straight from Kunobi.",
     howTitle: 'How to share it, and let a co-host in',
     howSteps: [
       'In Kunobi, open this page and choose Send a link.',
       'Turn on “Let people respond”, so guests can order from their browser.',
       'Under Roles on this link, set a password for Editors. Send it only to your co-host, separately from the link.',
-      'Choose Create link, then Copy link, and paste it into inviteLink in data/party.json (or ask your AI to).',
+      'Choose Create link, then Copy link, and ask your AI to put it in the invitation message.',
       'Your co-host opens the same link, chooses “Host? Unlock” at the bottom (or the page’s Unlock), types the password and sees this prep sheet.',
     ],
     howPrivate: 'Guests see the invitation, their own order and, of everyone else, only the name on their cup and what they ordered. Full names, friends, what people can’t eat, notes and the invited list reach only the hosts: you in Kunobi, and whoever has the Editor password on the link.',

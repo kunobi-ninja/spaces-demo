@@ -280,7 +280,7 @@ export function calendarLinks(party: Party, title: string, details: string) {
   return {
     ics: `data:text/calendar;charset=utf-8,${encodeURIComponent(ics)}`,
     google: `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(title)}&dates=${utcStamp(party.start)}/${utcStamp(party.end)}&location=${encodeURIComponent(where)}&details=${encodeURIComponent(details)}`,
-    map: `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(party.venue.mapQuery)}`,
+    map: `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(party.venue.mapQuery || party.venue.address)}`,
   }
 }
 

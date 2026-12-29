@@ -76,7 +76,7 @@ function MadeWith({ w }: { w: W }) {
   return (
     <aside className="mw">
       <p>{w.madeWith}</p>
-      <a className="mw-btn" href="https://kunobi.ninja" target="_blank" rel="noopener">{w.makeYours}</a>
+      <a className="mw-btn" href="https://kunobi.com" target="_blank" rel="noopener">{w.makeYours}</a>
     </aside>
   )
 }

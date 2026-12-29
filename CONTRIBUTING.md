@@ -20,6 +20,21 @@ Thanks for making something for Kunobi spaces. Every demo here is a page people 
    ---
    ```
    The prompts are what people copy into their AI to make the demo theirs, so make them concrete: 2 to 4, each something an AI can do on a copy of the demo by changing its data or stores. Kunobi and the website show them under the demo, so the page itself does not list prompts or have its own "ask your AI" section.
+   An invitation or a quiz also describes, under `kunobi.form`, the few things a person changes to make it theirs, so Kunobi can ask for them in a short form and write them into the data file:
+   ```yaml
+   kunobi:
+     form:
+       file: data/party.json     # the data file the form changes
+       link: link                # optional: a key where Kunobi writes the page's share link
+       fields:                   # in the order the form asks for them
+         - { kind: honoree, key: child }
+         - { kind: age, key: age }
+         - { kind: when, start: start, end: end, timeZone: timeZone }
+         - { kind: rsvpBy, key: rsvpBy }
+         - { kind: venue, key: place }
+         - { kind: address, key: address }
+   ```
+   Each `key` is a top-level key of `file`. The kinds are fixed, and Kunobi writes their labels: `title`, `honoree`, `couple` (`keys: [a, b]`), `age`, `hosts`, `when` (ISO date and times with their offset, and the time zone), `rsvpBy`, `venue`, `address`, `message` and `questions` (`key`, plus `correct` and `extra`: the keys of a question's right option and its extra text). List only what someone must change, 4 to 7 fields; Kunobi skips a kind it does not know.
    Write the page in the language you know best: everything (front matter, words, data) in that one language. If it is not English, say which with `lang: es` (any language tag). Translations come later, from `locales/` (see [Languages](#languages)).
 3. **Data in files**: put what the page shows in `data/*.json`, so people and their AI can change it without touching code.
 4. **If the page saves something** (replies, scores, a board), define a LiveStore in `.kunobi/stores/<name>/store.json`, with its starting data in a `*.start.json` file beside the data, and name it in the front matter (`kunobi.stores`). The page reads it with `useStore` and never imports the store's readable copy or its starting data: Kunobi refuses to open a page that does. The existing demos show the pattern.

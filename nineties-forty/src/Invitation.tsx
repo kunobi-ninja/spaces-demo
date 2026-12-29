@@ -203,7 +203,7 @@ function Opening({ party, w, locale, sounds, reduced, replay, crowd, onDone }: {
             onClick={onClick}
             aria-label={w.insertLabel}
           >
-            <VhsTape label={party.tapeLabel} width={184} />
+            <VhsTape label={party.tapeLabel || w.tapeLabel({ name: party.name.toLocaleUpperCase(locale), age: party.age })} width={184} />
             <span className="nf-tape-cta" aria-hidden="true"><i />{w.tapLabel}</span>
           </button>
         ) : (
@@ -282,7 +282,7 @@ function MadeWith({ w }: { w: W }) {
         <circle cx="21" cy="27" r="5" fill="none" stroke="var(--nf-cyan)" strokeWidth="2.5" /><circle cx="43" cy="27" r="5" fill="none" stroke="var(--nf-cyan)" strokeWidth="2.5" />
       </svg>
       <p>{w.madeWith}</p>
-      <a className="nf-btn" href="https://kunobi.ninja" target="_blank" rel="noopener">{w.makeYours}</a>
+      <a className="nf-btn" href="https://kunobi.com" target="_blank" rel="noopener">{w.makeYours}</a>
     </aside>
   )
 }
@@ -518,7 +518,7 @@ export function Invitation({ party, w, locale, guest, opened = false, onUnlock }
                 <p className="nf-cap nf-big">{when}</p>
                 <p className="nf-sub">{hours}</p>
                 <div className="nf-actions">
-                  <a className="nf-btn" href={calendarFile(party, calTitle, party.welcome)} download={`${slug(party.name)}-40.ics`}>{w.addCalendar}</a>
+                  <a className="nf-btn" href={calendarFile(party, calTitle, party.welcome)} download={`${slug(party.name)}-${party.age}.ics`}>{w.addCalendar}</a>
                   <a className="nf-btn ghost" href={googleCalendar(party, calTitle, party.welcome)} target="_blank" rel="noreferrer">{w.googleCalendar}</a>
                 </div>
               </div>
@@ -550,9 +550,9 @@ export function Invitation({ party, w, locale, guest, opened = false, onUnlock }
               <p className="nf-line">{w.mixLine}</p>
               <div className="nf-mix-body">
               <div className="nf-mix-tape">
-              <div className="nf-cassette"><Cassette title={w.mixLabel({ name: party.name })} side="A" playing={!reduced} /></div>
+              <div className="nf-cassette"><Cassette title={w.mixLabel({ name: party.name, age: party.age })} side="A" playing={!reduced} /></div>
               <div className="nf-jcard">
-                <div className="nf-jspine"><span>{w.mixLabel({ name: party.name })}</span><span>{st.date}</span></div>
+                <div className="nf-jspine"><span>{w.mixLabel({ name: party.name, age: party.age })}</span><span>{st.date}</span></div>
                 <div className="nf-jsides">
                   {[['A', sideA, 0], ['B', sideB, sideA.length]].map(([side, songs, offset]) => (
                     <div key={side as string} className="nf-jside">
