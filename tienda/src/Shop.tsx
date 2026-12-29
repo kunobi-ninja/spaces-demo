@@ -1,6 +1,6 @@
 import * as React from 'react'
 import { Foto, Formas, IconoBuscar, IconoCarrito, IconoCompartir, IconoWhatsapp, Marca } from './art'
-import { MAX_UNIDADES, POCAS, claveLinea, guardarPedido, leerCumple, leerPedidos, maxUnidades, medir, numeroPedido, opcionesVigentes, partirClave, propio, useCliente, useProductoDelLink, waDe } from './datos'
+import { MAX_UNIDADES, POCAS, claveLinea, guardarPedido, leerCumple, leerPedidos, maxUnidades, medir, momentoDe, numeroPedido, opcionesVigentes, partirClave, propio, useCliente, useProductoDelLink, waDe } from './datos'
 import type { Categoria, Entrega, Pago, Pedido, Producto, Seguimiento, Tienda } from './datos'
 import { cuentaDe, estadoHorario, momentoEn, normalizarCupon, promosDeHoy } from './reglas'
 import type { Cuenta, EstadoHorario } from './reglas'
@@ -212,7 +212,7 @@ export function Shop({ w, dinero, locale, tienda, productos: todos, categorias, 
       ...propios.map((o) => ({ id: o.id, numero: o.numero, fecha: o.fecha, total: o.total, pago: o.pago, entrega: o.entrega, unidades: o.items.reduce((s, it) => s + it.n, 0), seg: seg.get(o.id) })),
       ...seguimiento.filter((s) => !ids.has(s.id)).map((s) => ({ id: s.id, numero: s.numero, fecha: s.fecha, total: s.total, pago: '', entrega: s.entrega, unidades: 0, seg: s })),
     ]
-      .sort((a, b) => b.fecha.localeCompare(a.fecha))
+      .sort((a, b) => momentoDe(b.fecha) - momentoDe(a.fecha))
       .slice(0, 20)
   }, [fila, yo, seguimiento])
 

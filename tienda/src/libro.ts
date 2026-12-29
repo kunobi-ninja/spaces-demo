@@ -1,5 +1,5 @@
 import { edit } from 'kunobi'
-import { CATALOGO, PASOS, PEDIDOS, clienteDelPedido, conSeguimiento, datosDeCliente, diaDelPedido, guardarStockValores, guardarTomado, leerCupones, leerPedidos, leerStockValores, leerTomado, propio, tomarPedido, usePedidos } from './datos'
+import { CATALOGO, PASOS, PEDIDOS, clienteDelPedido, conSeguimiento, datosDeCliente, diaDelPedido, guardarStockValores, guardarTomado, leerCupones, leerPedidos, leerStockValores, leerTomado, momentoDe, propio, tomarPedido, usePedidos } from './datos'
 import { cuentaDe, normalizarCupon } from './reglas'
 import type { Paso, Producto, Tienda, Tomado } from './datos'
 
@@ -97,7 +97,7 @@ export function useLibro({ productos, tienda, crudo }: { productos: Producto[]; 
           ? [{ ...t.tomado, id, cliente: clienteDelPedido(id), hoy: undefined, tomado: t.tomado, totalEnviado: t.tomado.total, distinto: false, cambiado: false, borrado: true, estado: t.estado, pagado: t.pagado, descontado: t.descontado }]
           : []
       }),
-  ].sort((a, b) => b.fecha.localeCompare(a.fecha))
+  ].sort((a, b) => momentoDe(b.fecha) - momentoDe(a.fecha))
   return { todos, clientes, estados, estado, cupones, usos, porId }
 }
 

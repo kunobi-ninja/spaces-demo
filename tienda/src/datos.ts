@@ -345,6 +345,26 @@ const MAX_PEDIDOS = 200
 const MAX_LINEAS = 50
 const PAGOS: Pago[] = ['transferencia', 'efectivo', 'link']
 const ENTREGAS: Entrega[] = ['envio', 'retiro', 'coordinar']
+/** The oldest date an order may carry: an older one is read as this day (the shop did not exist yet). */
+export const FECHA_MINIMA = Date.parse('2024-01-01T00:00:00.000Z')
+/** How far ahead of this device's clock an order's date may be (another device's clock may run fast). */
+const ADELANTO_MAXIMO = 86_400_000
+/**
+ * An order's date as one canonical ISO string, or null to leave the order out. The customer writes it:
+ * a date that is not one, or one more than a day ahead, is refused; a very old one is the oldest date.
+ * The result depends only on the text (and, for the future, the clock), so it does not move between renders.
+ */
+export function fechaDelPedido(x: unknown, ahora = Date.now()): string | null {
+  if (typeof x !== 'string' || x.length > 40) return null
+  const t = Date.parse(x)
+  if (!Number.isFinite(t) || t > ahora + ADELANTO_MAXIMO) return null
+  return new Date(Math.max(t, FECHA_MINIMA)).toISOString()
+}
+/** For sorting: an order's date as a number (0 when it has none). */
+export const momentoDe = (fecha: string) => {
+  const t = Date.parse(fecha)
+  return Number.isFinite(t) ? t : 0
+}
 const precioValido = (x: unknown) => (Number.isFinite(x) && (x as number) >= 0 ? (x as number) : 0)
 
 /** `map[key]` only when `key` is the map's own: a visitor's text never reaches `__proto__` or `constructor`. */
@@ -366,11 +386,13 @@ export const leerPedidos = (txt: unknown, fila?: string): Pedido[] => {
     const id = texto(p.id)
     if (fila !== undefined && !id.startsWith(`${fila}:`)) continue
     if (vistos.has(id)) continue
+    const fecha = fechaDelPedido(p.fecha)
+    if (!fecha) continue
     vistos.add(id)
     pedidos.push({
       id,
       numero: texto(p.numero).slice(0, 20),
-      fecha: texto(p.fecha),
+      fecha,
       pago: PAGOS.includes(p.pago) ? p.pago : '',
       entrega: ENTREGAS.includes(p.entrega) ? p.entrega : '',
       zona: texto(p.zona).slice(0, 60),
@@ -512,7 +534,8 @@ export function leerTomado(txt: unknown): Tomado | undefined {
   return {
     enviado: t.enviado,
     numero: texto(t.numero).slice(0, 20),
-    fecha: texto(t.fecha),
+    // The seller's own record: any date it holds, written the one way.
+    fecha: fechaDelPedido(t.fecha, Infinity) ?? '',
     nombre: enUnaLinea(t.nombre).slice(0, 80),
     telefono: enUnaLinea(t.telefono).slice(0, 40),
     lineas,
@@ -560,9 +583,6 @@ export function tomarPedido(
   usos?: (codigo: string) => number,
 ): Tomado {
   const dia = diaDelPedido(o.fecha, tienda.zonaHoraria)
-  // The customer writes the date: one in the future is now, so the order never sits on top or in a later day's sales.
-  const t = Date.parse(o.fecha)
-  const fecha = Number.isFinite(t) && t > Date.now() ? new Date().toISOString() : o.fecha
   const lineas = o.items.map((it) => lineaDelCatalogo(it, porId.get(it.id), dia))
   const subtotal = lineas.reduce((s, it) => s + it.precio * it.n, 0)
   const cuenta = cuentaDe({ subtotal, entrega: o.entrega, zona: o.zona, pago: o.pago, cupon: o.cupon }, tienda, cupones, { dia, usos })
@@ -570,7 +590,7 @@ export function tomarPedido(
     ...cuenta,
     enviado: comoLoMando(o),
     numero: o.numero,
-    fecha,
+    fecha: o.fecha,
     nombre: cliente.nombre,
     telefono: cliente.telefono,
     lineas,
