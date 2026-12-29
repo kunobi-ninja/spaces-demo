@@ -635,7 +635,7 @@
   "data.studio.payments.2-transferencia.name": { "text": "Bank transfer", "from": "ec87a5e1" },
   "data.studio.payments.3-tarjeta.name": { "text": "Debit or credit card", "from": "d67cea83" },
   "data.studio.promos.1-martes.title": { "text": "Foot Tuesdays", "from": "525f7443" },
-  "data.studio.promos.1-martes.text": { "text": "15% off the spa pedicure every Tuesday.", "from": "3b7bb845" },
+  "data.studio.promos.1-martes.text": { "text": "On Tuesdays, a 10-minute foot massage comes free with the spa pedicure.", "from": "c3134bb8" },
   "data.studio.promos.2-verano.title": { "text": "Summer feet", "from": "4270719d" },
   "data.studio.promos.2-verano.text": { "text": "Spa pedicure with semi-permanent at $ 15,000 instead of $ 18,000.", "from": "8d497152" },
   "data.studio.reviews.1-ejemplo.name": { "text": "Example client", "from": "a6bc2a35" },
