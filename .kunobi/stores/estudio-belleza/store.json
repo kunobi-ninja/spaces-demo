@@ -73,6 +73,51 @@
       },
       "kind": "rows"
     },
+    "coupons": {
+      "fields": {
+        "active": {
+          "kind": "enum",
+          "values": [
+            "yes",
+            "no"
+          ]
+        },
+        "amount": {
+          "currency": "ARS",
+          "kind": "money"
+        },
+        "code": {
+          "kind": "text"
+        },
+        "kind": {
+          "kind": "enum",
+          "values": [
+            "percent",
+            "fixed"
+          ]
+        },
+        "maxUses": {
+          "kind": "int",
+          "max": 10000,
+          "min": 0
+        },
+        "note": {
+          "kind": "text"
+        },
+        "percent": {
+          "kind": "int",
+          "max": 100,
+          "min": 0
+        },
+        "services": {
+          "kind": "text"
+        },
+        "until": {
+          "kind": "text"
+        }
+      },
+      "kind": "rows"
+    },
     "decisions": {
       "fields": {
         "items": {
@@ -155,6 +200,22 @@
       },
       "kind": "rows"
     },
+    "payLink": {
+      "kind": "text"
+    },
+    "payments": {
+      "fields": {
+        "name": {
+          "kind": "text"
+        },
+        "percent": {
+          "kind": "int",
+          "max": 50,
+          "min": 0
+        }
+      },
+      "kind": "rows"
+    },
     "policies": {
       "fields": {
         "text": {
@@ -168,6 +229,12 @@
     },
     "promos": {
       "fields": {
+        "from": {
+          "kind": "text"
+        },
+        "service": {
+          "kind": "text"
+        },
         "text": {
           "kind": "text"
         },
@@ -182,6 +249,9 @@
     },
     "requests": {
       "fields": {
+        "birthday": {
+          "kind": "text"
+        },
         "busy": {
           "kind": "text"
         },
@@ -267,6 +337,13 @@
           "currency": "ARS",
           "kind": "money"
         },
+        "sale": {
+          "currency": "ARS",
+          "kind": "money"
+        },
+        "saleUntil": {
+          "kind": "text"
+        },
         "staff": {
           "kind": "text"
         }
@@ -302,6 +379,7 @@
       "requests"
     ],
     "read": {
+      "coupons": {},
       "decisions": {},
       "requests": {
         "others": [

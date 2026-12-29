@@ -7,7 +7,8 @@
   "address": "Calle de las Magnolias 250, planta baja",
   "area": "Barrio Jardín",
   "directions": "Timbre «Malva». Hay lugar para estacionar en la cuadra y la parada del colectivo está a media cuadra.",
-  "deposit": "Para confirmar tu turno te pedimos una seña del 30 % por transferencia. Te pasamos los datos por WhatsApp.",
+  "deposit": "Para confirmar tu turno te pedimos una seña del 30 %. Cuando te confirmamos, te pasamos el link para pagarla.",
+  "payLink": "https://example.com/tu-link-de-pago",
   "clientUrl": "",
   "buffer": 10,
   "notice": 120,
@@ -119,7 +120,9 @@
       "photo": "unas.webp",
       "active": "yes",
       "popular": "no",
-      "staff": ""
+      "staff": "",
+      "sale": 1500000,
+      "saleUntil": "2027-02-28"
     },
     "10-retiro": {
       "name": "Retiro de semipermanente o gel",
@@ -312,8 +315,50 @@
   },
   "closures": {},
   "absences": {},
-  "requests": {},
-  "decisions": {},
+  "requests": {
+    "ejemplo-1": {
+      "name": "Ana (ejemplo)",
+      "phone": "11 2345 0001",
+      "birthday": "12-30",
+      "list": "[{\"id\":\"t-ana1\",\"date\":\"2026-11-18\",\"start\":600,\"duration\":60,\"services\":[{\"id\":\"01-masaje-relajante\",\"name\":\"Masaje relajante\",\"price\":2800000}],\"member\":\"2-mica\",\"at\":\"2026-11-18T09:00:00.000Z\",\"pay\":\"1-efectivo\"},{\"id\":\"t-ana2\",\"date\":\"2026-12-16\",\"start\":900,\"duration\":60,\"services\":[{\"id\":\"06-semi-manos\",\"name\":\"Esmaltado semipermanente en manos\",\"price\":1400000}],\"member\":\"1-sol\",\"at\":\"2026-12-16T09:00:00.000Z\",\"pay\":\"2-transferencia\"}]",
+      "busy": "[]"
+    },
+    "ejemplo-2": {
+      "name": "Caro (ejemplo)",
+      "phone": "11 2345 0002",
+      "birthday": "03-14",
+      "list": "[{\"id\":\"t-caro1\",\"date\":\"2026-12-10\",\"start\":660,\"duration\":60,\"services\":[{\"id\":\"11-limpieza-facial\",\"name\":\"Limpieza facial profunda\",\"price\":2200000}],\"member\":\"any\",\"note\":\"Es mi primera vez\",\"at\":\"2026-12-10T09:00:00.000Z\",\"pay\":\"3-tarjeta\"}]",
+      "busy": "[]"
+    },
+    "ejemplo-3": {
+      "name": "Laura (ejemplo)",
+      "phone": "11 2345 0003",
+      "birthday": "",
+      "list": "[{\"id\":\"t-laura1\",\"date\":\"2026-09-19\",\"start\":600,\"duration\":60,\"services\":[{\"id\":\"17-lifting-pestanas\",\"name\":\"Lifting de pestañas\",\"price\":1600000}],\"member\":\"3-vale\",\"at\":\"2026-09-19T09:00:00.000Z\",\"pay\":\"1-efectivo\"},{\"id\":\"t-laura2\",\"date\":\"2026-12-12\",\"start\":600,\"duration\":30,\"services\":[{\"id\":\"18-perfilado-cejas\",\"name\":\"Perfilado de cejas\",\"price\":700000}],\"member\":\"3-vale\",\"at\":\"2026-12-12T09:00:00.000Z\"}]",
+      "busy": "[]"
+    },
+    "ejemplo-4": {
+      "name": "Bea (ejemplo)",
+      "phone": "11 2345 0004",
+      "birthday": "",
+      "list": "[{\"id\":\"t-bea1\",\"date\":\"2026-12-22\",\"start\":960,\"duration\":75,\"services\":[{\"id\":\"07-kapping\",\"name\":\"Kapping gel\",\"price\":1700000}],\"member\":\"any\",\"at\":\"2026-12-22T09:00:00.000Z\",\"pay\":\"1-efectivo\",\"coupon\":\"BIENVENIDA\"}]",
+      "busy": "[]"
+    }
+  },
+  "decisions": {
+    "ejemplo-1": {
+      "items": "[{\"id\":\"t-ana1\",\"state\":\"confirmed\",\"date\":\"2026-11-18\",\"start\":600,\"duration\":60,\"services\":\"01-masaje-relajante\",\"asked\":\"2-mica\",\"member\":\"2-mica\",\"total\":2520000,\"pay\":\"1-efectivo\"},{\"id\":\"t-ana2\",\"state\":\"confirmed\",\"date\":\"2026-12-16\",\"start\":900,\"duration\":60,\"services\":\"06-semi-manos\",\"asked\":\"1-sol\",\"member\":\"1-sol\",\"total\":1260000,\"pay\":\"2-transferencia\"}]"
+    },
+    "ejemplo-2": {
+      "items": "[{\"id\":\"t-caro1\",\"state\":\"confirmed\",\"date\":\"2026-12-10\",\"start\":660,\"duration\":60,\"services\":\"11-limpieza-facial\",\"asked\":\"any\",\"member\":\"3-vale\",\"total\":2200000,\"pay\":\"3-tarjeta\",\"noShow\":true}]"
+    },
+    "ejemplo-3": {
+      "items": "[{\"id\":\"t-laura1\",\"state\":\"confirmed\",\"date\":\"2026-09-19\",\"start\":600,\"duration\":60,\"services\":\"17-lifting-pestanas\",\"asked\":\"3-vale\",\"member\":\"3-vale\",\"total\":1440000,\"pay\":\"1-efectivo\"},{\"id\":\"t-laura2\",\"state\":\"cancelled\",\"date\":\"2026-12-12\",\"start\":600,\"duration\":30,\"services\":\"18-perfilado-cejas\",\"asked\":\"3-vale\",\"reason\":\"Vale estaba con gripe\"}]"
+    },
+    "ejemplo-4": {
+      "items": "[{\"id\":\"t-bea1\",\"state\":\"confirmed\",\"date\":\"2026-12-22\",\"start\":960,\"duration\":75,\"services\":\"07-kapping\",\"asked\":\"any\",\"member\":\"1-sol\",\"total\":1300500,\"pay\":\"1-efectivo\",\"coupon\":\"BIENVENIDA\"}]"
+    }
+  },
   "team": {
     "1-sol": {
       "name": "Sol",
@@ -354,11 +399,58 @@
       "kind": "gift"
     }
   },
+  "payments": {
+    "1-efectivo": {
+      "name": "Efectivo",
+      "percent": 10
+    },
+    "2-transferencia": {
+      "name": "Transferencia",
+      "percent": 10
+    },
+    "3-tarjeta": {
+      "name": "Tarjeta de débito o crédito",
+      "percent": 0
+    }
+  },
+  "coupons": {
+    "1-bienvenida": {
+      "code": "BIENVENIDA",
+      "kind": "percent",
+      "percent": 15,
+      "amount": 0,
+      "until": "",
+      "maxUses": 0,
+      "services": "",
+      "active": "yes",
+      "note": "Para la primera visita. Compartilo en Instagram."
+    },
+    "2-gift-laura": {
+      "code": "GIFT-LAURA",
+      "kind": "fixed",
+      "percent": 0,
+      "amount": 2500000,
+      "until": "2027-06-30",
+      "maxUses": 1,
+      "services": "",
+      "active": "yes",
+      "note": "Gift card que Ana le regaló a Laura."
+    }
+  },
   "promos": {
     "1-martes": {
       "title": "Martes de pies",
       "text": "15 % menos en pedicura spa todos los martes.",
-      "until": ""
+      "from": "",
+      "until": "",
+      "service": ""
+    },
+    "2-verano": {
+      "title": "Pies de verano",
+      "text": "Pedicura spa con semipermanente a $ 15.000 en vez de $ 18.000.",
+      "from": "2026-12-15",
+      "until": "2027-02-28",
+      "service": "09-pedicura-spa"
     }
   },
   "reviews": {
