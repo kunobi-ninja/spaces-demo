@@ -222,6 +222,8 @@ export interface Absence {
   reason: string
   /** A day off saved before absences existed (`closures`). */
   legacy: boolean
+  /** A closed national holiday: its key in WORDS.holidayNames (the reason is then empty). */
+  holiday?: string
 }
 const DATE = /^\d{4}-\d{2}-\d{2}$/
 /** A real day written the one way: «2027-01-05», never «2027-1-5» or «2026-02-30», so text compares are safe. */
@@ -248,6 +250,98 @@ function absentAt(list: Absence[], member: string, solo: boolean, date: string, 
 }
 /** Whether an absence (or legacy day off) closes `date` for the whole studio. */
 const studioClosed = (list: Absence[], date: string) => list.find((a) => !a.member && a.start === null && a.from <= date && date <= a.to)
+
+/* ------------------------------------------------------------------------------------------------
+ * Holidays (feriados): Argentina's national ones come with the template; the owner says whether she
+ * opens each one, and adds or takes off holidays by hand. A holiday she has not answered is closed.
+ * --------------------------------------------------------------------------------------------- */
+
+/**
+ * Argentina's national holidays (feriados inamovibles, trasladables and días no laborables con fines
+ * turísticos), each `[date, key]`; the key names it in WORDS.holidayNames.
+ *
+ * 2026: the official list, https://www.argentina.gob.ar/jefatura/feriados-nacionales-2026 (its data
+ * file https://www.argentina.gob.ar/sites/default/files/holidays-2026-es.json), checked 2026-12-29.
+ * Left out: optional religious días no laborables and holidays of one province or city only.
+ * 2027: not published on 29 Dec 2026 (holidays-2027-es.json answers 404), so only the holidays with a
+ * fixed date in Ley 27.399 are here. Carnaval, Viernes Santo and the trasladables (17 jun, 17 ago,
+ * 12 oct, 20 nov) move by Easter or by decree each year: the owner adds them by hand once published.
+ */
+export const NATIONAL_HOLIDAYS: readonly (readonly [string, string])[] = [
+  ['2026-01-01', 'newYear'],
+  ['2026-02-16', 'carnival'],
+  ['2026-02-17', 'carnival'],
+  ['2026-03-23', 'tourism'],
+  ['2026-03-24', 'memory'],
+  ['2026-04-02', 'malvinas'],
+  ['2026-04-03', 'goodFriday'],
+  ['2026-05-01', 'labour'],
+  ['2026-05-25', 'mayRevolution'],
+  ['2026-06-15', 'guemes'],
+  ['2026-06-20', 'belgrano'],
+  ['2026-07-09', 'independence'],
+  ['2026-07-10', 'tourism'],
+  ['2026-08-17', 'sanMartin'],
+  ['2026-10-12', 'diversity'],
+  ['2026-11-09', 'popeVisit'],
+  ['2026-11-23', 'sovereignty'],
+  ['2026-12-07', 'tourism'],
+  ['2026-12-08', 'immaculate'],
+  ['2026-12-25', 'christmas'],
+  ['2027-01-01', 'newYear'],
+  ['2027-03-24', 'memory'],
+  ['2027-04-02', 'malvinas'],
+  ['2027-05-01', 'labour'],
+  ['2027-05-25', 'mayRevolution'],
+  ['2027-06-20', 'belgrano'],
+  ['2027-07-09', 'independence'],
+  ['2027-12-08', 'immaculate'],
+  ['2027-12-25', 'christmas'],
+]
+
+export interface Holiday {
+  date: string
+  /** The national holiday's key in WORDS.holidayNames; '' for one the owner added. */
+  key: string
+  /** The name the owner wrote, for one she added. */
+  name: string
+  /** What the owner answered to «¿Abrís?»; null while she has not answered (closed). */
+  open: boolean | null
+  /** A national holiday the owner took off her list: a normal day. */
+  removed: boolean
+}
+/**
+ * The holidays from `from` to `to` (both included), national and the owner's own, in date order.
+ * The owner's answers are `holidays` rows under the day («2027-01-01»): `open` yes or no, `removed`
+ * for a national one she took off, and a `name` for one she added.
+ */
+export function holidays(d: Studio, from = '0000-01-01', to = '9999-12-31'): Holiday[] {
+  const saved = d.holidays ?? {}
+  const answer = (date: string) => (Object.hasOwn(saved, date) && saved[date] && typeof saved[date] === 'object' ? saved[date] : undefined)
+  const out = new Map<string, Holiday>()
+  for (const [date, key] of NATIONAL_HOLIDAYS) {
+    if (date < from || date > to || out.has(date)) continue
+    const a = answer(date)
+    out.set(date, { date, key, name: '', open: a?.open === 'yes' ? true : a?.open === 'no' ? false : null, removed: a?.removed === 'yes' })
+  }
+  for (const [date, a] of Object.entries(saved)) {
+    if (!isDay(date) || date < from || date > to || out.has(date) || !a || typeof a !== 'object') continue
+    const name = text(a.name, 80).replace(HIDDEN, '').trim()
+    if (!name || a.removed === 'yes') continue
+    out.set(date, { date, key: '', name, open: a.open === 'yes' ? true : a.open === 'no' ? false : null, removed: false })
+  }
+  return [...out.values()].sort((a, b) => a.date.localeCompare(b.date))
+}
+/** Whether a holiday closes the studio: on the list and not answered «sí, abro». */
+export const holidayClosed = (h: Holiday) => !h.removed && h.open !== true
+/** The holiday closures as studio-wide whole-day absences (their reason is the holiday's own name). */
+export function holidayAbsences(d: Studio): Absence[] {
+  return holidays(d)
+    .filter(holidayClosed)
+    .map((h) => ({ id: `feriado:${h.date}`, from: h.date, to: h.date, start: null, end: null, member: '', reason: h.name, legacy: false, holiday: h.key || undefined }))
+}
+/** Absences and closed holidays: everything that keeps the studio or a person from taking turns. */
+export const closedTimes = (d: Studio): Absence[] => [...absences(d), ...holidayAbsences(d)]
 
 /* ------------------------------------------------------------------------------------------------
  * Requests and answers: each client keeps their requests in their own row; `busy` (what other
@@ -297,6 +391,9 @@ export interface Turn extends Booking {
   assigned: string
   /** The studio's reason, when it declined or cancelled for an absence. */
   reason: string
+  /** A confirmed turn: what its code took off and, for a gift card, the card's balance now. */
+  couponOff?: number
+  cardLeft?: number
 }
 
 const MAX_TEXT = 300
@@ -419,6 +516,10 @@ export interface Decision {
   total?: number
   pay?: string
   coupon?: string
+  /** What the code took off this turn (centavos). */
+  couponOff?: number
+  /** A gift card's balance now (centavos), kept up to date by the studio so the client sees it. */
+  cardLeft?: number
   /** The client did not come to a confirmed turn. */
   noShow?: boolean
 }
@@ -443,9 +544,11 @@ export function readDecisions(d: Studio, owner: string): Decision[] {
           ...(typeof x.member === 'string' ? { member: x.member } : {}),
           ...(typeof x.reason === 'string' ? { reason: x.reason.slice(0, 200) } : {}),
           ...(typeof x.slot === 'string' ? { slot: x.slot } : {}),
-          ...(Number.isInteger(x.total) && x.total >= 0 && x.total < MAX_MONEY ? { total: x.total } : {}),
+          ...(isMoney(x.total) ? { total: x.total } : {}),
           ...(typeof x.pay === 'string' && ID.test(x.pay) ? { pay: x.pay } : {}),
           ...(typeof x.coupon === 'string' && CODE.test(x.coupon) ? { coupon: x.coupon } : {}),
+          ...(isMoney(x.couponOff) ? { couponOff: x.couponOff } : {}),
+          ...(isMoney(x.cardLeft) ? { cardLeft: x.cardLeft } : {}),
           ...(x.noShow === true ? { noShow: true } : {}),
         },
       ]
@@ -465,7 +568,7 @@ export const decisionFor = (b: Booking, state: Decision['state'], opts: { slot?:
   ...(opts.member ? { member: opts.member } : {}),
   ...(opts.reason ? { reason: opts.reason.slice(0, 200) } : {}),
   ...(opts.slot ? { slot: opts.slot } : {}),
-  ...(opts.price ? { total: opts.price.total, ...(opts.price.pay ? { pay: opts.price.pay.id } : {}), ...(opts.price.coupon ? { coupon: opts.price.coupon.code } : {}) } : {}),
+  ...(opts.price ? { total: opts.price.total, ...(opts.price.pay ? { pay: opts.price.pay.id } : {}), ...(opts.price.coupon ? { coupon: opts.price.coupon.code, couponOff: opts.price.coupon.discount } : {}) } : {}),
 })
 
 /** Whether two copies of a request ask for the same thing: time, services and person. */
@@ -493,12 +596,12 @@ export const isAhead = (t: { date: string; start: number }, now = new Date()) =>
 function inHours(d: Studio, b: Booking) {
   const solo = isSolo(d)
   const people = solo ? [''] : b.member !== ANY ? [b.member] : staffFor(d, b.services.map((s) => s.id))
-  const away = absences(d)
+  const away = closedTimes(d)
   return people.some((m) => rangesFor(d, m, b.date).some(([a, z]) => a <= b.start && b.start + b.duration <= z) && !absentAt(away, m, solo, b.date, b.start, b.start + b.duration))
 }
 
 /** What the studio should check: services it does not offer, prices or lengths that differ, times it is closed, a person who does not do it. */
-function check(d: Studio, b: Booking, uses?: (code: string) => number): { total: number; pricing: Pricing; flags: Flag[]; services: Booking['services'] } {
+function check(d: Studio, b: Booking, uses?: (code: string) => CouponUse[]): { total: number; pricing: Pricing; flags: Flag[]; services: Booking['services'] } {
   const flags = new Set<Flag>()
   let minutes = 0
   const services: Booking['services'] = []
@@ -531,7 +634,7 @@ export function turns(d: Studio, now = new Date()): Turn[] {
   const solo = isSolo(d)
   // Code uses come from the studio's own answers, read once and only when some request has a code.
   let used: CouponUse[] | null = null
-  const usesOf = (owner: string, id: string) => (code: string) => couponUses((used ??= couponUseList(d, now)), code, owner, id)
+  const usesOf = (owner: string, id: string) => (code: string) => otherUses((used ??= couponUseList(d, now)), code, owner, id)
   return rows(d.requests)
     .flatMap((r) => {
       const decisions = readDecisions(d, r.id)
@@ -543,7 +646,7 @@ export function turns(d: Studio, now = new Date()): Turn[] {
         // A confirmed turn costs what the studio confirmed, whatever the client's row says now.
         const kept = state === 'confirmed' && answer?.total !== undefined
         const total = kept ? answer!.total! : checked.total
-        const taken = kept ? { pay: answer!.pay, coupon: answer!.coupon } : {}
+        const taken = kept ? { pay: answer!.pay, coupon: answer!.coupon, couponOff: answer!.couponOff, cardLeft: answer!.cardLeft } : {}
         return { ...b, owner: r.id, name: plain(r.name, 100), phone: plain(r.phone, 40), state, assigned, reason: state === 'declined' || state === 'cancelled' ? answer?.reason ?? '' : '', ...checked, total, ...taken }
       })
     })
@@ -656,7 +759,7 @@ interface Ctx {
 }
 function context(d: Studio, now: Date, opts: { pending: boolean; notice: boolean; skipAgenda?: string }): Ctx {
   const solo = isSolo(d)
-  return { d, now, solo, ids: solo ? [''] : teamOf(d).map((m) => m.id), away: absences(d), set: settingsOf(d), days: new Map(), ...opts }
+  return { d, now, solo, ids: solo ? [''] : teamOf(d).map((m) => m.id), away: closedTimes(d), set: settingsOf(d), days: new Map(), ...opts }
 }
 
 /** Each person's turns on `date`: fixed ones where they are, then «anyone» ones on the first of their people free then. */
@@ -739,7 +842,7 @@ export function freeSlots(d: Studio, date: string, serviceIds: string[], duratio
 export const freeTimes = (d: Studio, date: string, serviceIds: string[], duration: number, choice = ANY, now = new Date()) =>
   freeSlots(d, date, serviceIds, duration, choice, now).map((f) => f.start)
 
-export type Hint = { kind: 'many' | 'few' | 'full' | 'open' | 'out' } | { kind: 'closed'; reason: string }
+export type Hint = { kind: 'many' | 'few' | 'full' | 'open' | 'out' } | { kind: 'closed'; reason: string; holiday?: string }
 /** How much room a day has for these services, or why it is closed. */
 export function dayHints(d: Studio, dates: string[], serviceIds: string[], duration: number, choice = ANY, now = new Date()): Hint[] {
   const ctx = context(d, now, { pending: true, notice: true })
@@ -748,7 +851,7 @@ export function dayHints(d: Studio, dates: string[], serviceIds: string[], durat
   return dates.map((date): Hint => {
     if (date < today || date > plus(today, BOOK_AHEAD_DAYS)) return { kind: 'out' }
     const shut = studioClosed(ctx.away, date)
-    if (shut) return { kind: 'closed', reason: shut.reason }
+    if (shut) return { kind: 'closed', reason: shut.reason, ...(shut.holiday ? { holiday: shut.holiday } : {}) }
     // Nobody does all of these together: the page says so; the days stay neutral.
     if (!people.length) return { kind: 'open' }
     const working = people.filter((m) => rangesFor(d, m, date).length && !absentAt(ctx.away, m, ctx.solo, date))
@@ -805,7 +908,7 @@ export function applyDecision(x: Studio, t: Turn, state: Decision['state'], opts
     if (clash) throw new Error(opts.errors.overlap)
   }
   // What the studio charges: its own prices, sale prices, methods and codes, read again now.
-  const price = state === 'confirmed' ? pricingOf(x, t, (code) => couponUses(couponUseList(x), code, t.owner, t.id)) : undefined
+  const price = state === 'confirmed' ? pricingOf(x, t, (code) => otherUses(couponUseList(x), code, t.owner, t.id)) : undefined
   if (before?.slot && x.agenda && Object.hasOwn(x.agenda, before.slot)) delete x.agenda[before.slot]
   const slot = state === 'confirmed' ? newId('a') : undefined
   if (slot) x.agenda[slot] = { date: t.date, start: t.start, duration: t.duration, member }
@@ -813,6 +916,8 @@ export function applyDecision(x: Studio, t: Turn, state: Decision['state'], opts
   // Once answered, the request no longer holds the client's own slot.
   const row = Object.hasOwn(x.requests, t.owner) ? x.requests[t.owner] : undefined
   if (row) row.busy = busyOf(withoutSlot(readSlots(row.busy), t))
+  // A gift card this turn took from, or gave back to: every client holding it sees its balance now.
+  refreshCards(x, [price?.coupon?.code, before?.coupon])
 }
 
 /** A member's live future turns: confirmed with her, or asked for her and not answered yet. */
@@ -848,7 +953,7 @@ export function turnsInside(d: Studio, a: Absence, now = new Date()): Turn[] {
 
 /** The studio's own hours on `date`, as `10:00–19:00`, or null when it is closed then. */
 export function hoursOn(d: Studio, date: string) {
-  if (studioClosed(absences(d), date)) return null
+  if (studioClosed(closedTimes(d), date)) return null
   const today = rangesFor(d, '', date)
   return today.length ? today.map(([a, z]) => `${clock(a)}–${clock(z)}`).join(' · ') : null
 }
@@ -860,6 +965,7 @@ export function hoursOn(d: Studio, date: string) {
  * --------------------------------------------------------------------------------------------- */
 
 const MAX_MONEY = 1e10
+const isMoney = (v: unknown): v is number => Number.isInteger(v) && (v as number) >= 0 && (v as number) < MAX_MONEY
 const validDate = isDay
 
 /** A service's price for a turn on `date`: its sale price while the sale lasts (turns up to its last day). */
@@ -926,7 +1032,27 @@ export function coupons(d: Studio): Coupon[] {
     ]
   })
 }
-export type CouponProblem = 'unknown' | 'off' | 'expired' | 'used' | 'services'
+/** `spent`: a gift card with no balance left (or, used once, already used). */
+export type CouponProblem = 'unknown' | 'off' | 'expired' | 'used' | 'spent' | 'services'
+
+/*
+ * Gift cards (codes of a fixed amount). The owner picks what happens when a card is worth more than
+ * the turn: `keep` (the default) keeps the rest for next time; `once` uses the card on one turn and
+ * the rest is lost. A card's balance is never stored where a client can write it: it comes from the
+ * studio's own confirmed answers (what each one took off), so it cannot go below zero, a second
+ * confirmation sees what the first took, and a turn cancelled, refused or marked «No vino» gives its
+ * amount back.
+ */
+export type GiftMode = 'keep' | 'once'
+export const giftModeOf = (d: Studio): GiftMode => (d.giftLeftover === 'once' ? 'once' : 'keep')
+
+/** A gift card's state from its uses: how many, and what is left (0 once used, in `once` mode). */
+export function cardBalance(c: Pick<Coupon, 'amount'>, uses: Pick<CouponUse, 'off'>[], mode: GiftMode) {
+  // An answer saved before `couponOff` existed counts as the whole card: never more balance than real.
+  const spent = uses.reduce((n, u) => n + (u.off ?? c.amount), 0)
+  const left = mode === 'once' ? (uses.length ? 0 : c.amount) : Math.max(0, c.amount - spent)
+  return { used: uses.length, spent, left }
+}
 
 export interface Pricing {
   lines: { id: string; name: string; list: number; price: number; sale: boolean; from: boolean }[]
@@ -935,6 +1061,11 @@ export interface Pricing {
   /** What the sale prices take off the list prices. */
   saved: number
   coupon?: { code: string; discount: number }
+  /**
+   * A gift card: what it was worth before this turn (`before`), what is left after it (`left`) and,
+   * used once, what is lost (`lost`).
+   */
+  card?: { mode: GiftMode; amount: number; before: number; left: number; lost: number }
   /** The code the client typed, when the studio's rows say it does not apply. */
   couponProblem?: CouponProblem
   /** The code typed, when the viewer cannot read the codes (a client): the studio checks it. */
@@ -951,7 +1082,7 @@ const pesos = (cents: number) => Math.round(cents / 100) * 100
  * (on the services it covers), then the payment method's percent on what is left. `uses` counts a
  * code's other uses; without it (a client's view) the code waits for the studio.
  */
-export function pricingOf(d: Studio, b: { date: string; services: { id: string }[]; pay?: string; coupon?: string }, uses?: (code: string) => number): Pricing {
+export function pricingOf(d: Studio, b: { date: string; services: { id: string }[]; pay?: string; coupon?: string }, uses?: (code: string) => CouponUse[]): Pricing {
   const lines: Pricing['lines'] = []
   for (const s of b.services) {
     const listed = d.services && Object.hasOwn(d.services, s.id) ? d.services[s.id] : undefined
@@ -967,11 +1098,28 @@ export function pricingOf(d: Studio, b: { date: string; services: { id: string }
     else {
       const c = coupons(d).find((x) => x.code === code)
       const covered = c ? lines.filter((l) => !c.services.length || c.services.includes(l.id)).reduce((n, l) => n + l.price, 0) : 0
-      const problem: CouponProblem | undefined = !c ? 'unknown' : !c.active ? 'off' : c.until && b.date > c.until ? 'expired' : c.maxUses && uses(code) >= c.maxUses ? 'used' : !covered ? 'services' : undefined
+      const others = uses(code)
+      const mode = giftModeOf(d)
+      // A gift card's limit is its balance; «Usos como máximo» is for percent codes.
+      const card = c?.kind === 'fixed' ? cardBalance(c, others, mode) : undefined
+      const problem: CouponProblem | undefined = !c
+        ? 'unknown'
+        : !c.active
+          ? 'off'
+          : c.until && b.date > c.until
+            ? 'expired'
+            : card
+              ? !card.left ? 'spent' : !covered ? 'services' : undefined
+              : c.maxUses && others.length >= c.maxUses
+                ? 'used'
+                : !covered
+                  ? 'services'
+                  : undefined
       if (problem) out.couponProblem = problem
       else {
-        const discount = Math.min(covered, c!.kind === 'fixed' ? c!.amount : pesos((covered * c!.percent) / 100))
+        const discount = Math.min(covered, card ? card.left : pesos((covered * c!.percent) / 100))
         if (discount > 0) out.coupon = { code, discount }
+        if (card) out.card = { mode, amount: c!.amount, before: card.left, left: mode === 'once' ? 0 : card.left - discount, lost: mode === 'once' ? card.left - discount : 0 }
       }
     }
   }
@@ -1040,15 +1188,57 @@ export function ledger(d: Studio, now = new Date()): Entry[] {
  * end in «No vino», whatever the client's row says now. A use comes back only when the studio records a
  * cancellation. The turn being looked at is left out, unless it already happened (a past answer stands).
  */
-export interface CouponUse { owner: string; id: string; code: string; past: boolean }
+export interface CouponUse {
+  owner: string
+  id: string
+  code: string
+  past: boolean
+  /** What it took off (centavos); null for an answer saved before the studio kept it. */
+  off: number | null
+}
 export function couponUseList(d: Studio, now = new Date()): CouponUse[] {
   const out: CouponUse[] = []
   for (const owner of Object.keys(d.decisions ?? {}))
-    for (const x of readDecisions(d, owner)) if (x.state === 'confirmed' && x.coupon && !x.noShow) out.push({ owner, id: x.id, code: x.coupon, past: fromKey(x.date, x.start) <= now })
+    for (const x of readDecisions(d, owner)) if (x.state === 'confirmed' && x.coupon && !x.noShow) out.push({ owner, id: x.id, code: x.coupon, past: fromKey(x.date, x.start) <= now, off: x.couponOff ?? null })
   return out
 }
-export const couponUses = (list: CouponUse[], code: string, owner?: string, id?: string) =>
-  list.filter((u) => u.code === code && (u.past || !(u.owner === owner && u.id === id))).length
+/** A code's uses but the turn being looked at (unless that one already happened). */
+export const otherUses = (list: CouponUse[], code: string, owner?: string, id?: string) =>
+  list.filter((u) => u.code === code && (u.past || !(u.owner === owner && u.id === id)))
+export const couponUses = (list: CouponUse[], code: string, owner?: string, id?: string) => otherUses(list, code, owner, id).length
+
+/** A gift card's balance now, from the studio's answers (null for a code that is not a gift card). */
+export function cardLeft(d: Studio, code: string, list = couponUseList(d)) {
+  const c = coupons(d).find((x) => x.code === code)
+  return c?.kind === 'fixed' ? cardBalance(c, otherUses(list, code), giftModeOf(d)).left : null
+}
+
+/**
+ * Writes each gift card's balance now into every confirmed answer that used it, the only rows its
+ * clients can read (inside the studio's edit, after a change to what the cards took).
+ */
+export function refreshCards(x: Studio, codes: (string | undefined)[]) {
+  const list = couponUseList(x)
+  const left = new Map<string, number>()
+  for (const code of new Set(codes.filter(Boolean) as string[])) {
+    const n = cardLeft(x, code, list)
+    if (n !== null) left.set(code, n)
+  }
+  if (!left.size) return
+  for (const owner of Object.keys(x.decisions ?? {})) {
+    const items = readDecisions(x, owner)
+    if (!items.some((a) => a.coupon && left.has(a.coupon))) continue
+    x.decisions[owner] = {
+      items: JSON.stringify(
+        items.map((a) => {
+          if (!a.coupon || !left.has(a.coupon)) return a
+          const { cardLeft: _, ...rest } = a
+          return a.state === 'confirmed' && !a.noShow ? { ...rest, cardLeft: left.get(a.coupon)! } : rest
+        })
+      ),
+    }
+  }
+}
 
 
 /**
@@ -1065,6 +1255,7 @@ export function recordWithdrawal(x: Studio, owner: string, id: string, errors: {
   if (isPastConfirmed(before)) throw new Error(errors.past)
   if (before.slot && x.agenda && Object.hasOwn(x.agenda, before.slot)) delete x.agenda[before.slot]
   x.decisions[owner] = { items: JSON.stringify(list.map((a) => (a === before ? { ...a, state: 'cancelled' as const, slot: undefined } : a))) }
+  refreshCards(x, [before.coupon])
 }
 
 /** Confirmed turns ahead that the client called off, as the studio confirmed them (its date and time). */
@@ -1095,6 +1286,7 @@ export function markNoShow(x: Studio, owner: string, id: string, on: boolean, er
     return on ? { ...rest, noShow: true } : rest
   })
   x.decisions[owner] = { items: JSON.stringify(next) }
+  refreshCards(x, [before.coupon])
 }
 
 /** One client: their rows (one per device) joined by WhatsApp number. */

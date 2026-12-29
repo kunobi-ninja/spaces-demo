@@ -13,6 +13,8 @@ export interface EstudioBellezaStore {
   deposit: string | null;
   directions: string | null;
   faqs: Record<string, { a: string | null; q: string | null }>;
+  giftLeftover: "keep" | "once" | null;
+  holidays: Record<string, { name: string | null; open: "yes" | "no" | null; removed: "yes" | "no" | null }>;
   hours: Record<string, { end: string | null; member: string | null; start: string | null; weekday: number | null }>;
   instagram: string | null;
   maxPerDay: number | null;

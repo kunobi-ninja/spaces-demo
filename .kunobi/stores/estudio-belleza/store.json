@@ -143,6 +143,35 @@
       },
       "kind": "rows"
     },
+    "giftLeftover": {
+      "kind": "enum",
+      "values": [
+        "keep",
+        "once"
+      ]
+    },
+    "holidays": {
+      "fields": {
+        "name": {
+          "kind": "text"
+        },
+        "open": {
+          "kind": "enum",
+          "values": [
+            "yes",
+            "no"
+          ]
+        },
+        "removed": {
+          "kind": "enum",
+          "values": [
+            "yes",
+            "no"
+          ]
+        }
+      },
+      "kind": "rows"
+    },
     "hours": {
       "fields": {
         "end": {

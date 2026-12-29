@@ -13,6 +13,7 @@
   "buffer": 10,
   "notice": 120,
   "maxPerDay": 0,
+  "giftLeftover": "keep",
   "services": {
     "01-masaje-relajante": {
       "name": "Masaje relajante",
@@ -315,6 +316,7 @@
   },
   "closures": {},
   "absences": {},
+  "holidays": {},
   "requests": {
     "ejemplo-1": {
       "name": "Ana (ejemplo)",
@@ -431,7 +433,7 @@
       "percent": 0,
       "amount": 2500000,
       "until": "2027-06-30",
-      "maxUses": 1,
+      "maxUses": 0,
       "services": "",
       "active": "yes",
       "note": "Gift card que Ana le regaló a Laura."
