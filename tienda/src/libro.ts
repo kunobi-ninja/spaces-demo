@@ -48,7 +48,9 @@ export function useLibro({ productos, tienda, crudo }: { productos: Producto[]; 
   // deleting their row frees nothing; an order counts once, and never against itself.
   const usadoPor = new Map<string, Set<string>>()
   for (const [id, g] of Object.entries(estados)) {
-    const c = normalizarCupon(g?.cupon)
+    // Orders taken before `cupon` existed: their snapshot (also seller-owned) says which coupon they used.
+    const t = g?.cupon === undefined || g?.cupon === null ? leerTomado(g?.pedido) : undefined
+    const c = normalizarCupon(g?.cupon ?? (t && t.descuentoCupon > 0 ? t.cupon : ''))
     if (!c || g?.estado === 'cancelado') continue
     usadoPor.set(c, (usadoPor.get(c) ?? new Set()).add(id))
   }

@@ -78,6 +78,8 @@ export function celdaCSV(x: string | number, sep = ','): string {
   if (typeof x === 'number') return Number.isFinite(x) ? (sep === ';' ? String(x).replace('.', ',') : String(x)) : ''
   let s = x.replace(/[\r\n\t\u0000-\u001f\u007f-\u009f\u2028\u2029]+/g, ' ')
   if (/^\s*[=+\-@]/.test(s)) s = `'${s}`
+  // Opened with another separator, the cell splits there: no piece may start a formula either.
+  s = s.replace(/([,;]\s*)(?=[=+\-@])/g, "$1'")
   return `"${s.replace(/"/g, '""')}"`
 }
 /**
