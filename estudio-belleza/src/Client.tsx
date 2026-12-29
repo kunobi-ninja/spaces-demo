@@ -150,7 +150,9 @@ export function Client({ data, raw, status, w, locale, onUnlock }: { data: Studi
   const personLabel = person === ANY ? w.anyone : w.withPerson({ name: memberName(raw, person) })
 
   const [filter, setFilter] = React.useState<'all' | Category>('all')
-  const [date, setDate] = React.useState(today)
+  const [dayPicked, setDate] = React.useState(today)
+  // A page left open past midnight moves on to the new day, never a day that is gone.
+  const date = dayPicked < today ? today : dayPicked
   const [picked, setPicked] = React.useState<{ date: string; start: number } | null>(null)
   const [me, setMe] = useSaved<{ name: string; phone: string; birthday?: string }>('datos', { name: '', phone: '', birthday: '' })
   const [bMonth = '', bDay = ''] = (me.birthday ?? '').split('-')
