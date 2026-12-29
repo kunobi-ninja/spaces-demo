@@ -236,6 +236,13 @@ function Agenda({ data, raw, w, locale, saver, writable, setTab }: { data: Studi
   // A person's week: their confirmed turns, and the requests asked for them or for anyone who does it.
   const forWho = (t: Turn) => who === 'all' || personOfTurn(t) === who || (!personOfTurn(t) && staffFor(raw, t.services.map((s) => s.id)).includes(who))
   const inWeek = live.filter(forWho)
+  // On a phone the week scrolls sideways: start it at today, not on Monday.
+  const weekRef = React.useRef<HTMLDivElement>(null)
+  React.useEffect(() => {
+    const el = weekRef.current
+    const day = el?.querySelector<HTMLElement>('.eb-wday.is-today')
+    if (el && el.scrollWidth > el.clientWidth) el.scrollLeft = day ? day.getBoundingClientRect().left - el.getBoundingClientRect().left + el.scrollLeft : 0
+  }, [week])
 
   const setup = [
     !raw.whatsapp && { text: w.setupWhatsapp, tab: 'estudio' as Tab },
@@ -407,7 +414,7 @@ function Agenda({ data, raw, w, locale, saver, writable, setTab }: { data: Studi
             ))}
           </div>
         )}
-        <div className="eb-week">
+        <div className="eb-week" ref={weekRef}>
           {dates.map((d) => {
             const list = inWeek.filter((t) => t.date === d)
             return (
