@@ -43,6 +43,24 @@
         "no"
       ]
     },
+    "link_pago": {
+      "kind": "text"
+    },
+    "ajuste_transferencia": {
+      "kind": "int",
+      "min": -50,
+      "max": 50
+    },
+    "ajuste_efectivo": {
+      "kind": "int",
+      "min": -50,
+      "max": 50
+    },
+    "ajuste_link": {
+      "kind": "int",
+      "min": -50,
+      "max": 50
+    },
     "hace_envios": {
       "kind": "enum",
       "values": [
@@ -62,6 +80,96 @@
     },
     "retiro_nota": {
       "kind": "text"
+    },
+    "retiro_direccion": {
+      "kind": "text"
+    },
+    "hace_coordinar": {
+      "kind": "enum",
+      "values": [
+        "si",
+        "no"
+      ]
+    },
+    "zonas": {
+      "kind": "rows",
+      "fields": {
+        "nombre": {
+          "kind": "text"
+        },
+        "costo": {
+          "kind": "money",
+          "currency": "ARS"
+        },
+        "orden": {
+          "kind": "int",
+          "min": 0
+        }
+      }
+    },
+    "zona_horaria": {
+      "kind": "text"
+    },
+    "horarios": {
+      "kind": "rows",
+      "fields": {
+        "dia": {
+          "kind": "int",
+          "min": 0,
+          "max": 6
+        },
+        "desde": {
+          "kind": "text"
+        },
+        "hasta": {
+          "kind": "text"
+        }
+      }
+    },
+    "cerrados": {
+      "kind": "rows",
+      "fields": {
+        "fecha": {
+          "kind": "text"
+        },
+        "nota": {
+          "kind": "text"
+        }
+      }
+    },
+    "acepta_cerrado": {
+      "kind": "enum",
+      "values": [
+        "si",
+        "no"
+      ]
+    },
+    "promos": {
+      "kind": "rows",
+      "fields": {
+        "titulo": {
+          "kind": "text"
+        },
+        "texto": {
+          "kind": "text"
+        },
+        "producto": {
+          "kind": "text"
+        },
+        "desde": {
+          "kind": "text"
+        },
+        "hasta": {
+          "kind": "text"
+        },
+        "activa": {
+          "kind": "enum",
+          "values": [
+            "si",
+            "no"
+          ]
+        }
+      }
     },
     "categorias": {
       "kind": "rows",
@@ -87,6 +195,13 @@
         "precio": {
           "kind": "money",
           "currency": "ARS"
+        },
+        "oferta": {
+          "kind": "money",
+          "currency": "ARS"
+        },
+        "oferta_hasta": {
+          "kind": "text"
         },
         "categoria": {
           "kind": "text"
@@ -125,6 +240,13 @@
         "agotadas": {
           "kind": "text"
         },
+        "stock": {
+          "kind": "int",
+          "min": 0
+        },
+        "stock_opciones": {
+          "kind": "text"
+        },
         "orden": {
           "kind": "int",
           "min": 0
@@ -153,12 +275,55 @@
           "min": 1
         }
       }
+    },
+    "cupones": {
+      "kind": "rows",
+      "fields": {
+        "codigo": {
+          "kind": "text"
+        },
+        "tipo": {
+          "kind": "enum",
+          "values": [
+            "porcentaje",
+            "fijo"
+          ]
+        },
+        "porcentaje": {
+          "kind": "int",
+          "min": 0,
+          "max": 100
+        },
+        "monto": {
+          "kind": "money",
+          "currency": "ARS"
+        },
+        "minimo": {
+          "kind": "money",
+          "currency": "ARS"
+        },
+        "vence": {
+          "kind": "text"
+        },
+        "max_usos": {
+          "kind": "int",
+          "min": 0
+        },
+        "activo": {
+          "kind": "enum",
+          "values": [
+            "si",
+            "no"
+          ]
+        }
+      }
     }
   },
   "rules": {
     "read": {
       "costos": {},
-      "ajustes": {}
+      "ajustes": {},
+      "cupones": {}
     },
     "roles": {
       "editor": true

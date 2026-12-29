@@ -9,10 +9,108 @@
   "acepta_transferencia": "si",
   "acepta_efectivo": "si",
   "acepta_link": "no",
+  "link_pago": "",
+  "ajuste_transferencia": -10,
+  "ajuste_efectivo": -10,
+  "ajuste_link": 0,
   "hace_envios": "si",
-  "envio_nota": "A todo el país. El costo te lo pasamos por WhatsApp.",
+  "envio_nota": "Despachamos en 24 a 48 horas hábiles.",
   "hace_retiro": "si",
-  "retiro_nota": "Sin cargo. Coordinamos el día y el lugar por WhatsApp.",
+  "retiro_nota": "De lunes a viernes de 10 a 19, sin cargo.",
+  "retiro_direccion": "Gurruchaga 1200, Villa Crespo",
+  "hace_coordinar": "si",
+  "zona_horaria": "America/Argentina/Buenos_Aires",
+  "acepta_cerrado": "si",
+  "zonas": {
+    "caba": {
+      "nombre": "CABA",
+      "costo": 350000,
+      "orden": 1
+    },
+    "gba": {
+      "nombre": "Gran Buenos Aires",
+      "costo": 550000,
+      "orden": 2
+    },
+    "interior": {
+      "nombre": "Resto del país (por correo)",
+      "costo": 800000,
+      "orden": 3
+    }
+  },
+  "horarios": {
+    "d1a": {
+      "dia": 1,
+      "desde": "10:00",
+      "hasta": "13:00"
+    },
+    "d1b": {
+      "dia": 1,
+      "desde": "16:00",
+      "hasta": "20:00"
+    },
+    "d2a": {
+      "dia": 2,
+      "desde": "10:00",
+      "hasta": "13:00"
+    },
+    "d2b": {
+      "dia": 2,
+      "desde": "16:00",
+      "hasta": "20:00"
+    },
+    "d3a": {
+      "dia": 3,
+      "desde": "10:00",
+      "hasta": "13:00"
+    },
+    "d3b": {
+      "dia": 3,
+      "desde": "16:00",
+      "hasta": "20:00"
+    },
+    "d4a": {
+      "dia": 4,
+      "desde": "10:00",
+      "hasta": "13:00"
+    },
+    "d4b": {
+      "dia": 4,
+      "desde": "16:00",
+      "hasta": "20:00"
+    },
+    "d5a": {
+      "dia": 5,
+      "desde": "10:00",
+      "hasta": "13:00"
+    },
+    "d5b": {
+      "dia": 5,
+      "desde": "16:00",
+      "hasta": "20:00"
+    },
+    "d6a": {
+      "dia": 6,
+      "desde": "10:00",
+      "hasta": "14:00"
+    }
+  },
+  "cerrados": {
+    "anio-nuevo": {
+      "fecha": "2027-01-01",
+      "nota": "Año nuevo"
+    }
+  },
+  "promos": {
+    "semana-regalo": {
+      "titulo": "Semana del regalo",
+      "texto": "Envolvemos gratis cada compra y la caja de regalo tiene precio especial.",
+      "producto": "caja",
+      "desde": "2026-12-15",
+      "hasta": "2027-01-15",
+      "activa": "si"
+    }
+  },
   "categorias": {
     "ropa": {
       "nombre": "Ropa",
@@ -36,6 +134,8 @@
       "nombre": "Remera de algodón",
       "desc": "Algodón suave y fresco, de corte recto. Va con todo.",
       "precio": 1800000,
+      "oferta": 0,
+      "oferta_hasta": "",
       "categoria": "ropa",
       "foto": "remera.jpg",
       "estado": "disponible",
@@ -45,12 +145,16 @@
       "opcion2": "Color",
       "valores2": "Blanco, Negro, Verde",
       "agotadas": "XL",
+      "stock": null,
+      "stock_opciones": "",
       "orden": 1
     },
     "buzo": {
       "nombre": "Buzo con capucha",
       "desc": "Por dentro es suave y abrigado. Tiene bolsillo adelante y capucha con cordón.",
       "precio": 3900000,
+      "oferta": 3490000,
+      "oferta_hasta": "2027-01-06",
       "categoria": "ropa",
       "foto": "buzo.jpg",
       "estado": "nuevo",
@@ -60,12 +164,16 @@
       "opcion2": "Color",
       "valores2": "Gris, Azul",
       "agotadas": "",
+      "stock": null,
+      "stock_opciones": "",
       "orden": 2
     },
     "taza": {
       "nombre": "Taza de cerámica",
       "desc": "Hecha a mano, de 350 ml. Se puede lavar en el lavavajillas. Cada una es única.",
       "precio": 950000,
+      "oferta": 0,
+      "oferta_hasta": "",
       "categoria": "hogar",
       "foto": "taza.jpg",
       "estado": "disponible",
@@ -75,12 +183,16 @@
       "opcion2": "",
       "valores2": "",
       "agotadas": "",
+      "stock": 3,
+      "stock_opciones": "{\"Crema\":2,\"Verde\":0,\"Terracota\":1}",
       "orden": 3
     },
     "vela": {
       "nombre": "Vela de soja",
       "desc": "En frasco de vidrio. Dura unas 30 horas encendida.",
       "precio": 750000,
+      "oferta": 0,
+      "oferta_hasta": "",
       "categoria": "hogar",
       "foto": "vela.jpg",
       "estado": "pocas",
@@ -90,12 +202,16 @@
       "opcion2": "",
       "valores2": "",
       "agotadas": "Limón",
+      "stock": 2,
+      "stock_opciones": "",
       "orden": 4
     },
     "bolso": {
       "nombre": "Bolso de tela",
       "desc": "Tela resistente, manijas largas y un bolsillo adentro. Entra todo.",
       "precio": 1200000,
+      "oferta": 0,
+      "oferta_hasta": "",
       "categoria": "accesorios",
       "foto": "bolso.jpg",
       "estado": "disponible",
@@ -105,12 +221,16 @@
       "opcion2": "",
       "valores2": "",
       "agotadas": "",
+      "stock": null,
+      "stock_opciones": "",
       "orden": 5
     },
     "gorro": {
       "nombre": "Gorro tejido",
       "desc": "Tejido a mano, abrigado y elástico. Talle único.",
       "precio": 1100000,
+      "oferta": 0,
+      "oferta_hasta": "",
       "categoria": "accesorios",
       "foto": "gorro.jpg",
       "estado": "agotado",
@@ -120,12 +240,16 @@
       "opcion2": "",
       "valores2": "",
       "agotadas": "",
+      "stock": null,
+      "stock_opciones": "",
       "orden": 6
     },
     "caja": {
       "nombre": "Caja de regalo",
       "desc": "Una taza, una vela y una tarjeta escrita a mano, en una caja lista para regalar.",
       "precio": 1650000,
+      "oferta": 1290000,
+      "oferta_hasta": "2027-01-15",
       "categoria": "regalos",
       "foto": "caja.jpg",
       "estado": "nuevo",
@@ -135,12 +259,16 @@
       "opcion2": "",
       "valores2": "",
       "agotadas": "",
+      "stock": null,
+      "stock_opciones": "",
       "orden": 7
     },
     "tarjeta": {
       "nombre": "Tarjeta de regalo",
       "desc": "Para que elijan lo que más les guste. Te la mandamos por WhatsApp.",
       "precio": 1000000,
+      "oferta": 0,
+      "oferta_hasta": "",
       "categoria": "regalos",
       "foto": "",
       "estado": "disponible",
@@ -150,6 +278,8 @@
       "opcion2": "",
       "valores2": "",
       "agotadas": "",
+      "stock": null,
+      "stock_opciones": "",
       "orden": 8
     }
   },
@@ -183,6 +313,28 @@
     "general": {
       "margen": 90,
       "redondeo": 500
+    }
+  },
+  "cupones": {
+    "bienvenida": {
+      "codigo": "BIENVENIDA10",
+      "tipo": "porcentaje",
+      "porcentaje": 10,
+      "monto": 0,
+      "minimo": 2000000,
+      "vence": "2027-03-31",
+      "max_usos": 100,
+      "activo": "si"
+    },
+    "regalo": {
+      "codigo": "REGALO2000",
+      "tipo": "fijo",
+      "porcentaje": 0,
+      "monto": 200000,
+      "minimo": 1500000,
+      "vence": "2027-01-31",
+      "max_usos": 20,
+      "activo": "si"
     }
   }
 }

@@ -1,14 +1,18 @@
 import * as React from 'react'
 import * as kunobi from 'kunobi'
 import { edit, useStore, useStoreStatus } from 'kunobi'
+import { ZONA_HORARIA, cuentaDe, esDia, linkSeguro, minutosDe, momentoEn, normalizarCupon, precioEn, sumarDias } from './reglas'
+import type { Cuenta, Cupon, DiaCerrado, Horario, MotivoCupon, Promo, Zona } from './reglas'
 
 /*
  * The shop's data and the rules around it. Three LiveStores:
- * - `tienda-catalogo`: the shop (name, WhatsApp, payment and delivery), its categories and products,
- *   which every visitor reads; and `costos` and `ajustes`, which only the seller reads (the store's
- *   rules give a visitor nothing of them).
+ * - `tienda-catalogo`: the shop (name, WhatsApp, payment and delivery, zones, hours, promos), its
+ *   categories and products, which every visitor reads; and `costos`, `ajustes` and `cupones`, which
+ *   only the seller reads (the store's rules give a visitor nothing of them).
  * - `tienda-pedidos`: one row per customer (`own`: each visitor writes only theirs, and reads only
- *   theirs), with the open cart and the orders they sent; and the seller's state of each order.
+ *   theirs), with the open cart and the orders they sent; the seller's state of each order
+ *   (`estados`, which no customer reads); and `seguimiento`, one row per customer that the seller
+ *   writes and only that customer reads: where each of their orders is.
  * - `tienda-visitas`: one row per visitor of the link: which days they came, what they opened and
  *   where they came from. No name, no phone.
  * Money in the stores is in cents (a `money` field); everything the page computes is in pesos.
@@ -23,13 +27,26 @@ export interface Producto {
   id: string
   nombre: string
   desc: string
+  /** The product's own price. */
   precio: number
+  /** A sale price (0: none) and its last day (empty: until the seller takes it away). */
+  oferta: number
+  ofertaHasta: string
+  /** What it costs today: the sale price while the sale lasts. */
+  vale: number
   categoria: string
   foto: string
+  /** As shown: `agotado` also when the stock count is 0. */
   estado: Estado
+  /** As the seller set it. */
+  estadoGuardado: Estado
   visible: boolean
   opciones: Opcion[]
   orden: number
+  /** Units left, when the seller counts them (null: not counted). */
+  stock: number | null
+  /** Units left of an option's value, by its stored value (only the values the seller counts). */
+  stockValores: Map<string, number>
 }
 export interface Opcion {
   nombre: string
@@ -52,12 +69,24 @@ export interface Tienda {
   alias: string
   titular: string
   pagos: Pago[]
+  /** Percent by payment method: -10 is 10% off, 5 is 5% more. */
+  ajustesPago: Record<Pago, number>
+  /** The seller's own payment link (an https address), or empty. */
+  linkPago: string
   entregas: Entrega[]
   envioNota: string
   retiroNota: string
+  retiroDireccion: string
+  zonas: Zona[]
+  horarios: Horario[]
+  cerrados: DiaCerrado[]
+  /** When closed, orders are still taken, for when the shop opens. */
+  aceptaCerrado: boolean
+  zonaHoraria: string
+  promos: Promo[]
 }
 export type Pago = 'transferencia' | 'efectivo' | 'link'
-export type Entrega = 'envio' | 'retiro'
+export type Entrega = 'envio' | 'retiro' | 'coordinar'
 
 export const pesos = (cents: unknown) => (Number.isFinite(cents) ? (cents as number) / 100 : 0)
 export const cents = (p: number) => Math.round(p * 100)
@@ -71,14 +100,32 @@ export const lista = (x: unknown) =>
     .filter(Boolean)
 
 const ESTADOS: Estado[] = ['disponible', 'nuevo', 'pocas', 'agotado']
+const entero = (x: unknown) => (Number.isInteger(x) && (x as number) >= 0 ? (x as number) : null)
+/** Below this many units left, the shop says how many. */
+export const POCAS = 3
+
+/** `{"M": 3, "Negro": 0}`: units left per option value, whole and not negative. */
+export function leerStockValores(txt: unknown): Map<string, number> {
+  const m = new Map<string, number>()
+  const c = json(txt)
+  if (!c || typeof c !== 'object' || Array.isArray(c)) return m
+  for (const [k, n] of Object.entries(c).slice(0, 100)) if (entero(n) !== null) m.set(k.slice(0, 60), n as number)
+  return m
+}
+export const guardarStockValores = (m: Map<string, number>) => JSON.stringify(Object.fromEntries(m))
+
+/** The day today where the shop is. */
+export const hoyEnTienda = (zona = ZONA_HORARIA) => momentoEn(zona).dia
 
 /**
  * A product row as the page uses it, whatever the row holds. `p` may be the row in the shown
  * language; `crudo` is the row as stored, which gives each option's stored values.
  */
-export function leerProducto(id: string, p: any, crudo: any = p): Producto {
+export function leerProducto(id: string, p: any, crudo: any = p, hoy = hoyEnTienda()): Producto {
+  const stockValores = leerStockValores(crudo?.stock_opciones)
   // Sold out as stored or as translated: a translation made before the seller's last change still counts.
-  const agotadas = new Set([...lista(p?.agotadas), ...lista(crudo?.agotadas)])
+  // A value whose count reached 0 is sold out too.
+  const agotadas = new Set([...lista(p?.agotadas), ...lista(crudo?.agotadas), ...[...stockValores].filter(([, n]) => n === 0).map(([v]) => v)])
   const opciones = [
     [p?.opcion, p?.valores, crudo?.valores],
     [p?.opcion2, p?.valores2, crudo?.valores2],
@@ -89,19 +136,59 @@ export function leerProducto(id: string, p: any, crudo: any = p): Producto {
       const crudos = o.valores.map((v, i) => guardados[i] ?? v)
       return { ...o, crudos, agotadas: o.valores.filter((v, i) => agotadas.has(v) || agotadas.has(crudos[i])) }
     })
+  const estadoGuardado: Estado = ESTADOS.includes(crudo?.estado) ? crudo.estado : 'disponible'
+  const stock = entero(crudo?.stock)
+  const precios = { precio: pesos(crudo?.precio), oferta: pesos(crudo?.oferta), ofertaHasta: esDia(crudo?.oferta_hasta) ? crudo.oferta_hasta : '' }
   return {
     id,
     nombre: texto(p?.nombre) || id,
     desc: texto(p?.desc),
-    precio: pesos(p?.precio),
+    ...precios,
+    vale: precioEn(precios, hoy),
     categoria: texto(p?.categoria),
     foto: texto(p?.foto),
-    estado: ESTADOS.includes(p?.estado) ? p.estado : 'disponible',
+    estado: stock === 0 ? 'agotado' : estadoGuardado,
+    estadoGuardado,
     visible: p?.visible !== 'no',
     opciones,
     orden: Number.isFinite(p?.orden) ? p.orden : 999,
+    stock,
+    stockValores,
   }
 }
+
+/** How many of `p` with these options (stored values) can still be ordered; Infinity when not counted. */
+export function maxUnidades(p: Producto, crudas: string[]) {
+  let max = p.stock ?? Infinity
+  for (const v of crudas) {
+    const n = p.stockValores.get(v)
+    if (n !== undefined) max = Math.min(max, n)
+  }
+  return max
+}
+
+const dePromo = (id: string, x: any): Promo => ({
+  id,
+  titulo: texto(x?.titulo).slice(0, 80),
+  texto: texto(x?.texto).slice(0, 240),
+  producto: texto(x?.producto),
+  desde: esDia(x?.desde) ? x.desde : '',
+  hasta: esDia(x?.hasta) ? x.hasta : '',
+  activa: x?.activa !== 'no',
+})
+
+/** The seller's coupons (only the seller reads them). */
+export const leerCupones = (rows: unknown): Cupon[] =>
+  Object.entries(rows && typeof rows === 'object' ? (rows as Record<string, any>) : {}).map(([id, c]) => ({
+    id,
+    codigo: normalizarCupon(c?.codigo),
+    tipo: c?.tipo === 'fijo' ? 'fijo' : 'porcentaje',
+    valor: c?.tipo === 'fijo' ? pesos(c?.monto) : (entero(c?.porcentaje) ?? 0),
+    minimo: pesos(c?.minimo),
+    vence: esDia(c?.vence) ? c.vence : '',
+    maxUsos: entero(c?.max_usos) ?? 0,
+    activo: c?.activo !== 'no',
+  }))
 
 export function leerTienda(d: any): Tienda {
   const pagos: Pago[] = []
@@ -111,6 +198,9 @@ export function leerTienda(d: any): Tienda {
   const entregas: Entrega[] = []
   if (si(d?.hace_envios)) entregas.push('envio')
   if (si(d?.hace_retiro)) entregas.push('retiro')
+  if (si(d?.hace_coordinar)) entregas.push('coordinar')
+  const porcentaje = (x: unknown) => (Number.isInteger(x) && (x as number) >= -50 && (x as number) <= 50 ? (x as number) : 0)
+  const filas = (x: unknown) => Object.entries(x && typeof x === 'object' ? (x as Record<string, any>) : {})
   return {
     nombre: texto(d?.nombre),
     lema: texto(d?.lema),
@@ -127,6 +217,21 @@ export function leerTienda(d: any): Tienda {
     entregas: entregas.length ? entregas : ['retiro'],
     envioNota: texto(d?.envio_nota),
     retiroNota: texto(d?.retiro_nota),
+    retiroDireccion: texto(d?.retiro_direccion),
+    ajustesPago: { transferencia: porcentaje(d?.ajuste_transferencia), efectivo: porcentaje(d?.ajuste_efectivo), link: porcentaje(d?.ajuste_link) },
+    linkPago: linkSeguro(d?.link_pago),
+    zonas: filas(d?.zonas)
+      .map(([id, z]) => ({ id, nombre: texto(z?.nombre).slice(0, 60) || id, costo: pesos(z?.costo), orden: Number.isFinite(z?.orden) ? z.orden : 999 }))
+      .sort((a, b) => a.orden - b.orden),
+    horarios: filas(d?.horarios).flatMap(([id, h]) => {
+      const desde = minutosDe(h?.desde)
+      const hasta = minutosDe(h?.hasta)
+      return Number.isInteger(h?.dia) && h.dia >= 0 && h.dia <= 6 && desde !== null && hasta !== null && desde < hasta ? [{ id, semana: h.dia as number, desde, hasta }] : []
+    }),
+    cerrados: filas(d?.cerrados).flatMap(([id, c]) => (esDia(c?.fecha) ? [{ id, fecha: c.fecha as string, nota: texto(c?.nota).slice(0, 80) }] : [])),
+    aceptaCerrado: d?.acepta_cerrado !== 'no',
+    zonaHoraria: texto(d?.zona_horaria) || ZONA_HORARIA,
+    promos: filas(d?.promos).map(([id, x]) => dePromo(id, x)),
   }
 }
 
@@ -148,16 +253,19 @@ export function useCatalogo(traducir: (d: any) => any = (d) => d) {
   const crudo = useStore(CATALOGO) as any
   const estado: any = useStoreStatus(CATALOGO) ?? {}
   const d = crudo ? traducir(crudo) : undefined
+  const tienda = leerTienda(d)
+  const hoy = hoyEnTienda(tienda.zonaHoraria)
   // A small catalog: worked out on every render, so it never shows stale data.
   const productos = Object.entries(d?.productos ?? {})
-    .map(([id, p]) => leerProducto(id, p, propio(crudo?.productos, id)))
+    .map(([id, p]) => leerProducto(id, p, propio(crudo?.productos, id), hoy))
     .sort((a, b) => a.orden - b.orden || a.nombre.localeCompare(b.nombre))
   const categorias: Categoria[] = Object.entries(d?.categorias ?? {})
     .map(([id, c]: [string, any]) => ({ id, nombre: texto(c?.nombre) || id, orden: Number.isFinite(c?.orden) ? c.orden : 999 }))
     .sort((a, b) => a.orden - b.orden)
   return {
     crudo,
-    tienda: leerTienda(d),
+    tienda,
+    hoy,
     productos,
     categorias,
     costos: (crudo?.costos ?? {}) as Record<string, { costo?: number | null }>,
@@ -214,21 +322,29 @@ export interface Pedido {
   numero: string
   fecha: string
   items: ItemPedido[]
+  /** What the customer's page worked out: shown to them, never trusted by the panel. */
+  subtotal: number
+  envio: number | null
   total: number
   pago: string
   entrega: string
+  /** The delivery zone's id. */
+  zona: string
   direccion: string
+  cupon: string
   nota: string
+  /** Sent while the shop was closed: for when it opens. */
+  abrir: boolean
 }
 const MAX_PEDIDOS = 200
 const MAX_LINEAS = 50
 const MAX_UNIDADES = 999
 const PAGOS: Pago[] = ['transferencia', 'efectivo', 'link']
-const ENTREGAS: Entrega[] = ['envio', 'retiro']
+const ENTREGAS: Entrega[] = ['envio', 'retiro', 'coordinar']
 const precioValido = (x: unknown) => (Number.isFinite(x) && (x as number) >= 0 ? (x as number) : 0)
 
 /** `map[key]` only when `key` is the map's own: a visitor's text never reaches `__proto__` or `constructor`. */
-export const propio = <T>(map: Record<string, T> | null | undefined, key: unknown): T | undefined => (map && typeof key === 'string' && Object.hasOwn(map, key) ? map[key] : undefined)
+export const propio = <T = any>(map: Record<string, T> | null | undefined, key: unknown): T | undefined => (map && typeof key === 'string' && Object.hasOwn(map, key) ? map[key] : undefined)
 
 /**
  * The orders of a customer's row, each field of the type the seller's panel expects. A customer
@@ -253,8 +369,13 @@ export const leerPedidos = (txt: unknown, fila?: string): Pedido[] => {
       fecha: texto(p.fecha),
       pago: PAGOS.includes(p.pago) ? p.pago : '',
       entrega: ENTREGAS.includes(p.entrega) ? p.entrega : '',
+      zona: texto(p.zona).slice(0, 60),
       direccion: texto(p.direccion).slice(0, 200),
+      cupon: normalizarCupon(p.cupon),
       nota: texto(p.nota).slice(0, 500),
+      abrir: p.abrir === true,
+      subtotal: precioValido(p.subtotal),
+      envio: p.envio === null ? null : precioValido(p.envio),
       total: precioValido(p.total),
       items: (Array.isArray(p.items) ? p.items : [])
         .filter((it: any) => it && typeof it === 'object' && Number.isInteger(it.n) && it.n > 0 && it.n <= MAX_UNIDADES)
@@ -290,11 +411,14 @@ export interface LineaVista {
   sinOpcion: boolean
 }
 
-/** A customer's order line checked against today's catalog (`x`: its product, if still there). */
-export function lineaDelCatalogo(it: ItemPedido, x: Producto | undefined): LineaVista {
+/**
+ * A customer's order line checked against today's catalog (`x`: its product, if still there), at
+ * the price the product had on `dia`, the order's day (a sale then still counts).
+ */
+export function lineaDelCatalogo(it: ItemPedido, x: Producto | undefined, dia = hoyEnTienda()): LineaVista {
   const base = { id: it.id, valores: it.valores, n: it.n, deCliente: false, sinVerificar: false, sinOpcion: false }
   if (!x) return { ...base, nombre: it.nombre || it.id, opciones: it.opciones, precio: 0, deCliente: true }
-  const linea = { ...base, nombre: x.nombre, precio: x.precio, opciones: '', sinOpcion: x.estado === 'agotado' }
+  const linea = { ...base, nombre: x.nombre, precio: precioEn(x, dia), opciones: '', sinOpcion: x.estado === 'agotado' }
   if (!x.opciones.length) return linea
   const k = x.opciones.map((o, i) => o.crudos.indexOf(it.valores[i]))
   if (it.valores.length !== x.opciones.length || k.some((j) => j < 0)) {
@@ -315,7 +439,7 @@ export function lineaDelCatalogo(it: ItemPedido, x: Producto | undefined): Linea
  * seller's own row (`estados`, which customers cannot read or write), and a taken order is shown from
  * it, whatever the catalog or the customer's row say afterwards. Prices in pesos here, cents stored.
  */
-export interface Tomado {
+export interface Tomado extends Cuenta {
   enviado: string
   numero: string
   fecha: string
@@ -323,20 +447,43 @@ export interface Tomado {
   nombre: string
   telefono: string
   lineas: LineaVista[]
-  total: number
   entrega: string
   pago: string
   direccion: string
   nota: string
+  abrir: boolean
 }
 
 /** The customer's order exactly as sent, to compare with what the seller took. */
 export const comoLoMando = (o: Pedido) =>
-  JSON.stringify([o.numero, o.fecha, o.items.map((it) => [it.id, it.nombre, it.opciones, it.valores, it.n, it.precio]), o.total, o.entrega, o.pago, o.direccion, o.nota])
+  JSON.stringify([
+    o.numero,
+    o.fecha,
+    o.items.map((it) => [it.id, it.nombre, it.opciones, it.valores, it.n, it.precio]),
+    o.total,
+    o.entrega,
+    o.zona,
+    o.pago,
+    o.cupon,
+    o.direccion,
+    o.nota,
+  ])
 
 const centavos = (x: unknown) => (Number.isInteger(x) && (x as number) >= 0 ? (x as number) : null)
+/** Cents that may be below zero (a discount). */
+const conSigno = (x: unknown) => (Number.isInteger(x) ? (x as number) : null)
+const MOTIVOS: MotivoCupon[] = ['', 'pendiente', 'noExiste', 'inactivo', 'vencido', 'minimo', 'agotado']
 
-export const guardarTomado = (t: Tomado) => JSON.stringify({ ...t, total: cents(t.total), lineas: t.lineas.map((l) => ({ ...l, precio: cents(l.precio) })) })
+export const guardarTomado = (t: Tomado) =>
+  JSON.stringify({
+    ...t,
+    subtotal: cents(t.subtotal),
+    envio: t.envio === null ? null : cents(t.envio),
+    ajustePago: cents(t.ajustePago),
+    descuentoCupon: cents(t.descuentoCupon),
+    total: cents(t.total),
+    lineas: t.lineas.map((l) => ({ ...l, precio: cents(l.precio) })),
+  })
 
 /** What the seller took, or undefined when the row holds none (or something broken). */
 export function leerTomado(txt: unknown): Tomado | undefined {
@@ -357,6 +504,7 @@ export function leerTomado(txt: unknown): Tomado | undefined {
       sinOpcion: l.sinOpcion === true,
     })
   }
+  const subtotal = centavos(t.subtotal)
   return {
     enviado: t.enviado,
     numero: texto(t.numero).slice(0, 20),
@@ -364,13 +512,121 @@ export function leerTomado(txt: unknown): Tomado | undefined {
     nombre: texto(t.nombre).slice(0, 80),
     telefono: texto(t.telefono).slice(0, 40),
     lineas,
+    // A snapshot from before totals were broken down: its lines are the subtotal.
+    subtotal: subtotal === null ? lineas.reduce((s, l) => s + l.precio * l.n, 0) : pesos(subtotal),
+    envio: centavos(t.envio) === null ? null : pesos(t.envio),
+    zona: texto(t.zona).slice(0, 60),
+    ajustePago: pesos(conSigno(t.ajustePago) ?? 0),
+    porcentajePago: Number.isInteger(t.porcentajePago) ? t.porcentajePago : 0,
+    cupon: normalizarCupon(t.cupon),
+    descuentoCupon: pesos(centavos(t.descuentoCupon) ?? 0),
+    cuponMotivo: MOTIVOS.includes(t.cuponMotivo) ? t.cuponMotivo : '',
     total: pesos(t.total),
     entrega: ENTREGAS.includes(t.entrega) ? t.entrega : '',
     pago: PAGOS.includes(t.pago) ? t.pago : '',
     direccion: texto(t.direccion),
     nota: texto(t.nota),
+    abrir: t.abrir === true,
   }
 }
+
+/**
+ * The day whose prices and coupons an order gets: the day it was sent, but never in the future and
+ * never more than two days back (the customer writes the date, so an old date must not keep a sale
+ * or a coupon that has ended; two days cover an order sent just before midnight and read later).
+ */
+export function diaDelPedido(fecha: string, zona: string, hoy = hoyEnTienda(zona)) {
+  const t = Date.parse(fecha)
+  const dia = Number.isFinite(t) ? momentoEn(zona, new Date(t)).dia : hoy
+  const antes = sumarDias(hoy, -2)
+  return dia > hoy ? hoy : dia < antes ? antes : dia
+}
+
+/**
+ * An order as the seller should read it, worked out only from the seller's data: each line from the
+ * catalog (`lineaDelCatalogo`), then the coupon, the payment method and the delivery zone
+ * (`cuentaDe`). What the customer's page said (its total, its delivery cost) is not used.
+ */
+export function tomarPedido(
+  o: Pedido,
+  cliente: { nombre: string; telefono: string },
+  porId: Map<string, Producto>,
+  tienda: Tienda,
+  cupones: Cupon[] | undefined,
+  usos?: (codigo: string) => number,
+): Tomado {
+  const dia = diaDelPedido(o.fecha, tienda.zonaHoraria)
+  const lineas = o.items.map((it) => lineaDelCatalogo(it, porId.get(it.id), dia))
+  const subtotal = lineas.reduce((s, it) => s + it.precio * it.n, 0)
+  const cuenta = cuentaDe({ subtotal, entrega: o.entrega, zona: o.zona, pago: o.pago, cupon: o.cupon }, tienda, cupones, { dia, usos })
+  return {
+    ...cuenta,
+    enviado: comoLoMando(o),
+    numero: o.numero,
+    fecha: o.fecha,
+    nombre: cliente.nombre,
+    telefono: cliente.telefono,
+    lineas,
+    entrega: o.entrega,
+    pago: o.pago,
+    direccion: o.direccion,
+    nota: o.nota,
+    abrir: o.abrir,
+  }
+}
+
+/** A birthday as `MM-DD`, or empty. */
+export const leerCumple = (x: unknown) => {
+  const m = typeof x === 'string' ? x.match(/^(\d{2})-(\d{2})$/) : null
+  return m && Number(m[1]) >= 1 && Number(m[1]) <= 12 && Number(m[2]) >= 1 && Number(m[2]) <= 31 ? x as string : ''
+}
+
+// ── Where each order is, for its customer ───────────────────────────────────
+
+/** The order's steps as its customer reads them; `nuevo` is "received". */
+export const PASOS = ['nuevo', 'aceptado', 'listo', 'enviado', 'retirar', 'entregado', 'cancelado'] as const
+export type Paso = (typeof PASOS)[number]
+
+/** What the customer reads of one order: the seller writes it, only that customer reads it. */
+export interface Seguimiento {
+  id: string
+  numero: string
+  fecha: string
+  estado: Paso
+  /** The total as the seller worked it out (coupon, delivery and payment included). */
+  total: number
+  pagado: boolean
+  entrega: string
+  actualizado: string
+}
+const MAX_SEGUIMIENTOS = 50
+
+export function leerSeguimiento(txt: unknown): Seguimiento[] {
+  const l = json(txt)
+  if (!Array.isArray(l)) return []
+  return l.slice(-MAX_SEGUIMIENTOS).flatMap((s) =>
+    s && typeof s === 'object' && typeof s.id === 'string' && (PASOS as readonly string[]).includes(s.estado)
+      ? [
+          {
+            id: s.id,
+            numero: texto(s.numero).slice(0, 20),
+            fecha: texto(s.fecha),
+            estado: s.estado,
+            total: pesos(centavos(s.total) ?? 0),
+            pagado: s.pagado === true,
+            entrega: ENTREGAS.includes(s.entrega) ? s.entrega : '',
+            actualizado: texto(s.actualizado),
+          },
+        ]
+      : [],
+  )
+}
+/** A customer's list with `s` in it (in place of the same order's), as the store keeps it. */
+export const conSeguimiento = (antes: unknown, s: Seguimiento) =>
+  JSON.stringify([...leerSeguimiento(antes).filter((x) => x.id !== s.id), s].slice(-MAX_SEGUIMIENTOS).map((x) => ({ ...x, total: cents(x.total) })))
+
+/** The customer row an order belongs to: its id up to the last `:` (`visitor:ab12:k3` → `visitor:ab12`). */
+export const clienteDelPedido = (id: string) => id.slice(0, Math.max(0, id.lastIndexOf(':')))
 
 /**
  * Whether a cart or order line's chosen options are still in the catalog and in stock: one value
@@ -428,7 +684,7 @@ export function useCliente() {
     if (!Object.keys(carrito).length && Object.keys(enFila).length) setGuardado(enFila)
   }, [fila, carrito, setGuardado])
 
-  const pendiente = React.useRef<ReturnType<typeof setTimeout>>()
+  const pendiente = React.useRef<ReturnType<typeof setTimeout>>(undefined)
   const setCarrito = React.useCallback(
     (cambiar: Record<string, number> | ((antes: Record<string, number>) => Record<string, number>)) => {
       if (!idGuardado) setIdGuardado(yo)
@@ -450,11 +706,13 @@ export function useCliente() {
     [idGuardado, setIdGuardado, setGuardado, puedeGuardar, yo],
   )
 
-  return { yo, fila, carrito, setCarrito, puedeGuardar, datosCliente, setDatosCliente }
+  // Where the seller has their orders: only this customer's row reaches this page (the store's rules).
+  const seguimiento = leerSeguimiento(propio(datos?.seguimiento, yo)?.pedidos)
+  return { yo, fila, carrito, setCarrito, puedeGuardar, datosCliente, setDatosCliente, seguimiento }
 }
 
 /** Saves an order in the customer's row. True when the store kept it. */
-export async function guardarPedido(yo: string, pedido: Pedido, cliente: { nombre: string; telefono: string; entrega: Entrega; direccion: string; pago: Pago }) {
+export async function guardarPedido(yo: string, pedido: Pedido, cliente: { nombre: string; telefono: string; entrega: Entrega; direccion: string; pago: Pago; cumple: string }) {
   let r: any
   try {
     r = await edit(PEDIDOS, (d: any) => {
@@ -478,7 +736,13 @@ export async function guardarPedido(yo: string, pedido: Pedido, cliente: { nombr
 export function usePedidos() {
   const datos = useStore(PEDIDOS) as any
   const estado: any = useStoreStatus(PEDIDOS) ?? {}
-  return { clientes: (datos?.clientes ?? {}) as Record<string, any>, estados: (datos?.estados ?? {}) as Record<string, any>, estado, cerrado: cerrada(estado) }
+  return {
+    clientes: (datos?.clientes ?? {}) as Record<string, any>,
+    estados: (datos?.estados ?? {}) as Record<string, any>,
+    seguimiento: (datos?.seguimiento ?? {}) as Record<string, any>,
+    estado,
+    cerrado: cerrada(estado),
+  }
 }
 
 /** A short order number customers can read out: `T-K3F9Q`. */
