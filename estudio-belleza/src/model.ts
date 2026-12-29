@@ -1203,11 +1203,15 @@ export function safeCell(v: string | number) {
 /** The same table as tab-separated text, for pasting into a spreadsheet. */
 export const tsv = (table: (string | number)[][]) => `${table.map((r) => r.map((v) => `"${safeCell(v).replace(/"/g, '""')}"`).join('\t')).join('\n')}\n`
 
-/** The studio's payment link, only when it is a plain https address. */
+/**
+ * The studio's payment link, only when it is a plain https address. The template's sample
+ * (example.com) is not a link anyone can pay at: clients never see it.
+ */
 export function payLinkOf(raw: string | null | undefined) {
   try {
     const u = new URL((raw ?? '').trim())
-    return u.protocol === 'https:' && !u.username && !u.password && u.hostname.includes('.') ? u.href : ''
+    const sample = /(^|\.)example\.(com|org|net)$/.test(u.hostname)
+    return u.protocol === 'https:' && !u.username && !u.password && u.hostname.includes('.') && !sample ? u.href : ''
   } catch {
     return ''
   }

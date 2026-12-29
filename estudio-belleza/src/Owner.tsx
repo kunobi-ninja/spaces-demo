@@ -239,7 +239,7 @@ function Agenda({ data, raw, w, locale, saver, writable, setTab }: { data: Studi
 
   const setup = [
     !raw.whatsapp && { text: w.setupWhatsapp, tab: 'estudio' as Tab },
-    (!raw.payLink || /example\.com/.test(raw.payLink)) && { text: w.setupPayLink, tab: 'cobros' as Tab },
+    !payLinkOf(raw.payLink) && { text: w.setupPayLink, tab: 'cobros' as Tab },
     Object.keys(raw.requests ?? {}).some((k) => SAMPLE.test(k)) && { text: w.setupSamples, tab: 'clientas' as Tab },
     !raw.instagram && { text: w.setupInstagram, tab: 'estudio' as Tab },
     services.some((s) => s.active === 'yes' && !s.price) && { text: w.setupPrices, tab: 'servicios' as Tab },
