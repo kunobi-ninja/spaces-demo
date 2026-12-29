@@ -257,10 +257,14 @@ export interface Booking {
   cancelledAt?: string
 }
 /** `changed`: the client edited the request after the studio confirmed or declined it. */
-/** `withdrawn`: the client cancelled it themselves («Canceló»). */
-export type State = 'pending' | 'confirmed' | 'declined' | 'cancelled' | 'changed' | 'withdrawn'
+/**
+ * `withdrawn`: the client cancelled it themselves («Canceló»).
+ * `reused`: it carries the id of a turn the studio confirmed and that already happened, asking for
+ * something else; it is never answered and holds no time.
+ */
+export type State = 'pending' | 'confirmed' | 'declined' | 'cancelled' | 'changed' | 'withdrawn' | 'reused'
 /** What the owner should look at twice: a request the client wrote can say anything. */
-export type Flag = 'unknownService' | 'priceDiffers' | 'tooShort' | 'outsideHours' | 'unqualified' | 'coupon' | 'reused'
+export type Flag = 'unknownService' | 'priceDiffers' | 'tooShort' | 'outsideHours' | 'unqualified' | 'coupon'
 export interface Turn extends Booking {
   owner: string
   name: string
@@ -446,12 +450,18 @@ export const decisionFor = (b: Booking, state: Decision['state'], opts: { slot?:
 /** Whether two copies of a request ask for the same thing: time, services and person. */
 export const sameRequest = (a: Booking, b: Booking) => sameSlot(a, b) && serviceIds(a) === serviceIds(b) && a.member === b.member
 
-function stateOf(decisions: Decision[], b: Booking): State {
+/** Whether an answer is for exactly this request: same time, services and asked person. */
+const answers = (x: Decision, b: Booking) => sameSlot(x, b) && x.services === serviceIds(b) && (x.asked ?? ANY) === b.member
+/** A confirmed answer whose turn already happened: final, never replaced. */
+const isPastConfirmed = (x: Decision, now = new Date()) => x.state === 'confirmed' && fromKey(x.date, x.start) <= now
+
+function stateOf(decisions: Decision[], b: Booking, now = new Date()): State {
   // The client's own word that they are not coming wins over any answer: the time is free again.
   if (b.cancelledAt) return 'withdrawn'
   const answer = decisions.find((x) => x.id === b.id)
   if (!answer) return 'pending'
-  return sameSlot(answer, b) && answer.services === serviceIds(b) && (answer.asked ?? ANY) === b.member ? answer.state : 'changed'
+  if (answers(answer, b)) return answer.state
+  return isPastConfirmed(answer, now) ? 'reused' : 'changed'
 }
 export const isLive = (s: State) => s === 'pending' || s === 'confirmed' || s === 'changed'
 export const isOpen = (s: State) => s === 'pending' || s === 'changed'
@@ -507,7 +517,6 @@ export function turns(d: Studio, now = new Date()): Turn[] {
         const answer = decisions.find((x) => x.id === b.id)
         const assigned = state === 'confirmed' && !solo && isMember(d, answer?.member) ? answer!.member! : ''
         const checked = check(d, b, usesOf(r.id, b.id))
-        if (isOpen(state) && reusesPast(decisions, b, now)) checked.flags.push('reused')
         // A confirmed turn costs what the studio confirmed, whatever the client's row says now.
         const kept = state === 'confirmed' && answer?.total !== undefined
         const total = kept ? answer!.total! : checked.total
@@ -567,7 +576,7 @@ export function orphans(d: Studio): Orphan[] {
     for (const s of readSlots(r.busy)) if (!open.some((b) => sameSlot(b, s))) out.push({ ...s, kind: 'busy', key: r.id, name: text(r.name, 100) })
     // An agenda row is explained only while the request it confirmed is still there, unchanged, or the
     // client called it off and the studio still has to take note (listed under «Cancelaron su turno»).
-    for (const x of decisions) if (x.state === 'confirmed' && x.slot && list.some((b) => b.id === x.id && (b.cancelledAt ? sameSlot(x, b) : stateOf(decisions, b) === 'confirmed'))) slots.add(x.slot)
+    for (const x of decisions) if (x.state === 'confirmed' && x.slot && list.some((b) => b.id === x.id && (b.cancelledAt ? answers(x, b) : stateOf(decisions, b) === 'confirmed'))) slots.add(x.slot)
   }
   for (const a of rows(d.agenda)) {
     const s = readSlot(a)
@@ -757,9 +766,9 @@ export function suggestMember(d: Studio, t: Turn, skipAgenda?: string): string {
 export function applyDecision(x: Studio, t: Turn, state: Decision['state'], opts: { member?: string; reason?: string; errors: { past: string; overlap: string; member: string; gone?: string; reused?: string } }) {
   if (t.state === 'withdrawn') throw new Error(opts.errors.gone ?? opts.errors.member)
   const answers = readDecisions(x, t.owner)
-  // A turn that already happened stays as the studio answered it: a new request must bring a new id.
-  if (reusesPast(answers, t)) throw new Error(opts.errors.reused ?? opts.errors.past)
   const before = answers.find((a) => a.id === t.id)
+  // A turn that already happened stays as the studio answered it: a new request must bring a new id.
+  if (t.state === 'reused' || (before && isPastConfirmed(before))) throw new Error(opts.errors.reused ?? opts.errors.past)
   const solo = isSolo(x)
   const member = solo ? '' : opts.member ?? ''
   if (state === 'confirmed') {
@@ -1017,21 +1026,37 @@ export function couponUseList(d: Studio, now = new Date()): CouponUse[] {
 export const couponUses = (list: CouponUse[], code: string, owner?: string, id?: string) =>
   list.filter((u) => u.code === code && (u.past || !(u.owner === owner && u.id === id))).length
 
-/** A request reusing the id of a turn the studio confirmed and that already happened: never answered again. */
-export const reusesPast = (decisions: Decision[], b: Booking, now = new Date()) =>
-  decisions.some((x) => x.id === b.id && x.state === 'confirmed' && fromKey(x.date, x.start) <= now && !(sameSlot(x, b) && x.services === serviceIds(b)))
 
 /**
  * The studio takes note that a client called off a confirmed turn: the answer becomes «cancelled»,
  * its agenda row goes and, only now, a code it used is free again.
  */
-export function recordWithdrawal(x: Studio, owner: string, id: string, errors: { gone: string }) {
-  const answers = readDecisions(x, owner)
-  const before = answers.find((a) => a.id === id && a.state === 'confirmed')
+export function recordWithdrawal(x: Studio, owner: string, id: string, errors: { gone: string; past: string }) {
+  const list = readDecisions(x, owner)
+  const before = list.find((a) => a.id === id && a.state === 'confirmed')
   const row = x.requests && Object.hasOwn(x.requests, owner) ? x.requests[owner] : undefined
-  if (!before || !readList(row?.list).find((b) => b.id === id)?.cancelledAt) throw new Error(errors.gone)
+  const b = readList(row?.list).find((c) => c.id === id)
+  // Only the very request the studio confirmed, called off before its time.
+  if (!before || !b?.cancelledAt || !answers(before, b)) throw new Error(errors.gone)
+  if (isPastConfirmed(before)) throw new Error(errors.past)
   if (before.slot && x.agenda && Object.hasOwn(x.agenda, before.slot)) delete x.agenda[before.slot]
-  x.decisions[owner] = { items: JSON.stringify(answers.map((a) => (a === before ? { ...a, state: 'cancelled' as const, slot: undefined } : a))) }
+  x.decisions[owner] = { items: JSON.stringify(list.map((a) => (a === before ? { ...a, state: 'cancelled' as const, slot: undefined } : a))) }
+}
+
+/** Confirmed turns ahead that the client called off, as the studio confirmed them (its date and time). */
+export function withdrawals(d: Studio, now = new Date()) {
+  const out: { owner: string; id: string; date: string; start: number; name: string; names: string[] }[] = []
+  for (const r of rows(d.requests)) {
+    const list = readList(r.list)
+    for (const x of readDecisions(d, r.id)) {
+      if (x.state !== 'confirmed' || fromKey(x.date, x.start) <= now) continue
+      const b = list.find((c) => c.id === x.id)
+      if (!b?.cancelledAt || !answers(x, b)) continue
+      const names = x.services.split(',').filter(Boolean).map((id) => (d.services && Object.hasOwn(d.services, id) ? d.services[id]?.name ?? '' : '') || b.services.find((s) => s.id === id)?.name || '')
+      out.push({ owner: r.id, id: x.id, date: x.date, start: x.start, name: plain(r.name, 100), names })
+    }
+  }
+  return out.sort((a, b) => (a.date + clock(a.start)).localeCompare(b.date + clock(b.start)))
 }
 
 /** Marks a past confirmed turn as «No vino» (or back). */
@@ -1152,7 +1177,7 @@ export function safeCell(v: string | number) {
   return /^[=+\-@]/.test(s) ? `'${s}` : s
 }
 /** The same table as tab-separated text, for pasting into a spreadsheet. */
-export const tsv = (table: (string | number)[][]) => `${table.map((r) => r.map(safeCell).join('\t')).join('\n')}\n`
+export const tsv = (table: (string | number)[][]) => `${table.map((r) => r.map((v) => `"${safeCell(v).replace(/"/g, '""')}"`).join('\t')).join('\n')}\n`
 
 /** The studio's payment link, only when it is a plain https address. */
 export function payLinkOf(raw: string | null | undefined) {

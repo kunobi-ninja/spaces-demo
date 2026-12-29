@@ -32,6 +32,7 @@ import {
   ledger,
   markNoShow,
   recordWithdrawal,
+  withdrawals,
   memberName,
   mins,
   money,
@@ -279,8 +280,8 @@ function Agenda({ data, raw, w, locale, saver, writable, setTab }: { data: Studi
     .filter((e) => e.state === 'confirmed' && e.past && e.date >= plus(today, -7))
     .reverse()
   // Confirmed turns the client called off: the studio takes note, which frees the time (and any code).
-  const withdrawn = all.filter((t) => t.state === 'withdrawn' && fromKey(t.date, t.start) > now && readDecisions(raw, t.owner).some((a) => a.id === t.id && a.state === 'confirmed'))
-  const takeNote = (t: Turn) => saver.run((x) => recordWithdrawal(x, t.owner, t.id, { gone: w.errGone }), w.withdrawalNoted)
+  const withdrawn = withdrawals(raw, now)
+  const takeNote = (t: { owner: string; id: string }) => saver.run((x) => recordWithdrawal(x, t.owner, t.id, { gone: w.errGone, past: w.errPast }), w.withdrawalNoted)
   const setNoShow = (e: Entry, on: boolean) => saver.run((x) => markNoShow(x, e.owner, e.id, on, { gone: w.errGone, future: w.errFuture }), on ? w.markedNoShow : w.markedCame)
 
   const message = (t: Turn) => {
@@ -349,7 +350,7 @@ function Agenda({ data, raw, w, locale, saver, writable, setTab }: { data: Studi
           <p>{w.withdrawnLine}</p>
           {withdrawn.map((t) => (
             <div key={keyOf(t)} className="eb-hours-row">
-              <span>{dateLabel(t.date, locale, 'short')} · {clock(t.start)} · <strong>{t.name || w.someone}</strong> · {t.services.map((s) => s.name).join(' + ')}</span>
+              <span>{dateLabel(t.date, locale, 'short')} · {clock(t.start)} · <strong>{t.name || w.someone}</strong> · {t.names.join(' + ')}</span>
               <button type="button" className="eb-btn is-small" disabled={saver.busy || !writable} onClick={() => takeNote(t)}>{w.takeNote}</button>
             </div>
           ))}
