@@ -11,7 +11,7 @@ import { Importar } from './Importar'
 import { Promos } from './Promos'
 import { renglonesCuenta } from './Shop'
 import { Clientes, Ventas } from './Ventas'
-import { esDia, horaDe, linkSeguro, minutosDe } from './reglas'
+import { cierreDe, esDia, horaDe, linkSeguro, minutosDe } from './reglas'
 import { dia, resumirVisitas } from './visitas'
 
 /*
@@ -796,14 +796,18 @@ function Horarios({ w, locale, tienda, crudo }: { w: W; locale: string; tienda: 
               <b>{nombreDia(n)}</b>
               {rangos.length === 0 && <span className="td-tenue">{p.closedDay}</span>}
               {rangos.map(([id, h]: [string, any]) => (
-                <div key={`${id}-${h?.desde}-${h?.hasta}`} className="td-rango">
-                  <input type="time" aria-label={p.hoursFrom({ day: nombreDia(n) })} defaultValue={h?.desde ?? ''} onBlur={(e) => guardar(id, 'desde', e.target.value)} />
-                  <span aria-hidden="true">–</span>
-                  <input type="time" aria-label={p.hoursTo({ day: nombreDia(n) })} defaultValue={h?.hasta ?? ''} onBlur={(e) => guardar(id, 'hasta', e.target.value)} />
-                  <button className="td-x" aria-label={p.hoursRemove({ day: nombreDia(n) })} onClick={() => cambiarCatalogo((d) => void delete d.horarios[id])}>
-                    ×
-                  </button>
-                </div>
+                <React.Fragment key={`${id}-${h?.desde}-${h?.hasta}`}>
+                  <div className="td-rango">
+                    <input type="time" aria-label={p.hoursFrom({ day: nombreDia(n) })} defaultValue={h?.desde ?? ''} onBlur={(e) => guardar(id, 'desde', e.target.value)} />
+                    <span aria-hidden="true">–</span>
+                    <input type="time" aria-label={p.hoursTo({ day: nombreDia(n) })} defaultValue={h?.hasta ?? ''} onBlur={(e) => guardar(id, 'hasta', e.target.value)} />
+                    <button className="td-x" aria-label={p.hoursRemove({ day: nombreDia(n) })} onClick={() => cambiarCatalogo((d) => void delete d.horarios[id])}>
+                      ×
+                    </button>
+                  </div>
+                  {/* The shop skips a time that closes before it opens: say so, or the day looks open and is not. */}
+                  {(minutosDe(h?.desde) ?? 0) >= (cierreDe(h?.hasta) ?? 0) && <small className="td-alerta">{p.hoursBad}</small>}
+                </React.Fragment>
               ))}
               {rangos.length < 2 && (
                 <button className="td-link" onClick={() => cambiarCatalogo((d) => void (d.horarios[idNuevo('h')] = { dia: n, desde: rangos.length ? '17:00' : '10:00', hasta: rangos.length ? '20:00' : '13:00' }))}>

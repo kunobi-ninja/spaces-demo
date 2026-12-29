@@ -56,6 +56,11 @@ export function minutosDe(hora: unknown): number | null {
   const min = Number(m[2])
   return h <= 24 && min < 60 && h * 60 + min <= 1440 ? h * 60 + min : null
 }
+/** A closing time: `00:00` is midnight at the end of the day, as a time box can only write it. */
+export const cierreDe = (hora: unknown) => {
+  const m = minutosDe(hora)
+  return m === 0 ? 1440 : m
+}
 export const horaDe = (minutos: number) => `${String(Math.floor(minutos / 60)).padStart(2, '0')}:${String(minutos % 60).padStart(2, '0')}`
 
 export interface Horario {

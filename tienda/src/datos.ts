@@ -1,7 +1,7 @@
 import * as React from 'react'
 import * as kunobi from 'kunobi'
 import { edit, useStore, useStoreStatus } from 'kunobi'
-import { ZONA_HORARIA, cuentaDe, enUnaLinea, esDia, linkSeguro, sinControles, minutosDe, momentoEn, normalizarCupon, precioEn, sumarDias } from './reglas'
+import { ZONA_HORARIA, cierreDe, cuentaDe, enUnaLinea, esDia, linkSeguro, sinControles, minutosDe, momentoEn, normalizarCupon, precioEn, sumarDias } from './reglas'
 import type { Cuenta, Cupon, DiaCerrado, Horario, MotivoCupon, Promo, Zona } from './reglas'
 
 /*
@@ -230,7 +230,7 @@ export function leerTienda(d: any): Tienda {
       .sort((a, b) => a.orden - b.orden),
     horarios: filas(d?.horarios).flatMap(([id, h]) => {
       const desde = minutosDe(h?.desde)
-      const hasta = minutosDe(h?.hasta)
+      const hasta = cierreDe(h?.hasta)
       return Number.isInteger(h?.dia) && h.dia >= 0 && h.dia <= 6 && desde !== null && hasta !== null && desde < hasta ? [{ id, semana: h.dia as number, desde, hasta }] : []
     }),
     cerrados: filas(d?.cerrados).flatMap(([id, c]) => (esDia(c?.fecha) ? [{ id, fecha: c.fecha as string, nota: texto(c?.nota).slice(0, 80) }] : [])),

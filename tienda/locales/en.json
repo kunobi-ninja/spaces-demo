@@ -403,6 +403,7 @@
   "words.panel.hoursFrom": { "text": "{{day}}: from", "from": "97e471f9" },
   "words.panel.hoursTo": { "text": "{{day}}: to", "from": "f91af7d5" },
   "words.panel.hoursRemove": { "text": "Remove these hours on {{day}}", "from": "a22b1d70" },
+  "words.panel.hoursBad": { "text": "These hours close before they open, so they don't count. If you close at midnight, put 00:00.", "from": "02d93a6c" },
   "words.panel.acceptClosed": { "text": "Take orders while closed", "from": "97f753b6" },
   "words.panel.acceptClosedHelp": { "text": "If you turn it off, people can look and fill their cart, but only order when you're open.", "from": "49d940f6" },
   "words.panel.closedDaysTitle": { "text": "Days closed", "from": "c1071741" },
