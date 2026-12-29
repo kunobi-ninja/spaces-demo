@@ -310,12 +310,18 @@ export function lineaDelCatalogo(it: ItemPedido, x: Producto | undefined): Linea
 
 /**
  * What the seller took: the order as the customer had sent it (`enviado`, to notice a later change)
- * and the lines, total, delivery, payment, address and note the seller saw then. It is kept in the
+ * and the number, date, customer, lines, total, delivery, payment, address and note the seller saw
+ * then. It is kept in the
  * seller's own row (`estados`, which customers cannot read or write), and a taken order is shown from
  * it, whatever the catalog or the customer's row say afterwards. Prices in pesos here, cents stored.
  */
 export interface Tomado {
   enviado: string
+  numero: string
+  fecha: string
+  /** The customer's name and phone as they were. */
+  nombre: string
+  telefono: string
   lineas: LineaVista[]
   total: number
   entrega: string
@@ -325,7 +331,8 @@ export interface Tomado {
 }
 
 /** The customer's order exactly as sent, to compare with what the seller took. */
-export const comoLoMando = (o: Pedido) => JSON.stringify([o.items.map((it) => [it.id, it.nombre, it.opciones, it.valores, it.n, it.precio]), o.total, o.entrega, o.pago, o.direccion, o.nota])
+export const comoLoMando = (o: Pedido) =>
+  JSON.stringify([o.numero, o.fecha, o.items.map((it) => [it.id, it.nombre, it.opciones, it.valores, it.n, it.precio]), o.total, o.entrega, o.pago, o.direccion, o.nota])
 
 const centavos = (x: unknown) => (Number.isInteger(x) && (x as number) >= 0 ? (x as number) : null)
 
@@ -352,6 +359,10 @@ export function leerTomado(txt: unknown): Tomado | undefined {
   }
   return {
     enviado: t.enviado,
+    numero: texto(t.numero).slice(0, 20),
+    fecha: texto(t.fecha),
+    nombre: texto(t.nombre).slice(0, 80),
+    telefono: texto(t.telefono).slice(0, 40),
     lineas,
     total: pesos(t.total),
     entrega: ENTREGAS.includes(t.entrega) ? t.entrega : '',

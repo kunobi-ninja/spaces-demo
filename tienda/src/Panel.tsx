@@ -139,33 +139,49 @@ function Pedidos({ w, dinero, locale, tienda, productos }: Props) {
   // today's catalog: its prices, names and options come from the catalog (by product id and the
   // chosen values), and whatever only the customer says is marked. Once the seller takes it (any
   // other state), it is shown as they took it (`Tomado`, kept in the seller's own row), whatever the
-  // catalog or the customer's row say afterwards; a later change by the customer shows beside it.
-  const todos = Object.entries(clientes)
-    .flatMap(([id, c]) =>
-      leerPedidos(c?.pedidos, id).map((o) => {
-        const lineasHoy = o.items.map((it) => lineaDelCatalogo(it, delCatalogo.get(it.id)))
-        const totalHoy = lineasHoy.reduce((s, it) => s + it.precio * it.n, 0)
-        const guardado = propio(estados, o.id)
-        const elegido = (ESTADOS as readonly string[]).includes(guardado?.estado) ? (guardado.estado as string) : 'nuevo'
-        const tomado = elegido !== 'nuevo' ? leerTomado(guardado?.pedido) : undefined
-        const hoy: Tomado = { enviado: comoLoMando(o), lineas: lineasHoy, total: totalHoy, entrega: o.entrega, pago: o.pago, direccion: o.direccion, nota: o.nota }
-        const visto = tomado ?? hoy
-        return {
-          ...o,
-          ...visto,
-          hoy,
-          tomado,
-          totalEnviado: o.total,
-          distinto: !tomado && (o.total !== totalHoy || lineasHoy.some((it, i) => it.deCliente || it.precio !== o.items[i].precio)),
-          cambiado: Boolean(tomado) && tomado!.enviado !== hoy.enviado,
-          cliente: id,
-          nombre: typeof c?.nombre === 'string' ? c.nombre.slice(0, 80) : '',
-          telefono: typeof c?.telefono === 'string' ? c.telefono : '',
-          estado: tomado ? elegido : 'nuevo',
-        }
+  // catalog or the customer's row say afterwards (number, date, name and phone too); a later change by
+  // the customer shows beside it, and one they delete stays, marked.
+  const leidos = Object.entries(clientes).flatMap(([id, c]) => {
+    const nombre = typeof c?.nombre === 'string' ? c.nombre.slice(0, 80) : ''
+    const telefono = typeof c?.telefono === 'string' ? c.telefono.slice(0, 40) : ''
+    return leerPedidos(c?.pedidos, id).map((o) => {
+      const lineas = o.items.map((it) => lineaDelCatalogo(it, delCatalogo.get(it.id)))
+      const total = lineas.reduce((s, it) => s + it.precio * it.n, 0)
+      const hoy: Tomado = { enviado: comoLoMando(o), numero: o.numero, fecha: o.fecha, nombre, telefono, lineas, total, entrega: o.entrega, pago: o.pago, direccion: o.direccion, nota: o.nota }
+      const distinto = o.total !== total || lineas.some((it, i) => it.deCliente || it.precio !== o.items[i].precio)
+      return { id: o.id, hoy, totalEnviado: o.total, distinto }
+    })
+  })
+  const tomadoDe = (id: string) => {
+    const g = propio(estados, id)
+    const estado = (ESTADOS as readonly string[]).includes(g?.estado) ? (g.estado as string) : 'nuevo'
+    const tomado = estado !== 'nuevo' ? leerTomado(g?.pedido) : undefined
+    return tomado ? { estado, tomado } : undefined
+  }
+  const vistos = new Set(leidos.map((o) => o.id))
+  const todos = [
+    ...leidos.map((o) => {
+      const t = tomadoDe(o.id)
+      return {
+        ...(t?.tomado ?? o.hoy),
+        id: o.id,
+        hoy: o.hoy as Tomado | undefined,
+        tomado: t?.tomado,
+        totalEnviado: o.totalEnviado,
+        distinto: !t && o.distinto,
+        cambiado: Boolean(t) && t!.tomado.enviado !== o.hoy.enviado,
+        borrado: false,
+        estado: t?.estado ?? 'nuevo',
+      }
+    }),
+    // Taken orders the customer's row no longer has: shown as taken, so they never just vanish.
+    ...Object.keys(estados)
+      .filter((id) => !vistos.has(id))
+      .flatMap((id) => {
+        const t = tomadoDe(id)
+        return t ? [{ ...t.tomado, id, hoy: undefined, tomado: t.tomado, totalEnviado: t.tomado.total, distinto: false, cambiado: false, borrado: true, estado: t.estado }] : []
       }),
-    )
-    .sort((a, b) => b.fecha.localeCompare(a.fecha))
+  ].sort((a, b) => b.fecha.localeCompare(a.fecha))
   const suma = (xs: typeof todos) => xs.reduce((s, o) => s + o.total, 0)
   const nuevos = todos.filter((o) => o.estado === 'nuevo')
   const porCobrar = todos.filter((o) => o.estado === 'nuevo' || o.estado === 'confirmado')
@@ -178,12 +194,14 @@ function Pedidos({ w, dinero, locale, tienda, productos }: Props) {
   // it is read against the catalog again.
   const cambiarEstado = (o: (typeof todos)[number], e: string) =>
     void edit(PEDIDOS, (d: any) => {
-      d.estados[o.id] = { ...propio(d.estados, o.id), estado: e, pedido: e === 'nuevo' ? null : guardarTomado(o.tomado ?? o.hoy) }
+      const tomar = o.tomado ?? o.hoy
+      if (!tomar || (e === 'nuevo' && o.borrado)) return
+      d.estados[o.id] = { ...propio(d.estados, o.id), estado: e, pedido: e === 'nuevo' ? null : guardarTomado(tomar) }
     })
   const borrarEjemplos = () =>
     void edit(PEDIDOS, (d: any) => {
       for (const id of ejemplos) {
-        for (const o of leerPedidos(d.clientes[id]?.pedidos, id)) delete d.estados[o.id]
+        for (const o of Object.keys(d.estados)) if (o.startsWith(`${id}:`)) delete d.estados[o]
         delete d.clientes[id]
       }
     })
@@ -250,7 +268,7 @@ function Pedidos({ w, dinero, locale, tienda, productos }: Props) {
                   </div>
                   <select className="td-estado" value={o.estado} onChange={(e) => cambiarEstado(o, e.target.value)} disabled={!estado.canEdit} aria-label={p.state}>
                     {ESTADOS.map((e) => (
-                      <option key={e} value={e}>
+                      <option key={e} value={e} disabled={e === 'nuevo' && o.borrado}>
                         {p.filters[e]}
                       </option>
                     ))}
@@ -262,7 +280,12 @@ function Pedidos({ w, dinero, locale, tienda, productos }: Props) {
                     {p.priceMismatch({ sent: dinero(o.totalEnviado) })}
                   </p>
                 )}
-                {o.cambiado && (
+                {o.borrado && (
+                  <p className="td-alerta" role="alert">
+                    {p.orderDeleted}
+                  </p>
+                )}
+                {o.cambiado && o.hoy && (
                   <div className="td-cambio" role="alert">
                     <p className="td-alerta">{p.orderChanged}</p>
                     <small>{p.orderChangedNow}</small>
