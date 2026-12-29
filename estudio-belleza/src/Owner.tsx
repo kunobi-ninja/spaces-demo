@@ -7,12 +7,15 @@ import {
   PLACEHOLDERS,
   type Absence,
   type Entry,
+  type Holiday,
+  type Pricing,
   type Studio,
   type StoreStatus,
   type Turn,
   absences,
   applyDecision,
   busyOf,
+  cardLeft,
   clientBook,
   clock,
   copyText,
@@ -24,6 +27,9 @@ import {
   dayKey,
   dayMonth,
   firstFree,
+  giftModeOf,
+  holidayAbsences,
+  holidays,
   fromKey,
   hasOwnHours,
   isAhead,
@@ -68,7 +74,7 @@ import {
   whatsapp,
   withoutSlot,
 } from './model'
-import { PriceTag, duration, priceLines, totalText, whenText, withWho } from './Client'
+import { PriceTag, duration, holidayName, priceLines, totalText, whenText, withWho } from './Client'
 import { chime, ready as soundReady, unlock as unlockSound } from './chime'
 
 type W = Record<string, any>
@@ -213,7 +219,28 @@ export function turnVars(raw: Studio, t: Turn, w: W, locale: string) {
     with: who ? w.withName({ name: who }) : '',
     total: totalText({ ...t.pricing, total: t.total }, w, locale),
     pay: link ? w.payPart({ link }) : '',
+    card: t.state === 'confirmed' && t.cardLeft !== undefined ? (giftModeOf(raw) === 'keep' && t.cardLeft ? w.cardMsgKeep({ left: money(t.cardLeft, locale) }) : w.cardMsgOnce) : '',
   }
+}
+
+/** What a gift card does with this turn, for the studio to see before confirming. */
+function cardLine(p: Pricing, w: W, locale: string) {
+  if (!p.card || !p.coupon) return ''
+  if (p.card.mode === 'keep') return w.cardKeepOwner({ code: p.coupon.code, before: money(p.card.before, locale), left: money(p.card.left, locale) })
+  return p.card.lost > 0 ? w.cardOnceOwner({ amount: money(p.card.before, locale), price: money(p.coupon.discount, locale) }) : ''
+}
+
+/**
+ * The owner's word on a holiday, inside an edit: she opens (a normal day), closes (requests waiting
+ * that day are answered «no», with the holiday's name), takes a national one off her list or puts it
+ * back (unanswered: closed). Her own holidays are taken off by deleting them.
+ */
+function setHoliday(x: Studio, h: Holiday, change: 'open' | 'closed' | 'remove' | 'restore', w: W) {
+  x.holidays ??= {}
+  if (change === 'restore' || (change === 'remove' && !h.key)) delete x.holidays[h.date]
+  else x.holidays[h.date] = { name: h.key ? '' : h.name, open: change === 'open' || change === 'remove' ? 'yes' : 'no', removed: change === 'remove' ? 'yes' : 'no' }
+  const shut = holidayAbsences(x).find((a) => a.from === h.date)
+  if (shut) for (const t of turnsInside(x, shut)) if (isOpen(t.state)) applyDecision(x, t, 'declined', { reason: holidayName(h, w), errors: { past: w.errPast, overlap: w.errOverlap, member: w.errMember, gone: w.errGone } })
 }
 
 function Agenda({ data, raw, w, locale, saver, writable, setTab }: { data: Studio; raw: Studio; w: W; locale: string; saver: Saver; writable: boolean; setTab: (t: Tab) => void }) {
@@ -296,6 +323,8 @@ function Agenda({ data, raw, w, locale, saver, writable, setTab }: { data: Studi
   const recent = ledger(raw, now)
     .filter((e) => e.state === 'confirmed' && e.past && e.date >= plus(today, -7))
     .reverse()
+  // Holidays in the next two months she has not answered yet: closed until she says she opens.
+  const asking = holidays(raw, today, plus(today, 60)).filter((h) => !h.removed && h.open === null)
   // Confirmed turns the client called off: the studio takes note, which frees the time (and any code).
   const withdrawn = withdrawals(raw, now)
   const takeNote = (t: { owner: string; id: string }) => saver.run((x) => recordWithdrawal(x, t.owner, t.id, { gone: w.errGone, past: w.errPast }), w.withdrawalNoted)
@@ -318,7 +347,8 @@ function Agenda({ data, raw, w, locale, saver, writable, setTab }: { data: Studi
         <div className="eb-turn-info">
           <strong>{t.name || w.someone}</strong>
           <span>{t.services.map((s) => s.name).join(' + ')} · {totalText({ ...t.pricing, total: t.total }, w, locale)}</span>
-          {t.state === 'confirmed' ? (t.pay || t.coupon) && <small>{[payOf(raw, t.pay)?.name, t.coupon].filter(Boolean).join(' · ')}</small> : priceLines(t.pricing, w, locale).length > 0 && <small>{priceLines(t.pricing, w, locale).join(' · ')}</small>}
+          {t.state === 'confirmed' ? (t.pay || t.coupon) && <small>{[payOf(raw, t.pay)?.name, t.coupon, t.coupon && t.cardLeft !== undefined && giftModeOf(raw) === 'keep' ? w.cardLeftOwner({ left: money(t.cardLeft, locale) }) : ''].filter(Boolean).join(' · ')}</small> : priceLines(t.pricing, w, locale).length > 0 && <small>{priceLines(t.pricing, w, locale).join(' · ')}</small>}
+          {isOpen(t.state) && cardLine(t.pricing, w, locale) && <small className={t.pricing.card?.mode === 'once' ? 'eb-flag' : undefined}>{t.pricing.card?.mode === 'once' ? '⚠ ' : ''}{cardLine(t.pricing, w, locale)}</small>}
           {!solo && <small>{t.state === 'confirmed' ? withWho(raw, person, w) : t.member === ANY || !memberName(raw, t.member) ? w.askedAnyone : w.askedFor({ name: memberName(raw, t.member) })}</small>}
           {t.phone && <small>{t.phone}</small>}
           {t.note && <small className="eb-quote">“{t.note}”</small>}
@@ -359,6 +389,21 @@ function Agenda({ data, raw, w, locale, saver, writable, setTab }: { data: Studi
               <li key={s.text}><span>{s.text}</span><button type="button" className="eb-link" onClick={() => setTab(s.tab)}>{w.setupGo}</button></li>
             ))}
           </ul>
+        </section>
+      )}
+      {asking.length > 0 && (
+        <section className="eb-panel">
+          <h2>{w.holidayAskTitle} <span className="eb-count">{asking.length}</span></h2>
+          <p>{w.holidayAskLine}</p>
+          {asking.map((h) => (
+            <div key={h.date} className="eb-hours-row">
+              <span><strong>{w.holidayAsk({ date: dateLabel(h.date, locale) })}</strong> · {holidayName(h, w)}</span>
+              <span className="eb-row">
+                <button type="button" className="eb-btn is-small" disabled={saver.busy || !writable} onClick={() => saver.run((x) => setHoliday(x, h, 'open', w), w.holidayOpened({ date: dateLabel(h.date, locale) }))}>{w.holidayYes}</button>
+                <button type="button" className="eb-btn is-small is-outline" disabled={saver.busy || !writable} onClick={() => saver.run((x) => setHoliday(x, h, 'closed', w), w.holidayClosedNow({ date: dateLabel(h.date, locale) }))}>{w.holidayNo}</button>
+              </span>
+            </div>
+          ))}
         </section>
       )}
       {withdrawn.length > 0 && (
@@ -737,6 +782,7 @@ function Hours({ raw, w, locale, saver, writable }: { raw: Studio; w: W; locale:
         })}
       </section>
       {shown && list.some((a) => a.id === shown) && <Conflicts raw={raw} absence={list.find((a) => a.id === shown)!} w={w} locale={locale} saver={saver} writable={writable} onClose={() => setShown(null)} />}
+      <Holidays raw={raw} w={w} locale={locale} saver={saver} writable={writable} />
 
       <section className="eb-panel">
         <h2>{w.weekTitle}</h2>
@@ -785,6 +831,89 @@ function Hours({ raw, w, locale, saver, writable }: { raw: Studio; w: W; locale:
           <button className="eb-btn" disabled={saver.busy || !writable}>{w.saveRules}</button>
         </form>
       </section>
+    </>
+  )
+}
+
+/**
+ * The holidays of the next twelve months: whether she opens each one, the ones she took off, and her
+ * own. Closing a day with turns opens the same list of clients to tell as an absence does.
+ */
+function Holidays({ raw, w, locale, saver, writable }: { raw: Studio; w: W; locale: string; saver: Saver; writable: boolean }) {
+  const today = dayKey()
+  const all = holidays(raw, today, plus(today, 365))
+  const list = all.filter((h) => !h.removed)
+  const removed = all.filter((h) => h.removed)
+  const [form, setForm] = React.useState({ date: '', name: '' })
+  const [shown, setShown] = React.useState<string | null>(null)
+  // A closed holiday as an absence, with its name as the reason the clients' messages give.
+  const closedOn = (date: string) => {
+    const a = holidayAbsences(raw).find((b) => b.from === date)
+    const h = list.find((b) => b.date === date)
+    return a && h ? { ...a, reason: holidayName(h, w) } : undefined
+  }
+  const answer = async (h: Holiday, change: 'open' | 'closed' | 'remove' | 'restore', done: string) => {
+    const ok = await saver.run((x) => setHoliday(x, h, change, w), done)
+    if (ok && change === 'closed') setShown(h.date)
+  }
+  const add = async (e: React.FormEvent) => {
+    e.preventDefault()
+    const name = form.name.trim().slice(0, 80)
+    if (!form.date) return saver.setNotice(w.errAwayDates)
+    if (!name) return saver.setNotice(w.errHolidayName)
+    if (list.some((h) => h.date === form.date)) return saver.setNotice(w.errHolidayTaken)
+    const ok = await saver.run((x) => {
+      if (holidays(x, form.date, form.date).some((h) => !h.removed)) throw new Error(w.errHolidayTaken)
+      setHoliday(x, { date: form.date, key: '', name, open: false, removed: false }, 'closed', w)
+    }, w.holidayAdded)
+    if (ok) {
+      setShown(form.date)
+      setForm({ date: '', name: '' })
+    }
+  }
+  const conflict = shown ? closedOn(shown) : undefined
+  return (
+    <>
+      <section className="eb-panel">
+        <h2>{w.holidaysTitle}</h2>
+        <p>{w.holidaysLine}</p>
+        {list.map((h) => {
+          const inside = closedOn(h.date) ? turnsInside(raw, closedOn(h.date)!) : []
+          return (
+            <div key={h.date} className="eb-hours-row">
+              <span>
+                <strong>{dateLabel(h.date, locale)}</strong> · {holidayName(h, w)} ·{' '}
+                <span className={`eb-badge is-${h.open ? 'confirmed' : 'declined'}`}>{h.open ? w.holidayIsOpen : h.open === false ? w.holidayIsClosed : w.holidayUnanswered}</span>
+              </span>
+              <span className="eb-row">
+                {inside.length > 0 && <button type="button" className="eb-link" onClick={() => setShown(shown === h.date ? null : h.date)}>{w.turnsInside({ count: inside.length })}</button>}
+                {h.open !== true && <button type="button" className="eb-btn is-small is-outline" disabled={saver.busy || !writable} onClick={() => answer(h, 'open', w.holidayOpened({ date: dateLabel(h.date, locale) }))}>{w.holidayYes}</button>}
+                {h.open !== false && <button type="button" className="eb-btn is-small is-outline" disabled={saver.busy || !writable} onClick={() => answer(h, 'closed', w.holidayClosedNow({ date: dateLabel(h.date, locale) }))}>{w.holidayNo}</button>}
+                <button type="button" className="eb-link is-danger" disabled={saver.busy || !writable} onClick={() => answer(h, 'remove', w.holidayRemoved)}>{h.key ? w.holidayRemove : w.deleteRow}</button>
+              </span>
+            </div>
+          )
+        })}
+        {removed.length > 0 && (
+          <p className="eb-muted">
+            {w.holidaysRemoved}:{' '}
+            {removed.map((h, i) => (
+              <React.Fragment key={h.date}>
+                {i > 0 && ' · '}
+                {dayMonth(h.date, locale)} {holidayName(h, w)}{' '}
+                <button type="button" className="eb-link" disabled={saver.busy || !writable} onClick={() => answer(h, 'restore', w.holidayRestored)}>{w.holidayRestore}</button>
+              </React.Fragment>
+            ))}
+          </p>
+        )}
+        <p className="eb-muted">{w.holidaysMoving}</p>
+        <form className="eb-inline" onSubmit={add}>
+          <label>{w.holidayDate}<input type="date" min={today} required value={form.date} onChange={(e) => setForm({ ...form, date: e.target.value })} /></label>
+          <label className="is-wide">{w.holidayName}<input required maxLength={80} value={form.name} placeholder={w.holidayNameHint} onChange={(e) => setForm({ ...form, name: e.target.value })} /></label>
+          <button className="eb-btn" disabled={saver.busy || !writable}>{w.holidayAdd}</button>
+        </form>
+      </section>
+      {conflict && <Conflicts raw={raw} absence={conflict} w={w} locale={locale} saver={saver} writable={writable} onClose={() => setShown(null)} />}
     </>
   )
 }
@@ -1173,7 +1302,8 @@ function Payments({ raw, w, locale, saver, writable }: { raw: Studio; w: W; loca
         { key: 'percent', kind: 'percent', max: 100, when: (v) => v.kind !== 'fixed' },
         { key: 'amount', kind: 'money', when: (v) => v.kind === 'fixed' },
         { key: 'until', kind: 'date' },
-        { key: 'maxUses', kind: 'int', max: 10000, initial: '0' },
+        // A gift card's limit is its balance (or its one use): «Usos como máximo» is for percent codes.
+        { key: 'maxUses', kind: 'int', max: 10000, initial: '0', when: (v) => v.kind !== 'fixed' },
         { key: 'services', kind: 'services' },
         { key: 'active', kind: 'yesno', initial: 'yes' },
         { key: 'note', kind: 'text' },
@@ -1182,10 +1312,12 @@ function Payments({ raw, w, locale, saver, writable }: { raw: Studio; w: W; loca
         const code = normCode(r.code)
         const used = couponUses(book, code)
         const max = Number(r.maxUses) || 0
+        const left = r.kind === 'fixed' ? cardLeft(raw, code, book) : null
+        const amount = money(Number(r.amount) || 0, locale)
         return [
-          r.kind === 'fixed' ? money(Number(r.amount) || 0, locale) : `${Number(r.percent) || 0} %`,
+          r.kind === 'fixed' ? amount : `${Number(r.percent) || 0} %`,
           typeof r.until === 'string' && r.until ? w.validUntil({ date: dayMonth(r.until, locale) }) : w.noEnd,
-          max ? w.usesOf({ used, max }) : w.uses({ count: used }),
+          left === null ? (max ? w.usesOf({ used, max }) : w.uses({ count: used })) : mode === 'once' ? (used ? w.cardUsed : w.cardUnused) : w.cardBalance({ left: money(left, locale), amount }),
           r.active === 'no' ? w.paused : '',
           typeof r.note === 'string' ? r.note : '',
         ]
@@ -1203,6 +1335,8 @@ function Payments({ raw, w, locale, saver, writable }: { raw: Studio; w: W; loca
     },
   ]
   const valid = payLinkOf(raw.payLink)
+  const mode = giftModeOf(raw)
+  const setMode = (next: 'keep' | 'once') => next !== mode && saver.run((x) => void (x.giftLeftover = next), w.giftSaved)
   return (
     <>
       <section className="eb-panel">
@@ -1220,6 +1354,20 @@ function Payments({ raw, w, locale, saver, writable }: { raw: Studio; w: W; loca
         {valid ? <p className="eb-muted">{w.payLinkShown} <a href={valid} target="_blank" rel="noreferrer noopener">{w.payLinkTry}</a></p> : <p className="eb-muted">{w.payLinkNone}</p>}
       </section>
       <Lists specs={specs} raw={raw} w={w} locale={locale} saver={saver} writable={writable} />
+      <section className="eb-panel">
+        <h2>{w.giftTitle}</h2>
+        <p>{w.giftLine}</p>
+        <div className="eb-pay-list is-wide" role="radiogroup" aria-label={w.giftLine}>
+          {(['keep', 'once'] as const).map((m) => (
+            <button key={m} type="button" role="radio" aria-checked={mode === m} className="eb-person" disabled={saver.busy || !writable} onClick={() => setMode(m)}>
+              <span>
+                <strong>{m === 'keep' ? w.giftKeep : w.giftOnce}</strong>
+                <small>{m === 'keep' ? w.giftKeepLine : w.giftOnceLine}</small>
+              </span>
+            </button>
+          ))}
+        </div>
+      </section>
       <p className="eb-ribbon">{w.codesPrivate}</p>
     </>
   )

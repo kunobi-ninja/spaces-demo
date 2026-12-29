@@ -22,6 +22,7 @@ import {
   freeSlots,
   freeTimes,
   fromKey,
+  giftModeOf,
   hoursOn,
   instagram,
   isAhead,
@@ -97,6 +98,10 @@ export function priceLines(p: Pricing, w: W, locale: string) {
   if (p.pay) out.push(p.pay.percent ? w.payOff({ method: p.pay.name, percent: p.pay.percent }) : w.payWith({ method: p.pay.name }))
   return out
 }
+/** A holiday's name: a national one in the page's language, the owner's own as she wrote it. */
+export const holidayName = (h: { key?: string; holiday?: string; name?: string; reason?: string }, w: W): string =>
+  ((h.key || h.holiday) && w.holidayNames?.[(h.key || h.holiday)!]) || h.name || h.reason || ''
+
 export const totalText = (p: Pricing, w: W, locale: string) => (p.from ? w.fromPrice({ price: money(p.total, locale) }) : money(p.total, locale))
 
 const MONTHS = Array.from({ length: 12 }, (_, i) => i + 1)
@@ -185,6 +190,23 @@ export function Client({ data, raw, status, w, locale, onUnlock }: { data: Studi
   // The price for the day the client is looking at: sale prices count for turns up to their last day.
   const price = pricingOf(data, { date, services: ids.map((id) => ({ id })), pay, coupon: code })
   const dayHint = days.includes(date) ? hints[days.indexOf(date)] : dayHints(raw, [date], ids, minutes, person, now)[0]
+  // A gift card: clients cannot read the codes, so what they see is the studio's rule and, once the
+  // studio confirmed a turn with this card, its balance as the studio wrote it in their answers.
+  const giftMode = giftModeOf(data)
+  const typed = normCode(code)
+  const mineAll = turns(raw).filter((t) => t.owner === actorId)
+  const known = CODE.test(typed) ? mineAll.find((t) => t.state === 'confirmed' && t.coupon === typed && t.cardLeft !== undefined)?.cardLeft : undefined
+  const elsewhere = CODE.test(typed) && mineAll.some((t) => isLive(t.state) && isAhead(t, now) && (t.coupon ?? '') === typed)
+  const cardLines: string[] = !CODE.test(typed)
+    ? []
+    : [
+        giftMode === 'once'
+          ? w.cardOnceLine({ total: money(price.total, locale) })
+          : known !== undefined
+            ? [w.cardYours({ code: typed, left: money(known, locale) }), chosen.length ? w.cardAfter({ left: money(Math.max(0, known - price.total), locale) }) : ''].filter(Boolean).join(' ')
+            : w.cardKeepLine,
+        elsewhere ? (giftMode === 'once' ? w.cardTwiceOnce : w.cardTwiceKeep) : '',
+      ].filter(Boolean)
   const pickDay = (day: string) => {
     setDate(day)
     setNotice('')
@@ -485,7 +507,8 @@ export function Client({ data, raw, status, w, locale, onUnlock }: { data: Studi
                   {days.map((day, i) => {
                     const h = hints[i]
                     const off = h.kind === 'out' || h.kind === 'closed' || h.kind === 'full'
-                    const label = `${dateLabel(day, locale)}${hintText(h) ? `, ${hintText(h)}` : ''}${h.kind === 'closed' && h.reason ? `: ${h.reason}` : ''}`
+                    const why = h.kind === 'closed' ? holidayName(h, w) : ''
+                    const label = `${dateLabel(day, locale)}${hintText(h) ? `, ${hintText(h)}` : ''}${why ? `: ${why}` : ''}`
                     return (
                       <button key={day} type="button" aria-pressed={date === day} aria-label={label} disabled={h.kind === 'out'} className={`eb-cal-day is-${h.kind}${off ? ' is-off' : ''}${day === today ? ' is-today' : ''}`} onClick={() => pickDay(day)}>
                         <small>{weekdayName(weekday(day), locale, 'short')}</small>
@@ -498,7 +521,7 @@ export function Client({ data, raw, status, w, locale, onUnlock }: { data: Studi
               </div>
               <p className="eb-date">
                 {dateLabel(date, locale)}
-                {dayHint.kind === 'closed' && <span className="eb-closed"> · {dayHint.reason ? w.closedBecause({ reason: dayHint.reason }) : w.hintClosed}</span>}
+                {dayHint.kind === 'closed' && <span className="eb-closed"> · {holidayName(dayHint, w) ? w.closedBecause({ reason: holidayName(dayHint, w) }) : w.hintClosed}</span>}
               </p>
               {!minutes ? (
                 <p className="eb-muted">{w.pickFirst}</p>
@@ -566,6 +589,7 @@ export function Client({ data, raw, status, w, locale, onUnlock }: { data: Studi
                 <input id="eb-code" value={code} maxLength={30} autoCapitalize="characters" autoComplete="off" spellCheck={false} placeholder={w.codePlaceholder} onChange={(e) => setCode(e.target.value)} />
               </label>
               {code.trim() && <p className="eb-muted">{w.codeLine}</p>}
+              {cardLines.map((line) => <p key={line} className="eb-muted">{line}</p>)}
               <label>{w.note} <span className="eb-muted">{w.optional}</span><textarea value={note} maxLength={300} rows={2} placeholder={w.notePlaceholder} onChange={(e) => setNote(e.target.value)} /></label>
               <p className="eb-muted">{w.privacy}</p>
               {data.deposit && <p className="eb-muted">{data.deposit}</p>}
@@ -611,6 +635,7 @@ export function Client({ data, raw, status, w, locale, onUnlock }: { data: Studi
                   <span className={`eb-badge is-${t.state}`}>{t.state === 'withdrawn' ? w.youCancelled : w.states[t.state === 'changed' ? 'pending' : t.state]}</span>
                   {t.reason && <small>{t.reason}</small>}
                   {t.state === 'confirmed' && <small>{w.totalConfirmed({ total: totalText({ ...t.pricing, total: t.total }, w, locale) })}</small>}
+                  {t.state === 'confirmed' && t.coupon && t.cardLeft !== undefined && <small>{giftMode === 'once' || !t.cardLeft ? w.cardUsedMine({ code: t.coupon }) : w.cardLeftMine({ code: t.coupon, left: money(t.cardLeft, locale) })}</small>}
                   {t.state === 'confirmed' && payLink && isAhead(t, now) && <a className="eb-btn is-small" href={payLink} target="_blank" rel="noreferrer noopener">{w.payDeposit}</a>}
                 </div>
                 {isLive(t.state) && writable && isAhead(t, now) && <button type="button" className="eb-link" onClick={() => cancel(t)}>{asking === t.id ? w.cancelAsk : w.cancel}</button>}

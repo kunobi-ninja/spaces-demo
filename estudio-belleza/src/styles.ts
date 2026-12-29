@@ -269,6 +269,7 @@ export const CSS = `
 .eb .eb-birthday select { width: auto; flex: 1; min-width: 110px; margin: 0; }
 .eb-birthday p, .eb-pay p { flex-basis: 100%; }
 .eb-pay-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 8px; flex-basis: 100%; }
+.eb-pay-list.is-wide { grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); margin-top: 12px; }
 .eb-promo .eb-btn.is-light { align-self: flex-start; margin-top: 8px; background: var(--eb-accent-ink); color: var(--eb-accent) !important; border-color: var(--eb-accent-ink); }
 
 /* The owner's panel: sound, reminders, clients, numbers */
