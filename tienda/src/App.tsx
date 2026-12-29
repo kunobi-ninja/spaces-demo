@@ -222,6 +222,8 @@ const CSS = `
 .td-linea b { font-size: 14px; }
 .td-linea small { font-size: 12px; color: var(--td-tenue); }
 .td-linea-fin { justify-items: end; text-align: right; }
+.td-linea-sin { opacity: .8; }
+.td-linea small.td-alerta { color: hsl(var(--destructive)); }
 .td-total { display: flex; justify-content: space-between; align-items: baseline; font-size: 15px; }
 .td-total b { font-size: 24px; font-variant-numeric: tabular-nums; }
 .td-nota { font-size: 12px; color: var(--td-tenue); }

@@ -1,7 +1,7 @@
 import * as React from 'react'
 import { edit, useStore, useStoreStatus } from 'kunobi'
 import { Foto } from './art'
-import { CATALOGO, PEDIDOS, VISITAS, cents, huella, leerCarrito, leerPedidos, lista, precioSugerido, propio, usePedidos, waDe } from './datos'
+import { CATALOGO, PEDIDOS, VISITAS, cents, huella, leerCarrito, leerPedidos, lista, opcionesVigentes, pesos, precioSugerido, propio, usePedidos, waDe } from './datos'
 import type { Categoria, Producto, Tienda } from './datos'
 import { dia, resumirVisitas } from './visitas'
 
@@ -51,17 +51,19 @@ function Campo({
   const [v, setV] = React.useState(String(valor ?? ''))
   React.useEffect(() => setV(String(valor ?? '')), [valor])
   const guardar = () => v !== String(valor ?? '') && onGuardar(v)
+  // A number box is a text box that keeps only digits: "15.000" is 15000, never 15.
+  const numero = tipo === 'number'
   const props = {
     value: v,
     placeholder,
-    onChange: (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => setV(e.target.value),
+    onChange: (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => setV(numero ? e.target.value.replace(/\D/g, '') : e.target.value),
     onBlur: guardar,
     onKeyDown: (e: React.KeyboardEvent) => e.key === 'Enter' && !area && (e.target as HTMLElement).blur(),
   }
   return (
     <label className="td-campo">
       {label}
-      {area ? <textarea rows={3} {...props} /> : <input type={tipo} inputMode={tipo === 'number' ? 'decimal' : undefined} {...props} />}
+      {area ? <textarea rows={3} {...props} /> : <input type={numero ? 'text' : tipo} inputMode={numero ? 'numeric' : undefined} {...props} />}
       {ayuda && <small>{ayuda}</small>}
     </label>
   )
@@ -80,8 +82,17 @@ function Interruptor({ label, on, onChange, ayuda }: { label: string; on: boolea
 }
 
 const cambiarCatalogo = (f: (d: any) => void) => void edit(CATALOGO, f)
-/** A number box's value; an empty or broken one is 0. */
-const numeroDe = (v: string) => Number(v) || 0
+/** A number box's value in whole units, whatever was typed ("$15.000" is 15000); an empty one is 0. */
+const numeroDe = (v: string) => Number(v.replace(/\D/g, '')) || 0
+/** The unit prices (in pesos) the seller took an order at, one per line, or undefined when there are none. */
+const preciosFijos = (txt: unknown, lineas: number) => {
+  try {
+    const l = typeof txt === 'string' ? JSON.parse(txt) : undefined
+    return Array.isArray(l) && l.length === lineas && l.every((x) => Number.isFinite(x) && x >= 0) ? (l as number[]).map(pesos) : undefined
+  } catch {
+    return undefined
+  }
+}
 
 export function Panel(props: Props) {
   const { seccion } = props
@@ -104,24 +115,35 @@ function Pedidos({ w, dinero, locale, tienda, productos }: Props) {
   const { clientes, estados, estado } = usePedidos()
   const [filtro, setFiltro] = React.useState('activos')
   const delCatalogo = new Map(productos.map((x) => [x.id, x]))
-  // Each order as the seller should read it. Its customer wrote it, so the prices are worked out
-  // again from the catalog (by product id), and the seller's state counts only while the order is
-  // still the one it was given to.
+  // Each order as the seller should read it. Its customer wrote it, so while it is new its prices are
+  // worked out again from today's catalog (by product id), and lines with a product, option or stock
+  // that is gone are marked. Once the seller takes it (any other state), the prices they saw then are
+  // kept with the state, so a later price change or a deleted product never rewrites it. The
+  // seller's state counts only while the order is still the one it was given to.
   const todos = Object.entries(clientes)
     .flatMap(([id, c]) =>
       leerPedidos(c?.pedidos, id).map((o) => {
-        const lineas = o.items.map((it) => {
-          const x = delCatalogo.get(it.id)
-          return { ...it, nombre: x?.nombre ?? (it.nombre || it.id), catalogo: x?.precio }
-        })
-        const total = lineas.reduce((s, it) => s + (it.catalogo ?? 0) * it.n, 0)
-        const distinto = o.total !== total || lineas.some((it) => it.catalogo === undefined || it.catalogo !== it.precio)
+        const h = huella(o)
         const guardado = propio(estados, o.id)
-        const vigente = guardado && guardado.huella === huella(o) && (ESTADOS as readonly string[]).includes(guardado.estado)
+        const vigente = Boolean(guardado) && guardado.huella === h && (ESTADOS as readonly string[]).includes(guardado.estado)
+        const estadoActual: string = vigente ? guardado.estado : 'nuevo'
+        const fijos = estadoActual !== 'nuevo' && Number.isFinite(guardado?.total) ? preciosFijos(guardado.precios, o.items.length) : undefined
+        const lineas = o.items.map((it, i) => {
+          const x = delCatalogo.get(it.id)
+          return {
+            ...it,
+            nombre: x?.nombre ?? (it.nombre || it.id),
+            cobrar: fijos ? fijos[i] : (x?.precio ?? 0),
+            falta: !fijos && !x,
+            sinOpcion: !fijos && Boolean(x) && (x!.estado === 'agotado' || (it.valores.length > 0 && !opcionesVigentes(x!, it.valores, true))),
+          }
+        })
+        const total = fijos ? pesos(guardado.total) : lineas.reduce((s, it) => s + it.cobrar * it.n, 0)
+        const distinto = !fijos && (o.total !== total || lineas.some((it) => it.falta || it.cobrar !== it.precio))
         return {
           ...o,
           lineas,
-          huella: huella(o),
+          huella: h,
           enviado: o.total,
           total,
           distinto,
@@ -129,7 +151,7 @@ function Pedidos({ w, dinero, locale, tienda, productos }: Props) {
           cliente: id,
           nombre: typeof c?.nombre === 'string' ? c.nombre.slice(0, 80) : '',
           telefono: typeof c?.telefono === 'string' ? c.telefono : '',
-          estado: (vigente ? guardado.estado : 'nuevo') as string,
+          estado: estadoActual,
         }
       }),
     )
@@ -142,7 +164,19 @@ function Pedidos({ w, dinero, locale, tienda, productos }: Props) {
   const ejemplos = Object.keys(clientes).filter((id) => id.startsWith('muestra-'))
   const mostrados = todos.filter((o) => (filtro === 'todos' ? true : filtro === 'activos' ? !['entregado', 'cancelado'].includes(o.estado) : o.estado === filtro))
 
-  const cambiarEstado = (o: (typeof todos)[number], e: string) => void edit(PEDIDOS, (d: any) => void (d.estados[o.id] = { ...propio(d.estados, o.id), estado: e, huella: o.huella }))
+  // Taking an order keeps the prices shown now (a new order: today's catalog; one taken already: the
+  // ones kept then). Back to new, it is checked against the catalog again.
+  const cambiarEstado = (o: (typeof todos)[number], e: string) =>
+    void edit(PEDIDOS, (d: any) => {
+      const fijar = e !== 'nuevo'
+      d.estados[o.id] = {
+        ...propio(d.estados, o.id),
+        estado: e,
+        huella: o.huella,
+        total: fijar ? cents(o.total) : null,
+        precios: fijar ? JSON.stringify(o.lineas.map((it) => cents(it.cobrar))) : null,
+      }
+    })
   const borrarEjemplos = () =>
     void edit(PEDIDOS, (d: any) => {
       for (const id of ejemplos) {
@@ -225,9 +259,10 @@ function Pedidos({ w, dinero, locale, tienda, productos }: Props) {
                       <span>
                         {it.n} × {it.nombre}
                         {it.opciones && <small> ({it.opciones})</small>}
-                        {it.catalogo === undefined && <small className="td-alerta"> · {p.notInCatalog}</small>}
+                        {it.falta && <small className="td-alerta"> · {p.notInCatalog}</small>}
+                        {it.sinOpcion && <small className="td-alerta"> · {p.optionGone}</small>}
                       </span>
-                      <span>{dinero((it.catalogo ?? 0) * it.n)}</span>
+                      <span>{dinero(it.cobrar * it.n)}</span>
                     </li>
                   ))}
                 </ul>
@@ -379,21 +414,19 @@ function Productos({ w, dinero, crudo, productos, categorias, costos, ajustes }:
                         <span>{p.fSoldOutValues}</span>
                         <div className="td-elegir">
                           <div>
-                            {x.opciones
-                              .flatMap((o) => o.valores)
-                              .map((v) => {
-                                const sin = lista(fila.agotadas).includes(v)
-                                return (
-                                  <button
-                                    key={v}
-                                    className={sin ? 'td-tachado' : 'on'}
-                                    aria-pressed={!sin}
-                                    onClick={() => set(x.id, 'agotadas', (sin ? lista(fila.agotadas).filter((a) => a !== v) : [...lista(fila.agotadas), v]).join(', '))}
-                                  >
-                                    {v}
-                                  </button>
-                                )
-                              })}
+                            {[...new Set(x.opciones.flatMap((o) => o.crudos))].map((v) => {
+                              const sin = lista(fila.agotadas).includes(v)
+                              return (
+                                <button
+                                  key={v}
+                                  className={sin ? 'td-tachado' : 'on'}
+                                  aria-pressed={!sin}
+                                  onClick={() => set(x.id, 'agotadas', (sin ? lista(fila.agotadas).filter((a) => a !== v) : [...lista(fila.agotadas), v]).join(', '))}
+                                >
+                                  {v}
+                                </button>
+                              )
+                            })}
                           </div>
                         </div>
                       </div>

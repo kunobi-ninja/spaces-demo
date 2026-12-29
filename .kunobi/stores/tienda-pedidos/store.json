@@ -58,6 +58,13 @@
         },
         "huella": {
           "kind": "text"
+        },
+        "total": {
+          "kind": "money",
+          "currency": "ARS"
+        },
+        "precios": {
+          "kind": "text"
         }
       }
     }

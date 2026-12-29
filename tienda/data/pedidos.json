@@ -25,7 +25,9 @@
     "muestra-1:a": {
       "estado": "pagado",
       "nota": "",
-      "huella": "qi677n"
+      "huella": "1ffnrw08fnzer",
+      "total": 4550000,
+      "precios": "[1800000, 950000]"
     }
   }
 }

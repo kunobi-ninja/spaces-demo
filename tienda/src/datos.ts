@@ -35,6 +35,8 @@ export interface Opcion {
   nombre: string
   valores: string[]
   agotadas: string[]
+  /** `valores` as the store holds them (not translated), one per value: what an order records. */
+  crudos: string[]
 }
 export interface Categoria {
   id: string
@@ -70,16 +72,23 @@ export const lista = (x: unknown) =>
 
 const ESTADOS: Estado[] = ['disponible', 'nuevo', 'pocas', 'agotado']
 
-/** A product row as the page uses it, whatever the row holds. */
-export function leerProducto(id: string, p: any): Producto {
-  const agotadas = lista(p?.agotadas)
+/**
+ * A product row as the page uses it, whatever the row holds. `p` may be the row in the shown
+ * language; `crudo` is the row as stored, which gives each option's stored values.
+ */
+export function leerProducto(id: string, p: any, crudo: any = p): Producto {
+  // Sold out as stored or as translated: a translation made before the seller's last change still counts.
+  const agotadas = new Set([...lista(p?.agotadas), ...lista(crudo?.agotadas)])
   const opciones = [
-    [p?.opcion, p?.valores],
-    [p?.opcion2, p?.valores2],
+    [p?.opcion, p?.valores, crudo?.valores],
+    [p?.opcion2, p?.valores2, crudo?.valores2],
   ]
-    .map(([nombre, valores]) => ({ nombre: texto(nombre).trim(), valores: lista(valores) }))
+    .map(([nombre, valores, crudos]) => ({ nombre: texto(nombre).trim(), valores: lista(valores), guardados: lista(crudos) }))
     .filter((o) => o.nombre && o.valores.length)
-    .map((o) => ({ ...o, agotadas: o.valores.filter((v) => agotadas.includes(v)) }))
+    .map(({ guardados, ...o }) => {
+      const crudos = o.valores.map((v, i) => guardados[i] ?? v)
+      return { ...o, crudos, agotadas: o.valores.filter((v, i) => agotadas.has(v) || agotadas.has(crudos[i])) }
+    })
   return {
     id,
     nombre: texto(p?.nombre) || id,
@@ -106,7 +115,10 @@ export function leerTienda(d: any): Tienda {
     nombre: texto(d?.nombre),
     lema: texto(d?.lema),
     color: texto(d?.color).trim(),
-    whatsapp: texto(d?.whatsapp).replace(/\D/g, ''),
+    // Digits, and the `+` of a number with its own country code (see `waDe`).
+    whatsapp: texto(d?.whatsapp)
+      .trim()
+      .replace(/(?!^\+)[^\d]/g, ''),
     instagram: texto(d?.instagram).replace(/^@/, '').trim(),
     alias: texto(d?.alias).trim(),
     titular: texto(d?.titular).trim(),
@@ -138,7 +150,7 @@ export function useCatalogo(traducir: (d: any) => any = (d) => d) {
   const d = crudo ? traducir(crudo) : undefined
   // A small catalog: worked out on every render, so it never shows stale data.
   const productos = Object.entries(d?.productos ?? {})
-    .map(([id, p]) => leerProducto(id, p))
+    .map(([id, p]) => leerProducto(id, p, propio(crudo?.productos, id)))
     .sort((a, b) => a.orden - b.orden || a.nombre.localeCompare(b.nombre))
   const categorias: Categoria[] = Object.entries(d?.categorias ?? {})
     .map(([id, c]: [string, any]) => ({ id, nombre: texto(c?.nombre) || id, orden: Number.isFinite(c?.orden) ? c.orden : 999 }))
@@ -190,7 +202,10 @@ export const leerCarrito = (txt: unknown): Record<string, number> => {
 export interface ItemPedido {
   id: string
   nombre: string
+  /** The options chosen, as the customer read them: "Talle M · Color Negro". */
   opciones: string
+  /** The same options as the catalog stores them (not translated), one per option: `['M', 'Negro']`. */
+  valores: string[]
   n: number
   precio: number
 }
@@ -244,22 +259,47 @@ export const leerPedidos = (txt: unknown, fila?: string): Pedido[] => {
       items: (Array.isArray(p.items) ? p.items : [])
         .filter((it: any) => it && typeof it === 'object' && Number.isInteger(it.n) && it.n > 0 && it.n <= MAX_UNIDADES)
         .slice(0, MAX_LINEAS)
-        .map((it: any) => ({ id: texto(it.id), nombre: texto(it.nombre).slice(0, 120), opciones: texto(it.opciones).slice(0, 120), n: it.n, precio: precioValido(it.precio) })),
+        .map((it: any) => ({
+          id: texto(it.id),
+          nombre: texto(it.nombre).slice(0, 120),
+          opciones: texto(it.opciones).slice(0, 120),
+          valores: (Array.isArray(it.valores) ? it.valores : []).slice(0, 2).map((v: unknown) => texto(v).slice(0, 60)),
+          n: it.n,
+          precio: precioValido(it.precio),
+        })),
     })
   }
   return pedidos
 }
 
+const FNV64_BASE = 0xcbf29ce484222325n
+const FNV64_PRIMO = 0x100000001b3n
+const FNV64_MASCARA = 0xffffffffffffffffn
+
 /**
- * A short fingerprint of what an order asks for: products, options, quantities, total, delivery and
- * payment. The seller's state of an order keeps it, so an order its customer changes afterwards
- * shows as new again instead of keeping a "paid" it was never given.
+ * A fingerprint of what an order asks for: products, options, quantities, total, delivery and
+ * payment (64-bit FNV-1a). The seller's state of an order keeps it, so an order its customer
+ * changes afterwards shows as new again instead of keeping a "paid" it was never given. A state
+ * saved with an older, shorter fingerprint never matches: that order shows as new again.
  */
 export function huella(p: Pedido) {
-  const txt = JSON.stringify([p.items.map((it) => [it.id, it.opciones, it.n, it.precio]), p.total, p.entrega, p.direccion, p.pago])
-  let h = 0x811c9dc5
-  for (let i = 0; i < txt.length; i++) h = Math.imul(h ^ txt.charCodeAt(i), 0x01000193)
-  return (h >>> 0).toString(36)
+  const txt = JSON.stringify([p.items.map((it) => [it.id, it.opciones, it.valores, it.n, it.precio]), p.total, p.entrega, p.direccion, p.pago])
+  let h = FNV64_BASE
+  for (let i = 0; i < txt.length; i++) h = ((h ^ BigInt(txt.charCodeAt(i))) * FNV64_PRIMO) & FNV64_MASCARA
+  return h.toString(36)
+}
+
+/**
+ * Whether a cart or order line's chosen options are still in the catalog and in stock: one value
+ * per option, each one of the option's values and not sold out. `elegidas` are in the language of
+ * `p` (`valores`), or as stored when `crudos` is set.
+ */
+export function opcionesVigentes(p: Producto, elegidas: string[], crudos = false) {
+  if (elegidas.length !== p.opciones.length) return false
+  return p.opciones.every((o, i) => {
+    const k = (crudos ? o.crudos : o.valores).indexOf(elegidas[i])
+    return k >= 0 && !o.agotadas.includes(o.valores[k])
+  })
 }
 
 // Kunobi's hooks for a cart that survives a reload and a link per product, with a stand-in where a
@@ -332,16 +372,22 @@ export function useCliente() {
 
 /** Saves an order in the customer's row. True when the store kept it. */
 export async function guardarPedido(yo: string, pedido: Pedido, cliente: { nombre: string; telefono: string; entrega: Entrega; direccion: string; pago: Pago }) {
-  const r: any = await edit(PEDIDOS, (d: any) => {
-    const antes = d.clientes[yo] ?? {}
-    d.clientes[yo] = {
-      ...antes,
-      ...cliente,
-      carrito: '{}',
-      pedidos: JSON.stringify([...leerPedidos(antes.pedidos, yo), pedido]),
-      actualizado: pedido.fecha,
-    }
-  })
+  let r: any
+  try {
+    r = await edit(PEDIDOS, (d: any) => {
+      const antes = d.clientes[yo] ?? {}
+      d.clientes[yo] = {
+        ...antes,
+        ...cliente,
+        carrito: '{}',
+        pedidos: JSON.stringify([...leerPedidos(antes.pedidos, yo), pedido]),
+        actualizado: pedido.fecha,
+      }
+    })
+  } catch {
+    // Not kept (offline, refused): the customer still sends it on WhatsApp.
+    return false
+  }
   const res = typeof r === 'string' ? r : (r?.status ?? r?.result)
   return !res || res === 'applied'
 }
@@ -355,9 +401,24 @@ export function usePedidos() {
 /** A short order number customers can read out: `T-K3F9Q`. */
 export const numeroPedido = (ahora = new Date()) => `T-${ahora.getTime().toString(36).slice(-5).toUpperCase()}`
 
-/** `wa.me` for an Argentine number written any way: adds 54 9 when it is missing. */
-export const waDe = (tel: string) => {
-  const d = tel.replace(/\D/g, '')
+/**
+ * The number as wa.me wants it: country code first. A number written with `+` or `00` keeps its
+ * own code; an Argentine one written locally («11 2345 6789», «011 15 2345-6789») gets 54 9.
+ */
+export function waDe(tel: string | null | undefined): string {
+  const s = (tel ?? '').trim()
+  let d = s.replace(/\D/g, '')
   if (!d) return ''
-  return d.startsWith('54') ? d : `549${d.replace(/^0/, '')}`
+  if (s.startsWith('+') || d.startsWith('00')) {
+    d = d.replace(/^00/, '')
+    // Argentine mobiles need the 9 after 54 on WhatsApp.
+    return d.startsWith('54') && !d.startsWith('549') && d.length === 12 ? `549${d.slice(2)}` : d
+  }
+  if (d.startsWith('549')) return d
+  if (d.startsWith('54') && d.length === 12) return `549${d.slice(2)}`
+  d = d.replace(/^0/, '')
+  // «11 15 2345 6789»: the old 15 mobile prefix after the area code goes away.
+  const viejo = d.match(/^(\d{2,4})15(\d{6,8})$/)
+  if (viejo && viejo[1].length + viejo[2].length === 10) d = viejo[1] + viejo[2]
+  return `549${d}`
 }

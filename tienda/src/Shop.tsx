@@ -1,6 +1,6 @@
 import * as React from 'react'
 import { Foto, Formas, IconoBuscar, IconoCarrito, IconoCompartir, IconoWhatsapp, Marca } from './art'
-import { claveLinea, guardarPedido, medir, numeroPedido, partirClave, propio, useCliente, useProductoDelLink } from './datos'
+import { claveLinea, guardarPedido, medir, numeroPedido, opcionesVigentes, partirClave, propio, useCliente, useProductoDelLink, waDe } from './datos'
 import type { Categoria, Entrega, Pago, Pedido, Producto, Tienda } from './datos'
 import { useContarVisita } from './visitas'
 
@@ -89,12 +89,17 @@ export function Shop({ w, dinero, tienda, productos: todos, categorias, vendedor
   }, [productos, cat, q, orden])
   const destacado = productos.find((p) => p.estado === 'nuevo' && p.foto) ?? productos.find((p) => p.foto)
 
-  const lineas: Linea[] = Object.entries(carrito)
+  // A kept cart can name what is gone since: a product no longer shown is dropped; a sold-out product
+  // or option stays in the cart with a note, out of the order and its total, until it is removed.
+  const enElCarrito: Linea[] = Object.entries(carrito)
     .map(([clave, n]) => ({ clave, n, ...partirClave(clave) }))
     .flatMap((l) => {
       const p = porId.get(l.id)
-      return p && p.estado !== 'agotado' ? [{ clave: l.clave, p, elegidas: l.elegidas, n: l.n }] : []
+      return p ? [{ clave: l.clave, p, elegidas: l.elegidas, n: l.n }] : []
     })
+  const sePuede = (l: Linea) => l.p.estado !== 'agotado' && opcionesVigentes(l.p, l.elegidas)
+  const lineas = enElCarrito.filter(sePuede)
+  const sinStock = enElCarrito.filter((l) => !sePuede(l))
   const unidades = lineas.reduce((s, l) => s + l.n, 0)
   const total = lineas.reduce((s, l) => s + l.p.precio * l.n, 0)
   const enCarrito = (id: string) => lineas.filter((l) => l.p.id === id).reduce((s, l) => s + l.n, 0)
@@ -132,7 +137,14 @@ export function Shop({ w, dinero, tienda, productos: todos, categorias, vendedor
       id: `${yo}:${ahora.getTime().toString(36)}`,
       numero: numeroPedido(ahora),
       fecha: ahora.toISOString(),
-      items: lineas.map((l) => ({ id: l.p.id, nombre: l.p.nombre, opciones: textoOpciones(l.p, l.elegidas), n: l.n, precio: l.p.precio })),
+      items: lineas.map((l) => ({
+        id: l.p.id,
+        nombre: l.p.nombre,
+        opciones: textoOpciones(l.p, l.elegidas),
+        valores: l.elegidas.map((v, i) => l.p.opciones[i].crudos[l.p.opciones[i].valores.indexOf(v)] ?? v),
+        n: l.n,
+        precio: l.p.precio,
+      })),
       total,
       pago: datos.pago,
       entrega: datos.entrega,
@@ -363,7 +375,7 @@ export function Shop({ w, dinero, tienda, productos: todos, categorias, vendedor
             {paso === 'carrito' && (
               <>
                 <div className="td-cuerpo">
-                  {lineas.length === 0 && (
+                  {enElCarrito.length === 0 && (
                     <div className="td-ok">
                       <IconoCarrito />
                       <p>{w.cartEmpty}</p>
@@ -390,6 +402,21 @@ export function Shop({ w, dinero, tienda, productos: todos, categorias, vendedor
                       </div>
                       <div className="td-linea-fin">
                         <b>{dinero(l.p.precio * l.n)}</b>
+                        <button className="td-link" onClick={() => setCarrito((c) => ({ ...c, [l.clave]: 0 }))}>
+                          {w.remove}
+                        </button>
+                      </div>
+                    </div>
+                  ))}
+                  {sinStock.map((l) => (
+                    <div className="td-linea td-linea-sin" key={l.clave}>
+                      <Foto p={l.p} w={w} className="td-mini" />
+                      <div>
+                        <b>{l.p.nombre}</b>
+                        {l.elegidas.length > 0 && <small>{textoOpciones(l.p, l.elegidas)}</small>}
+                        <small className="td-alerta">{w.lineUnavailable}</small>
+                      </div>
+                      <div className="td-linea-fin">
                         <button className="td-link" onClick={() => setCarrito((c) => ({ ...c, [l.clave]: 0 }))}>
                           {w.remove}
                         </button>
@@ -489,7 +516,7 @@ export function Shop({ w, dinero, tienda, productos: todos, categorias, vendedor
                     {listo.guardado && <>{w.doneSaved({ number: listo.numero })} </>}
                     {w.doneSend}
                   </p>
-                  <a className="td-btn td-btn-wa td-ancho" href={`https://wa.me/${tienda.whatsapp}?text=${encodeURIComponent(listo.texto)}`} target="_blank" rel="noreferrer">
+                  <a className="td-btn td-btn-wa td-ancho" href={`https://wa.me/${waDe(tienda.whatsapp)}?text=${encodeURIComponent(listo.texto)}`} target="_blank" rel="noreferrer">
                     <IconoWhatsapp />
                     {w.sendWhatsapp}
                   </a>
