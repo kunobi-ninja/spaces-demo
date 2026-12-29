@@ -10,6 +10,8 @@ import { leerCarrito, propio, VISITAS } from './datos'
 
 const DIAS_GUARDADOS = 60
 const PRODUCTOS_GUARDADOS = 100
+/** The most visits a day one visitor counts for: a row written by hand cannot fill the chart. */
+const VISITAS_POR_DIA = 20
 
 /** A date's day where the visitor is, as `2026-12-21`. */
 export const dia = (fecha = new Date()) => fecha.toLocaleDateString('en-CA')
@@ -70,7 +72,8 @@ export function resumirVisitas(visitantes: Record<string, any>, compraron: (id: 
     const productos = Object.keys(leerCarrito(fila?.productos))
     const compro = compraron(id, enPeriodo)
     total.visitantes += 1
-    for (const [d, veces] of visitas) {
+    for (const [d, n] of visitas) {
+      const veces = Math.min(n, VISITAS_POR_DIA)
       if (Object.hasOwn(porDia, d)) porDia[d] += veces
       total.visitas += veces
     }

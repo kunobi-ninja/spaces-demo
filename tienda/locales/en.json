@@ -75,6 +75,7 @@
   "words.back": { "text": "Back", "from": "53677b5d" },
   "words.confirm": { "text": "Place the order", "from": "2298c2cc" },
   "words.needName": { "text": "Write your name and your WhatsApp so we can reply.", "from": "76f47cfe" },
+  "words.needPhone": { "text": "Check your WhatsApp: write it with the area code, for example 11 2345 6789.", "from": "c335e5f0" },
   "words.needAddress": { "text": "Write the address and town for the delivery.", "from": "6db8c2c3" },
   "words.notSaved": { "text": "We couldn't take the order. Try again in a moment.", "from": "6f27de54" },
   "words.doneTitle": { "text": "Order ready!", "from": "ab9ad362" },

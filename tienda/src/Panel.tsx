@@ -258,6 +258,8 @@ function Pedidos({ w, dinero, locale, tienda, productos, crudo, aviso }: Props) 
 // ── Products ────────────────────────────────────────────────────────────────
 
 const ESTADOS_PRODUCTO = ['disponible', 'nuevo', 'pocas', 'agotado'] as const
+/** Option values as typed, each once; `|` separates them too (a cart line's key uses it). */
+const valoresDe = (v: string) => lista(v.replace(/[|;]/g, ',')).join(', ')
 
 function Productos({ w, dinero, locale, crudo, productos, categorias, costos, ajustes }: Props) {
   const p = w.panel
@@ -416,9 +418,9 @@ function Productos({ w, dinero, locale, crudo, productos, categorias, costos, aj
                     <small>{p.fOptionsHelp}</small>
                     <div className="td-dos">
                       <Campo label={p.fOption1} placeholder={p.fOption1Ph} valor={fila.opcion ?? ''} onGuardar={(v) => set(x.id, 'opcion', v.trim())} />
-                      <Campo label={p.fValues} placeholder={p.fValues1Ph} valor={fila.valores ?? ''} onGuardar={(v) => set(x.id, 'valores', lista(v).join(', '))} />
+                      <Campo label={p.fValues} placeholder={p.fValues1Ph} valor={fila.valores ?? ''} onGuardar={(v) => set(x.id, 'valores', valoresDe(v))} />
                       <Campo label={p.fOption2} placeholder={p.fOption2Ph} valor={fila.opcion2 ?? ''} onGuardar={(v) => set(x.id, 'opcion2', v.trim())} />
-                      <Campo label={p.fValues} placeholder={p.fValues2Ph} valor={fila.valores2 ?? ''} onGuardar={(v) => set(x.id, 'valores2', lista(v).join(', '))} />
+                      <Campo label={p.fValues} placeholder={p.fValues2Ph} valor={fila.valores2 ?? ''} onGuardar={(v) => set(x.id, 'valores2', valoresDe(v))} />
                     </div>
                     {x.opciones.length > 0 && (
                       <div className="td-sinstock">

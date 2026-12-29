@@ -214,7 +214,8 @@ export function Clientes(props: PanelProps) {
     .filter((c) => (filtro === 'todos' || c.cumple.startsWith(`${mes}-`)) && (!t || `${c.nombre} ${c.telefono}`.toLocaleLowerCase().includes(t)))
     .sort((a, b) => (filtro === 'cumple' ? a.cumple.localeCompare(b.cumple) : b.gastado - a.gastado))
   const fecha = (f: string) => (Number.isFinite(Date.parse(f)) ? new Date(f).toLocaleDateString(locale, { day: 'numeric', month: 'short', year: 'numeric' }) : '')
-  const cumple = (c: string) => new Date(`2026-${c}T12:00:00Z`).toLocaleDateString(locale, { day: 'numeric', month: 'long', timeZone: 'UTC' })
+  // A leap year, so 29 February is a day too.
+  const cumple = (c: string) => new Date(`2024-${c}T12:00:00Z`).toLocaleDateString(locale, { day: 'numeric', month: 'long', timeZone: 'UTC' })
 
   return (
     <>

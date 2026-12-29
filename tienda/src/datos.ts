@@ -92,17 +92,22 @@ export const pesos = (cents: unknown) => (Number.isFinite(cents) ? (cents as num
 export const cents = (p: number) => Math.round(p * 100)
 const texto = (x: unknown) => (typeof x === 'string' ? x : '')
 const si = (x: unknown) => x === 'si'
-/** `"S, M, L"` → `['S', 'M', 'L']`. */
-export const lista = (x: unknown) =>
-  texto(x)
-    .split(',')
-    .map((s) => s.trim())
-    .filter(Boolean)
+/** `"S, M, L"` → `['S', 'M', 'L']`, each once. */
+export const lista = (x: unknown) => [
+  ...new Set(
+    texto(x)
+      .split(',')
+      .map((s) => s.trim())
+      .filter(Boolean),
+  ),
+]
 
 const ESTADOS: Estado[] = ['disponible', 'nuevo', 'pocas', 'agotado']
 const entero = (x: unknown) => (Number.isInteger(x) && (x as number) >= 0 ? (x as number) : null)
 /** Below this many units left, the shop says how many. */
 export const POCAS = 3
+/** The most units of one thing an order line takes (more is not read as an order). */
+export const MAX_UNIDADES = 999
 
 /** `{"M": 3, "Negro": 0}`: units left per option value, whole and not negative. */
 export function leerStockValores(txt: unknown): Map<string, number> {
@@ -157,9 +162,9 @@ export function leerProducto(id: string, p: any, crudo: any = p, hoy = hoyEnTien
   }
 }
 
-/** How many of `p` with these options (stored values) can still be ordered; Infinity when not counted. */
+/** How many of `p` with these options (stored values) can still be ordered: what is left, never more than an order line takes. */
 export function maxUnidades(p: Producto, crudas: string[]) {
-  let max = p.stock ?? Infinity
+  let max = Math.min(p.stock ?? MAX_UNIDADES, MAX_UNIDADES)
   for (const v of crudas) {
     const n = p.stockValores.get(v)
     if (n !== undefined) max = Math.min(max, n)
@@ -338,7 +343,6 @@ export interface Pedido {
 }
 const MAX_PEDIDOS = 200
 const MAX_LINEAS = 50
-const MAX_UNIDADES = 999
 const PAGOS: Pago[] = ['transferencia', 'efectivo', 'link']
 const ENTREGAS: Entrega[] = ['envio', 'retiro', 'coordinar']
 const precioValido = (x: unknown) => (Number.isFinite(x) && (x as number) >= 0 ? (x as number) : 0)
@@ -556,6 +560,9 @@ export function tomarPedido(
   usos?: (codigo: string) => number,
 ): Tomado {
   const dia = diaDelPedido(o.fecha, tienda.zonaHoraria)
+  // The customer writes the date: one in the future is now, so the order never sits on top or in a later day's sales.
+  const t = Date.parse(o.fecha)
+  const fecha = Number.isFinite(t) && t > Date.now() ? new Date().toISOString() : o.fecha
   const lineas = o.items.map((it) => lineaDelCatalogo(it, porId.get(it.id), dia))
   const subtotal = lineas.reduce((s, it) => s + it.precio * it.n, 0)
   const cuenta = cuentaDe({ subtotal, entrega: o.entrega, zona: o.zona, pago: o.pago, cupon: o.cupon }, tienda, cupones, { dia, usos })
@@ -563,7 +570,7 @@ export function tomarPedido(
     ...cuenta,
     enviado: comoLoMando(o),
     numero: o.numero,
-    fecha: o.fecha,
+    fecha,
     nombre: cliente.nombre,
     telefono: cliente.telefono,
     lineas,

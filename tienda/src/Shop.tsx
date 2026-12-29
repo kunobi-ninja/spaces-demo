@@ -1,6 +1,6 @@
 import * as React from 'react'
 import { Foto, Formas, IconoBuscar, IconoCarrito, IconoCompartir, IconoWhatsapp, Marca } from './art'
-import { POCAS, claveLinea, guardarPedido, leerCumple, leerPedidos, maxUnidades, medir, numeroPedido, opcionesVigentes, partirClave, propio, useCliente, useProductoDelLink, waDe } from './datos'
+import { MAX_UNIDADES, POCAS, claveLinea, guardarPedido, leerCumple, leerPedidos, maxUnidades, medir, numeroPedido, opcionesVigentes, partirClave, propio, useCliente, useProductoDelLink, waDe } from './datos'
 import type { Categoria, Entrega, Pago, Pedido, Producto, Seguimiento, Tienda } from './datos'
 import { cuentaDe, estadoHorario, momentoEn, normalizarCupon, promosDeHoy } from './reglas'
 import type { Cuenta, EstadoHorario } from './reglas'
@@ -37,7 +37,7 @@ interface Linea {
   /** The chosen values as the catalog stores them. */
   crudas: string[]
   n: number
-  /** Units left (Infinity when not counted). */
+  /** Units that can be ordered: what is left, or `MAX_UNIDADES` when not counted. */
   max: number
 }
 
@@ -143,6 +143,7 @@ export function Shop({ w, dinero, locale, tienda, productos: todos, categorias, 
   const [abierto, setAbierto] = React.useState(false)
   const [paso, setPaso] = React.useState<'carrito' | 'datos' | 'listo' | 'mios'>('carrito')
   const [error, setError] = React.useState('')
+  const [enviando, setEnviando] = React.useState(false)
   const [listo, setListo] = React.useState<{ numero: string; texto: string; guardado: boolean; pago: Pago; total: number } | null>(null)
   const [promoCerrada, setPromoCerrada] = React.useState('')
   const ahora = useAhora(tienda.zonaHoraria)
@@ -185,8 +186,9 @@ export function Shop({ w, dinero, locale, tienda, productos: todos, categorias, 
   const subtotal = lineas.reduce((s, l) => s + l.p.vale * l.n, 0)
   const enCarrito = (id: string) => lineas.filter((l) => l.p.id === id).reduce((s, l) => s + l.n, 0)
 
-  const maxDe = (clave: string) => enElCarrito.find((l) => l.clave === clave)?.max ?? Infinity
-  const sumar = (clave: string, n: number, max = maxDe(clave)) => setCarrito((c) => ({ ...c, [clave]: Math.max(0, Math.min(max, (c[clave] ?? 0) + n)) }))
+  const maxDe = (clave: string) => enElCarrito.find((l) => l.clave === clave)?.max ?? MAX_UNIDADES
+  // From what the cart shows: a line with more than is left counts what is left, so «one less» takes one off that.
+  const sumar = (clave: string, n: number, max = maxDe(clave)) => setCarrito((c) => ({ ...c, [clave]: Math.max(0, Math.min(max, Math.min(max, c[clave] ?? 0) + n)) }))
   const agregar = (p: Producto, elegidas: string[], n = 1) => {
     const crudas = elegidas.map((v, i) => p.opciones[i]?.crudos[p.opciones[i].valores.indexOf(v)] ?? v)
     sumar(claveLinea(p.id, elegidas), n, maxUnidades(p, crudas))
@@ -226,13 +228,20 @@ export function Shop({ w, dinero, locale, tienda, productos: todos, categorias, 
     nota: datosCliente.nota ?? '',
   }
   const cambiar = (campo: string, valor: string) => setDatosCliente((d) => ({ ...d, [campo]: valor }))
+  // The birthday as chosen so far, `MM-DD` with either part still empty: a day alone does not pick a month.
+  const [cumpleMes, cumpleDia] = [/^(0[1-9]|1[0-2])-/, /-(0[1-9]|[12]\d|3[01])$/].map((r) => (datosCliente.cumple ?? '').match(r)?.[1] ?? '')
+  const diasDelMes = cumpleMes ? new Date(Date.UTC(2024, Number(cumpleMes), 0)).getUTCDate() : 31
   const cuenta = cuentaDe({ subtotal, entrega: datos.entrega, zona: datos.zona, pago: datos.pago, cupon: datos.cupon }, tienda, undefined, { dia: ahora.dia })
   const sinPedidos = horario.conHorario && !horario.abierto && !tienda.aceptaCerrado
 
   const confirmar = async () => {
+    if (enviando) return
     setError('')
+    // Everything in the cart ran out while the customer wrote their details: nothing to order.
+    if (!lineas.length) return setPaso('carrito')
     if (sinPedidos) return setError(w.closedNoOrders({ when: cuandoAbre(w, horario, locale) }))
     if (!datos.nombre.trim() || !datos.telefono.trim()) return setError(w.needName)
+    if (datos.telefono.replace(/\D/g, '').length < 8) return setError(w.needPhone)
     if (datos.entrega === 'envio' && tienda.zonas.length && !datos.zona) return setError(w.needZone)
     if (datos.entrega === 'envio' && !datos.direccion.trim()) return setError(w.needAddress)
     const fecha = new Date()
@@ -259,9 +268,10 @@ export function Shop({ w, dinero, locale, tienda, productos: todos, categorias, 
       nota: datos.nota.trim(),
       abrir: horario.conHorario && !horario.abierto,
     }
+    setEnviando(true)
     const guardado = puedeGuardar
-      ? await guardarPedido(yo, pedido, { nombre: datos.nombre.trim(), telefono: datos.telefono.trim(), entrega: datos.entrega, direccion: pedido.direccion, pago: datos.pago, cumple: datos.cumple })
-      : false
+      ? await guardarPedido(yo, pedido, { nombre: datos.nombre.trim(), telefono: datos.telefono.trim(), entrega: datos.entrega, direccion: pedido.direccion, pago: datos.pago, cumple: datos.cumple }).finally(() => setEnviando(false))
+      : (setEnviando(false), false)
     // Without the order book (a copy of the page, or an older link), WhatsApp still carries the order.
     if (!guardado && puedeGuardar && !tienda.whatsapp) return setError(w.notSaved)
     medir('InitiateCheckout', { content_ids: pedido.items.map((it) => it.id).slice(0, 20), value: cuenta.total, num_items: unidades })
@@ -597,11 +607,11 @@ export function Shop({ w, dinero, locale, tienda, productos: todos, categorias, 
                 <div className="td-cuerpo">
                   <label className="td-campo">
                     {w.name}
-                    <input autoComplete="name" value={datos.nombre} onChange={(e) => cambiar('nombre', e.target.value)} />
+                    <input autoComplete="name" maxLength={80} value={datos.nombre} onChange={(e) => cambiar('nombre', e.target.value)} />
                   </label>
                   <label className="td-campo">
                     {w.phone}
-                    <input inputMode="tel" autoComplete="tel" value={datos.telefono} onChange={(e) => cambiar('telefono', e.target.value)} />
+                    <input inputMode="tel" autoComplete="tel" maxLength={40} value={datos.telefono} onChange={(e) => cambiar('telefono', e.target.value)} />
                   </label>
                   <fieldset className="td-opciones">
                     <legend>{w.delivery}</legend>
@@ -640,7 +650,7 @@ export function Shop({ w, dinero, locale, tienda, productos: todos, categorias, 
                   {datos.entrega === 'envio' && (
                     <label className="td-campo">
                       {w.address}
-                      <input autoComplete="street-address" value={datos.direccion} onChange={(e) => cambiar('direccion', e.target.value)} />
+                      <input autoComplete="street-address" maxLength={200} value={datos.direccion} onChange={(e) => cambiar('direccion', e.target.value)} />
                     </label>
                   )}
                   <fieldset className="td-opciones">
@@ -673,11 +683,11 @@ export function Shop({ w, dinero, locale, tienda, productos: todos, categorias, 
                     <div className="td-dos">
                       <select
                         aria-label={w.birthdayDay}
-                        value={datos.cumple.slice(3)}
-                        onChange={(e) => cambiar('cumple', e.target.value ? `${datos.cumple.slice(0, 2) || '01'}-${e.target.value}` : '')}
+                        value={cumpleDia}
+                        onChange={(e) => cambiar('cumple', `${cumpleMes}-${e.target.value}`)}
                       >
                         <option value="">{w.birthdayDay}</option>
-                        {Array.from({ length: 31 }, (_, i) => String(i + 1).padStart(2, '0')).map((d) => (
+                        {Array.from({ length: diasDelMes }, (_, i) => String(i + 1).padStart(2, '0')).map((d) => (
                           <option key={d} value={d}>
                             {Number(d)}
                           </option>
@@ -685,8 +695,12 @@ export function Shop({ w, dinero, locale, tienda, productos: todos, categorias, 
                       </select>
                       <select
                         aria-label={w.birthdayMonth}
-                        value={datos.cumple.slice(0, 2)}
-                        onChange={(e) => cambiar('cumple', e.target.value ? `${e.target.value}-${datos.cumple.slice(3) || '01'}` : '')}
+                        value={cumpleMes}
+                        onChange={(e) => {
+                          // A day the new month does not have (31 in February) is chosen again.
+                          const dias = e.target.value ? new Date(Date.UTC(2024, Number(e.target.value), 0)).getUTCDate() : 31
+                          cambiar('cumple', `${e.target.value}-${Number(cumpleDia) <= dias ? cumpleDia : ''}`)
+                        }}
                       >
                         <option value="">{w.birthdayMonth}</option>
                         {Array.from({ length: 12 }, (_, i) => String(i + 1).padStart(2, '0')).map((m) => (
@@ -700,7 +714,7 @@ export function Shop({ w, dinero, locale, tienda, productos: todos, categorias, 
                   </fieldset>
                   <label className="td-campo">
                     {w.note}
-                    <textarea rows={2} value={datos.nota} onChange={(e) => cambiar('nota', e.target.value)} />
+                    <textarea rows={2} maxLength={500} value={datos.nota} onChange={(e) => cambiar('nota', e.target.value)} />
                   </label>
                   {horario.conHorario && !horario.abierto && (
                     <p className="td-aviso" role="status">
@@ -736,7 +750,7 @@ export function Shop({ w, dinero, locale, tienda, productos: todos, categorias, 
                     <button className="td-btn td-btn-linea" onClick={() => setPaso('carrito')}>
                       {w.back}
                     </button>
-                    <button className="td-btn td-btn-acento" onClick={confirmar} disabled={sinPedidos}>
+                    <button className="td-btn td-btn-acento" onClick={confirmar} disabled={sinPedidos || enviando} aria-busy={enviando}>
                       {w.confirm}
                     </button>
                   </div>
