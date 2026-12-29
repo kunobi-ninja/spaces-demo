@@ -555,7 +555,8 @@ function loadOn(ctx: Ctx, date: string): Map<string, Load[]> {
   const { d, solo, ids, set } = ctx
   const confirmed = rows(d.agenda).flatMap((a) => (a.id === ctx.skipAgenda ? [] : ([readSlot(a)].filter(Boolean) as Slot[])))
   // What clients publish counts only where it could be a real request: at least the shortest service, within someone's hours.
-  const shortest = Math.min(...rows(d.services).filter((x) => x.active === 'yes' && (x.duration ?? 0) >= 15).map((x) => x.duration!), 15)
+  const lengths = rows(d.services).filter((x) => x.active === 'yes' && (x.duration ?? 0) >= 15).map((x) => x.duration!)
+  const shortest = lengths.length ? Math.max(15, Math.min(...lengths)) : 15
   const works = (id: string, x: Slot) => rangesFor(d, id, date).some(([a, z]) => a <= x.start && x.start + x.duration <= z)
   const pending = ctx.pending ? rows(d.requests).flatMap((r) => capped(readSlots(r.busy), ctx.now)).filter((x) => x.duration >= shortest) : []
   const load = new Map(ids.map((id) => [id, [] as Load[]]))
@@ -697,6 +698,26 @@ export function applyDecision(x: Studio, t: Turn, state: Decision['state'], opts
   if (row) row.busy = busyOf(withoutSlot(readSlots(row.busy), t))
 }
 
+/** A member's live future turns: confirmed with her, or asked for her and not answered yet. */
+export function turnsOf(d: Studio, member: string, now = new Date()): Turn[] {
+  return turns(d).filter((t) => isLive(t.state) && fromKey(t.date, t.start) > now && (t.assigned === member || (isOpen(t.state) && t.member === member)))
+}
+
+/** Moves a confirmed turn to another person: the client's answer and the studio's agenda row both name her. */
+export function reassign(x: Studio, t: Turn, member: string, errors: { overlap: string; member: string }) {
+  if (!isMember(x, member)) throw new Error(errors.member)
+  const answers = readDecisions(x, t.owner)
+  const before = answers.find((a) => a.id === t.id && a.state === 'confirmed')
+  if (!before) throw new Error(errors.member)
+  const clash = rows(x.agenda).some((a) => {
+    const s = readSlot(a)
+    return a.id !== before.slot && s && overlap(s, t) && a.member === member
+  })
+  if (clash) throw new Error(errors.overlap)
+  if (before.slot && Object.hasOwn(x.agenda, before.slot)) x.agenda[before.slot].member = member
+  x.decisions[t.owner] = { items: JSON.stringify(answers.map((a) => (a === before ? { ...a, member } : a))) }
+}
+
 /** The live turns an absence falls on: whole studio, or the person the turn is with. */
 export function turnsInside(d: Studio, a: Absence, now = new Date()): Turn[] {
   const solo = isSolo(d)
@@ -720,8 +741,29 @@ export function hoursOn(d: Studio, date: string) {
  * --------------------------------------------------------------------------------------------- */
 
 export const digits = (s: string | null | undefined) => (s ?? '').replace(/\D/g, '')
+/**
+ * The number as wa.me wants it: country code first. A number written with `+` or `00` keeps its
+ * own code; an Argentine one written locally («11 2345 6789», «011 15 2345-6789») gets 54 9.
+ */
+export function waNumber(raw: string | null | undefined): string {
+  const s = (raw ?? '').trim()
+  let d = digits(s)
+  if (!d) return ''
+  if (s.startsWith('+') || d.startsWith('00')) {
+    d = d.replace(/^00/, '')
+    // Argentine mobiles need the 9 after 54 on WhatsApp.
+    return d.startsWith('54') && !d.startsWith('549') && d.length === 12 ? `549${d.slice(2)}` : d
+  }
+  if (d.startsWith('549')) return d
+  if (d.startsWith('54') && d.length === 12) return `549${d.slice(2)}`
+  d = d.replace(/^0/, '')
+  // «11 15 2345 6789»: the old 15 mobile prefix after the area code goes away.
+  const old = d.match(/^(\d{2,4})15(\d{6,8})$/)
+  if (old && old[1].length + old[2].length === 10) d = old[1] + old[2]
+  return `549${d}`
+}
 /** A WhatsApp chat with `number` (any contact when empty) and the message written. */
-export const whatsapp = (text: string, number?: string | null) => `https://wa.me/${digits(number)}?text=${encodeURIComponent(text)}`
+export const whatsapp = (text: string, number?: string | null) => `https://wa.me/${waNumber(number)}?text=${encodeURIComponent(text)}`
 export const instagram = (handle: string | null | undefined) => {
   const h = (handle ?? '').trim().replace(/^@/, '').replace(/^https?:\/\/(www\.)?instagram\.com\//, '').replace(/\/$/, '')
   return h ? { handle: `@${h}`, url: `https://instagram.com/${h}` } : null

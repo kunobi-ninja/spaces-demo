@@ -27,6 +27,7 @@ import {
   isSolo,
   mapsLink,
   memberName,
+  mins,
   money,
   newId,
   parseList,
@@ -67,6 +68,12 @@ const mondayOf = (date: string) => plus(date, -((weekday(date) + 6) % 7))
 /** Mañana before 13:00, tarde before 19:00, noche after. */
 const partOf = (t: number) => (t < 13 * 60 ? 'morning' : t < 19 * 60 ? 'afternoon' : 'night')
 const PARTS = ['morning', 'afternoon', 'night'] as const
+
+/** «con Sol», or «con quien esté libre» for anyone or for someone no longer on the team. */
+export function withWho(raw: Studio, id: string | null | undefined, w: W) {
+  const name = id && id !== ANY ? memberName(raw, id) : ''
+  return name ? w.withPerson({ name }) : w.anyone
+}
 
 /** «hoy 16:00», «mañana 10:30» or «jue 8 ene 10:30». */
 export function whenText(date: string, start: number, today: string, w: W, locale: string) {
@@ -150,7 +157,7 @@ export function Client({ data, raw, status, w, locale, onUnlock }: { data: Studi
       name: name || w.someone,
       services: b.services.map((s) => `• ${s.name}`).join('\n'),
       when: `${dateLabel(b.date, locale)}, ${clock(b.start)} – ${clock(b.start + b.duration)}`,
-      person: solo ? '' : `\n👤 ${b.member === ANY ? w.anyone : w.withPerson({ name: memberName(raw, b.member) })}`,
+      person: solo ? '' : `\n👤 ${withWho(raw, b.member, w)}`,
       duration: duration(b.duration, w),
       total: b.services.some((s) => s.from || !s.price) ? w.fromPrice({ price: money(b.services.reduce((n, s) => n + s.price, 0), locale) }) : money(b.services.reduce((n, s) => n + s.price, 0), locale),
       note: b.note ? `\n${w.notePrefix} ${b.note}` : '',
@@ -330,7 +337,7 @@ export function Client({ data, raw, status, w, locale, onUnlock }: { data: Studi
             <span className="eb-big" aria-hidden="true">♡</span>
             <h3>{sent.kept ? w.sentTitle : w.sendTitle}</h3>
             <p>{sent.kept ? w.sentLine({ studio }) : w.sendLine}</p>
-            <p className="eb-when">{dateLabel(sent.date, locale)} · {clock(sent.start)} – {clock(sent.start + sent.duration)}{!solo ? ` · ${sent.member === ANY ? w.anyone : w.withPerson({ name: memberName(raw, sent.member) })}` : ''}</p>
+            <p className="eb-when">{dateLabel(sent.date, locale)} · {clock(sent.start)} – {clock(sent.start + sent.duration)}{!solo ? ` · ${withWho(raw, sent.member, w)}` : ''}</p>
             <a className="eb-btn is-wide" href={whatsapp(bookingMessage(sent, me.name), data.whatsapp)} target="_blank" rel="noreferrer">{w.sendWhatsapp}</a>
             {data.deposit && <p className="eb-muted">{data.deposit}</p>}
             <button type="button" className="eb-link" onClick={() => setSent(null)}>{w.another}</button>
@@ -483,7 +490,7 @@ export function Client({ data, raw, status, w, locale, onUnlock }: { data: Studi
                 <div className="eb-turn-time">{clock(t.start)}<small>{dateLabel(t.date, locale, 'short')}</small></div>
                 <div className="eb-turn-info">
                   <strong>{t.services.map((s) => s.name).join(' + ')}</strong>
-                  {!solo && <small>{personOfTurn(t) ? w.withPerson({ name: memberName(raw, personOfTurn(t)) }) : w.anyone}</small>}
+                  {!solo && <small>{withWho(raw, personOfTurn(t), w)}</small>}
                   <span className={`eb-badge is-${t.state}`}>{w.states[t.state === 'changed' ? 'pending' : t.state]}</span>
                   {t.reason && <small>{t.reason}</small>}
                 </div>
@@ -515,7 +522,10 @@ export function Client({ data, raw, status, w, locale, onUnlock }: { data: Studi
             <h3>{w.hoursTitle}</h3>
             <dl className="eb-hours">
               {[1, 2, 3, 4, 5, 6, 0].map((day) => {
-                const ranges = rows(raw.hours).filter((h) => h.weekday === day).map((h) => `${h.start}–${h.end}`)
+                const ranges = rows(raw.hours)
+                  .filter((h) => !h.member && h.weekday === day)
+                  .sort((a, b) => mins(a.start) - mins(b.start))
+                  .map((h) => `${h.start}–${h.end}`)
                 return (
                   <div key={day} className={day === weekday(today) ? 'is-today' : ''}>
                     <dt>{weekdayName(day, locale)}</dt>

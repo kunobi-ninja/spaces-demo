@@ -31,6 +31,7 @@ import {
   plus,
   readDecisions,
   readSlots,
+  reassign,
   rows,
   sameRequest,
   save,
@@ -40,13 +41,14 @@ import {
   teamOf,
   turns,
   turnsInside,
+  turnsOf,
   useNow,
   weekday,
   weekdayName,
   whatsapp,
   withoutSlot,
 } from './model'
-import { duration, priceText, whenText } from './Client'
+import { duration, priceText, whenText, withWho } from './Client'
 
 type W = Record<string, any>
 export type Tab = 'agenda' | 'servicios' | 'horarios' | 'estudio' | 'compartir'
@@ -193,7 +195,7 @@ function Agenda({ data, raw, w, locale, saver, writable, setTab }: { data: Studi
         <div className="eb-turn-info">
           <strong>{t.name || w.someone}</strong>
           <span>{t.services.map((s) => s.name).join(' + ')} · {money(t.total, locale)}</span>
-          {!solo && <small>{t.state === 'confirmed' ? w.withPerson({ name: memberName(raw, person) }) : t.member === ANY ? w.askedAnyone : w.askedFor({ name: memberName(raw, t.member) || '?' })}</small>}
+          {!solo && <small>{t.state === 'confirmed' ? withWho(raw, person, w) : t.member === ANY || !memberName(raw, t.member) ? w.askedAnyone : w.askedFor({ name: memberName(raw, t.member) })}</small>}
           {t.phone && <small>{t.phone}</small>}
           {t.note && <small className="eb-quote">“{t.note}”</small>}
           <span className={`eb-badge is-${t.state}`}>{w.states[t.state]}</span>
@@ -725,6 +727,15 @@ function Inputs({ fields, values, set, w, group }: { fields: Field[]; values: Va
 function StudioEditor({ raw, w, locale, saver, writable }: { raw: Studio; w: W; locale: string; saver: Saver; writable: boolean }) {
   const [profile, setProfile] = React.useState<Values>(() => toValues(raw as unknown as Record<string, unknown>, PROFILE))
   const [editing, setEditing] = React.useState<{ field: keyof Studio; id: string; values: Values } | null>(null)
+  const [leaving, setLeaving] = React.useState<string | null>(null)
+  const remove = (field: keyof Studio, id: string) => {
+    // Someone with turns ahead leaves only once each turn has another person or was called off.
+    if (field === 'team' && turnsOf(raw, id).length) return setLeaving(id)
+    void saver.run((x) => {
+      if (field === 'team') removeMember(x, id, w.errMemberBusy)
+      else delete (x[field] as Record<string, unknown>)[id]
+    }, w.rowRemoved).then((ok) => ok && setLeaving(null))
+  }
   return (
     <>
       <form className="eb-panel eb-form" onSubmit={(e) => {
@@ -753,10 +764,11 @@ function StudioEditor({ raw, w, locale, saver, writable }: { raw: Studio; w: W; 
                 <span><strong>{String(r[title] ?? '')}</strong>{field === 'packages' && r.price ? ` · ${money(Number(r.price), locale)}` : ''}</span>
                 <span className="eb-row">
                   <button type="button" className="eb-link" disabled={!writable} onClick={() => setEditing({ field, id: r.id, values: toValues(r, fields) })}>{w.edit}</button>
-                  <button type="button" className="eb-link is-danger" disabled={saver.busy || !writable} onClick={() => saver.run((x) => void delete (x[field] as Record<string, unknown>)[r.id], w.rowRemoved)}>{w.deleteRow}</button>
+                  <button type="button" className="eb-link is-danger" disabled={saver.busy || !writable} onClick={() => remove(field, r.id)}>{w.deleteRow}</button>
                 </span>
               </div>
             ))}
+            {field === 'team' && leaving && Object.hasOwn(raw.team, leaving) && <Leaving raw={raw} member={leaving} w={w} locale={locale} saver={saver} writable={writable} onRemove={() => remove('team', leaving)} onClose={() => setLeaving(null)} />}
           </section>
         )
       })}
@@ -775,6 +787,71 @@ function StudioEditor({ raw, w, locale, saver, writable }: { raw: Studio; w: W; 
         </div>
       )}
     </>
+  )
+}
+
+/** Takes a person off the team and everything that names her: own hours, absences, «Lo hace» lists. */
+function removeMember(x: Studio, id: string, busy: string) {
+  if (turnsOf(x, id).length) throw new Error(busy)
+  delete x.team[id]
+  for (const [k, h] of Object.entries(x.hours ?? {})) if (h?.member === id) delete x.hours[k]
+  for (const [k, a] of Object.entries(x.absences ?? {})) if (a?.member === id) delete x.absences[k]
+  for (const svc of Object.values(x.services ?? {})) if (svc?.staff) svc.staff = svc.staff.split(',').filter((m) => m && m !== id).join(',')
+}
+
+/**
+ * A person with turns ahead: each confirmed turn goes to someone else who does it (or is called off),
+ * each request asked for her is answered, one WhatsApp message per client; then she can be removed.
+ */
+function Leaving({ raw, member, w, locale, saver, writable, onRemove, onClose }: { raw: Studio; member: string; w: W; locale: string; saver: Saver; writable: boolean; onRemove: () => void; onClose: () => void }) {
+  const name = memberName(raw, member)
+  const list = turnsOf(raw, member)
+  const [to, setTo] = React.useState<Record<string, string>>({})
+  const errors = { past: w.errPast, overlap: w.errOverlap, member: w.errMember }
+  const act = (t: Turn, fn: (x: Studio, fresh: Turn) => void, done: string) =>
+    void saver.run((x) => {
+      const fresh = turns(x).find((a) => a.owner === t.owner && a.id === t.id)
+      if (!fresh) throw new Error(w.errGone)
+      if (!sameRequest(fresh, t)) throw new Error(w.errChanged)
+      fn(x, fresh)
+    }, done)
+  return (
+    <section className="eb-panel eb-conflicts" aria-live="polite">
+      <div className="eb-panel-head">
+        <h2>{list.length ? w.leavingTitle({ name, count: list.length }) : w.leavingDone({ name })}</h2>
+        <button type="button" className="eb-x" onClick={onClose} aria-label={w.close}>×</button>
+      </div>
+      <p>{list.length ? w.leavingLine : w.leavingReady}</p>
+      {list.map((t) => {
+        const k = `${t.owner}|${t.id}`
+        const others = staffFor(raw, t.services.map((s) => s.id)).filter((m) => m && m !== member)
+        const next = to[k] ?? others[0] ?? ''
+        const vars = turnVars(raw, t, w, locale)
+        return (
+          <article key={k} className="eb-turn">
+            <div className="eb-turn-time">{clock(t.start)}<small>{dateLabel(t.date, locale, 'short')}</small></div>
+            <div className="eb-turn-info">
+              <strong>{t.name || w.someone}</strong>
+              <span>{vars.services}</span>
+              <span className={`eb-badge is-${t.state}`}>{w.states[t.state]}</span>
+            </div>
+            <div className="eb-row">
+              {t.state === 'confirmed' && others.length > 0 && (
+                <>
+                  <label className="eb-assign">
+                    <span>{w.moveTo}</span>
+                    <select value={next} onChange={(e) => setTo({ ...to, [k]: e.target.value })}>{others.map((m) => <option key={m} value={m}>{memberName(raw, m)}</option>)}</select>
+                  </label>
+                  <a className="eb-btn is-small" href={whatsapp(w.msgReassigned({ ...vars, person: memberName(raw, next) }), t.phone)} target="_blank" rel="noreferrer" onClick={() => writable && act(t, (x, f) => reassign(x, f, next, errors), w.reassigned({ name: memberName(raw, next) }))}>{w.moveAndTell}</a>
+                </>
+              )}
+              <a className="eb-btn is-small is-outline" href={whatsapp(t.state === 'confirmed' ? w.msgCancelled(vars) : w.msgDeclined(vars), t.phone)} target="_blank" rel="noreferrer" onClick={() => writable && act(t, (x, f) => applyDecision(x, f, t.state === 'confirmed' ? 'cancelled' : 'declined', { errors }), w.decided[t.state === 'confirmed' ? 'cancelled' : 'declined'])}>{t.state === 'confirmed' ? w.tellAndCancel : w.tellAndDecline}</a>
+            </div>
+          </article>
+        )
+      })}
+      {!list.length && <button type="button" className="eb-btn" disabled={saver.busy || !writable} onClick={onRemove}>{w.removeMember({ name })}</button>}
+    </section>
   )
 }
 
