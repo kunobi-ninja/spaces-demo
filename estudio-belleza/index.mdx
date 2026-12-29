@@ -39,7 +39,7 @@ import { BeautyStudio } from './src/App'
 import { useI18n } from '../lib/i18n'
 import translations from './locales/index'
 
-{/* A beauty studio's page and its owner's panel, on one link. Everything about the studio (services with price, duration and photo, hours, days off, team, packs and gift cards, promos, reviews, policies and questions) lives in the estudio-belleza LiveStore, started from data/studio.start.json. Clients write only their own row of `requests` (their turn requests); of other clients they read only `busy`, when the studio is taken, never names, phones or services. The owner sees everything in Kunobi, or on the link from the phone with the Editor password. Service photos are in img/ and must be imported in src/model.ts (PHOTOS) so a service's own link previews its picture. Prices are always the studio's own: sale prices (for turns up to their last day), payment methods with a percent off, and codes or gift cards. Codes (`coupons`) are readable by the studio only, so a client's code waits for the studio, which sees whether it applies and keeps the total it confirmed in its answer; reports and the client book come from those answers. Kunobi never takes payments: the deposit is a text and `payLink` a https link the studio pastes (Mercado Pago, a bank). */}
+{/* A beauty studio's page and its owner's panel, on one link. Everything about the studio (services with price, duration and photo, hours, days off, team, packs and gift cards, promos, reviews, policies and questions) lives in the estudio-belleza LiveStore, started from data/studio.start.json. Clients write only their own row of `requests` (their turn requests, a cancelled one kept with `cancelledAt` so the studio sees «Canceló»); of other clients they read only `busy`, when the studio is taken, never names, phones or services. The owner sees everything in Kunobi, or on the link from the phone with the Editor password. Service photos are in img/ and must be imported in src/model.ts (PHOTOS) so a service's own link previews its picture. Prices are always the studio's own: sale prices (for turns up to their last day), payment methods with a percent off, and codes or gift cards. Codes (`coupons`) are readable by the studio only, so a client's code waits for the studio, which sees whether it applies and keeps the total it confirmed in its answer; reports and the client book come from those answers. Kunobi never takes payments: the deposit is a text and `payLink` a https link the studio pastes (Mercado Pago, a bank). */}
 
 export const WORDS = {
   connecting: 'Abriendo la agenda…',
@@ -154,8 +154,14 @@ export const WORDS = {
   cancel: 'Cancelar',
   cancelAsk: '¿Seguro? Tocá de nuevo',
   cancelled: 'Listo, cancelaste el turno.',
-  states: { pending: 'Esperando confirmación', confirmed: 'Confirmado', declined: 'No disponible', cancelled: 'Cancelado', changed: 'Cambió: revisalo' },
-  flags: { unknownService: 'Un servicio ya no está en tu lista', priceDiffers: 'El precio que vio es otro: usá el de tu lista', tooShort: 'Dura menos que los servicios juntos', outsideHours: 'Fuera de horario o en una ausencia', unqualified: 'Pidió a alguien que no hace este servicio', coupon: 'El código no vale' },
+  states: { pending: 'Esperando confirmación', confirmed: 'Confirmado', declined: 'No disponible', cancelled: 'Cancelado', changed: 'Cambió: revisalo', withdrawn: 'Canceló' },
+  youCancelled: 'Lo cancelaste',
+  flags: { unknownService: 'Un servicio ya no está en tu lista', priceDiffers: 'El precio que vio es otro: usá el de tu lista', tooShort: 'Dura menos que los servicios juntos', outsideHours: 'Fuera de horario o en una ausencia', unqualified: 'Pidió a alguien que no hace este servicio', coupon: 'El código no vale', reused: 'Repite un turno que ya pasó: pedile que lo pida de nuevo' },
+  withdrawnTitle: 'Cancelaron su turno',
+  withdrawnLine: 'Estas clientas cancelaron un turno que habías confirmado. Anotalo y el horario queda libre otra vez.',
+  takeNote: 'Anotar y liberar',
+  withdrawalNoted: 'Listo, el horario quedó libre.',
+  errReused: 'Este pedido repite un turno que ya pasó. Pedile a tu clienta que lo pida de nuevo.',
   packsEyebrow: 'Packs y regalos',
   packsTitle: 'Para darte un gusto o regalar',
   packsLine: 'Pedilos por WhatsApp y te contamos cómo seguir.',
@@ -479,6 +485,7 @@ export const WORDS = {
   factBirthday: 'Cumple',
   factNext: 'Próximo turno',
   factNoShows: 'No vino',
+  factCancels: 'Canceló',
   writeClient: 'Escribirle',
   sendBirthday: 'Saludar por su cumple',
   sendComeBack: 'Invitar a volver',
@@ -492,6 +499,7 @@ export const WORDS = {
   statConfirmed: 'Turnos',
   statCancelled: 'Cancelados',
   statNoShows: 'No vinieron',
+  statWithdrawn: 'Cancelaron ellas',
   reportLine: 'Cuenta los turnos confirmados, con el precio que confirmaste. Los que no vinieron no suman.',
   byService: 'Por servicio',
   byPerson: 'Por persona',

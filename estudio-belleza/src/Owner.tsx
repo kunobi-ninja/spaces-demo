@@ -16,8 +16,10 @@ import {
   clientBook,
   clock,
   copyText,
+  couponUseList,
   couponUses,
   csv,
+  tsv,
   dateLabel,
   dayKey,
   dayMonth,
@@ -29,6 +31,7 @@ import {
   isSolo,
   ledger,
   markNoShow,
+  recordWithdrawal,
   memberName,
   mins,
   money,
@@ -235,7 +238,7 @@ function Agenda({ data, raw, w, locale, saver, writable, setTab }: { data: Studi
   ].filter(Boolean) as { text: string; tab: Tab }[]
 
   const memberFor = (t: Turn) => assign[keyOf(t)] ?? suggestMember(raw, t, readDecisions(raw, t.owner).find((a) => a.id === t.id)?.slot)
-  const errors = { past: w.errPast, overlap: w.errOverlap, member: w.errMember }
+  const errors = { past: w.errPast, overlap: w.errOverlap, member: w.errMember, gone: w.errGone, reused: w.errReused }
   const decide = (t: Turn, state: 'confirmed' | 'declined' | 'cancelled') =>
     saver.run((x) => {
       // Decide only on what the owner saw: a request the client changed meanwhile must be looked at again.
@@ -275,6 +278,9 @@ function Agenda({ data, raw, w, locale, saver, writable, setTab }: { data: Studi
   const recent = ledger(raw, now)
     .filter((e) => e.state === 'confirmed' && e.past && e.date >= plus(today, -7))
     .reverse()
+  // Confirmed turns the client called off: the studio takes note, which frees the time (and any code).
+  const withdrawn = all.filter((t) => t.state === 'withdrawn' && fromKey(t.date, t.start) > now && readDecisions(raw, t.owner).some((a) => a.id === t.id && a.state === 'confirmed'))
+  const takeNote = (t: Turn) => saver.run((x) => recordWithdrawal(x, t.owner, t.id, { gone: w.errGone }), w.withdrawalNoted)
   const setNoShow = (e: Entry, on: boolean) => saver.run((x) => markNoShow(x, e.owner, e.id, on, { gone: w.errGone, future: w.errFuture }), on ? w.markedNoShow : w.markedCame)
 
   const message = (t: Turn) => {
@@ -335,6 +341,18 @@ function Agenda({ data, raw, w, locale, saver, writable, setTab }: { data: Studi
               <li key={s.text}><span>{s.text}</span><button type="button" className="eb-link" onClick={() => setTab(s.tab)}>{w.setupGo}</button></li>
             ))}
           </ul>
+        </section>
+      )}
+      {withdrawn.length > 0 && (
+        <section className="eb-panel eb-conflicts">
+          <h2>{w.withdrawnTitle} <span className="eb-count">{withdrawn.length}</span></h2>
+          <p>{w.withdrawnLine}</p>
+          {withdrawn.map((t) => (
+            <div key={keyOf(t)} className="eb-hours-row">
+              <span>{dateLabel(t.date, locale, 'short')} · {clock(t.start)} · <strong>{t.name || w.someone}</strong> · {t.services.map((s) => s.name).join(' + ')}</span>
+              <button type="button" className="eb-btn is-small" disabled={saver.busy || !writable} onClick={() => takeNote(t)}>{w.takeNote}</button>
+            </div>
+          ))}
         </section>
       )}
       {remind.length > 0 && (
@@ -644,7 +662,7 @@ function Hours({ raw, w, locale, saver, writable }: { raw: Studio; w: W; locale:
       x.absences[id] = { from: away.from, to, start: away.allDay ? '' : away.start, end: away.allDay ? '' : away.end, member: solo ? '' : away.member, reason }
       // Requests waiting inside the absence are answered «no» with its reason; confirmed ones wait for a message each.
       const a = absences(x).find((b) => b.id === id)
-      if (a) for (const t of turnsInside(x, a)) if (isOpen(t.state)) applyDecision(x, t, 'declined', { reason, errors: { past: w.errPast, overlap: w.errOverlap, member: w.errMember } })
+      if (a) for (const t of turnsInside(x, a)) if (isOpen(t.state)) applyDecision(x, t, 'declined', { reason, errors: { past: w.errPast, overlap: w.errOverlap, member: w.errMember, gone: w.errGone } })
     }, w.awaySaved)
     if (ok) {
       setShown(id)
@@ -755,7 +773,7 @@ function Conflicts({ raw, absence, w, locale, saver, writable, onClose }: { raw:
   // The turns inside, plus the ones already answered for this absence, so the list does not jump.
   const answered = turns(raw).filter((t) => (t.state === 'declined' || t.state === 'cancelled') && t.date >= absence.from && t.date <= absence.to && t.date >= today && t.reason === absence.reason)
   const list = [...turnsInside(raw, absence), ...answered.filter((t) => !turnsInside(raw, absence).some((a) => a.owner === t.owner && a.id === t.id))].sort((a, b) => (a.date + clock(a.start)).localeCompare(b.date + clock(b.start)))
-  const errors = { past: w.errPast, overlap: w.errOverlap, member: w.errMember }
+  const errors = { past: w.errPast, overlap: w.errOverlap, member: w.errMember, gone: w.errGone, reused: w.errReused }
   const cancel = (t: Turn) => {
     if (t.state !== 'confirmed' || !writable) return
     void saver.run((x) => {
@@ -1043,7 +1061,7 @@ function Leaving({ raw, member, w, locale, saver, writable, onRemove, onClose }:
   const name = memberName(raw, member)
   const list = turnsOf(raw, member)
   const [to, setTo] = React.useState<Record<string, string>>({})
-  const errors = { past: w.errPast, overlap: w.errOverlap, member: w.errMember }
+  const errors = { past: w.errPast, overlap: w.errOverlap, member: w.errMember, gone: w.errGone, reused: w.errReused }
   const act = (t: Turn, fn: (x: Studio, fresh: Turn) => void, done: string) =>
     void saver.run((x) => {
       const fresh = turns(x).find((a) => a.owner === t.owner && a.id === t.id)
@@ -1098,7 +1116,7 @@ function Leaving({ raw, member, w, locale, saver, writable, onRemove, onClose }:
 
 function Payments({ raw, w, locale, saver, writable }: { raw: Studio; w: W; locale: string; saver: Saver; writable: boolean }) {
   const [link, setLink] = React.useState(raw.payLink ?? '')
-  const book = ledger(raw)
+  const book = couponUseList(raw)
   const specs: ListSpec[] = [
     {
       field: 'payments',
@@ -1245,6 +1263,7 @@ function Clients({ raw, w, locale, saver, writable }: { raw: Studio; w: W; local
                   {c.birthday && <div><dt>{w.factBirthday}</dt><dd>{birthdayText(c.birthday)}</dd></div>}
                   {c.next && <div><dt>{w.factNext}</dt><dd>{dateLabel(c.next, locale, 'short')}</dd></div>}
                   {c.noShows > 0 && <div><dt>{w.factNoShows}</dt><dd>{c.noShows}</dd></div>}
+                  {c.cancels > 0 && <div><dt>{w.factCancels}</dt><dd>{c.cancels}</dd></div>}
                 </dl>
                 {c.phone && (
                   <div className="eb-row">
@@ -1336,6 +1355,7 @@ function Numbers({ raw, w, locale }: { raw: Studio; w: W; locale: string }) {
         <div><span>{w.statConfirmed}</span><strong>{r.confirmed}</strong></div>
         <div><span>{w.statCancelled}</span><strong>{r.cancelled + r.declined}</strong></div>
         <div><span>{w.statNoShows}</span><strong>{r.noShows}</strong></div>
+        <div><span>{w.statWithdrawn}</span><strong>{r.withdrawn}</strong></div>
       </div>
       <p className="eb-ribbon">{w.reportLine}</p>
       <div className="eb-report">
@@ -1349,7 +1369,7 @@ function Numbers({ raw, w, locale }: { raw: Studio; w: W; locale: string }) {
         <p>{w.exportLine}</p>
         <div className="eb-row">
           <button type="button" className="eb-btn" disabled={!r.entries.length} onClick={download}>{w.exportCsv}</button>
-          <button type="button" className="eb-btn is-outline" disabled={!r.entries.length} onClick={async () => setCopied(await copyText(file()))}>{copied ? w.copied : w.copyCsv}</button>
+          <button type="button" className="eb-btn is-outline" disabled={!r.entries.length} onClick={async () => setCopied(await copyText(tsv(table())))}>{copied ? w.copied : w.copyCsv}</button>
         </div>
       </section>
     </>

@@ -208,6 +208,8 @@ export interface Absence {
   legacy: boolean
 }
 const DATE = /^\d{4}-\d{2}-\d{2}$/
+/** A real day written the one way: «2027-01-05», never «2027-1-5» or «2026-02-30», so text compares are safe. */
+export const isDay = (s: unknown): s is string => typeof s === 'string' && DATE.test(s) && dayKey(fromKey(s)) === s
 export function absences(d: Studio): Absence[] {
   const out: Absence[] = []
   for (const a of rows(d.absences)) {
@@ -251,11 +253,14 @@ export interface Booking {
   pay?: string
   /** The code or gift card the client typed; only the studio can tell whether it is good. */
   coupon?: string
+  /** When the client called it off: the request stays in their row, as «Canceló», and frees its time. */
+  cancelledAt?: string
 }
 /** `changed`: the client edited the request after the studio confirmed or declined it. */
-export type State = 'pending' | 'confirmed' | 'declined' | 'cancelled' | 'changed'
+/** `withdrawn`: the client cancelled it themselves («Canceló»). */
+export type State = 'pending' | 'confirmed' | 'declined' | 'cancelled' | 'changed' | 'withdrawn'
 /** What the owner should look at twice: a request the client wrote can say anything. */
-export type Flag = 'unknownService' | 'priceDiffers' | 'tooShort' | 'outsideHours' | 'unqualified' | 'coupon'
+export type Flag = 'unknownService' | 'priceDiffers' | 'tooShort' | 'outsideHours' | 'unqualified' | 'coupon' | 'reused'
 export interface Turn extends Booking {
   owner: string
   name: string
@@ -277,6 +282,8 @@ export interface Turn extends Booking {
 const MAX_TEXT = 300
 const MAX_SERVICES = 8
 const text = (v: unknown, max = MAX_TEXT) => (typeof v === 'string' ? v.slice(0, max) : '')
+/** A name or phone a client wrote, without control characters (tabs, returns) that could break a file. */
+const plain = (v: unknown, max: number) => text(v, max).replace(/[\u0000-\u001f\u007f-\u009f]+/g, ' ')
 const personOf = (v: unknown) => (typeof v === 'string' && (v === ANY || ID.test(v)) ? v : ANY)
 
 /** A request as the client wrote it, kept only where every field has the expected shape. */
@@ -284,7 +291,7 @@ function readBooking(x: unknown): Booking | null {
   if (!x || typeof x !== 'object') return null
   const s = x as Record<string, unknown>
   if (typeof s.id !== 'string' || !ID.test(s.id)) return null
-  if (typeof s.date !== 'string' || !DATE.test(s.date)) return null
+  if (!isDay(s.date)) return null
   if (!Number.isInteger(s.start) || (s.start as number) < 0 || (s.start as number) >= 24 * 60) return null
   if (!Number.isInteger(s.duration) || (s.duration as number) <= 0 || (s.duration as number) > 12 * 60) return null
   const services = (Array.isArray(s.services) ? s.services : []).slice(0, MAX_SERVICES).flatMap((v) => {
@@ -303,6 +310,7 @@ function readBooking(x: unknown): Booking | null {
     ...(typeof s.at === 'string' ? { at: s.at.slice(0, 40) } : {}),
     ...(typeof s.pay === 'string' && ID.test(s.pay) ? { pay: s.pay } : {}),
     ...(CODE.test(coupon) ? { coupon } : {}),
+    ...(typeof s.cancelledAt === 'string' && s.cancelledAt ? { cancelledAt: s.cancelledAt.slice(0, 40) } : {}),
   }
 }
 
@@ -332,7 +340,7 @@ export interface Slot {
 const sameSlot = (a: Slot, b: Slot) => a.date === b.date && a.start === b.start && a.duration === b.duration
 function readSlot(x: unknown): Slot | null {
   const s = x as Record<string, unknown>
-  if (!s || typeof s !== 'object' || typeof s.date !== 'string' || !DATE.test(s.date)) return null
+  if (!s || typeof s !== 'object' || !isDay(s.date)) return null
   if (!Number.isInteger(s.start) || (s.start as number) < 0 || (s.start as number) >= 24 * 60) return null
   if (!Number.isInteger(s.duration) || (s.duration as number) <= 0 || (s.duration as number) > 12 * 60) return null
   const member = typeof s.member === 'string' && (s.member === ANY || ID.test(s.member)) ? s.member : undefined
@@ -356,6 +364,8 @@ export function slotOf(d: Studio, b: Booking): Slot {
   return { date: b.date, start: b.start, duration: b.duration, member: ANY, can: staffFor(d, b.services.map((s) => s.id)) }
 }
 
+/** A client's row keeps at most this many requests (the newest), cancelled ones included. */
+export const MAX_KEPT = 30
 /** A client may hold at most this many unanswered requests, and this many minutes of them. */
 export const MAX_PENDING = 3
 export const MAX_PENDING_MINUTES = 240
@@ -437,6 +447,8 @@ export const decisionFor = (b: Booking, state: Decision['state'], opts: { slot?:
 export const sameRequest = (a: Booking, b: Booking) => sameSlot(a, b) && serviceIds(a) === serviceIds(b) && a.member === b.member
 
 function stateOf(decisions: Decision[], b: Booking): State {
+  // The client's own word that they are not coming wins over any answer: the time is free again.
+  if (b.cancelledAt) return 'withdrawn'
   const answer = decisions.find((x) => x.id === b.id)
   if (!answer) return 'pending'
   return sameSlot(answer, b) && answer.services === serviceIds(b) && (answer.asked ?? ANY) === b.member ? answer.state : 'changed'
@@ -485,8 +497,8 @@ function check(d: Studio, b: Booking, uses?: (code: string) => number): { total:
 export function turns(d: Studio, now = new Date()): Turn[] {
   const solo = isSolo(d)
   // Code uses come from the studio's own answers, read once and only when some request has a code.
-  let book: Entry[] | null = null
-  const usesOf = (owner: string, id: string) => (code: string) => couponUses((book ??= ledger(d, now)), code, owner, id)
+  let used: CouponUse[] | null = null
+  const usesOf = (owner: string, id: string) => (code: string) => couponUses((used ??= couponUseList(d, now)), code, owner, id)
   return rows(d.requests)
     .flatMap((r) => {
       const decisions = readDecisions(d, r.id)
@@ -495,14 +507,25 @@ export function turns(d: Studio, now = new Date()): Turn[] {
         const answer = decisions.find((x) => x.id === b.id)
         const assigned = state === 'confirmed' && !solo && isMember(d, answer?.member) ? answer!.member! : ''
         const checked = check(d, b, usesOf(r.id, b.id))
+        if (isOpen(state) && reusesPast(decisions, b, now)) checked.flags.push('reused')
         // A confirmed turn costs what the studio confirmed, whatever the client's row says now.
         const kept = state === 'confirmed' && answer?.total !== undefined
         const total = kept ? answer!.total! : checked.total
         const taken = kept ? { pay: answer!.pay, coupon: answer!.coupon } : {}
-        return { ...b, owner: r.id, name: text(r.name, 100), phone: text(r.phone, 40), state, assigned, reason: state === 'declined' || state === 'cancelled' ? answer?.reason ?? '' : '', ...checked, total, ...taken }
+        return { ...b, owner: r.id, name: plain(r.name, 100), phone: plain(r.phone, 40), state, assigned, reason: state === 'declined' || state === 'cancelled' ? answer?.reason ?? '' : '', ...checked, total, ...taken }
       })
     })
     .sort((a, b) => (a.date + clock(a.start)).localeCompare(b.date + clock(b.start)))
+}
+/** A client's list within MAX_KEPT: the oldest requests that no longer hold a turn go first. */
+export function keepNewest(d: Studio, owner: string, list: Booking[]): Booking[] {
+  const decisions = readDecisions(d, owner)
+  const out = [...list]
+  for (let i = 0; out.length > MAX_KEPT && i < out.length; ) {
+    if (isLive(stateOf(decisions, out[i]))) i++
+    else out.splice(i, 1)
+  }
+  return out
 }
 /** A client's unanswered requests. */
 export const pendingSlots = (d: Studio, owner: string, list: Booking[]) => {
@@ -542,8 +565,9 @@ export function orphans(d: Studio): Orphan[] {
     const decisions = readDecisions(d, r.id)
     const open = list.filter((b) => isOpen(stateOf(decisions, b)))
     for (const s of readSlots(r.busy)) if (!open.some((b) => sameSlot(b, s))) out.push({ ...s, kind: 'busy', key: r.id, name: text(r.name, 100) })
-    // An agenda row is explained only while the request it confirmed is still there, unchanged.
-    for (const x of decisions) if (x.state === 'confirmed' && x.slot && list.some((b) => b.id === x.id && stateOf(decisions, b) === 'confirmed')) slots.add(x.slot)
+    // An agenda row is explained only while the request it confirmed is still there, unchanged, or the
+    // client called it off and the studio still has to take note (listed under «Cancelaron su turno»).
+    for (const x of decisions) if (x.state === 'confirmed' && x.slot && list.some((b) => b.id === x.id && (b.cancelledAt ? sameSlot(x, b) : stateOf(decisions, b) === 'confirmed'))) slots.add(x.slot)
   }
   for (const a of rows(d.agenda)) {
     const s = readSlot(a)
@@ -730,8 +754,11 @@ export function suggestMember(d: Studio, t: Turn, skipAgenda?: string): string {
  * Writes the studio's answer to a turn into `x` (inside an edit): the decision the client reads, the
  * `agenda` row that blocks a confirmed time for the person it is with, and the client's slot freed.
  */
-export function applyDecision(x: Studio, t: Turn, state: Decision['state'], opts: { member?: string; reason?: string; errors: { past: string; overlap: string; member: string } }) {
+export function applyDecision(x: Studio, t: Turn, state: Decision['state'], opts: { member?: string; reason?: string; errors: { past: string; overlap: string; member: string; gone?: string; reused?: string } }) {
+  if (t.state === 'withdrawn') throw new Error(opts.errors.gone ?? opts.errors.member)
   const answers = readDecisions(x, t.owner)
+  // A turn that already happened stays as the studio answered it: a new request must bring a new id.
+  if (reusesPast(answers, t)) throw new Error(opts.errors.reused ?? opts.errors.past)
   const before = answers.find((a) => a.id === t.id)
   const solo = isSolo(x)
   const member = solo ? '' : opts.member ?? ''
@@ -745,7 +772,7 @@ export function applyDecision(x: Studio, t: Turn, state: Decision['state'], opts
     if (clash) throw new Error(opts.errors.overlap)
   }
   // What the studio charges: its own prices, sale prices, methods and codes, read again now.
-  const price = state === 'confirmed' ? pricingOf(x, t, (code) => couponUses(ledger(x), code, t.owner, t.id)) : undefined
+  const price = state === 'confirmed' ? pricingOf(x, t, (code) => couponUses(couponUseList(x), code, t.owner, t.id)) : undefined
   if (before?.slot && x.agenda && Object.hasOwn(x.agenda, before.slot)) delete x.agenda[before.slot]
   const slot = state === 'confirmed' ? newId('a') : undefined
   if (slot) x.agenda[slot] = { date: t.date, start: t.start, duration: t.duration, member }
@@ -800,7 +827,7 @@ export function hoursOn(d: Studio, date: string) {
  * --------------------------------------------------------------------------------------------- */
 
 const MAX_MONEY = 1e10
-const validDate = (v: unknown): v is string => typeof v === 'string' && DATE.test(v)
+const validDate = isDay
 
 /** A service's price for a turn on `date`: its sale price while the sale lasts (turns up to its last day). */
 export function priceOn(d: Studio, serviceId: string, date: string): { price: number; list: number; sale: boolean; until: string } {
@@ -936,7 +963,7 @@ export interface Entry {
   serviceIds: string[]
   names: string[]
   member: string
-  state: Decision['state']
+  state: Decision['state'] | 'withdrawn'
   total: number
   pay: string
   coupon: string
@@ -951,10 +978,11 @@ export const birthdayOf = (v: unknown) => (typeof v === 'string' && BIRTHDAY.tes
 
 export function ledger(d: Studio, now = new Date()): Entry[] {
   const out: Entry[] = []
-  for (const owner of Object.keys(d.decisions ?? {})) {
+  for (const owner of new Set([...Object.keys(d.decisions ?? {}), ...Object.keys(d.requests ?? {})])) {
     const row = d.requests && Object.hasOwn(d.requests, owner) ? d.requests[owner] : undefined
     const decisions = readDecisions(d, owner)
     const list = readList(row?.list)
+    const kept = new Set<string>()
     for (const x of decisions) {
       const past = fromKey(x.date, x.start) <= now
       const b = list.find((a) => a.id === x.id)
@@ -962,14 +990,49 @@ export function ledger(d: Studio, now = new Date()): Entry[] {
       const serviceIds = x.services.split(',').filter(Boolean)
       const names = serviceIds.map((id) => (d.services && Object.hasOwn(d.services, id) ? d.services[id]?.name ?? '' : '') || b?.services.find((s) => s.id === id)?.name || '')
       const total = x.total ?? serviceIds.reduce((n, id) => n + priceOn(d, id, x.date).price, 0)
-      out.push({ owner, id: x.id, date: x.date, start: x.start, duration: x.duration, serviceIds, names, member: isMember(d, x.member) ? x.member! : '', state: x.state, total, pay: x.pay ?? '', coupon: x.coupon ?? '', noShow: !!x.noShow, past, name: text(row?.name, 100), phone: text(row?.phone, 40), birthday: birthdayOf(row?.birthday) })
+      kept.add(x.id)
+      out.push({ owner, id: x.id, date: x.date, start: x.start, duration: x.duration, serviceIds, names, member: isMember(d, x.member) ? x.member! : '', state: x.state, total, pay: x.pay ?? '', coupon: x.coupon ?? '', noShow: !!x.noShow, past, name: plain(row?.name, 100), phone: plain(row?.phone, 40), birthday: birthdayOf(row?.birthday) })
+    }
+    // Requests the client called off, unless a past answer already stands for them.
+    for (const b of list) {
+      if (!b.cancelledAt || kept.has(b.id)) continue
+      const answer = decisions.find((x) => x.id === b.id)
+      out.push({ owner, id: b.id, date: b.date, start: b.start, duration: b.duration, serviceIds: b.services.map((s) => s.id), names: b.services.map((s) => (d.services && Object.hasOwn(d.services, s.id) ? d.services[s.id]?.name ?? '' : '') || s.name), member: isMember(d, answer?.member) ? answer!.member! : '', state: 'withdrawn', total: pricingOf(d, b).total, pay: b.pay ?? '', coupon: '', noShow: false, past: fromKey(b.date, b.start) <= now, name: plain(row?.name, 100), phone: plain(row?.phone, 40), birthday: birthdayOf(row?.birthday) })
     }
   }
   return out.sort((a, b) => (a.date + clock(a.start)).localeCompare(b.date + clock(b.start)))
 }
-/** A code's uses: confirmed turns that came (or are ahead), other than the one being looked at. */
-export const couponUses = (book: Entry[], code: string, owner?: string, id?: string) =>
-  book.filter((e) => e.state === 'confirmed' && !e.noShow && e.coupon === code && !(e.owner === owner && e.id === id)).length
+/**
+ * A code's uses, from the studio's own answers only: every confirmed turn with that code that did not
+ * end in «No vino», whatever the client's row says now. A use comes back only when the studio records a
+ * cancellation. The turn being looked at is left out, unless it already happened (a past answer stands).
+ */
+export interface CouponUse { owner: string; id: string; code: string; past: boolean }
+export function couponUseList(d: Studio, now = new Date()): CouponUse[] {
+  const out: CouponUse[] = []
+  for (const owner of Object.keys(d.decisions ?? {}))
+    for (const x of readDecisions(d, owner)) if (x.state === 'confirmed' && x.coupon && !x.noShow) out.push({ owner, id: x.id, code: x.coupon, past: fromKey(x.date, x.start) <= now })
+  return out
+}
+export const couponUses = (list: CouponUse[], code: string, owner?: string, id?: string) =>
+  list.filter((u) => u.code === code && (u.past || !(u.owner === owner && u.id === id))).length
+
+/** A request reusing the id of a turn the studio confirmed and that already happened: never answered again. */
+export const reusesPast = (decisions: Decision[], b: Booking, now = new Date()) =>
+  decisions.some((x) => x.id === b.id && x.state === 'confirmed' && fromKey(x.date, x.start) <= now && !(sameSlot(x, b) && x.services === serviceIds(b)))
+
+/**
+ * The studio takes note that a client called off a confirmed turn: the answer becomes «cancelled»,
+ * its agenda row goes and, only now, a code it used is free again.
+ */
+export function recordWithdrawal(x: Studio, owner: string, id: string, errors: { gone: string }) {
+  const answers = readDecisions(x, owner)
+  const before = answers.find((a) => a.id === id && a.state === 'confirmed')
+  const row = x.requests && Object.hasOwn(x.requests, owner) ? x.requests[owner] : undefined
+  if (!before || !readList(row?.list).find((b) => b.id === id)?.cancelledAt) throw new Error(errors.gone)
+  if (before.slot && x.agenda && Object.hasOwn(x.agenda, before.slot)) delete x.agenda[before.slot]
+  x.decisions[owner] = { items: JSON.stringify(answers.map((a) => (a === before ? { ...a, state: 'cancelled' as const, slot: undefined } : a))) }
+}
 
 /** Marks a past confirmed turn as «No vino» (or back). */
 export function markNoShow(x: Studio, owner: string, id: string, on: boolean, errors: { gone: string; future: string }) {
@@ -993,6 +1056,8 @@ export interface Client {
   birthday: string
   visits: number
   noShows: number
+  /** Turns the client cancelled themselves. */
+  cancels: number
   /** The last day they came; '' if never. */
   last: string
   /** Their next confirmed turn. */
@@ -1006,16 +1071,17 @@ export function clientBook(d: Studio, now = new Date()): Client[] {
   const get = (owner: string, name: string, phone: string) => {
     const k = keyOf(owner, phone)
     let c = byKey.get(k)
-    if (!c) byKey.set(k, (c = { key: k, name: '', phone: '', birthday: '', visits: 0, noShows: 0, last: '', next: '', total: 0 }))
+    if (!c) byKey.set(k, (c = { key: k, name: '', phone: '', birthday: '', visits: 0, noShows: 0, cancels: 0, last: '', next: '', total: 0 }))
     if (name) c.name = name
     if (phone) c.phone = phone
     return c
   }
   for (const r of rows(d.requests)) {
-    const c = get(r.id, text(r.name, 100).trim(), text(r.phone, 40).trim())
+    const c = get(r.id, plain(r.name, 100).trim(), plain(r.phone, 40).trim())
     c.birthday = birthdayOf(r.birthday) || c.birthday
   }
   for (const e of book) {
+    if (e.state === 'withdrawn') get(e.owner, e.name.trim(), e.phone.trim()).cancels++
     if (e.state !== 'confirmed') continue
     const c = get(e.owner, e.name.trim(), e.phone.trim())
     if (e.past && e.noShow) c.noShows++
@@ -1058,6 +1124,7 @@ export function report(d: Studio, from: string, to: string, now = new Date()) {
     entries: inside,
     confirmed: done.length,
     cancelled: inside.filter((e) => e.state === 'cancelled').length,
+    withdrawn: inside.filter((e) => e.state === 'withdrawn').length,
     declined: inside.filter((e) => e.state === 'declined').length,
     noShows: inside.filter((e) => e.state === 'confirmed' && e.noShow).length,
     revenue,
@@ -1076,12 +1143,16 @@ export function report(d: Studio, from: string, to: string, now = new Date()) {
  * return first) starts with an apostrophe, so a name a client typed cannot run anything.
  */
 export function csv(table: (string | number)[][], sep = ',') {
-  const cell = (v: string | number) => {
-    const s = String(v)
-    return `"${(/^[=+\-@\t\r]/.test(s) ? `'${s}` : s).replace(/"/g, '""')}"`
-  }
+  const cell = (v: string | number) => `"${safeCell(v).replace(/"/g, '""')}"`
   return `\uFEFF${table.map((r) => r.map(cell).join(sep)).join('\r\n')}\r\n`
 }
+/** One cell's text: on one line, without control characters, and never read as a formula. */
+export function safeCell(v: string | number) {
+  const s = String(v).replace(/[\t\r\n]+/g, ' ').replace(/[\u0000-\u001f\u007f-\u009f]/g, '').trim()
+  return /^[=+\-@]/.test(s) ? `'${s}` : s
+}
+/** The same table as tab-separated text, for pasting into a spreadsheet. */
+export const tsv = (table: (string | number)[][]) => `${table.map((r) => r.map(safeCell).join('\t')).join('\n')}\n`
 
 /** The studio's payment link, only when it is a plain https address. */
 export function payLinkOf(raw: string | null | undefined) {

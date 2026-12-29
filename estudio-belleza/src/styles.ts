@@ -46,7 +46,7 @@ export const CSS = `
 .eb-empty > span, .eb-big { font-size: 52px; color: var(--eb-accent); display: block; line-height: 1.2; }
 .eb-badge { display: inline-block; white-space: nowrap; flex-shrink: 0; font-size: 11px; font-weight: 600; border-radius: 999px; padding: 3px 10px; background: var(--eb-amber); color: var(--eb-amber-ink); width: fit-content; }
 .eb-badge.is-confirmed { background: var(--eb-sage); color: var(--eb-sage-ink); }
-.eb-badge.is-declined, .eb-badge.is-cancelled { background: var(--eb-grey); color: var(--eb-grey-ink); }
+.eb-badge.is-declined, .eb-badge.is-cancelled, .eb-badge.is-withdrawn { background: var(--eb-grey); color: var(--eb-grey-ink); }
 .eb label { display: block; font-size: 13px; font-weight: 600; margin: 12px 0; }
 .eb input:not([type=checkbox]):not([type=radio]), .eb select, .eb textarea { display: block; width: 100%; margin-top: 6px; background: var(--eb-bg); border: 1px solid var(--eb-line); border-radius: 12px; padding: 11px 12px; font-size: 15px; font-weight: 400; min-height: 44px; }
 .eb textarea { resize: vertical; }
@@ -290,7 +290,7 @@ export const CSS = `
 .eb-facts dt { font-size: 11px; color: var(--eb-muted); text-transform: uppercase; letter-spacing: 1px; }
 .eb-facts dd { font-weight: 600; font-size: 14px; }
 .eb-facts dd::first-letter { text-transform: uppercase; }
-.eb-stats.is-five { grid-template-columns: repeat(5, 1fr); }
+.eb-stats.is-five { grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); }
 .eb-stats.is-five strong { font-size: 30px; }
 .eb-report { display: grid; grid-template-columns: 1fr 1fr; gap: 0 20px; }
 .eb .eb-bars { list-style: none; padding: 0; }

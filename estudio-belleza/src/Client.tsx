@@ -25,6 +25,7 @@ import {
   hoursOn,
   instagram,
   isLive,
+  keepNewest,
   isMember,
   isSolo,
   mapsLink,
@@ -247,7 +248,7 @@ export function Client({ data, raw, status, w, locale, onUnlock }: { data: Studi
       // Only someone on the team who does these services, and only a time they are free.
       if (booking.member !== ANY && (!isMember(x, booking.member) || !staffFor(x, ids).includes(booking.member))) throw new Error(w.errPerson)
       if (!freeTimes(x, booking.date, ids, booking.duration, booking.member, new Date()).includes(booking.start)) throw new Error(w.errTaken)
-      const next = [...list.filter((b) => b.date >= plus(today, -60)), booking]
+      const next = keepNewest(x, actorId, [...list.filter((b) => b.date >= plus(today, -60)), booking])
       x.requests[actorId] = { name: me.name.trim().slice(0, 100), phone: me.phone.trim().slice(0, 40), birthday: bMonth && bDay ? `${bMonth}-${bDay}` : '', list: JSON.stringify(next), busy: busyOf([...open, booking].map((b) => slotOf(x, b))) }
     }, w.errSave)
     setBusy(false)
@@ -270,7 +271,8 @@ export function Client({ data, raw, status, w, locale, onUnlock }: { data: Studi
     const failed = await save((x) => {
       const row = x.requests[actorId]
       if (!row) return
-      const next = parseList(row.list).filter((a) => a.id !== b.id)
+      // The request stays, marked as cancelled, so the studio sees it; it no longer holds its time.
+      const next = parseList(row.list).map((a) => (a.id === b.id && !a.cancelledAt ? { ...a, cancelledAt: new Date().toISOString() } : a))
       row.list = JSON.stringify(next)
       row.busy = busyOf(pendingSlots(x, actorId, next).filter((a) => a.date >= today).map((a) => slotOf(x, a)))
     }, w.errSave)
@@ -592,7 +594,7 @@ export function Client({ data, raw, status, w, locale, onUnlock }: { data: Studi
                 <div className="eb-turn-info">
                   <strong>{t.services.map((s) => s.name).join(' + ')}</strong>
                   {!solo && <small>{withWho(raw, personOfTurn(t), w)}</small>}
-                  <span className={`eb-badge is-${t.state}`}>{w.states[t.state === 'changed' ? 'pending' : t.state]}</span>
+                  <span className={`eb-badge is-${t.state}`}>{t.state === 'withdrawn' ? w.youCancelled : w.states[t.state === 'changed' ? 'pending' : t.state]}</span>
                   {t.reason && <small>{t.reason}</small>}
                   {t.state === 'confirmed' && <small>{w.totalConfirmed({ total: totalText({ ...t.pricing, total: t.total }, w, locale) })}</small>}
                   {t.state === 'confirmed' && payLink && <a className="eb-btn is-small" href={payLink} target="_blank" rel="noreferrer noopener">{w.payDeposit}</a>}
