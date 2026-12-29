@@ -1,13 +1,15 @@
 import * as React from 'react'
 import * as kunobi from 'kunobi'
+import { useAvisoPedidos } from './aviso'
 import { Panel } from './Panel'
 import { Shop } from './Shop'
 import { useCatalogo, useVendedor } from './datos'
 
 /*
  * One page, two sides. Customers on the link get the shop. The seller also gets a bar with
- * Orders, Products, Visits and My shop: in Kunobi, and on the link once they unlock the Editor
- * role with the password set in Get link.
+ * Orders, Products, Sales, Customers, Promos, Visits and My shop: in Kunobi, and on the link once
+ * they unlock the Editor role with the password set in Get link. While the seller has the page open,
+ * a new order shows (and chimes, if they turned the sound on) whatever section they are in.
  */
 
 type W = Record<string, any>
@@ -17,7 +19,7 @@ interface Props {
   traducir: (d: any) => any
 }
 
-const SECCIONES = ['tienda', 'pedidos', 'productos', 'visitas', 'ajustes'] as const
+const SECCIONES = ['tienda', 'pedidos', 'productos', 'ventas', 'clientes', 'promos', 'visitas', 'ajustes'] as const
 
 /** The colour the seller picked, or the theme's; text on it is whichever of black or white reads. */
 function acento(color: string): React.CSSProperties {
@@ -28,8 +30,9 @@ function acento(color: string): React.CSSProperties {
 }
 
 export function TiendaApp({ w, locale, traducir }: Props) {
-  const { crudo, tienda, productos, categorias, costos, ajustes, cargando, cerrado, estado } = useCatalogo(traducir)
+  const { crudo, tienda, hoy, productos, categorias, costos, ajustes, cargando, cerrado, estado } = useCatalogo(traducir)
   const vendedor = useVendedor()
+  const aviso = useAvisoPedidos(vendedor)
   const [seccion, setSeccion] = React.useState<(typeof SECCIONES)[number]>('tienda')
   const actual = vendedor ? seccion : 'tienda'
   const dinero = React.useMemo(() => {
@@ -55,12 +58,31 @@ export function TiendaApp({ w, locale, traducir }: Props) {
           </div>
         </nav>
       )}
+      {vendedor && aviso.nuevo && (
+        <div className="td-toast" role="status">
+          <span>{w.panel.newOrder({ number: aviso.nuevo.numero, name: aviso.nuevo.nombre || w.panel.noName })}</span>
+          {actual !== 'pedidos' && (
+            <button
+              className="td-btn td-btn-acento"
+              onClick={() => {
+                setSeccion('pedidos')
+                aviso.cerrar()
+              }}
+            >
+              {w.panel.seeOrder}
+            </button>
+          )}
+          <button className="td-x" onClick={aviso.cerrar} aria-label={w.close}>
+            ×
+          </button>
+        </div>
+      )}
       {cargando ? (
         <div className="td-centro" aria-busy="true">
           <p>{w.loading}</p>
         </div>
       ) : actual === 'tienda' ? (
-        <Shop w={w} dinero={dinero} tienda={tienda} productos={productos} categorias={categorias} vendedor={vendedor} cerrado={cerrado} onDesbloquear={desbloquear} />
+        <Shop w={w} dinero={dinero} locale={locale} tienda={tienda} productos={productos} categorias={categorias} vendedor={vendedor} cerrado={cerrado} onDesbloquear={desbloquear} />
       ) : (
         <Panel
           w={w}
@@ -68,6 +90,8 @@ export function TiendaApp({ w, locale, traducir }: Props) {
           locale={locale}
           tienda={tienda}
           crudo={crudo}
+          hoy={hoy}
+          aviso={aviso}
           productos={productos}
           categorias={categorias}
           costos={costos}
@@ -238,6 +262,8 @@ const CSS = `
 .td-opciones input { margin-top: 3px; accent-color: var(--td-acento); }
 .td-opciones span { display: grid; gap: 2px; font-size: 14px; }
 .td-opciones small { color: var(--td-tenue); font-size: 12px; }
+.td-opciones select { border: 1.5px solid var(--td-borde); border-radius: 12px; padding: 10px 12px; min-height: 44px; width: 100%; }
+.td-mio .td-chip { justify-self: start; }
 .td-error { color: hsl(var(--destructive)); font-weight: 700; font-size: 14px; }
 .td-ok { display: grid; gap: 14px; justify-items: center; text-align: center; padding: 16px 0; color: var(--td-tenue); }
 .td-check { width: 64px; height: 64px; border-radius: 50%; display: grid; place-items: center; background: var(--td-acento); color: var(--td-sobre-acento); font-size: 32px; font-weight: 800; }
@@ -251,7 +277,7 @@ const CSS = `
 .td-alerta { color: hsl(var(--destructive)); font-weight: 700; font-size: 13px; }
 
 .td-panel { padding: 24px 0 80px; }
-.td-panel .td-wrap { display: grid; gap: 16px; }
+.td-panel .td-wrap { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
 .td-panel-cab h1 { font-size: 30px; }
 .td-panel-cab p { color: var(--td-tenue); margin-top: 6px; max-width: 60ch; }
 .td-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; }
@@ -316,6 +342,73 @@ const CSS = `
 .td-barra-t { height: 12px; border-radius: 999px; background: hsl(var(--muted)); overflow: hidden; }
 .td-barra-t span { display: block; height: 100%; border-radius: 999px; background: var(--td-acento); }
 
+.td-sr { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+.td-antes { font-weight: 600; font-size: .8em; color: var(--td-tenue); margin-right: 6px; }
+.td-precio-chico { font-weight: 800; font-variant-numeric: tabular-nums; }
+.td-precio-linea { font-weight: 700; font-size: 14px; font-variant-numeric: tabular-nums; }
+.td-quedan { font-size: 12px; font-weight: 800; color: color-mix(in srgb, var(--td-acento) 65%, hsl(var(--foreground))); }
+.td-prod .td-quedan { padding: 0 14px; }
+.td-horario { margin-top: 14px; display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: baseline; padding: 12px 16px; border-radius: 14px; background: hsl(var(--muted)); font-size: 14px; }
+.td-horario span { color: var(--td-tenue); font-size: 13px; }
+.td-horario b::first-letter { text-transform: uppercase; }
+.td-promo { margin-top: 14px; display: flex; gap: 12px; align-items: center; padding: 14px 8px 14px 18px; border-radius: 18px; background: var(--td-acento); color: var(--td-sobre-acento); }
+.td-promo > div { flex: 1; display: grid; gap: 2px; min-width: 0; }
+.td-promo b { font-size: 17px; }
+.td-promo p, .td-promo small { font-size: 14px; opacity: .9; }
+.td-promo .td-x { color: inherit; }
+.td-cuenta { margin: 0; display: grid; gap: 4px; font-size: 13px; color: var(--td-tenue); }
+.td-cuenta > div { display: flex; justify-content: space-between; gap: 10px; }
+.td-cuenta dt, .td-cuenta dd { margin: 0; }
+.td-cuenta dd { font-variant-numeric: tabular-nums; text-align: right; }
+.td-mio { padding: 14px; display: grid; gap: 10px; }
+.td-mio header { display: flex; justify-content: space-between; gap: 10px; align-items: start; }
+.td-mio header small { display: block; color: var(--td-tenue); font-size: 12px; }
+.td-pasos-cliente { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.td-pasos-cliente li { display: flex; gap: 10px; align-items: center; font-size: 14px; color: var(--td-tenue); }
+.td-pasos-cliente li span { width: 14px; height: 14px; border-radius: 50%; border: 2px solid var(--td-borde); flex: none; }
+.td-pasos-cliente li.td-hecho span { background: var(--td-acento); border-color: var(--td-acento); }
+.td-pasos-cliente li.td-ahora { color: hsl(var(--foreground)); font-weight: 800; }
+.td-pasos-cliente li.td-ahora span { border-color: var(--td-acento); box-shadow: 0 0 0 4px var(--td-suave); background: var(--td-acento); }
+.td-toast { position: fixed; z-index: 50; left: 50%; bottom: calc(16px + env(safe-area-inset-bottom)); transform: translateX(-50%); display: flex; gap: 10px; align-items: center; width: min(520px, calc(100% - 24px)); padding: 10px 8px 10px 16px; border-radius: 16px; background: hsl(var(--card)); border: 1px solid var(--td-borde); box-shadow: 0 20px 40px -20px hsl(var(--foreground) / .5); font-weight: 700; }
+.td-toast span { flex: 1; }
+.td-sonido { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; padding: 14px 18px; }
+.td-pedido-acciones { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+.td-stock-valores { display: grid; gap: 8px; font-size: 13px; font-weight: 700; color: var(--td-tenue); }
+.td-ajuste { display: grid; grid-template-columns: 1fr auto auto; gap: 10px; align-items: end; }
+.td-ajuste > b { align-self: center; }
+.td-ajuste select, .td-dia select { border: 1.5px solid var(--td-borde); border-radius: 12px; padding: 10px 12px; min-height: 44px; }
+.td-ajuste .td-campo { width: 110px; }
+.td-fila-zona { display: grid; grid-template-columns: 1fr 140px auto; gap: 10px; align-items: end; }
+.td-horarios { display: grid; gap: 8px; }
+.td-dia { display: grid; grid-template-columns: 110px 1fr; gap: 6px 12px; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--td-borde); }
+.td-dia > b { text-transform: capitalize; grid-row: span 3; align-self: start; padding-top: 10px; }
+.td-dia > .td-link, .td-dia > .td-tenue { justify-self: start; }
+.td-rango { display: flex; gap: 8px; align-items: center; min-width: 0; }
+.td-rango input { flex: 1; min-width: 0; max-width: 160px; border: 1.5px solid var(--td-borde); border-radius: 12px; padding: 8px 6px; min-height: 44px; }
+.td-rango .td-x { flex: none; }
+.td-rango-fechas { max-width: 420px; }
+.td-ranking { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.td-ranking li { display: grid; gap: 2px; padding-bottom: 8px; border-bottom: 1px solid var(--td-borde); }
+.td-ranking li > div { display: flex; justify-content: space-between; gap: 10px; font-size: 14px; }
+.td-ranking small { color: var(--td-tenue); font-size: 12px; }
+.td-clientes { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 10px; }
+.td-cliente { padding: 14px; display: grid; gap: 10px; align-content: space-between; }
+.td-cliente > div { display: grid; gap: 2px; }
+.td-cliente small { font-size: 12px; color: var(--td-tenue); }
+.td-buscar-panel { max-width: 260px; margin-left: 0; }
+.td-importar textarea { font-family: ui-monospace, monospace; font-size: 13px; }
+.td-importar label.td-btn { cursor: pointer; position: relative; }
+.td-vista-previa { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; max-height: 360px; overflow: auto; }
+.td-vista-previa li { display: grid; grid-template-columns: 70px 1fr; gap: 2px 10px; padding: 8px 10px; border-radius: 12px; border: 1px solid var(--td-borde); font-size: 13px; }
+.td-vista-previa li > :nth-child(n + 3) { grid-column: 2; }
+.td-vista-previa li.td-ip-error { border-color: hsl(var(--destructive)); }
+.td-ip-nuevo { background: var(--td-suave); }
+
+.td-bloque, .td-grupo, .td-editor, .td-productos, .td-form { grid-template-columns: minmax(0, 1fr); min-width: 0; }
+.td-dos { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.td-campo, .td-elegir { min-width: 0; }
+.td-campo input, .td-campo select, .td-campo textarea { width: 100%; min-width: 0; }
+
 @media (max-width: 960px) {
   .td-grid { grid-template-columns: repeat(3, 1fr); }
   .td-ventajas { grid-template-columns: repeat(2, 1fr); }
@@ -340,11 +433,21 @@ const CSS = `
   .td-modal { left: 0; right: 0; top: auto; bottom: 0; transform: none; width: 100%; max-height: 92vh; grid-template-columns: 1fr; border-radius: 24px 24px 0 0; }
   .td-modal-foto { border-radius: 24px 24px 0 0; aspect-ratio: 4 / 3; }
   .td-modal-info { padding: 20px 18px calc(24px + env(safe-area-inset-bottom)); }
-  .td-producto-fila { grid-template-columns: 56px 1fr auto; }
+  .td-producto-fila { grid-template-columns: 56px minmax(0, 1fr) auto; }
   .td-producto-fila > .td-btn { grid-column: 1 / -1; }
   .td-producto-fila .td-mini { width: 56px; height: 56px; }
   .td-dos-col { grid-template-columns: 1fr; }
   .td-barra { grid-template-columns: 90px 1fr auto; }
   .td-pedidos { grid-template-columns: 1fr; }
+  .td-clientes { grid-template-columns: 1fr; }
+  .td-fila-zona { grid-template-columns: 1fr 110px; }
+  .td-fila-zona > .td-link { grid-column: 1 / -1; justify-self: start; }
+  .td-dia { grid-template-columns: 1fr; }
+  .td-dia > b { grid-row: auto; padding-top: 0; }
+  .td-ajuste { grid-template-columns: 1fr 1fr; }
+  .td-ajuste > b { grid-column: 1 / -1; }
+  .td-ajuste .td-campo { width: auto; }
+  .td-top .td-btn-linea { padding: 10px 12px; }
+  .td-promo { padding: 12px 6px 12px 14px; }
 }
 `

@@ -1,89 +1,45 @@
 import * as React from 'react'
 import { edit, useStore, useStoreStatus } from 'kunobi'
 import { Foto } from './art'
-import { CATALOGO, PEDIDOS, VISITAS, cents, comoLoMando, guardarTomado, leerCarrito, leerPedidos, leerTomado, lineaDelCatalogo, lista, precioSugerido, propio, usePedidos, waDe } from './datos'
-import type { Categoria, LineaVista, Producto, Tienda, Tomado } from './datos'
+import { Barras, Campo, Interruptor, cambiarCatalogo, idNuevo, numeroDe } from './controles'
+import type { Aviso } from './aviso'
+import { PASOS, PEDIDOS, VISITAS, cents, guardarStockValores, leerCarrito, leerPedidos, lista, maxUnidades, precioSugerido, propio, usePedidos, waDe } from './datos'
+import type { Categoria, LineaVista, Paso, Producto, Tienda, Tomado } from './datos'
+import { cambiarEstado, useLibro } from './libro'
+import type { Orden } from './libro'
+import { Importar } from './Importar'
+import { Promos } from './Promos'
+import { renglonesCuenta } from './Shop'
+import { Clientes, Ventas } from './Ventas'
+import { esDia, horaDe, linkSeguro, minutosDe } from './reglas'
 import { dia, resumirVisitas } from './visitas'
 
 /*
- * The seller's side of the same page: orders and their state, products (price, stock, options,
- * photos), visits and where they come from, and the shop's own details. Only the seller gets here:
- * in Kunobi, or on the link with the Editor password. Every change goes straight to the stores, and
- * the shop's link shows it at once.
+ * The seller's side of the same page: orders and their state, products (price, sale, stock, options,
+ * photos, a spreadsheet import), sales, customers, promos and coupons, visits, and the shop's own
+ * details (delivery zones, hours, payment). Only the seller gets here: in Kunobi, or on the link with
+ * the Editor password. Every change goes straight to the stores, and the shop's link shows it at once.
  */
 
 type W = Record<string, any>
-interface Props {
+export interface PanelProps {
   w: W
   dinero: (pesos: number) => string
   locale: string
   tienda: Tienda
   crudo: any
+  hoy: string
   productos: Producto[]
   categorias: Categoria[]
   costos: Record<string, { costo?: number | null }>
   ajustes: { margen: number; redondeo: number }
   seccion: string
+  aviso: Aviso
 }
+type Props = PanelProps
 
-const ESTADOS = ['nuevo', 'confirmado', 'pagado', 'enviado', 'entregado', 'cancelado'] as const
-const COBRADO = new Set(['pagado', 'enviado', 'entregado'])
 const PERIODO = 30
 
-/** A text box that saves when you leave it (or press Enter), not on every key. */
-function Campo({
-  label,
-  valor,
-  onGuardar,
-  tipo = 'text',
-  placeholder,
-  ayuda,
-  area,
-}: {
-  label: string
-  valor: string | number
-  onGuardar: (v: string) => void
-  tipo?: string
-  placeholder?: string
-  ayuda?: string
-  area?: boolean
-}) {
-  const [v, setV] = React.useState(String(valor ?? ''))
-  React.useEffect(() => setV(String(valor ?? '')), [valor])
-  const guardar = () => v !== String(valor ?? '') && onGuardar(v)
-  // A number box is a text box that keeps only digits: "15.000" is 15000, never 15.
-  const numero = tipo === 'number'
-  const props = {
-    value: v,
-    placeholder,
-    onChange: (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => setV(numero ? e.target.value.replace(/\D/g, '') : e.target.value),
-    onBlur: guardar,
-    onKeyDown: (e: React.KeyboardEvent) => e.key === 'Enter' && !area && (e.target as HTMLElement).blur(),
-  }
-  return (
-    <label className="td-campo">
-      {label}
-      {area ? <textarea rows={3} {...props} /> : <input type={numero ? 'text' : tipo} inputMode={numero ? 'numeric' : undefined} {...props} />}
-      {ayuda && <small>{ayuda}</small>}
-    </label>
-  )
-}
-
-function Interruptor({ label, on, onChange, ayuda }: { label: string; on: boolean; onChange: (on: boolean) => void; ayuda?: string }) {
-  return (
-    <label className="td-interruptor">
-      <input type="checkbox" role="switch" checked={on} onChange={(e) => onChange(e.target.checked)} />
-      <span>
-        <b>{label}</b>
-        {ayuda && <small>{ayuda}</small>}
-      </span>
-    </label>
-  )
-}
-
-const cambiarCatalogo = (f: (d: any) => void) => void edit(CATALOGO, f)
-/** A number box's value in whole units, whatever was typed ("$15.000" is 15000); an empty one is 0. */
-const numeroDe = (v: string) => Number(v.replace(/\D/g, '')) || 0
 export function Panel(props: Props) {
   const { seccion } = props
   return (
@@ -91,6 +47,9 @@ export function Panel(props: Props) {
       <div className="td-wrap">
         {seccion === 'pedidos' && <Pedidos {...props} />}
         {seccion === 'productos' && <Productos {...props} />}
+        {seccion === 'ventas' && <Ventas {...props} />}
+        {seccion === 'clientes' && <Clientes {...props} />}
+        {seccion === 'promos' && <Promos {...props} />}
         {seccion === 'visitas' && <Visitas {...props} />}
         {seccion === 'tienda' && <MiTienda {...props} />}
       </div>
@@ -100,7 +59,7 @@ export function Panel(props: Props) {
 
 // ── Orders ──────────────────────────────────────────────────────────────────
 
-/** An order's lines, delivery, payment, note and total, as `t` has them. */
+/** An order's lines, subtotal, coupon, payment, delivery and total, as `t` has them. */
 function Lineas({ w, dinero, t }: { w: W; dinero: (pesos: number) => string; t: Tomado }) {
   const p = w.panel
   return (
@@ -119,9 +78,24 @@ function Lineas({ w, dinero, t }: { w: W; dinero: (pesos: number) => string; t: 
           </li>
         ))}
       </ul>
+      <dl className="td-cuenta">
+        <div>
+          <dt>{w.subtotal}</dt>
+          <dd>{dinero(t.subtotal)}</dd>
+        </div>
+        {renglonesCuenta(w, dinero, t, t.pago)
+          .filter((r) => r.id !== 'envio' || t.entrega === 'envio')
+          .map((r) => (
+            <div key={r.id}>
+              <dt>{r.texto}</dt>
+              <dd>{r.valor}</dd>
+            </div>
+          ))}
+      </dl>
       <footer>
         <span>
-          {t.entrega === 'envio' ? p.shipTo({ address: t.direccion }) : t.entrega === 'retiro' ? p.pickup : p.noDelivery} · {propio(w.pay, t.pago) ?? p.noPayment}
+          {t.entrega === 'envio' ? p.shipTo({ address: [t.direccion, t.zona].filter(Boolean).join(' · ') }) : t.entrega === 'retiro' ? p.pickup : t.entrega === 'coordinar' ? p.toAgree : p.noDelivery} ·{' '}
+          {propio(w.pay, t.pago) ?? p.noPayment}
           {t.nota && <em> · “{t.nota}”</em>}
         </span>
         <b>{dinero(t.total)}</b>
@@ -130,82 +104,29 @@ function Lineas({ w, dinero, t }: { w: W; dinero: (pesos: number) => string; t: 
   )
 }
 
-function Pedidos({ w, dinero, locale, tienda, productos }: Props) {
+const ABIERTOS = (o: Orden) => o.estado !== 'entregado' && o.estado !== 'cancelado'
+
+function Pedidos({ w, dinero, locale, tienda, productos, crudo, aviso }: Props) {
   const p = w.panel
-  const { clientes, estados, estado } = usePedidos()
+  const { todos, clientes, estado, porId } = useLibro({ productos, tienda, crudo })
   const [filtro, setFiltro] = React.useState('activos')
-  const delCatalogo = new Map(productos.map((x) => [x.id, x]))
-  // Each order as the seller should read it. Its customer wrote it, so a new order is read against
-  // today's catalog: its prices, names and options come from the catalog (by product id and the
-  // chosen values), and whatever only the customer says is marked. Once the seller takes it (any
-  // other state), it is shown as they took it (`Tomado`, kept in the seller's own row), whatever the
-  // catalog or the customer's row say afterwards (number, date, name and phone too); a later change by
-  // the customer shows beside it, and one they delete stays, marked.
-  const leidos = Object.entries(clientes).flatMap(([id, c]) => {
-    const nombre = typeof c?.nombre === 'string' ? c.nombre.slice(0, 80) : ''
-    const telefono = typeof c?.telefono === 'string' ? c.telefono.slice(0, 40) : ''
-    return leerPedidos(c?.pedidos, id).map((o) => {
-      const lineas = o.items.map((it) => lineaDelCatalogo(it, delCatalogo.get(it.id)))
-      const total = lineas.reduce((s, it) => s + it.precio * it.n, 0)
-      const hoy: Tomado = { enviado: comoLoMando(o), numero: o.numero, fecha: o.fecha, nombre, telefono, lineas, total, entrega: o.entrega, pago: o.pago, direccion: o.direccion, nota: o.nota }
-      const distinto = o.total !== total || lineas.some((it, i) => it.deCliente || it.precio !== o.items[i].precio)
-      return { id: o.id, hoy, totalEnviado: o.total, distinto }
-    })
-  })
-  const tomadoDe = (id: string) => {
-    const g = propio(estados, id)
-    const estado = (ESTADOS as readonly string[]).includes(g?.estado) ? (g.estado as string) : 'nuevo'
-    const tomado = estado !== 'nuevo' ? leerTomado(g?.pedido) : undefined
-    return tomado ? { estado, tomado } : undefined
-  }
-  const vistos = new Set(leidos.map((o) => o.id))
-  const todos = [
-    ...leidos.map((o) => {
-      const t = tomadoDe(o.id)
-      return {
-        ...(t?.tomado ?? o.hoy),
-        id: o.id,
-        hoy: o.hoy as Tomado | undefined,
-        tomado: t?.tomado,
-        totalEnviado: o.totalEnviado,
-        distinto: !t && o.distinto,
-        cambiado: Boolean(t) && t!.tomado.enviado !== o.hoy.enviado,
-        borrado: false,
-        estado: t?.estado ?? 'nuevo',
-      }
-    }),
-    // Taken orders the customer's row no longer has: shown as taken, so they never just vanish.
-    ...Object.keys(estados)
-      .filter((id) => !vistos.has(id))
-      .flatMap((id) => {
-        const t = tomadoDe(id)
-        return t ? [{ ...t.tomado, id, hoy: undefined, tomado: t.tomado, totalEnviado: t.tomado.total, distinto: false, cambiado: false, borrado: true, estado: t.estado }] : []
-      }),
-  ].sort((a, b) => b.fecha.localeCompare(a.fecha))
-  const suma = (xs: typeof todos) => xs.reduce((s, o) => s + o.total, 0)
+  const suma = (xs: Orden[]) => xs.reduce((s, o) => s + o.total, 0)
   const nuevos = todos.filter((o) => o.estado === 'nuevo')
-  const porCobrar = todos.filter((o) => o.estado === 'nuevo' || o.estado === 'confirmado')
-  const cobrados = todos.filter((o) => COBRADO.has(o.estado))
+  const porCobrar = todos.filter((o) => !o.pagado && o.estado !== 'cancelado')
+  const cobrados = todos.filter((o) => o.pagado && o.estado !== 'cancelado')
   const carritos = Object.values(clientes).filter((c) => Object.keys(leerCarrito(c?.carrito)).length > 0)
   const ejemplos = Object.keys(clientes).filter((id) => id.startsWith('muestra-'))
-  const mostrados = todos.filter((o) => (filtro === 'todos' ? true : filtro === 'activos' ? !['entregado', 'cancelado'].includes(o.estado) : o.estado === filtro))
+  const mostrados = todos.filter((o) => (filtro === 'todos' ? true : filtro === 'activos' ? ABIERTOS(o) : filtro === 'sinCobrar' ? !o.pagado && o.estado !== 'cancelado' : o.estado === filtro))
 
-  // Taking an order keeps it as shown now; one taken already keeps what was taken then. Back to new,
-  // it is read against the catalog again.
-  const cambiarEstado = (o: (typeof todos)[number], e: string) =>
-    void edit(PEDIDOS, (d: any) => {
-      const tomar = o.tomado ?? o.hoy
-      if (!tomar || (e === 'nuevo' && o.borrado)) return
-      d.estados[o.id] = { ...propio(d.estados, o.id), estado: e, pedido: e === 'nuevo' ? null : guardarTomado(tomar) }
-    })
   const borrarEjemplos = () =>
     void edit(PEDIDOS, (d: any) => {
       for (const id of ejemplos) {
         for (const o of Object.keys(d.estados)) if (o.startsWith(`${id}:`)) delete d.estados[o]
         delete d.clientes[id]
+        delete d.seguimiento[id]
       }
     })
-  const fecha = (f: string) => (f ? new Date(f).toLocaleDateString(locale, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '')
+  const fecha = (f: string) => (Number.isFinite(Date.parse(f)) ? new Date(f).toLocaleDateString(locale, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '')
 
   return (
     <>
@@ -214,6 +135,14 @@ function Pedidos({ w, dinero, locale, tienda, productos }: Props) {
         <p>{p.ordersIntro}</p>
       </div>
       {!tienda.whatsapp && <p className="td-aviso">{p.noWhatsapp}</p>}
+      <div className="td-card td-bloque td-sonido">
+        <Interruptor label={p.sound} ayuda={aviso.sonido && !aviso.listo ? p.soundTap : p.soundHelp} on={aviso.sonido} onChange={aviso.setSonido} />
+        {aviso.sonido && (
+          <button className="td-link" onClick={aviso.probar}>
+            {p.soundTry}
+          </button>
+        )}
+      </div>
       <div className="td-kpis">
         <div className="td-card td-kpi">
           <span>{p.kpiNew}</span>
@@ -223,7 +152,7 @@ function Pedidos({ w, dinero, locale, tienda, productos }: Props) {
         <div className="td-card td-kpi">
           <span>{p.kpiPending}</span>
           <b>{dinero(suma(porCobrar))}</b>
-          <small>{p.kpiPendingHint}</small>
+          <small>{p.ordersCount({ count: porCobrar.length })}</small>
         </div>
         <div className="td-card td-kpi">
           <span>{p.kpiSold}</span>
@@ -245,10 +174,10 @@ function Pedidos({ w, dinero, locale, tienda, productos }: Props) {
         </div>
       )}
       <nav className="td-filtros" aria-label={p.filter}>
-        {['activos', ...ESTADOS, 'todos'].map((k) => (
-          <button key={k} className={filtro === k ? 'on' : ''} onClick={() => setFiltro(k)}>
+        {['activos', ...PASOS, 'sinCobrar', 'todos'].map((k) => (
+          <button key={k} className={filtro === k ? 'on' : ''} aria-pressed={filtro === k} onClick={() => setFiltro(k)}>
             {p.filters[k]}
-            {ESTADOS.includes(k as any) ? ` (${todos.filter((o) => o.estado === k).length})` : ''}
+            {(PASOS as readonly string[]).includes(k) ? ` (${todos.filter((o) => o.estado === k).length})` : ''}
           </button>
         ))}
       </nav>
@@ -259,6 +188,12 @@ function Pedidos({ w, dinero, locale, tienda, productos }: Props) {
           {mostrados.map((o) => {
             const wa = waDe(o.telefono)
             const hola = p.replyText({ name: o.nombre.split(' ')[0] || '', number: o.numero, shop: tienda.nombre })
+            // A new order asking for more than is left (where the seller counts it).
+            const faltan = o.estado === 'nuevo' ? o.lineas.flatMap((l) => {
+              const x = porId.get(l.id)
+              const max = x ? maxUnidades(x, l.valores) : Infinity
+              return max < l.n ? [{ nombre: l.nombre, max }] : []
+            }) : []
             return (
               <article key={o.id} className={`td-card td-pedido td-e-${o.estado}`}>
                 <header>
@@ -266,15 +201,24 @@ function Pedidos({ w, dinero, locale, tienda, productos }: Props) {
                     <b>{o.numero}</b> · {o.nombre || p.noName}
                     <small>{fecha(o.fecha)}</small>
                   </div>
-                  <select className="td-estado" value={o.estado} onChange={(e) => cambiarEstado(o, e.target.value)} disabled={!estado.canEdit} aria-label={p.state}>
-                    {ESTADOS.map((e) => (
+                  <select className="td-estado" value={o.estado} onChange={(e) => void cambiarEstado(o, e.target.value as Paso)} disabled={!estado.canEdit} aria-label={p.state}>
+                    {PASOS.map((e) => (
                       <option key={e} value={e} disabled={e === 'nuevo' && o.borrado}>
                         {p.filters[e]}
                       </option>
                     ))}
                   </select>
                 </header>
+                {o.abrir && <small className="td-chip td-chip-pocas">{p.whenOpen}</small>}
                 <Lineas w={w} dinero={dinero} t={o} />
+                {o.cupon && o.cuponMotivo && o.cuponMotivo !== 'pendiente' && (
+                  <p className="td-alerta">{p.couponNotApplied({ code: o.cupon, why: propio(w.couponWhy, o.cuponMotivo) ?? '' })}</p>
+                )}
+                {faltan.map((f, i) => (
+                  <p key={i} className="td-alerta">
+                    {p.notEnoughStock({ name: f.nombre, count: f.max })}
+                  </p>
+                ))}
                 {o.distinto && (
                   <p className="td-alerta" role="alert">
                     {p.priceMismatch({ sent: dinero(o.totalEnviado) })}
@@ -292,13 +236,16 @@ function Pedidos({ w, dinero, locale, tienda, productos }: Props) {
                     <Lineas w={w} dinero={dinero} t={o.hoy} />
                   </div>
                 )}
-                {wa ? (
-                  <a className="td-btn td-btn-wa" href={`https://wa.me/${wa}?text=${encodeURIComponent(hola)}`} target="_blank" rel="noreferrer">
-                    {p.reply}
-                  </a>
-                ) : (
-                  <small className="td-tenue">{p.noPhone}</small>
-                )}
+                <div className="td-pedido-acciones">
+                  <Interruptor label={p.paid} on={o.pagado} onChange={(on) => void cambiarEstado(o, o.estado, on)} />
+                  {wa ? (
+                    <a className="td-btn td-btn-wa" href={`https://wa.me/${wa}?text=${encodeURIComponent(hola)}`} target="_blank" rel="noreferrer">
+                      {p.reply}
+                    </a>
+                  ) : (
+                    <small className="td-tenue">{p.noPhone}</small>
+                  )}
+                </div>
               </article>
             )
           })}
@@ -312,9 +259,10 @@ function Pedidos({ w, dinero, locale, tienda, productos }: Props) {
 
 const ESTADOS_PRODUCTO = ['disponible', 'nuevo', 'pocas', 'agotado'] as const
 
-function Productos({ w, dinero, crudo, productos, categorias, costos, ajustes }: Props) {
+function Productos({ w, dinero, locale, crudo, productos, categorias, costos, ajustes }: Props) {
   const p = w.panel
   const [abierto, setAbierto] = React.useState<string | null>(null)
+  const [importar, setImportar] = React.useState(false)
   const [nuevaCat, setNuevaCat] = React.useState('')
   const set = (id: string, campo: string, valor: unknown) => cambiarCatalogo((d) => void (d.productos[id] = { ...d.productos[id], [campo]: valor }))
   const agregar = () => {
@@ -365,9 +313,15 @@ function Productos({ w, dinero, crudo, productos, categorias, costos, ajustes }:
         <h1>{p.productsTitle}</h1>
         <p>{p.productsIntro}</p>
       </div>
-      <button className="td-btn td-btn-acento" onClick={agregar}>
-        + {p.addProduct}
-      </button>
+      <div className="td-acciones">
+        <button className="td-btn td-btn-acento" onClick={agregar}>
+          + {p.addProduct}
+        </button>
+        <button className="td-btn td-btn-linea" onClick={() => setImportar(!importar)} aria-expanded={importar}>
+          {p.importOpen}
+        </button>
+      </div>
+      {importar && <Importar w={w} dinero={dinero} locale={locale} crudo={crudo} productos={productos} categorias={categorias} onListo={() => setImportar(false)} />}
       <div className="td-productos">
         {productos.map((x) => {
           const fila = crudo?.productos?.[x.id] ?? {}
@@ -381,11 +335,13 @@ function Productos({ w, dinero, crudo, productos, categorias, costos, ajustes }:
                 <div className="td-producto-info">
                   <b>{x.nombre}</b>
                   <small>
-                    {x.precio > 0 ? dinero(x.precio) : p.noPrice} · {categorias.find((c) => c.id === x.categoria)?.nombre ?? p.noCategory}
+                    {x.precio > 0 ? dinero(x.vale) : p.noPrice}
+                    {x.vale < x.precio && ` (${p.onSale})`} · {categorias.find((c) => c.id === x.categoria)?.nombre ?? p.noCategory}
+                    {x.stock !== null && ` · ${p.unitsLeft({ count: x.stock })}`}
                     {!x.visible && ` · ${p.hidden}`}
                   </small>
                 </div>
-                <select className={`td-estado td-s-${x.estado}`} value={x.estado} onChange={(e) => set(x.id, 'estado', e.target.value)} aria-label={p.stock}>
+                <select className={`td-estado td-s-${x.estado}`} value={x.estadoGuardado} onChange={(e) => set(x.id, 'estado', e.target.value)} aria-label={p.stock}>
                   {ESTADOS_PRODUCTO.map((e) => (
                     <option key={e} value={e}>
                       {p.stockStates[e]}
@@ -400,6 +356,48 @@ function Productos({ w, dinero, crudo, productos, categorias, costos, ajustes }:
                 <div className="td-editor">
                   <Campo label={p.fName} valor={fila.nombre ?? ''} onGuardar={(v) => set(x.id, 'nombre', v.trim())} />
                   <Campo label={p.fPrice} tipo="number" valor={x.precio || ''} onGuardar={(v) => set(x.id, 'precio', cents(numeroDe(v)))} ayuda={p.fPriceHelp} />
+                  <fieldset className="td-grupo">
+                    <legend>{p.fSale}</legend>
+                    <small>{p.fSaleHelp}</small>
+                    <div className="td-dos">
+                      <Campo label={p.fSalePrice} tipo="number" valor={x.oferta || ''} onGuardar={(v) => set(x.id, 'oferta', cents(numeroDe(v)))} />
+                      <Campo label={p.fSaleUntil} tipo="date" valor={fila.oferta_hasta ?? ''} onGuardar={(v) => set(x.id, 'oferta_hasta', v)} />
+                    </div>
+                    {x.oferta > 0 && x.oferta >= x.precio && <small className="td-alerta">{p.saleNotLower}</small>}
+                  </fieldset>
+                  <fieldset className="td-grupo">
+                    <legend>{p.fStock}</legend>
+                    <small>{p.fStockHelp}</small>
+                    <Campo
+                      label={p.fStockCount}
+                      tipo="number"
+                      placeholder={p.fStockNone}
+                      valor={x.stock ?? ''}
+                      onGuardar={(v) => set(x.id, 'stock', v.trim() === '' ? null : Math.min(100_000, numeroDe(v)))}
+                    />
+                    {x.opciones.length > 0 && (
+                      <div className="td-stock-valores">
+                        <span>{p.fStockValues}</span>
+                        <div className="td-dos">
+                          {[...new Set(x.opciones.flatMap((o) => o.crudos))].map((v) => (
+                            <Campo
+                              key={v}
+                              label={v}
+                              tipo="number"
+                              placeholder={p.fStockNone}
+                              valor={x.stockValores.get(v) ?? ''}
+                              onGuardar={(n) => {
+                                const m = new Map(x.stockValores)
+                                if (n.trim() === '') m.delete(v)
+                                else m.set(v, Math.min(100_000, numeroDe(n)))
+                                set(x.id, 'stock_opciones', guardarStockValores(m))
+                              }}
+                            />
+                          ))}
+                        </div>
+                      </div>
+                    )}
+                  </fieldset>
                   <Campo label={p.fDesc} area valor={fila.desc ?? ''} onGuardar={(v) => set(x.id, 'desc', v.trim())} />
                   <label className="td-campo">
                     {p.fCategory}
@@ -506,24 +504,6 @@ function Productos({ w, dinero, crudo, productos, categorias, costos, ajustes }:
 
 // ── Visits ──────────────────────────────────────────────────────────────────
 
-function Barras({ filas, vacio }: { filas: { id: string; nombre: string; n: number; texto?: string }[]; vacio?: string }) {
-  if (!filas.length) return <div className="td-vacio">{vacio}</div>
-  const max = Math.max(1, ...filas.map((f) => f.n))
-  return (
-    <div className="td-barras">
-      {filas.map((f) => (
-        <div className="td-barra" key={f.id}>
-          <span title={f.nombre}>{f.nombre}</span>
-          <span className="td-barra-t">
-            <span style={{ width: `${(f.n / max) * 100}%` }} />
-          </span>
-          <span>{f.texto ?? f.n}</span>
-        </div>
-      ))}
-    </div>
-  )
-}
-
 function Visitas({ w, productos, locale }: Props) {
   const p = w.panel
   const datos = useStore(VISITAS) as any
@@ -596,7 +576,7 @@ function Visitas({ w, productos, locale }: Props) {
 
 // ── The shop's details ──────────────────────────────────────────────────────
 
-function MiTienda({ w, crudo, tienda, productos, ajustes }: Props) {
+function MiTienda({ w, dinero, locale, crudo, tienda, productos, ajustes }: Props) {
   const p = w.panel
   const set = (campo: string, valor: unknown) => cambiarCatalogo((d) => void (d[campo] = valor))
   const pasos = [
@@ -653,14 +633,36 @@ function MiTienda({ w, crudo, tienda, productos, ajustes }: Props) {
         )}
         <Interruptor label={w.pay.efectivo} on={crudo?.acepta_efectivo === 'si'} onChange={(on) => set('acepta_efectivo', on ? 'si' : 'no')} />
         <Interruptor label={w.pay.link} ayuda={p.linkHelp} on={crudo?.acepta_link === 'si'} onChange={(on) => set('acepta_link', on ? 'si' : 'no')} />
+        {crudo?.acepta_link === 'si' && <LinkDePago w={w} valor={crudo?.link_pago ?? ''} onGuardar={(v) => set('link_pago', v)} />}
+        <fieldset className="td-grupo">
+          <legend>{p.payAdjustTitle}</legend>
+          <small>{p.payAdjustHelp}</small>
+          {(['transferencia', 'efectivo', 'link'] as const)
+            .filter((x) => tienda.pagos.includes(x))
+            .map((x) => (
+              <AjustePago key={x} w={w} metodo={x} valor={tienda.ajustesPago[x]} onGuardar={(n) => set(`ajuste_${x}`, n)} />
+            ))}
+        </fieldset>
       </section>
       <section className="td-card td-bloque td-form">
         <h3>{p.deliveryTitle}</h3>
         <Interruptor label={w.shipping} on={crudo?.hace_envios === 'si'} onChange={(on) => set('hace_envios', on ? 'si' : 'no')} />
-        {crudo?.hace_envios === 'si' && <Campo label={p.fShippingNote} valor={crudo?.envio_nota ?? ''} onGuardar={(v) => set('envio_nota', v.trim())} />}
+        {crudo?.hace_envios === 'si' && (
+          <>
+            <Zonas w={w} dinero={dinero} tienda={tienda} crudo={crudo} />
+            <Campo label={p.fShippingNote} valor={crudo?.envio_nota ?? ''} onGuardar={(v) => set('envio_nota', v.trim())} />
+          </>
+        )}
         <Interruptor label={w.pickup} on={crudo?.hace_retiro === 'si'} onChange={(on) => set('hace_retiro', on ? 'si' : 'no')} />
-        {crudo?.hace_retiro === 'si' && <Campo label={p.fPickupNote} valor={crudo?.retiro_nota ?? ''} onGuardar={(v) => set('retiro_nota', v.trim())} />}
+        {crudo?.hace_retiro === 'si' && (
+          <div className="td-dos">
+            <Campo label={p.fPickupAddress} valor={crudo?.retiro_direccion ?? ''} placeholder={p.fPickupAddressPh} onGuardar={(v) => set('retiro_direccion', v.trim())} />
+            <Campo label={p.fPickupNote} valor={crudo?.retiro_nota ?? ''} onGuardar={(v) => set('retiro_nota', v.trim())} />
+          </div>
+        )}
+        <Interruptor label={w.toAgreeOption} ayuda={p.toAgreeHelp} on={crudo?.hace_coordinar === 'si'} onChange={(on) => set('hace_coordinar', on ? 'si' : 'no')} />
       </section>
+      <Horarios w={w} locale={locale} tienda={tienda} crudo={crudo} />
       <section className="td-card td-bloque td-form">
         <h3>{p.pricesTitle}</h3>
         <small>{p.pricesHelp}</small>
@@ -680,5 +682,159 @@ function MiTienda({ w, crudo, tienda, productos, ajustes }: Props) {
         </div>
       </section>
     </>
+  )
+}
+
+/** The seller's payment link: kept only when it is an https address. */
+function LinkDePago({ w, valor, onGuardar }: { w: W; valor: string; onGuardar: (v: string) => void }) {
+  const p = w.panel
+  const [error, setError] = React.useState(false)
+  return (
+    <>
+      <Campo
+        label={p.fPayLink}
+        tipo="url"
+        valor={valor}
+        placeholder="https://"
+        ayuda={p.fPayLinkHelp}
+        onGuardar={(v) => {
+          const ok = !v.trim() || linkSeguro(v.trim())
+          setError(!ok)
+          if (ok) onGuardar(v.trim() ? linkSeguro(v.trim()) : '')
+        }}
+      />
+      {error && (
+        <p className="td-error" role="alert">
+          {p.fPayLinkBad}
+        </p>
+      )}
+    </>
+  )
+}
+
+/** A payment method's discount or surcharge, in percent: one box and a choice of which. */
+function AjustePago({ w, metodo, valor, onGuardar }: { w: W; metodo: string; valor: number; onGuardar: (n: number) => void }) {
+  const p = w.panel
+  const tipo = valor < 0 ? 'menos' : valor > 0 ? 'mas' : 'nada'
+  const cuanto = Math.abs(valor)
+  return (
+    <div className="td-ajuste">
+      <b>{propio(w.pay, metodo)}</b>
+      <select aria-label={p.payAdjustKind({ method: propio(w.pay, metodo) })} value={tipo} onChange={(e) => onGuardar(e.target.value === 'nada' ? 0 : (e.target.value === 'menos' ? -1 : 1) * (cuanto || 10))}>
+        <option value="nada">{p.payAdjustNone}</option>
+        <option value="menos">{p.payAdjustOff}</option>
+        <option value="mas">{p.payAdjustMore}</option>
+      </select>
+      {tipo !== 'nada' && (
+        <Campo label={p.payAdjustPct} tipo="number" valor={cuanto} onGuardar={(v) => onGuardar((tipo === 'menos' ? -1 : 1) * Math.min(50, numeroDe(v)))} />
+      )}
+    </div>
+  )
+}
+
+/** Delivery zones and what each costs. */
+function Zonas({ w, dinero, tienda, crudo }: { w: W; dinero: (n: number) => string; tienda: Tienda; crudo: any }) {
+  const p = w.panel
+  const [nombre, setNombre] = React.useState('')
+  const agregar = () => {
+    const n = nombre.trim().slice(0, 60)
+    if (!n || tienda.zonas.length >= 30) return
+    cambiarCatalogo((d) => void (d.zonas[idNuevo('z')] = { nombre: n, costo: 0, orden: tienda.zonas.length + 1 }))
+    setNombre('')
+  }
+  return (
+    <fieldset className="td-grupo">
+      <legend>{p.zonesTitle}</legend>
+      <small>{p.zonesHelp}</small>
+      {tienda.zonas.map((z) => (
+        <div key={z.id} className="td-fila-zona">
+          <Campo label={p.zoneName} valor={propio(crudo?.zonas, z.id)?.nombre ?? z.nombre} onGuardar={(v) => v.trim() && cambiarCatalogo((d) => void (d.zonas[z.id] = { ...d.zonas[z.id], nombre: v.trim().slice(0, 60) }))} />
+          <Campo label={p.zoneCost} tipo="number" valor={z.costo || ''} placeholder={dinero(0)} onGuardar={(v) => cambiarCatalogo((d) => void (d.zonas[z.id] = { ...d.zonas[z.id], costo: cents(numeroDe(v)) }))} />
+          <button className="td-link td-peligro" onClick={() => cambiarCatalogo((d) => void delete d.zonas[z.id])}>
+            {p.remove}
+          </button>
+        </div>
+      ))}
+      <div className="td-agregar-cat">
+        <input value={nombre} placeholder={p.zoneNew} aria-label={p.zoneNew} onChange={(e) => setNombre(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && agregar()} />
+        <button className="td-btn td-btn-linea" onClick={agregar}>
+          {p.addCategory}
+        </button>
+      </div>
+    </fieldset>
+  )
+}
+
+/** Opening hours by weekday (one or two times a day), days closed, and orders while closed. */
+function Horarios({ w, locale, tienda, crudo }: { w: W; locale: string; tienda: Tienda; crudo: any }) {
+  const p = w.panel
+  const [fecha, setFecha] = React.useState('')
+  // Monday first, as people read a week here.
+  const semana = [1, 2, 3, 4, 5, 6, 0]
+  const nombreDia = (n: number) => new Date(Date.UTC(2026, 10, 1 + n)).toLocaleDateString(locale, { weekday: 'long', timeZone: 'UTC' })
+  const guardar = (id: string, campo: 'desde' | 'hasta', v: string) => {
+    const m = minutosDe(v)
+    if (m === null) return
+    cambiarCatalogo((d) => void (d.horarios[id] = { ...d.horarios[id], [campo]: horaDe(m) }))
+  }
+  const agregarCerrado = () => {
+    if (!esDia(fecha) || tienda.cerrados.length >= 60) return
+    cambiarCatalogo((d) => void (d.cerrados[idNuevo('c')] = { fecha, nota: '' }))
+    setFecha('')
+  }
+  return (
+    <section className="td-card td-bloque td-form">
+      <h3>{p.hoursTitle}</h3>
+      <small>{p.hoursHelp}</small>
+      <div className="td-horarios">
+        {semana.map((n) => {
+          const rangos = Object.entries(crudo?.horarios ?? {}).filter(([, h]: [string, any]) => h?.dia === n)
+          return (
+            <div key={n} className="td-dia">
+              <b>{nombreDia(n)}</b>
+              {rangos.length === 0 && <span className="td-tenue">{p.closedDay}</span>}
+              {rangos.map(([id, h]: [string, any]) => (
+                <div key={`${id}-${h?.desde}-${h?.hasta}`} className="td-rango">
+                  <input type="time" aria-label={p.hoursFrom({ day: nombreDia(n) })} defaultValue={h?.desde ?? ''} onBlur={(e) => guardar(id, 'desde', e.target.value)} />
+                  <span aria-hidden="true">–</span>
+                  <input type="time" aria-label={p.hoursTo({ day: nombreDia(n) })} defaultValue={h?.hasta ?? ''} onBlur={(e) => guardar(id, 'hasta', e.target.value)} />
+                  <button className="td-x" aria-label={p.hoursRemove({ day: nombreDia(n) })} onClick={() => cambiarCatalogo((d) => void delete d.horarios[id])}>
+                    ×
+                  </button>
+                </div>
+              ))}
+              {rangos.length < 2 && (
+                <button className="td-link" onClick={() => cambiarCatalogo((d) => void (d.horarios[idNuevo('h')] = { dia: n, desde: rangos.length ? '17:00' : '10:00', hasta: rangos.length ? '20:00' : '13:00' }))}>
+                  + {rangos.length ? p.hoursAddSecond : p.hoursAdd}
+                </button>
+              )}
+            </div>
+          )
+        })}
+      </div>
+      <Interruptor label={p.acceptClosed} ayuda={p.acceptClosedHelp} on={tienda.aceptaCerrado} onChange={(on) => cambiarCatalogo((d) => void (d.acepta_cerrado = on ? 'si' : 'no'))} />
+      <fieldset className="td-grupo">
+        <legend>{p.closedDaysTitle}</legend>
+        <small>{p.closedDaysHelp}</small>
+        {tienda.cerrados
+          .slice()
+          .sort((a, b) => a.fecha.localeCompare(b.fecha))
+          .map((c) => (
+            <div key={c.id} className="td-fila-zona">
+              <span>{new Date(`${c.fecha}T12:00:00Z`).toLocaleDateString(locale, { weekday: 'short', day: 'numeric', month: 'long', timeZone: 'UTC' })}</span>
+              <Campo label={p.closedDayNote} valor={propio(crudo?.cerrados, c.id)?.nota ?? ''} onGuardar={(v) => cambiarCatalogo((d) => void (d.cerrados[c.id] = { ...d.cerrados[c.id], nota: v.trim().slice(0, 80) }))} />
+              <button className="td-link td-peligro" onClick={() => cambiarCatalogo((d) => void delete d.cerrados[c.id])}>
+                {p.remove}
+              </button>
+            </div>
+          ))}
+        <div className="td-agregar-cat">
+          <input type="date" value={fecha} aria-label={p.closedDayAdd} onChange={(e) => setFecha(e.target.value)} />
+          <button className="td-btn td-btn-linea" onClick={agregarCerrado} disabled={!esDia(fecha)}>
+            {p.addCategory}
+          </button>
+        </div>
+      </fieldset>
+    </section>
   )
 }
