@@ -465,6 +465,8 @@ function stateOf(decisions: Decision[], b: Booking, now = new Date()): State {
 }
 export const isLive = (s: State) => s === 'pending' || s === 'confirmed' || s === 'changed'
 export const isOpen = (s: State) => s === 'pending' || s === 'changed'
+/** Whether a turn has not started yet: an unanswered request whose time passed can no longer be answered. */
+export const isAhead = (t: { date: string; start: number }, now = new Date()) => fromKey(t.date, t.start) > now
 
 /** Whether someone who could do the turn works then and is not away (the studio's hours when it is one diary). */
 function inHours(d: Studio, b: Booking) {
@@ -537,9 +539,9 @@ export function keepNewest(d: Studio, owner: string, list: Booking[]): Booking[]
   return out
 }
 /** A client's unanswered requests. */
-export const pendingSlots = (d: Studio, owner: string, list: Booking[]) => {
+export const pendingSlots = (d: Studio, owner: string, list: Booking[], now = new Date()) => {
   const decisions = readDecisions(d, owner)
-  return list.filter((b) => isOpen(stateOf(decisions, b)))
+  return list.filter((b) => isOpen(stateOf(decisions, b)) && isAhead(b, now))
 }
 /** Who a turn is with: the person the studio gave it, else the one the client asked for ('' for anyone). */
 export const personOfTurn = (t: Turn) => t.assigned || (t.member !== ANY ? t.member : '')
@@ -768,7 +770,8 @@ export function applyDecision(x: Studio, t: Turn, state: Decision['state'], opts
   const answers = readDecisions(x, t.owner)
   const before = answers.find((a) => a.id === t.id)
   // A turn that already happened stays as the studio answered it: a new request must bring a new id.
-  if (t.state === 'reused' || (before && isPastConfirmed(before))) throw new Error(opts.errors.reused ?? opts.errors.past)
+  if (t.state === 'reused') throw new Error(opts.errors.reused ?? opts.errors.past)
+  if (before && isPastConfirmed(before)) throw new Error(opts.errors.past)
   const solo = isSolo(x)
   const member = solo ? '' : opts.member ?? ''
   if (state === 'confirmed') {

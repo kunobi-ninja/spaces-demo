@@ -24,7 +24,9 @@ import {
   fromKey,
   hoursOn,
   instagram,
+  isAhead,
   isLive,
+  isOpen,
   keepNewest,
   isMember,
   isSolo,
@@ -186,7 +188,8 @@ export function Client({ data, raw, status, w, locale, onUnlock }: { data: Studi
   const monthHead = `${fromKey(days[0]).toLocaleDateString(locale, { month: 'long' })} · ${fromKey(days[0]).toLocaleDateString(locale, { day: 'numeric', month: 'short' })} – ${fromKey(days[6]).toLocaleDateString(locale, { day: 'numeric', month: 'short' })}`
   const hintText = (h: Hint) => (h.kind === 'many' ? w.hintMany : h.kind === 'few' ? w.hintFew : h.kind === 'full' ? w.hintFull : h.kind === 'closed' ? w.hintClosed : h.kind === 'open' ? w.hintOpen : '')
 
-  const mine = turns(raw).filter((t) => t.owner === actorId && t.date >= today)
+  // A client's turns until they end; a request nobody answered before its time is gone.
+  const mine = turns(raw).filter((t) => t.owner === actorId && fromKey(t.date, t.start + t.duration) > now && !(isOpen(t.state) && !isAhead(t, now)))
   const shown = services.filter((s) => filter === 'all' || s.category === filter)
   const categories = CATEGORIES.filter((c) => services.some((s) => s.category === c))
   const openToday = hoursOn(raw, today)
@@ -212,7 +215,8 @@ export function Client({ data, raw, status, w, locale, onUnlock }: { data: Studi
     e.preventDefault()
     setNotice('')
     if (!chosen.length) return setNotice(w.errService)
-    if (time === null) return setNotice(w.errTime)
+    // The time picked was taken meanwhile (another client asked first): say so, not «pick a time».
+    if (time === null) return setNotice(picked && picked.date === date ? w.errTaken : w.errTime)
     if (!me.name.trim() || me.phone.replace(/\D/g, '').length < 8) {
       document.getElementById('eb-datos')?.scrollIntoView({ behavior: 'smooth', block: 'center' })
       return setNotice(w.errContact)
@@ -597,9 +601,9 @@ export function Client({ data, raw, status, w, locale, onUnlock }: { data: Studi
                   <span className={`eb-badge is-${t.state}`}>{t.state === 'withdrawn' ? w.youCancelled : w.states[t.state === 'changed' ? 'pending' : t.state]}</span>
                   {t.reason && <small>{t.reason}</small>}
                   {t.state === 'confirmed' && <small>{w.totalConfirmed({ total: totalText({ ...t.pricing, total: t.total }, w, locale) })}</small>}
-                  {t.state === 'confirmed' && payLink && <a className="eb-btn is-small" href={payLink} target="_blank" rel="noreferrer noopener">{w.payDeposit}</a>}
+                  {t.state === 'confirmed' && payLink && isAhead(t, now) && <a className="eb-btn is-small" href={payLink} target="_blank" rel="noreferrer noopener">{w.payDeposit}</a>}
                 </div>
-                {isLive(t.state) && writable && <button type="button" className="eb-link" onClick={() => cancel(t)}>{asking === t.id ? w.cancelAsk : w.cancel}</button>}
+                {isLive(t.state) && writable && isAhead(t, now) && <button type="button" className="eb-link" onClick={() => cancel(t)}>{asking === t.id ? w.cancelAsk : w.cancel}</button>}
               </div>
             ))}
           </section>

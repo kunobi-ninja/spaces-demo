@@ -26,6 +26,7 @@ import {
   firstFree,
   fromKey,
   hasOwnHours,
+  isAhead,
   isLive,
   isOpen,
   isSolo,
@@ -162,7 +163,7 @@ function useNewRequests(raw: Studio) {
   const [sound, setSound] = useSaved<boolean>('sonido', false)
   const [ready, setReady] = React.useState(soundReady)
   const [arrived, setArrived] = React.useState<{ name: string; count: number } | null>(null)
-  const open = turns(raw).filter((t) => isOpen(t.state) && t.date >= dayKey())
+  const open = turns(raw).filter((t) => isOpen(t.state) && isAhead(t))
   const keys = open.map(keyOf)
   const seen = React.useRef<Set<string> | null>(null)
   React.useEffect(() => {
@@ -217,8 +218,9 @@ function Agenda({ data, raw, w, locale, saver, writable, setTab }: { data: Studi
   const [assign, setAssign] = React.useState<Record<string, string>>({})
   const all = turns(raw)
   const live = all.filter((t) => isLive(t.state))
-  const pending = live.filter((t) => isOpen(t.state) && t.date >= today)
-  const upcoming = live.filter((t) => t.state === 'confirmed' && t.date >= today)
+  // Only what can still be answered or called off: a time that already passed is in «¿Vinieron?».
+  const pending = live.filter((t) => isOpen(t.state) && isAhead(t, now))
+  const upcoming = live.filter((t) => t.state === 'confirmed' && isAhead(t, now))
   const start = plus(today, -((weekday(today) + 6) % 7) + week * 7)
   const dates = Array.from({ length: 7 }, (_, i) => plus(start, i))
   const services = rows(raw.services)

@@ -1,5 +1,5 @@
 import * as React from 'react'
-import { type Studio, dayKey, requestRole, turns, useStudio } from './model'
+import { type Studio, isAhead, isOpen, requestRole, turns, useStudio } from './model'
 import { Client } from './Client'
 import { Owner, type Tab } from './Owner'
 import { CSS } from './styles'
@@ -20,7 +20,7 @@ export function BeautyStudio({ w, locale, localize }: { w: W; locale: string; lo
   const [view, setView] = React.useState<'page' | Tab | null>(null)
 
   // The owner lands on the requests while some wait for an answer, else on the page as clients see it.
-  const pending = raw ? turns(raw).some((t) => (t.state === 'pending' || t.state === 'changed') && t.date >= dayKey()) : false
+  const pending = raw ? turns(raw).some((t) => isOpen(t.state) && isAhead(t)) : false
   const shown = owner ? (view ?? (pending ? 'agenda' : 'page')) : 'page'
   // Keep the first choice: answering the last request must not jump the owner to the page.
   React.useEffect(() => {
