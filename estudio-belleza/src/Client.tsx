@@ -3,10 +3,12 @@ import {
   ANY,
   BOOK_AHEAD_DAYS,
   CATEGORIES,
+  CODE,
   HERO,
   type Booking,
   type Category,
   type Hint,
+  type Pricing,
   type Studio,
   type StoreStatus,
   MAX_PENDING,
@@ -30,11 +32,17 @@ import {
   mins,
   money,
   newId,
+  normCode,
   parseList,
+  payLinkOf,
+  payMethods,
   pendingSlots,
   personOfTurn,
   photoOf,
   plus,
+  priceOn,
+  pricingOf,
+  promosOn,
   rows,
   save,
   slotOf,
@@ -61,6 +69,33 @@ export function priceText(s: { price?: number | null; from?: string | null }, w:
   if (!s.price) return w.askPrice
   return s.from === 'yes' ? w.fromPrice({ price: money(s.price, locale) }) : money(s.price, locale)
 }
+
+/** A service's price on `date`, with the list price struck out while a sale lasts. */
+export function PriceTag({ raw, s, date, w, locale }: { raw: Studio; s: { id: string; price?: number | null; from?: string | null }; date: string; w: W; locale: string }) {
+  const p = priceOn(raw, s.id, date)
+  if (!p.sale) return <strong>{priceText(s, w, locale)}</strong>
+  return (
+    <span className="eb-sale">
+      <s aria-label={w.listPrice({ price: money(p.list, locale) })}>{money(p.list, locale)}</s>
+      <strong>{priceText({ ...s, price: p.price }, w, locale)}</strong>
+      <small>{w.saleUntil({ date: dateLabel(p.until, locale, 'short') })}</small>
+    </span>
+  )
+}
+
+/** «$ 25.200 (Efectivo −10 %)», with the code and what the sale prices save, for a summary or a message. */
+export function priceLines(p: Pricing, w: W, locale: string) {
+  const out: string[] = []
+  if (p.saved > 0) out.push(w.savedSale({ amount: money(p.saved, locale) }))
+  if (p.coupon) out.push(w.couponOff({ code: p.coupon.code, amount: money(p.coupon.discount, locale) }))
+  if (p.couponPending) out.push(w.couponPending({ code: p.couponPending }))
+  if (p.pay) out.push(p.pay.percent ? w.payOff({ method: p.pay.name, percent: p.pay.percent }) : w.payWith({ method: p.pay.name }))
+  return out
+}
+export const totalText = (p: Pricing, w: W, locale: string) => (p.from ? w.fromPrice({ price: money(p.total, locale) }) : money(p.total, locale))
+
+const MONTHS = Array.from({ length: 12 }, (_, i) => i + 1)
+const pad2 = (n: number) => String(n).padStart(2, '0')
 
 const scrollTo = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
 const daysBetween = (a: string, b: string) => Math.round((fromKey(b).getTime() - fromKey(a).getTime()) / 86400000)
@@ -96,9 +131,11 @@ export function Client({ data, raw, status, w, locale, onUnlock }: { data: Studi
   const [cart, setCart] = useSaved<string[]>('turno', [])
   const chosen = cart.map((id) => byId.get(id)).filter(Boolean) as Service[]
   const ids = chosen.map((s) => s.id)
-  const total = chosen.reduce((sum, s) => sum + (s.price ?? 0), 0)
   const minutes = chosen.reduce((sum, s) => sum + (s.duration ?? 0), 0)
-  const fromTotal = chosen.some((s) => s.from === 'yes' || !s.price)
+  const methods = payMethods(data)
+  const [payChoice, setPay] = useSaved<string>('pago', '')
+  const pay = methods.some((m) => m.id === payChoice) ? payChoice : ''
+  const [code, setCode] = React.useState('')
   const toggle = (id: string) => setCart((c) => (c.includes(id) ? c.filter((x) => x !== id) : [...c, id]))
 
   // The person: only people who do every chosen service; a choice that no longer fits falls back to anyone.
@@ -110,7 +147,8 @@ export function Client({ data, raw, status, w, locale, onUnlock }: { data: Studi
   const [filter, setFilter] = React.useState<'all' | Category>('all')
   const [date, setDate] = React.useState(today)
   const [picked, setPicked] = React.useState<{ date: string; start: number } | null>(null)
-  const [me, setMe] = useSaved<{ name: string; phone: string }>('datos', { name: '', phone: '' })
+  const [me, setMe] = useSaved<{ name: string; phone: string; birthday?: string }>('datos', { name: '', phone: '', birthday: '' })
+  const [bMonth = '', bDay = ''] = (me.birthday ?? '').split('-')
   const [note, setNote] = React.useState('')
   const [busy, setBusy] = React.useState(false)
   const [notice, setNotice] = React.useState('')
@@ -131,6 +169,8 @@ export function Client({ data, raw, status, w, locale, onUnlock }: { data: Studi
   const slots = minutes ? freeSlots(raw, date, ids, minutes, person, now) : []
   const time = picked && picked.date === date && slots.some((s) => s.start === picked.start) ? picked.start : null
   const first = minutes && (solo || able.length) ? firstFree(raw, ids, minutes, person, now) : null
+  // The price for the day the client is looking at: sale prices count for turns up to their last day.
+  const price = pricingOf(data, { date, services: ids.map((id) => ({ id })), pay, coupon: code })
   const dayHint = days.includes(date) ? hints[days.indexOf(date)] : dayHints(raw, [date], ids, minutes, person, now)[0]
   const pickDay = (day: string) => {
     setDate(day)
@@ -149,19 +189,23 @@ export function Client({ data, raw, status, w, locale, onUnlock }: { data: Studi
   const shown = services.filter((s) => filter === 'all' || s.category === filter)
   const categories = CATEGORIES.filter((c) => services.some((s) => s.category === c))
   const openToday = hoursOn(raw, today)
-  const promos = rows(data.promos).filter((p) => p.title && (!p.until || p.until >= today))
+  const payLink = payLinkOf(raw.payLink)
+  const promos = promosOn(data, today)
 
-  const bookingMessage = (b: Booking, name: string) =>
-    w.bookingMessage({
+  const bookingMessage = (b: Booking, name: string) => {
+    const p = pricingOf(data, b)
+    const extra = priceLines(p, w, locale)
+    return w.bookingMessage({
       studio,
       name: name || w.someone,
       services: b.services.map((s) => `• ${s.name}`).join('\n'),
       when: `${dateLabel(b.date, locale)}, ${clock(b.start)} – ${clock(b.start + b.duration)}`,
       person: solo ? '' : `\n👤 ${withWho(raw, b.member, w)}`,
       duration: duration(b.duration, w),
-      total: b.services.some((s) => s.from || !s.price) ? w.fromPrice({ price: money(b.services.reduce((n, s) => n + s.price, 0), locale) }) : money(b.services.reduce((n, s) => n + s.price, 0), locale),
+      total: `${totalText(p, w, locale)}${extra.length ? ` (${extra.join(' · ')})` : ''}`,
       note: b.note ? `\n${w.notePrefix} ${b.note}` : '',
     })
+  }
 
   async function submit(e: React.FormEvent) {
     e.preventDefault()
@@ -172,16 +216,23 @@ export function Client({ data, raw, status, w, locale, onUnlock }: { data: Studi
       document.getElementById('eb-datos')?.scrollIntoView({ behavior: 'smooth', block: 'center' })
       return setNotice(w.errContact)
     }
+    const coupon = normCode(code)
+    if (coupon && !CODE.test(coupon)) {
+      document.getElementById('eb-code')?.focus()
+      return setNotice(w.errCode)
+    }
     const booking: Booking = {
       id: newId('t'),
       date,
       start: time,
       duration: minutes,
-      services: chosen.map((s) => ({ id: s.id, name: raw.services?.[s.id]?.name ?? s.name ?? '', price: s.price ?? 0, ...(s.from === 'yes' || !s.price ? { from: true } : {}) })),
+      services: chosen.map((s) => ({ id: s.id, name: raw.services?.[s.id]?.name ?? s.name ?? '', price: priceOn(raw, s.id, date).price, ...(s.from === 'yes' || !s.price ? { from: true } : {}) })),
       // When only one person does it, the request names her, so the studio and the message do too.
       member: person === ANY && able.length === 1 ? able[0] : person,
       ...(note.trim() ? { note: note.trim().slice(0, 300) } : {}),
       at: new Date().toISOString(),
+      ...(pay ? { pay } : {}),
+      ...(coupon ? { coupon } : {}),
     }
     if (!writable) {
       setSent({ ...booking, kept: false })
@@ -197,7 +248,7 @@ export function Client({ data, raw, status, w, locale, onUnlock }: { data: Studi
       if (booking.member !== ANY && (!isMember(x, booking.member) || !staffFor(x, ids).includes(booking.member))) throw new Error(w.errPerson)
       if (!freeTimes(x, booking.date, ids, booking.duration, booking.member, new Date()).includes(booking.start)) throw new Error(w.errTaken)
       const next = [...list.filter((b) => b.date >= plus(today, -60)), booking]
-      x.requests[actorId] = { name: me.name.trim().slice(0, 100), phone: me.phone.trim().slice(0, 40), list: JSON.stringify(next), busy: busyOf([...open, booking].map((b) => slotOf(x, b))) }
+      x.requests[actorId] = { name: me.name.trim().slice(0, 100), phone: me.phone.trim().slice(0, 40), birthday: bMonth && bDay ? `${bMonth}-${bDay}` : '', list: JSON.stringify(next), busy: busyOf([...open, booking].map((b) => slotOf(x, b))) }
     }, w.errSave)
     setBusy(false)
     if (failed) {
@@ -208,6 +259,7 @@ export function Client({ data, raw, status, w, locale, onUnlock }: { data: Studi
     setSent({ ...booking, kept: true })
     setCart([])
     setNote('')
+    setCode('')
     setPicked(null)
   }
 
@@ -244,7 +296,7 @@ export function Client({ data, raw, status, w, locale, onUnlock }: { data: Studi
           <p className="eb-svc-desc">{s.description}</p>
           <div className="eb-svc-meta">
             <span>{duration(s.duration ?? 0, w)}</span>
-            <strong>{priceText(s, w, locale)}</strong>
+            <PriceTag raw={raw} s={s} date={today} w={w} locale={locale} />
           </div>
           <button type="button" className={inCart ? 'eb-btn is-soft' : 'eb-btn'} onClick={() => toggle(s.id)} aria-pressed={inCart}>
             {inCart ? w.added : w.add}
@@ -295,13 +347,21 @@ export function Client({ data, raw, status, w, locale, onUnlock }: { data: Studi
 
       {promos.length > 0 && (
         <section className="eb-promos" aria-label={w.promosTitle}>
-          {promos.map((p) => (
-            <div key={p.id} className="eb-promo">
-              <strong>{p.title}</strong>
-              <span>{p.text}</span>
-              {p.until && <small>{w.until({ date: dateLabel(p.until, locale, 'short') })}</small>}
-            </div>
-          ))}
+          {promos.map((p) => {
+            const target = p.service ? byId.get(p.service) : undefined
+            return (
+              <div key={p.id} className="eb-promo">
+                <strong>{p.title}</strong>
+                <span>{p.text}</span>
+                {p.until && <small>{w.until({ date: dateLabel(p.until, locale, 'short') })}</small>}
+                {target && (
+                  <button type="button" className="eb-btn is-small is-light" onClick={() => { if (!cart.includes(target.id)) toggle(target.id); scrollTo('reservar') }}>
+                    {w.promoBook({ service: target.name })}
+                  </button>
+                )}
+              </div>
+            )
+          })}
         </section>
       )}
 
@@ -351,7 +411,7 @@ export function Client({ data, raw, status, w, locale, onUnlock }: { data: Studi
                 <ul className="eb-cart">
                   {chosen.map((s) => (
                     <li key={s.id}>
-                      <span><strong>{s.name}</strong><small>{duration(s.duration ?? 0, w)} · {priceText(s, w, locale)}</small></span>
+                      <span><strong>{s.name}</strong><small>{duration(s.duration ?? 0, w)} · {priceText({ ...s, price: priceOn(raw, s.id, date).price }, w, locale)}</small></span>
                       <button type="button" className="eb-x" onClick={() => toggle(s.id)} aria-label={w.remove({ service: s.name })}>×</button>
                     </li>
                   ))}
@@ -458,6 +518,38 @@ export function Client({ data, raw, status, w, locale, onUnlock }: { data: Studi
                 <label>{w.yourName}<input value={me.name} maxLength={100} autoComplete="name" placeholder={w.namePlaceholder} onChange={(e) => setMe({ ...me, name: e.target.value })} /></label>
                 <label>{w.yourPhone}<input value={me.phone} type="tel" maxLength={40} autoComplete="tel" placeholder={w.phonePlaceholder} onChange={(e) => setMe({ ...me, phone: e.target.value })} /></label>
               </div>
+              <fieldset className="eb-birthday">
+                <legend>{w.birthday} <span className="eb-muted">{w.optional}</span></legend>
+                <select aria-label={w.birthdayDay} value={bDay} onChange={(e) => setMe({ ...me, birthday: `${bMonth}-${e.target.value}` })}>
+                  <option value="">{w.birthdayDay}</option>
+                  {Array.from({ length: 31 }, (_, i) => pad2(i + 1)).map((d) => <option key={d} value={d}>{Number(d)}</option>)}
+                </select>
+                <select aria-label={w.birthdayMonth} value={bMonth} onChange={(e) => setMe({ ...me, birthday: `${e.target.value}-${bDay}` })}>
+                  <option value="">{w.birthdayMonth}</option>
+                  {MONTHS.map((m) => <option key={m} value={pad2(m)}>{new Date(2024, m - 1, 1).toLocaleDateString(locale, { month: 'long' })}</option>)}
+                </select>
+                <p className="eb-muted">{w.birthdayLine}</p>
+              </fieldset>
+              {methods.length > 0 && (
+                <fieldset className="eb-pay">
+                  <legend>{w.payTitle}</legend>
+                  <div className="eb-pay-list" role="radiogroup" aria-label={w.payTitle}>
+                    {methods.map((m) => (
+                      <button key={m.id} type="button" role="radio" aria-checked={pay === m.id} className="eb-person" onClick={() => setPay(pay === m.id ? '' : m.id)}>
+                        <span>
+                          <strong>{m.name}</strong>
+                          <small>{m.percent ? w.payPercent({ percent: m.percent }) : w.payNoDiscount}</small>
+                        </span>
+                      </button>
+                    ))}
+                  </div>
+                  <p className="eb-muted">{w.payLine}</p>
+                </fieldset>
+              )}
+              <label>{w.codeLabel} <span className="eb-muted">{w.optional}</span>
+                <input id="eb-code" value={code} maxLength={30} autoCapitalize="characters" autoComplete="off" spellCheck={false} placeholder={w.codePlaceholder} onChange={(e) => setCode(e.target.value)} />
+              </label>
+              {code.trim() && <p className="eb-muted">{w.codeLine}</p>}
               <label>{w.note} <span className="eb-muted">{w.optional}</span><textarea value={note} maxLength={300} rows={2} placeholder={w.notePlaceholder} onChange={(e) => setNote(e.target.value)} /></label>
               <p className="eb-muted">{w.privacy}</p>
               {data.deposit && <p className="eb-muted">{data.deposit}</p>}
@@ -468,7 +560,16 @@ export function Client({ data, raw, status, w, locale, onUnlock }: { data: Studi
               <div className="eb-bar-row">
                 <div className="eb-bar-info">
                   <strong>{chosen.length ? chosen.map((s) => s.name).join(' + ') : w.summaryEmpty}</strong>
-                  {chosen.length > 0 && <span>{duration(minutes, w)} · {fromTotal ? w.fromPrice({ price: money(total, locale) }) : money(total, locale)}</span>}
+                  {chosen.length > 0 && (
+                    <span>
+                      {duration(minutes, w)} · {price.total < price.subtotal + price.saved && <s className="eb-was">{money(price.subtotal + price.saved, locale)}</s>} {totalText(price, w, locale)}
+                    </span>
+                  )}
+                  {chosen.length > 0 && (price.total < price.subtotal + price.saved || price.couponPending) && (
+                    <small className="eb-bar-deal">
+                      {[price.total < price.subtotal + price.saved && w.barSaving({ amount: money(price.subtotal + price.saved - price.total, locale) }), price.couponPending && w.barCode].filter(Boolean).join(' · ')}
+                    </small>
+                  )}
                   {chosen.length > 0 && (
                     <span>
                       {time !== null ? `${dateLabel(date, locale, 'short')} · ${clock(time)} – ${clock(time + minutes)}` : w.timeToPick}
@@ -493,6 +594,8 @@ export function Client({ data, raw, status, w, locale, onUnlock }: { data: Studi
                   {!solo && <small>{withWho(raw, personOfTurn(t), w)}</small>}
                   <span className={`eb-badge is-${t.state}`}>{w.states[t.state === 'changed' ? 'pending' : t.state]}</span>
                   {t.reason && <small>{t.reason}</small>}
+                  {t.state === 'confirmed' && <small>{w.totalConfirmed({ total: totalText({ ...t.pricing, total: t.total }, w, locale) })}</small>}
+                  {t.state === 'confirmed' && payLink && <a className="eb-btn is-small" href={payLink} target="_blank" rel="noreferrer noopener">{w.payDeposit}</a>}
                 </div>
                 {isLive(t.state) && writable && <button type="button" className="eb-link" onClick={() => cancel(t)}>{asking === t.id ? w.cancelAsk : w.cancel}</button>}
               </div>
@@ -554,7 +657,7 @@ export function Client({ data, raw, status, w, locale, onUnlock }: { data: Studi
               <p className="eb-eyebrow">{w.cats[open.category ?? 'masajes']}</p>
               <h2>{open.name}</h2>
               <p>{open.description}</p>
-              <div className="eb-svc-meta"><span>{duration(open.duration ?? 0, w)}</span><strong>{priceText(open, w, locale)}</strong></div>
+              <div className="eb-svc-meta"><span>{duration(open.duration ?? 0, w)}</span><PriceTag raw={raw} s={open} date={today} w={w} locale={locale} /></div>
               <div className="eb-row">
                 <button type="button" className="eb-btn" onClick={() => { if (!cart.includes(open.id)) toggle(open.id); setItem(null); scrollTo('reservar') }}>{w.bookThis}</button>
                 {shareService(open) && <a className="eb-btn is-outline" href={shareService(open)!} target="_blank" rel="noreferrer">{w.share}</a>}

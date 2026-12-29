@@ -259,6 +259,48 @@ export const CSS = `
 .eb .eb-how { padding-left: 20px; margin: 8px 0 4px; }
 .eb-how li { margin: 6px 0; font-size: 14px; }
 
+/* Prices, payment and codes */
+.eb-sale { display: inline-flex; align-items: baseline; flex-wrap: wrap; gap: 0 8px; justify-content: flex-end; }
+.eb-sale s, .eb-was { color: var(--eb-muted); font-size: 13px; }
+.eb-sale small { flex-basis: 100%; text-align: right; color: var(--eb-accent); font-size: 12px; font-weight: 600; }
+.eb-bar-deal { color: var(--eb-sage-ink); font-weight: 600; font-size: 12px; }
+.eb-birthday, .eb-pay { border: 0; padding: 0; margin: 12px 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.eb-birthday legend, .eb-pay legend { font-size: 13px; font-weight: 600; margin-bottom: 6px; padding: 0; }
+.eb .eb-birthday select { width: auto; flex: 1; min-width: 110px; margin: 0; }
+.eb-birthday p, .eb-pay p { flex-basis: 100%; }
+.eb-pay-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 8px; flex-basis: 100%; }
+.eb-promo .eb-btn.is-light { align-self: flex-start; margin-top: 8px; background: var(--eb-accent-ink); color: var(--eb-accent) !important; border-color: var(--eb-accent-ink); }
+
+/* The owner's panel: sound, reminders, clients, numbers */
+.eb-intro-side { display: flex; align-items: center; gap: 14px; }
+.eb-sound { display: inline-flex; align-items: center; gap: 8px; border: 1px solid var(--eb-line); background: var(--eb-paper); color: var(--eb-muted); border-radius: 999px; padding: 8px 14px; font-weight: 600; font-size: 13px; min-height: 40px; }
+.eb-sound span { font-size: 16px; width: 16px; text-align: center; }
+.eb-sound.is-on { border-color: var(--eb-accent); color: var(--eb-accent); background: var(--eb-blush); }
+.eb-owner .eb-notice + .eb-stats { margin-top: 16px; }
+.eb-notice.is-new { border-color: var(--eb-accent); background: var(--eb-paper); font-weight: 600; }
+.eb-sub { display: block; font-size: 12px; color: var(--eb-muted); font-weight: 400; }
+.eb-inline.is-top { padding-top: 0; }
+.eb-clients { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 14px; }
+.eb-client-card { border: 1px solid var(--eb-line); background: var(--eb-bg); border-radius: 18px; padding: 14px; display: flex; flex-direction: column; gap: 12px; }
+.eb-client-head { display: flex; align-items: center; gap: 12px; }
+.eb-client-head > span:nth-child(2) { flex: 1; min-width: 0; }
+.eb-client-head small { display: block; color: var(--eb-muted); font-size: 13px; }
+.eb-client-head .eb-badge { margin-top: 4px; }
+.eb-facts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.eb-facts dt { font-size: 11px; color: var(--eb-muted); text-transform: uppercase; letter-spacing: 1px; }
+.eb-facts dd { font-weight: 600; font-size: 14px; }
+.eb-facts dd::first-letter { text-transform: uppercase; }
+.eb-stats.is-five { grid-template-columns: repeat(5, 1fr); }
+.eb-stats.is-five strong { font-size: 30px; }
+.eb-report { display: grid; grid-template-columns: 1fr 1fr; gap: 0 20px; }
+.eb .eb-bars { list-style: none; padding: 0; }
+.eb-bars li { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(60px, 1fr) auto; align-items: center; gap: 10px; border-top: 1px solid var(--eb-line); padding: 9px 0; font-size: 14px; }
+.eb-bars-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.eb-bars-value { text-align: right; font-weight: 600; white-space: nowrap; }
+.eb-bars-value small { display: block; font-weight: 400; color: var(--eb-muted); font-size: 12px; }
+.eb-meter { height: 8px; border-radius: 999px; background: var(--eb-blush); overflow: hidden; }
+.eb-meter i { display: block; height: 100%; background: var(--eb-accent); border-radius: 999px; }
+
 @media (max-width: 900px) {
   .eb-hero, .eb-before, .eb-where-grid { grid-template-columns: 1fr; }
   .eb-hero { gap: 24px; padding-top: 28px; }
@@ -269,6 +311,8 @@ export const CSS = `
   .eb-tab { width: auto; flex-shrink: 0; margin: 0; padding: 8px 12px; font-size: 13px; }
   .eb-main { padding: 22px 16px 40px; }
   .eb-intro .eb-flower { font-size: 60px; }
+  .eb-stats.is-five { grid-template-columns: repeat(3, 1fr); }
+  .eb-report { grid-template-columns: 1fr; }
 }
 @media (max-width: 600px) {
   .eb-client { padding: 0 16px 32px; }
@@ -285,5 +329,12 @@ export const CSS = `
   .eb-cal-day em { font-size: 9px; letter-spacing: -.1px; }
   .eb-bar { margin: 0 -16px; border-radius: 18px 18px 0 0; }
   .eb-bar .eb-btn { padding-left: 16px; padding-right: 16px; }
+  .eb-intro { flex-wrap: wrap; }
+  .eb-intro .eb-flower { display: none; }
+  .eb-stats.is-five { grid-template-columns: 1fr 1fr; }
+  .eb-stats.is-five strong { font-size: 24px; }
+  .eb-facts { grid-template-columns: 1fr 1fr; }
+  .eb-bars li { grid-template-columns: minmax(0, 1fr) auto; }
+  .eb-bars .eb-meter { grid-column: 1 / -1; grid-row: 2; }
 }
 `

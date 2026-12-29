@@ -32,7 +32,8 @@ export function BeautyStudio({ w, locale, localize }: { w: W; locale: string; lo
     wasOwner.current = owner
   }, [owner])
 
-  const unlock = roles && !roles.includes('editor') && requestRole ? () => void requestRole('editor') : undefined
+  const ask = requestRole
+  const unlock = roles && !roles.includes('editor') && ask ? () => void ask('editor') : undefined
 
   if (!raw || !data) {
     return (

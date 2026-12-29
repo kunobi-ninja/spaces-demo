@@ -2,36 +2,48 @@ import * as React from 'react'
 import {
   ANY,
   CATEGORIES,
+  CODE,
   PHOTOS,
   PLACEHOLDERS,
   type Absence,
+  type Entry,
   type Studio,
   type StoreStatus,
   type Turn,
   absences,
   applyDecision,
   busyOf,
+  clientBook,
   clock,
   copyText,
+  couponUses,
+  csv,
   dateLabel,
   dayKey,
+  dayMonth,
   firstFree,
   fromKey,
   hasOwnHours,
   isLive,
   isOpen,
   isSolo,
+  ledger,
+  markNoShow,
   memberName,
   mins,
   money,
   newId,
+  normCode,
   orphans,
+  payLinkOf,
+  payOf,
   personOfTurn,
   photoOf,
   plus,
   readDecisions,
   readSlots,
   reassign,
+  report,
   rows,
   sameRequest,
   save,
@@ -43,17 +55,21 @@ import {
   turnsInside,
   turnsOf,
   useNow,
+  useSaved,
   weekday,
   weekdayName,
   whatsapp,
   withoutSlot,
 } from './model'
-import { duration, priceText, whenText, withWho } from './Client'
+import { PriceTag, duration, priceLines, totalText, whenText, withWho } from './Client'
+import { chime, ready as soundReady, unlock as unlockSound } from './chime'
 
 type W = Record<string, any>
-export type Tab = 'agenda' | 'servicios' | 'horarios' | 'estudio' | 'compartir'
-export const TABS: Tab[] = ['agenda', 'servicios', 'horarios', 'estudio', 'compartir']
-const ICONS: Record<Tab, string> = { agenda: '◷', servicios: '✧', horarios: '◴', estudio: '✿', compartir: '↗' }
+export type Tab = 'agenda' | 'clientas' | 'numeros' | 'servicios' | 'cobros' | 'horarios' | 'estudio' | 'compartir'
+export const TABS: Tab[] = ['agenda', 'clientas', 'numeros', 'servicios', 'cobros', 'horarios', 'estudio', 'compartir']
+const ICONS: Record<Tab, string> = { agenda: '◷', clientas: '♡', numeros: '▤', servicios: '✧', cobros: '$', horarios: '◴', estudio: '✿', compartir: '↗' }
+const keyOf = (t: { owner: string; id: string }) => `${t.owner}|${t.id}`
+const SAMPLE = /^ejemplo-/
 
 /** Turns the save answer into the line the panel shows. */
 function useSaver(w: W) {
@@ -74,6 +90,7 @@ function useSaver(w: W) {
 export function Owner({ data, raw, status, w, locale, tab, setTab }: { data: Studio; raw: Studio; status: StoreStatus; w: W; locale: string; tab: Tab; setTab: (t: Tab) => void }) {
   const saver = useSaver(w)
   const writable = status.status === 'open' && !!status.canEdit
+  const alert = useNewRequests(raw)
   return (
     <div className="eb-owner">
       <aside className="eb-side">
@@ -92,7 +109,24 @@ export function Owner({ data, raw, status, w, locale, tab, setTab }: { data: Stu
             <h1>{w.tabTitles[tab]}</h1>
             <p>{w.tabLines[tab]}</p>
           </div>
-          <span className="eb-flower" aria-hidden="true">✿</span>
+          <div className="eb-intro-side">
+            <button type="button" className={`eb-sound${alert.sound ? ' is-on' : ''}`} aria-pressed={alert.sound} onClick={alert.toggle}>
+              <span aria-hidden="true">{alert.sound ? '♪' : '–'}</span>
+              {alert.sound ? (alert.ready ? w.soundOn : w.soundTap) : w.soundOff}
+            </button>
+            <span className="eb-flower" aria-hidden="true">✿</span>
+          </div>
+        </div>
+        <div aria-live="polite">
+          {alert.arrived && (
+            <p className="eb-notice is-new">
+              <span>{alert.arrived.count > 1 ? w.newRequests({ count: alert.arrived.count }) : w.newRequest({ name: alert.arrived.name || w.someone })}</span>
+              <span className="eb-row">
+                {tab !== 'agenda' && <button type="button" className="eb-link" onClick={() => { setTab('agenda'); alert.clear() }}>{w.seeRequest}</button>}
+                <button type="button" className="eb-x" onClick={alert.clear} aria-label={w.close}>×</button>
+              </span>
+            </p>
+          )}
         </div>
         {!writable && <p className="eb-notice">{w.readOnly}</p>}
         {saver.notice && (
@@ -102,6 +136,9 @@ export function Owner({ data, raw, status, w, locale, tab, setTab }: { data: Stu
           </p>
         )}
         {tab === 'agenda' && <Agenda data={data} raw={raw} w={w} locale={locale} saver={saver} writable={writable} setTab={setTab} />}
+        {tab === 'clientas' && <Clients raw={raw} w={w} locale={locale} saver={saver} writable={writable} />}
+        {tab === 'numeros' && <Numbers raw={raw} w={w} locale={locale} />}
+        {tab === 'cobros' && <Payments raw={raw} w={w} locale={locale} saver={saver} writable={writable} />}
         {tab === 'servicios' && <Services data={data} raw={raw} w={w} locale={locale} saver={saver} writable={writable} />}
         {tab === 'horarios' && <Hours raw={raw} w={w} locale={locale} saver={saver} writable={writable} />}
         {tab === 'estudio' && <StudioEditor raw={raw} w={w} locale={locale} saver={saver} writable={writable} />}
@@ -113,10 +150,57 @@ export function Owner({ data, raw, status, w, locale, tab, setTab }: { data: Stu
 
 type Saver = ReturnType<typeof useSaver>
 
+/**
+ * New booking requests while the panel is open: a notice, and a chime when the owner turned sound on
+ * (kept on this device). Sound needs a tap first, so a saved «on» waits for the first tap anywhere.
+ */
+function useNewRequests(raw: Studio) {
+  const [sound, setSound] = useSaved<boolean>('sonido', false)
+  const [ready, setReady] = React.useState(soundReady)
+  const [arrived, setArrived] = React.useState<{ name: string; count: number } | null>(null)
+  const open = turns(raw).filter((t) => isOpen(t.state) && t.date >= dayKey())
+  const keys = open.map(keyOf)
+  const seen = React.useRef<Set<string> | null>(null)
+  React.useEffect(() => {
+    const before = seen.current
+    seen.current = new Set(keys)
+    if (!before) return
+    const fresh = open.filter((t) => !before.has(keyOf(t)))
+    if (!fresh.length) return
+    setArrived((a) => ({ name: fresh[fresh.length - 1].name, count: (a?.count ?? 0) + fresh.length }))
+    if (sound) chime()
+  }, [keys.join(' ')])
+  React.useEffect(() => {
+    if (!sound || ready) return
+    const tap = () => setReady(unlockSound())
+    document.addEventListener('pointerdown', tap, { once: true })
+    return () => document.removeEventListener('pointerdown', tap)
+  }, [sound, ready])
+  const toggle = () => {
+    if (sound) return setSound(false)
+    // This tap is what lets the page play sound: unlock now and play the chime once so the owner hears it.
+    setReady(unlockSound())
+    chime()
+    setSound(true)
+  }
+  return { sound, ready, toggle, arrived, clear: () => setArrived(null) }
+}
+
 /** The words a turn's WhatsApp messages fill in: who, where, when, what and with whom. */
 export function turnVars(raw: Studio, t: Turn, w: W, locale: string) {
   const who = memberName(raw, personOfTurn(t))
-  return { name: t.name.split(' ')[0] || '', studio: raw.name ?? '', when: `${dateLabel(t.date, locale)} ${w.at({ time: clock(t.start) })}`, services: t.services.map((s) => s.name).join(' + '), deposit: raw.deposit ?? '', with: who ? w.withName({ name: who }) : '' }
+  const link = payLinkOf(raw.payLink)
+  return {
+    name: t.name.split(' ')[0] || '',
+    studio: raw.name ?? '',
+    when: `${dateLabel(t.date, locale)} ${w.at({ time: clock(t.start) })}`,
+    time: clock(t.start),
+    services: t.services.map((s) => s.name).join(' + '),
+    deposit: raw.deposit ?? '',
+    with: who ? w.withName({ name: who }) : '',
+    total: totalText({ ...t.pricing, total: t.total }, w, locale),
+    pay: link ? w.payPart({ link }) : '',
+  }
 }
 
 function Agenda({ data, raw, w, locale, saver, writable, setTab }: { data: Studio; raw: Studio; w: W; locale: string; saver: Saver; writable: boolean; setTab: (t: Tab) => void }) {
@@ -141,6 +225,8 @@ function Agenda({ data, raw, w, locale, saver, writable, setTab }: { data: Studi
 
   const setup = [
     !raw.whatsapp && { text: w.setupWhatsapp, tab: 'estudio' as Tab },
+    (!raw.payLink || /example\.com/.test(raw.payLink)) && { text: w.setupPayLink, tab: 'cobros' as Tab },
+    Object.keys(raw.requests ?? {}).some((k) => SAMPLE.test(k)) && { text: w.setupSamples, tab: 'clientas' as Tab },
     !raw.instagram && { text: w.setupInstagram, tab: 'estudio' as Tab },
     services.some((s) => s.active === 'yes' && !s.price) && { text: w.setupPrices, tab: 'servicios' as Tab },
     services.some((s) => s.photo && PLACEHOLDERS.has(s.photo)) && { text: w.setupPhotos, tab: 'servicios' as Tab },
@@ -148,7 +234,6 @@ function Agenda({ data, raw, w, locale, saver, writable, setTab }: { data: Studi
     !raw.clientUrl && { text: w.setupLink, tab: 'compartir' as Tab },
   ].filter(Boolean) as { text: string; tab: Tab }[]
 
-  const keyOf = (t: Turn) => `${t.owner}|${t.id}`
   const memberFor = (t: Turn) => assign[keyOf(t)] ?? suggestMember(raw, t, readDecisions(raw, t.owner).find((a) => a.id === t.id)?.slot)
   const errors = { past: w.errPast, overlap: w.errOverlap, member: w.errMember }
   const decide = (t: Turn, state: 'confirmed' | 'declined' | 'cancelled') =>
@@ -157,6 +242,8 @@ function Agenda({ data, raw, w, locale, saver, writable, setTab }: { data: Studi
       const fresh = turns(x).find((a) => a.owner === t.owner && a.id === t.id)
       if (!fresh) throw new Error(w.errGone)
       if (!sameRequest(fresh, t)) throw new Error(w.errChanged)
+      // The price too: a method, code or sale that changed meanwhile must be looked at again.
+      if (state === 'confirmed' && fresh.total !== t.total) throw new Error(w.errPrice)
       applyDecision(x, fresh, state, { member: state === 'confirmed' ? memberFor(t) : undefined, errors })
     }, state === 'confirmed' && !solo ? w.decidedWith({ name: memberName(raw, memberFor(t)) }) : w.decided[state])
 
@@ -178,6 +265,18 @@ function Agenda({ data, raw, w, locale, saver, writable, setTab }: { data: Studi
       if (row) row.busy = busyOf(g.slots.reduce((left, slot) => withoutSlot(left, slot), readSlots(row.busy)))
     }, w.released)
 
+  // Tomorrow's confirmed turns, one WhatsApp reminder per client; this device remembers which went.
+  const tomorrow = plus(today, 1)
+  const remind = upcoming.filter((t) => t.date === tomorrow)
+  const [reminded, setReminded] = useSaved<Record<string, string>>('recordados', {})
+  const wasReminded = (t: Turn) => !!reminded && Object.hasOwn(reminded, keyOf(t)) && reminded[keyOf(t)] === t.date
+  const markReminded = (t: Turn) => setReminded((r) => ({ ...Object.fromEntries(Object.entries(r ?? {}).filter(([, d]) => typeof d === 'string' && d >= today)), [keyOf(t)]: t.date }))
+  // The last week's confirmed turns, to mark who did not come.
+  const recent = ledger(raw, now)
+    .filter((e) => e.state === 'confirmed' && e.past && e.date >= plus(today, -7))
+    .reverse()
+  const setNoShow = (e: Entry, on: boolean) => saver.run((x) => markNoShow(x, e.owner, e.id, on, { gone: w.errGone, future: w.errFuture }), on ? w.markedNoShow : w.markedCame)
+
   const message = (t: Turn) => {
     const vars = turnVars(raw, t, w, locale)
     if (t.state === 'confirmed') return t.date === plus(today, 1) ? w.msgReminder(vars) : w.msgConfirmed(vars)
@@ -194,12 +293,13 @@ function Agenda({ data, raw, w, locale, saver, writable, setTab }: { data: Studi
         <div className="eb-turn-time">{clock(t.start)}<small>{clock(t.start + t.duration)}</small></div>
         <div className="eb-turn-info">
           <strong>{t.name || w.someone}</strong>
-          <span>{t.services.map((s) => s.name).join(' + ')} · {money(t.total, locale)}</span>
+          <span>{t.services.map((s) => s.name).join(' + ')} · {totalText({ ...t.pricing, total: t.total }, w, locale)}</span>
+          {t.state === 'confirmed' ? (t.pay || t.coupon) && <small>{[payOf(raw, t.pay)?.name, t.coupon].filter(Boolean).join(' · ')}</small> : priceLines(t.pricing, w, locale).length > 0 && <small>{priceLines(t.pricing, w, locale).join(' · ')}</small>}
           {!solo && <small>{t.state === 'confirmed' ? withWho(raw, person, w) : t.member === ANY || !memberName(raw, t.member) ? w.askedAnyone : w.askedFor({ name: memberName(raw, t.member) })}</small>}
           {t.phone && <small>{t.phone}</small>}
           {t.note && <small className="eb-quote">“{t.note}”</small>}
           <span className={`eb-badge is-${t.state}`}>{w.states[t.state]}</span>
-          {t.flags.map((f) => <small key={f} className="eb-flag">⚠ {w.flags[f]}</small>)}
+          {t.flags.filter((f) => f !== 'coupon' || isOpen(t.state)).map((f) => <small key={f} className="eb-flag">⚠ {f === 'coupon' && t.pricing.couponProblem ? w.couponProblems[t.pricing.couponProblem]({ code: t.coupon }) : w.flags[f]}</small>)}
         </div>
         <div className="eb-row">
           {isOpen(t.state) && !solo && (
@@ -235,6 +335,27 @@ function Agenda({ data, raw, w, locale, saver, writable, setTab }: { data: Studi
               <li key={s.text}><span>{s.text}</span><button type="button" className="eb-link" onClick={() => setTab(s.tab)}>{w.setupGo}</button></li>
             ))}
           </ul>
+        </section>
+      )}
+      {remind.length > 0 && (
+        <section className="eb-panel">
+          <h2>{w.remindTitle} <span className="eb-count">{remind.length}</span></h2>
+          <p>{w.remindLine}</p>
+          {remind.map((t) => (
+            <div key={keyOf(t)} className="eb-hours-row">
+              <span>
+                <strong>{clock(t.start)}</strong> · {t.name || w.someone} · {t.services.map((s) => s.name).join(' + ')}
+                {!solo && memberName(raw, personOfTurn(t)) ? ` · ${memberName(raw, personOfTurn(t))}` : ''}
+              </span>
+              {t.phone ? (
+                <a className={`eb-btn is-small${wasReminded(t) ? ' is-soft' : ''}`} href={whatsapp(w.msgReminder(turnVars(raw, t, w, locale)), t.phone)} target="_blank" rel="noreferrer" onClick={() => markReminded(t)}>
+                  {wasReminded(t) ? w.reminded : w.remindOne}
+                </a>
+              ) : (
+                <small className="eb-flag">⚠ {w.noPhone}</small>
+              )}
+            </div>
+          ))}
         </section>
       )}
       <section className="eb-panel">
@@ -287,6 +408,21 @@ function Agenda({ data, raw, w, locale, saver, writable, setTab }: { data: Studi
           {upcoming.filter(forWho).map((t) => <div key={keyOf(t)}><p className="eb-date">{dateLabel(t.date, locale)}</p>{turn(t)}</div>)}
         </section>
       )}
+      {recent.length > 0 && (
+        <section className="eb-panel">
+          <h2>{w.pastTitle}</h2>
+          <p>{w.pastLine}</p>
+          {recent.map((e) => (
+            <div key={keyOf(e)} className="eb-hours-row">
+              <span>
+                {dateLabel(e.date, locale, 'short')} · {clock(e.start)} · <strong>{e.name || w.someone}</strong> · {e.names.filter(Boolean).join(' + ') || w.serviceGone}
+                {e.noShow && <> · <span className="eb-badge is-declined">{w.noShowBadge}</span></>}
+              </span>
+              <button type="button" className="eb-link" disabled={saver.busy || !writable} onClick={() => setNoShow(e, !e.noShow)}>{e.noShow ? w.cameAfterAll : w.didNotCome}</button>
+            </div>
+          ))}
+        </section>
+      )}
       {free.length > 0 && (
         <section className="eb-panel">
           <h2>{w.orphansTitle}</h2>
@@ -318,6 +454,9 @@ interface ServiceForm {
   description: string
   duration: string
   price: string
+  /** A lower price for turns up to `saleUntil`; '' for none. */
+  sale: string
+  saleUntil: string
   from: boolean
   photo: string
   active: boolean
@@ -332,20 +471,26 @@ function Services({ data, raw, w, locale, saver, writable }: { data: Studio; raw
   const team = teamOf(raw)
   const edit = (id: string) => {
     const s = raw.services[id]
-    setForm({ id, name: s?.name ?? '', category: s?.category ?? 'masajes', description: s?.description ?? '', duration: s?.duration ? String(s.duration) : '', price: s?.price ? String(Math.round(s.price / 100)) : '', from: s?.from === 'yes', photo: s?.photo ?? '', active: s?.active === 'yes', popular: s?.popular === 'yes', staff: (s?.staff ?? '').split(',').filter((m) => team.some((t) => t.id === m)) })
+    setForm({ id, name: s?.name ?? '', category: s?.category ?? 'masajes', description: s?.description ?? '', duration: s?.duration ? String(s.duration) : '', price: s?.price ? String(Math.round(s.price / 100)) : '', sale: s?.sale ? String(Math.round(s.sale / 100)) : '', saleUntil: s?.saleUntil ?? '', from: s?.from === 'yes', photo: s?.photo ?? '', active: s?.active === 'yes', popular: s?.popular === 'yes', staff: (s?.staff ?? '').split(',').filter((m) => team.some((t) => t.id === m)) })
   }
-  const create = () => setForm({ id: newId('svc'), name: '', category: 'masajes', description: '', duration: '60', price: '', from: false, photo: 'masajes.webp', active: true, popular: false, staff: [] })
+  const create = () => setForm({ id: newId('svc'), name: '', category: 'masajes', description: '', duration: '60', price: '', sale: '', saleUntil: '', from: false, photo: 'masajes.webp', active: true, popular: false, staff: [] })
   const submit = async (e: React.FormEvent) => {
     e.preventDefault()
     if (!form) return
     if (form.active && Number(form.duration) < 15) return saver.setNotice(w.errDuration)
+    const pesos = (v: string) => Math.max(0, Math.round(Number(v.replace(/\D/g, '')) || 0)) * 100
+    const sale = pesos(form.sale)
+    if (sale && sale >= pesos(form.price)) return saver.setNotice(w.errSale)
+    if (sale && !form.saleUntil) return saver.setNotice(w.errSaleUntil)
     const ok = await saver.run((x) => {
       x.services[form.id] = {
         name: form.name.trim(),
         category: form.category as never,
         description: form.description.trim(),
         duration: Math.max(0, Math.min(480, Math.round(Number(form.duration) || 0))),
-        price: Math.max(0, Math.round(Number(form.price.replace(/\D/g, '')) || 0)) * 100,
+        price: pesos(form.price),
+        sale,
+        saleUntil: sale ? form.saleUntil : '',
         from: form.from ? 'yes' : 'no',
         photo: form.photo,
         active: form.active ? 'yes' : 'no',
@@ -384,7 +529,7 @@ function Services({ data, raw, w, locale, saver, writable }: { data: Studio; raw
                     </div>
                     <p className="eb-muted">{duration(s.duration ?? 0, w)}{s.popular === 'yes' ? ` · ${w.popular}` : ''}{team.length > 1 ? ` · ${w.doneBy({ names: staffFor(raw, [s.id]).map((m) => memberName(raw, m)).join(', ') || '—' })}` : ''}</p>
                     <div className="eb-row is-spread">
-                      <strong>{priceText(s, w, locale)}</strong>
+                      <PriceTag raw={raw} s={s} date={dayKey()} w={w} locale={locale} />
                       <button type="button" className="eb-link" disabled={!writable} onClick={() => edit(s.id)}>{w.edit}</button>
                     </div>
                   </div>
@@ -416,6 +561,10 @@ function Services({ data, raw, w, locale, saver, writable }: { data: Studio; raw
             <div className="eb-two">
               <label>{w.fDuration}<input type="number" min={15} max={480} step={15} value={form.duration} onChange={(e) => setForm({ ...form, duration: e.target.value })} /></label>
               <label>{w.fPrice}<input inputMode="numeric" value={form.price} onChange={(e) => setForm({ ...form, price: e.target.value })} placeholder={w.askPrice} /></label>
+            </div>
+            <div className="eb-two">
+              <label>{w.fSale} <span className="eb-muted">{w.optional}</span><input inputMode="numeric" value={form.sale} onChange={(e) => setForm({ ...form, sale: e.target.value })} placeholder={w.fSaleHint} /></label>
+              <label>{w.fSaleUntil}<input type="date" value={form.saleUntil} min={dayKey()} onChange={(e) => setForm({ ...form, saleUntil: e.target.value })} /></label>
             </div>
             <label className="eb-check"><input type="checkbox" checked={form.from} onChange={(e) => setForm({ ...form, from: e.target.checked })} />{w.fFrom}</label>
             <fieldset className="eb-photos">
@@ -659,10 +808,28 @@ function Conflicts({ raw, absence, w, locale, saver, writable, onClose }: { raw:
  * The studio's page: profile, promos, packs, team, reviews, policies, questions
  * --------------------------------------------------------------------------------------------- */
 
-type FieldKind = 'text' | 'long' | 'money' | 'stars' | 'date' | 'kind' | 'cats'
-interface Field { key: string; kind: FieldKind }
-const LISTS: { field: keyof Studio; fields: Field[]; title: string }[] = [
-  { field: 'promos', title: 'title', fields: [{ key: 'title', kind: 'text' }, { key: 'text', kind: 'long' }, { key: 'until', kind: 'date' }] },
+type FieldKind = 'text' | 'long' | 'money' | 'stars' | 'date' | 'kind' | 'cats' | 'percent' | 'int' | 'code' | 'couponKind' | 'yesno' | 'service' | 'services'
+interface Field {
+  key: string
+  kind: FieldKind
+  /** The largest number a `percent` or `int` field takes. */
+  max?: number
+  /** What a new row starts with. */
+  initial?: string
+  /** Shown only when this holds for the values being edited. */
+  when?: (v: Values) => boolean
+}
+interface ListSpec {
+  field: keyof Studio
+  title: string
+  fields: Field[]
+  /** The line under a row's title. */
+  summary?: (row: Record<string, unknown> & { id: string }) => string
+  /** Why these values cannot be saved (checked again inside the edit), or null. */
+  invalid?: (values: Record<string, unknown>, x: Studio, id: string) => string | null
+}
+const STUDIO_LISTS: ListSpec[] = [
+  { field: 'promos', title: 'title', fields: [{ key: 'title', kind: 'text' }, { key: 'text', kind: 'long' }, { key: 'from', kind: 'date' }, { key: 'until', kind: 'date' }, { key: 'service', kind: 'service' }] },
   { field: 'packages', title: 'name', fields: [{ key: 'name', kind: 'text' }, { key: 'kind', kind: 'kind' }, { key: 'description', kind: 'long' }, { key: 'price', kind: 'money' }] },
   { field: 'team', title: 'name', fields: [{ key: 'name', kind: 'text' }, { key: 'role', kind: 'text' }, { key: 'bio', kind: 'long' }, { key: 'categories', kind: 'cats' }] },
   { field: 'reviews', title: 'name', fields: [{ key: 'name', kind: 'text' }, { key: 'service', kind: 'text' }, { key: 'text', kind: 'long' }, { key: 'stars', kind: 'stars' }] },
@@ -683,34 +850,71 @@ const PROFILE: Field[] = [
 
 type Values = Record<string, string>
 const toValues = (row: Record<string, unknown> | undefined, fields: Field[]): Values =>
-  Object.fromEntries(fields.map((f) => [f.key, f.kind === 'money' ? (row?.[f.key] ? String(Math.round(Number(row[f.key]) / 100)) : '') : row?.[f.key] == null ? '' : String(row[f.key])]))
-const fromValues = (v: Values, fields: Field[]) =>
-  Object.fromEntries(
-    fields.map((f) => [
-      f.key,
-      f.kind === 'money' ? Math.max(0, Math.round(Number(v[f.key].replace(/\D/g, '')) || 0)) * 100 : f.kind === 'stars' ? Math.max(1, Math.min(5, Number(v[f.key]) || 5)) : f.kind === 'kind' ? (v[f.key] === 'gift' ? 'gift' : 'pack') : v[f.key].trim(),
-    ])
-  )
+  Object.fromEntries(fields.map((f) => [f.key, !row ? f.initial ?? '' : f.kind === 'money' ? (row[f.key] ? String(Math.round(Number(row[f.key]) / 100)) : '') : row[f.key] == null ? '' : String(row[f.key])]))
+const clampNumber = (v: string, max: number) => Math.max(0, Math.min(max, Math.round(Number(v) || 0)))
+function fromValue(f: Field, v: string, raw: Studio): unknown {
+  switch (f.kind) {
+    case 'money':
+      return Math.max(0, Math.round(Number(v.replace(/\D/g, '')) || 0)) * 100
+    case 'stars':
+      return Math.max(1, Math.min(5, Number(v) || 5))
+    case 'kind':
+      return v === 'gift' ? 'gift' : 'pack'
+    case 'couponKind':
+      return v === 'fixed' ? 'fixed' : 'percent'
+    case 'yesno':
+      return v === 'no' ? 'no' : 'yes'
+    case 'percent':
+      return clampNumber(v, f.max ?? 100)
+    case 'int':
+      return clampNumber(v, f.max ?? 10000)
+    case 'code':
+      return normCode(v)
+    case 'service':
+      return raw.services && Object.hasOwn(raw.services, v) ? v : ''
+    case 'services':
+      return listIds(v).filter((id) => raw.services && Object.hasOwn(raw.services, id)).join(',')
+    default:
+      return v.trim()
+  }
+}
+const listIds = (v: string) => v.split(',').filter(Boolean)
+const fromValues = (v: Values, fields: Field[], raw: Studio) => Object.fromEntries(fields.map((f) => [f.key, fromValue(f, v[f.key] ?? '', raw)]))
 
-function Inputs({ fields, values, set, w, group }: { fields: Field[]; values: Values; set: (v: Values) => void; w: W; group: string }) {
+function Inputs({ fields, values, set, w, group, raw }: { fields: Field[]; values: Values; set: (v: Values) => void; w: W; group: string; raw: Studio }) {
+  const services = rows(raw.services).filter((s) => s.name)
   return (
     <>
       {fields.map((f) => {
+        if (f.when && !f.when(values)) return null
         const label = w.fields[group]?.[f.key] ?? f.key
         const hint = w.hints[group]?.[f.key]
         const on = (value: string) => set({ ...values, [f.key]: value })
         if (f.kind === 'long') return <label key={f.key}>{label}<textarea rows={3} maxLength={400} value={values[f.key]} placeholder={hint} onChange={(e) => on(e.target.value)} /></label>
         if (f.kind === 'stars') return <label key={f.key}>{label}<select value={values[f.key] || '5'} onChange={(e) => on(e.target.value)}>{[5, 4, 3, 2, 1].map((n) => <option key={n} value={n}>{'★'.repeat(n)}</option>)}</select></label>
         if (f.kind === 'kind') return <label key={f.key}>{label}<select value={values[f.key] || 'pack'} onChange={(e) => on(e.target.value)}><option value="pack">{w.pack}</option><option value="gift">{w.gift}</option></select></label>
-        if (f.kind === 'cats') {
-          const on2 = values[f.key].split(',').filter(Boolean)
+        if (f.kind === 'couponKind') return <label key={f.key}>{label}<select value={values[f.key] || 'percent'} onChange={(e) => on(e.target.value)}><option value="percent">{w.couponPercent}</option><option value="fixed">{w.couponFixed}</option></select></label>
+        if (f.kind === 'yesno') return <label key={f.key} className="eb-check"><input type="checkbox" checked={values[f.key] !== 'no'} onChange={(e) => on(e.target.checked ? 'yes' : 'no')} />{label}</label>
+        if (f.kind === 'service')
+          return (
+            <label key={f.key}>{label}
+              <select value={values[f.key]} onChange={(e) => on(e.target.value)}>
+                <option value="">{w.noService}</option>
+                {services.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
+              </select>
+              {hint && <span className="eb-muted">{hint}</span>}
+            </label>
+          )
+        if (f.kind === 'cats' || f.kind === 'services') {
+          const picked = listIds(values[f.key])
+          const options = f.kind === 'cats' ? CATEGORIES.map((c) => ({ id: c as string, name: w.cats[c] as string })) : services.map((s) => ({ id: s.id, name: s.name ?? '' }))
           return (
             <fieldset key={f.key} className="eb-staff">
               <legend>{label}</legend>
-              {CATEGORIES.map((c) => (
-                <label key={c} className="eb-check">
-                  <input type="checkbox" checked={on2.includes(c)} onChange={(e) => on((e.target.checked ? [...on2, c] : on2.filter((x) => x !== c)).join(','))} />
-                  {w.cats[c]}
+              {options.map((o) => (
+                <label key={o.id} className="eb-check">
+                  <input type="checkbox" checked={picked.includes(o.id)} onChange={(e) => on((e.target.checked ? [...picked, o.id] : picked.filter((x) => x !== o.id)).join(','))} />
+                  {o.name}
                 </label>
               ))}
               {hint && <p className="eb-muted">{hint}</p>}
@@ -718,15 +922,73 @@ function Inputs({ fields, values, set, w, group }: { fields: Field[]; values: Va
           )
         }
         if (f.kind === 'date') return <label key={f.key}>{label}<input type="date" value={values[f.key]} onChange={(e) => on(e.target.value)} /></label>
+        if (f.kind === 'percent' || f.kind === 'int') return <label key={f.key}>{label}<input type="number" min={0} max={f.max ?? (f.kind === 'percent' ? 100 : 10000)} value={values[f.key]} placeholder={hint} onChange={(e) => on(e.target.value)} /></label>
+        if (f.kind === 'code') return <label key={f.key}>{label}<input required maxLength={24} autoCapitalize="characters" autoComplete="off" spellCheck={false} value={values[f.key]} placeholder={hint} onChange={(e) => on(e.target.value.toUpperCase())} /></label>
         return <label key={f.key}>{label}<input inputMode={f.kind === 'money' ? 'numeric' : undefined} maxLength={160} value={values[f.key]} placeholder={hint} onChange={(e) => on(e.target.value)} /></label>
       })}
     </>
   )
 }
 
+/** The studio's lists (promos, packs, codes...): a row per item, each edited in a sheet. */
+function Lists({ specs, raw, w, locale, saver, writable, onRemove, extra }: { specs: ListSpec[]; raw: Studio; w: W; locale: string; saver: Saver; writable: boolean; onRemove?: (field: keyof Studio, id: string) => void; extra?: (field: keyof Studio) => React.ReactNode }) {
+  const [editing, setEditing] = React.useState<{ field: keyof Studio; id: string; values: Values } | null>(null)
+  const remove = onRemove ?? ((field: keyof Studio, id: string) => void saver.run((x) => void delete (x[field] as Record<string, unknown>)[id], w.rowRemoved))
+  const spec = editing && specs.find((l) => l.field === editing.field)
+  return (
+    <>
+      {specs.map(({ field, fields, title, summary }) => {
+        const list = rows(raw[field] as Record<string, Record<string, unknown>>)
+        return (
+          <section key={field} className="eb-panel">
+            <div className="eb-panel-head">
+              <div><h2>{w.lists[field].title}</h2><p>{w.lists[field].line}</p></div>
+              <button type="button" className="eb-btn is-small" disabled={!writable} onClick={() => setEditing({ field, id: newId(String(field)), values: toValues(undefined, fields) })}>{w.addRow}</button>
+            </div>
+            {list.length === 0 && <p className="eb-muted">{w.lists[field].empty}</p>}
+            {list.map((r) => (
+              <div key={r.id} className="eb-hours-row">
+                <span>
+                  <strong>{String(r[title] ?? '')}</strong>
+                  {field === 'packages' && r.price ? ` · ${money(Number(r.price), locale)}` : ''}
+                  {summary && <small className="eb-sub">{summary(r)}</small>}
+                </span>
+                <span className="eb-row">
+                  <button type="button" className="eb-link" disabled={!writable} onClick={() => setEditing({ field, id: r.id, values: toValues(r, fields) })}>{w.edit}</button>
+                  <button type="button" className="eb-link is-danger" disabled={saver.busy || !writable} onClick={() => remove(field, r.id)}>{w.deleteRow}</button>
+                </span>
+              </div>
+            ))}
+            {extra?.(field)}
+          </section>
+        )
+      })}
+      {editing && spec && (
+        <div className="eb-backdrop" onClick={() => setEditing(null)}>
+          <form className="eb-sheet eb-form" role="dialog" aria-modal="true" aria-label={w.lists[editing.field].title} onClick={(e) => e.stopPropagation()} onSubmit={async (e) => {
+            e.preventDefault()
+            const values = fromValues(editing.values, spec.fields, raw)
+            const why = spec.invalid?.(values, raw, editing.id)
+            if (why) return saver.setNotice(why)
+            const ok = await saver.run((x) => {
+              const again = spec.invalid?.(values, x, editing.id)
+              if (again) throw new Error(again)
+              ;(x[editing.field] as Record<string, unknown>)[editing.id] = values
+            }, w.rowSaved)
+            if (ok) setEditing(null)
+          }}>
+            <div className="eb-panel-head"><h2>{w.lists[editing.field].title}</h2><button type="button" className="eb-x" onClick={() => setEditing(null)} aria-label={w.close}>×</button></div>
+            <Inputs fields={spec.fields} values={editing.values} set={(values) => setEditing({ ...editing, values })} w={w} group={String(editing.field)} raw={raw} />
+            <button className="eb-btn is-wide" disabled={saver.busy || !writable}>{w.saveRow}</button>
+          </form>
+        </div>
+      )}
+    </>
+  )
+}
+
 function StudioEditor({ raw, w, locale, saver, writable }: { raw: Studio; w: W; locale: string; saver: Saver; writable: boolean }) {
   const [profile, setProfile] = React.useState<Values>(() => toValues(raw as unknown as Record<string, unknown>, PROFILE))
-  const [editing, setEditing] = React.useState<{ field: keyof Studio; id: string; values: Values } | null>(null)
   const [leaving, setLeaving] = React.useState<string | null>(null)
   const remove = (field: keyof Studio, id: string) => {
     // Someone with turns ahead leaves only once each turn has another person or was called off.
@@ -740,52 +1002,26 @@ function StudioEditor({ raw, w, locale, saver, writable }: { raw: Studio; w: W; 
     <>
       <form className="eb-panel eb-form" onSubmit={(e) => {
         e.preventDefault()
-        saver.run((x) => void Object.assign(x, fromValues(profile, PROFILE)), w.profileSaved)
+        saver.run((x) => void Object.assign(x, fromValues(profile, PROFILE, x)), w.profileSaved)
       }}>
         <h2>{w.profileTitle}</h2>
         <p>{w.profileLine}</p>
-        <div className="eb-two"><Inputs fields={PROFILE.slice(0, 2)} values={profile} set={setProfile} w={w} group="profile" /></div>
-        <Inputs fields={PROFILE.slice(2, 3)} values={profile} set={setProfile} w={w} group="profile" />
-        <div className="eb-two"><Inputs fields={PROFILE.slice(3, 7)} values={profile} set={setProfile} w={w} group="profile" /></div>
-        <Inputs fields={PROFILE.slice(7)} values={profile} set={setProfile} w={w} group="profile" />
+        <div className="eb-two"><Inputs fields={PROFILE.slice(0, 2)} values={profile} set={setProfile} w={w} group="profile" raw={raw} /></div>
+        <Inputs fields={PROFILE.slice(2, 3)} values={profile} set={setProfile} w={w} group="profile" raw={raw} />
+        <div className="eb-two"><Inputs fields={PROFILE.slice(3, 7)} values={profile} set={setProfile} w={w} group="profile" raw={raw} /></div>
+        <Inputs fields={PROFILE.slice(7)} values={profile} set={setProfile} w={w} group="profile" raw={raw} />
         <button className="eb-btn" disabled={saver.busy || !writable}>{w.saveProfile}</button>
       </form>
-      {LISTS.map(({ field, fields, title }) => {
-        const list = rows(raw[field] as Record<string, Record<string, unknown>>)
-        return (
-          <section key={field} className="eb-panel">
-            <div className="eb-panel-head">
-              <div><h2>{w.lists[field].title}</h2><p>{w.lists[field].line}</p></div>
-              <button type="button" className="eb-btn is-small" disabled={!writable} onClick={() => setEditing({ field, id: newId(String(field)), values: toValues(undefined, fields) })}>{w.addRow}</button>
-            </div>
-            {list.length === 0 && <p className="eb-muted">{w.lists[field].empty}</p>}
-            {list.map((r) => (
-              <div key={r.id} className="eb-hours-row">
-                <span><strong>{String(r[title] ?? '')}</strong>{field === 'packages' && r.price ? ` · ${money(Number(r.price), locale)}` : ''}</span>
-                <span className="eb-row">
-                  <button type="button" className="eb-link" disabled={!writable} onClick={() => setEditing({ field, id: r.id, values: toValues(r, fields) })}>{w.edit}</button>
-                  <button type="button" className="eb-link is-danger" disabled={saver.busy || !writable} onClick={() => remove(field, r.id)}>{w.deleteRow}</button>
-                </span>
-              </div>
-            ))}
-            {field === 'team' && leaving && Object.hasOwn(raw.team, leaving) && <Leaving raw={raw} member={leaving} w={w} locale={locale} saver={saver} writable={writable} onRemove={() => remove('team', leaving)} onClose={() => setLeaving(null)} />}
-          </section>
-        )
-      })}
-      {editing && (
-        <div className="eb-backdrop" onClick={() => setEditing(null)}>
-          <form className="eb-sheet eb-form" role="dialog" aria-modal="true" aria-label={w.lists[editing.field].title} onClick={(e) => e.stopPropagation()} onSubmit={async (e) => {
-            e.preventDefault()
-            const spec = LISTS.find((l) => l.field === editing.field)!
-            const ok = await saver.run((x) => void ((x[editing.field] as Record<string, unknown>)[editing.id] = fromValues(editing.values, spec.fields)), w.rowSaved)
-            if (ok) setEditing(null)
-          }}>
-            <div className="eb-panel-head"><h2>{w.lists[editing.field].title}</h2><button type="button" className="eb-x" onClick={() => setEditing(null)} aria-label={w.close}>×</button></div>
-            <Inputs fields={LISTS.find((l) => l.field === editing.field)!.fields} values={editing.values} set={(values) => setEditing({ ...editing, values })} w={w} group={String(editing.field)} />
-            <button className="eb-btn is-wide" disabled={saver.busy || !writable}>{w.saveRow}</button>
-          </form>
-        </div>
-      )}
+      <Lists
+        specs={STUDIO_LISTS}
+        raw={raw}
+        w={w}
+        locale={locale}
+        saver={saver}
+        writable={writable}
+        onRemove={remove}
+        extra={(field) => field === 'team' && leaving && Object.hasOwn(raw.team, leaving) && <Leaving raw={raw} member={leaving} w={w} locale={locale} saver={saver} writable={writable} onRemove={() => remove('team', leaving)} onClose={() => setLeaving(null)} />}
+      />
     </>
   )
 }
@@ -852,6 +1088,271 @@ function Leaving({ raw, member, w, locale, saver, writable, onRemove, onClose }:
       })}
       {!list.length && <button type="button" className="eb-btn" disabled={saver.busy || !writable} onClick={onRemove}>{w.removeMember({ name })}</button>}
     </section>
+  )
+}
+
+/* ------------------------------------------------------------------------------------------------
+ * Payments: methods with their discount, codes and gift cards, and the studio's payment link.
+ * Kunobi never handles money: the link is the studio's own (Mercado Pago, a bank...).
+ * --------------------------------------------------------------------------------------------- */
+
+function Payments({ raw, w, locale, saver, writable }: { raw: Studio; w: W; locale: string; saver: Saver; writable: boolean }) {
+  const [link, setLink] = React.useState(raw.payLink ?? '')
+  const book = ledger(raw)
+  const specs: ListSpec[] = [
+    {
+      field: 'payments',
+      title: 'name',
+      fields: [{ key: 'name', kind: 'text' }, { key: 'percent', kind: 'percent', max: 50, initial: '0' }],
+      summary: (r) => (Number(r.percent) > 0 ? w.payPercent({ percent: Number(r.percent) }) : w.payNoDiscount),
+      invalid: (v) => (String(v.name ?? '') ? null : w.errPayName),
+    },
+    {
+      field: 'coupons',
+      title: 'code',
+      fields: [
+        { key: 'code', kind: 'code' },
+        { key: 'kind', kind: 'couponKind', initial: 'percent' },
+        { key: 'percent', kind: 'percent', max: 100, when: (v) => v.kind !== 'fixed' },
+        { key: 'amount', kind: 'money', when: (v) => v.kind === 'fixed' },
+        { key: 'until', kind: 'date' },
+        { key: 'maxUses', kind: 'int', max: 10000, initial: '0' },
+        { key: 'services', kind: 'services' },
+        { key: 'active', kind: 'yesno', initial: 'yes' },
+        { key: 'note', kind: 'text' },
+      ],
+      summary: (r) => {
+        const code = normCode(r.code)
+        const used = couponUses(book, code)
+        const max = Number(r.maxUses) || 0
+        return [
+          r.kind === 'fixed' ? money(Number(r.amount) || 0, locale) : `${Number(r.percent) || 0} %`,
+          typeof r.until === 'string' && r.until ? w.validUntil({ date: dayMonth(r.until, locale) }) : w.noEnd,
+          max ? w.usesOf({ used, max }) : w.uses({ count: used }),
+          r.active === 'no' ? w.paused : '',
+          typeof r.note === 'string' ? r.note : '',
+        ]
+          .filter(Boolean)
+          .join(' · ')
+      },
+      invalid: (v, x, id) => {
+        const code = String(v.code ?? '')
+        if (!CODE.test(code)) return w.errCodeFormat
+        if (rows(x.coupons).some((c) => c.id !== id && normCode(c.code) === code)) return w.errCodeTaken
+        if (v.kind === 'percent' && !(Number(v.percent) > 0)) return w.errCodePercent
+        if (v.kind === 'fixed' && !(Number(v.amount) > 0)) return w.errCodeAmount
+        return null
+      },
+    },
+  ]
+  const valid = payLinkOf(raw.payLink)
+  return (
+    <>
+      <section className="eb-panel">
+        <h2>{w.payLinkTitle}</h2>
+        <p>{w.payLinkLine}</p>
+        <form className="eb-inline" onSubmit={(e) => {
+          e.preventDefault()
+          const v = link.trim()
+          if (v && !payLinkOf(v)) return saver.setNotice(w.errPayLink)
+          saver.run((x) => void (x.payLink = v ? payLinkOf(v) : ''), w.payLinkSaved)
+        }}>
+          <label className="is-wide">{w.payLinkLabel}<input type="url" inputMode="url" value={link} placeholder="https://link.mercadopago.com.ar/…" onChange={(e) => setLink(e.target.value)} /></label>
+          <button className="eb-btn" disabled={saver.busy || !writable}>{w.saveLink}</button>
+        </form>
+        {valid ? <p className="eb-muted">{w.payLinkShown} <a href={valid} target="_blank" rel="noreferrer noopener">{w.payLinkTry}</a></p> : <p className="eb-muted">{w.payLinkNone}</p>}
+      </section>
+      <Lists specs={specs} raw={raw} w={w} locale={locale} saver={saver} writable={writable} />
+      <p className="eb-ribbon">{w.codesPrivate}</p>
+    </>
+  )
+}
+
+/* ------------------------------------------------------------------------------------------------
+ * The client book: everyone who asked for a turn, with their visits, from the studio's answers
+ * --------------------------------------------------------------------------------------------- */
+
+const WEEKS = [4, 6, 8, 12]
+
+function Clients({ raw, w, locale, saver, writable }: { raw: Studio; w: W; locale: string; saver: Saver; writable: boolean }) {
+  const now = useNow()
+  const today = dayKey(now)
+  const list = clientBook(raw, now)
+  const [filter, setFilter] = React.useState<'all' | 'birthday' | 'away'>('all')
+  const [saved, setWeeks] = useSaved<number>('semanas', 6)
+  const weeks = WEEKS.includes(saved) ? saved : 6
+  const [query, setQuery] = React.useState('')
+  const month = today.slice(5, 7)
+  const isBirthday = (c: { birthday: string }) => c.birthday.startsWith(`${month}-`)
+  const isAway = (c: { last: string; next: string }) => !!c.last && c.last <= plus(today, -weeks * 7) && !c.next
+  const q = query.trim().toLowerCase()
+  const shown = list
+    .filter((c) => (filter === 'birthday' ? isBirthday(c) : filter === 'away' ? isAway(c) : true))
+    .filter((c) => !q || c.name.toLowerCase().includes(q) || (q.replace(/\D/g, '') && c.phone.replace(/\D/g, '').includes(q.replace(/\D/g, ''))))
+  const studio = raw.name ?? ''
+  const samples = Object.keys(raw.requests ?? {}).some((k) => SAMPLE.test(k))
+  const birthdayText = (b: string) => {
+    const [m, d] = b.split('-').map(Number)
+    return new Date(2024, m - 1, d).toLocaleDateString(locale, { day: 'numeric', month: 'long' })
+  }
+  const first = (name: string) => name.replace(/\s*\(.*\)$/, '').split(' ')[0] || ''
+  const removeSamples = () =>
+    saver.run((x) => {
+      for (const k of Object.keys(x.requests ?? {})) if (SAMPLE.test(k)) delete x.requests[k]
+      for (const k of Object.keys(x.decisions ?? {})) if (SAMPLE.test(k)) delete x.decisions[k]
+    }, w.samplesRemoved)
+  return (
+    <>
+      {samples && (
+        <p className="eb-notice">
+          <span>{w.samplesLine}</span>
+          <button type="button" className="eb-btn is-small is-outline" disabled={saver.busy || !writable} onClick={removeSamples}>{w.samplesRemove}</button>
+        </p>
+      )}
+      <div className="eb-stats">
+        <div><span>{w.clientsCount}</span><strong>{list.length}</strong></div>
+        <div><span>{w.clientsBirthday}</span><strong>{list.filter(isBirthday).length}</strong></div>
+        <div><span>{w.clientsAway({ weeks })}</span><strong>{list.filter(isAway).length}</strong></div>
+      </div>
+      <section className="eb-panel">
+        <div className="eb-inline is-top">
+          <label className="is-wide">{w.searchClient}<input type="search" value={query} placeholder={w.searchHint} onChange={(e) => setQuery(e.target.value)} /></label>
+          <label>{w.awayFor}<select value={weeks} onChange={(e) => setWeeks(Number(e.target.value))}>{WEEKS.map((n) => <option key={n} value={n}>{w.weeksN({ count: n })}</option>)}</select></label>
+        </div>
+        <div className="eb-filter" role="tablist" aria-label={w.clientsFilter}>
+          <button type="button" role="tab" aria-selected={filter === 'all'} onClick={() => setFilter('all')}>{w.everyone}</button>
+          <button type="button" role="tab" aria-selected={filter === 'birthday'} onClick={() => setFilter('birthday')}>{w.filterBirthday}</button>
+          <button type="button" role="tab" aria-selected={filter === 'away'} onClick={() => setFilter('away')}>{w.filterAway({ weeks })}</button>
+        </div>
+        {!shown.length && <div className="eb-empty"><span>♡</span><h3>{list.length ? w.noClientsMatch : w.noClients}</h3><p>{list.length ? '' : w.noClientsLine}</p></div>}
+        <div className="eb-clients">
+          {shown.map((c) => {
+            const vars = { name: first(c.name), studio, link: raw.clientUrl ?? '' }
+            return (
+              <article key={c.key} className="eb-client-card">
+                <div className="eb-client-head">
+                  <span className="eb-avatar is-small" aria-hidden="true">{(c.name || '?').slice(0, 1)}</span>
+                  <span>
+                    <strong>{c.name || w.someone}</strong>
+                    <small>{c.phone || w.noPhone}</small>
+                    {isBirthday(c) && <span className="eb-badge is-confirmed">{w.birthdayBadge}</span>}
+                  </span>
+                </div>
+                <dl className="eb-facts">
+                  <div><dt>{w.factVisits}</dt><dd>{c.visits}</dd></div>
+                  <div><dt>{w.factLast}</dt><dd>{c.last ? dateLabel(c.last, locale, 'short') : '—'}</dd></div>
+                  <div><dt>{w.factTotal}</dt><dd>{money(c.total, locale)}</dd></div>
+                  {c.birthday && <div><dt>{w.factBirthday}</dt><dd>{birthdayText(c.birthday)}</dd></div>}
+                  {c.next && <div><dt>{w.factNext}</dt><dd>{dateLabel(c.next, locale, 'short')}</dd></div>}
+                  {c.noShows > 0 && <div><dt>{w.factNoShows}</dt><dd>{c.noShows}</dd></div>}
+                </dl>
+                {c.phone && (
+                  <div className="eb-row">
+                    {isBirthday(c) && <a className="eb-btn is-small" href={whatsapp(w.msgBirthday(vars), c.phone)} target="_blank" rel="noreferrer">{w.sendBirthday}</a>}
+                    {isAway(c) && <a className="eb-btn is-small" href={whatsapp(w.msgComeBack(vars), c.phone)} target="_blank" rel="noreferrer">{w.sendComeBack}</a>}
+                    <a className="eb-btn is-small is-outline" href={whatsapp(w.msgHello(vars), c.phone)} target="_blank" rel="noreferrer">{w.writeClient}</a>
+                  </div>
+                )}
+              </article>
+            )
+          })}
+        </div>
+      </section>
+    </>
+  )
+}
+
+/* ------------------------------------------------------------------------------------------------
+ * The numbers: turns, an estimate of what came in, and a CSV for a spreadsheet
+ * --------------------------------------------------------------------------------------------- */
+
+type Period = 'month' | 'last' | 'quarter' | 'year'
+const PERIODS: Period[] = ['month', 'last', 'quarter', 'year']
+function rangeOf(p: Period, today: string): [string, string] {
+  const [y, m] = today.split('-').map(Number)
+  if (p === 'month') return [dayKey(new Date(y, m - 1, 1)), dayKey(new Date(y, m, 0))]
+  if (p === 'last') return [dayKey(new Date(y, m - 2, 1)), dayKey(new Date(y, m - 1, 0))]
+  if (p === 'quarter') return [plus(today, -89), today]
+  return [`${y}-01-01`, `${y}-12-31`]
+}
+
+function Bars({ title, list, label, w, locale }: { title: string; list: { key: string; count: number; total: number }[]; label: (key: string) => string; w: W; locale: string }) {
+  const max = Math.max(1, ...list.map((r) => r.total))
+  return (
+    <section className="eb-panel">
+      <h2>{title}</h2>
+      {!list.length && <p className="eb-muted">{w.noData}</p>}
+      <ul className="eb-bars">
+        {list.map((r) => (
+          <li key={r.key}>
+            <span className="eb-bars-name">{label(r.key)}</span>
+            <span className="eb-meter" aria-hidden="true"><i style={{ width: `${Math.round((r.total / max) * 100)}%` }} /></span>
+            <span className="eb-bars-value">{money(r.total, locale)} <small>{w.turnsN({ count: r.count })}</small></span>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )
+}
+
+function Numbers({ raw, w, locale }: { raw: Studio; w: W; locale: string }) {
+  const now = useNow()
+  const today = dayKey(now)
+  const [period, setPeriod] = React.useState<Period>('month')
+  const [copied, setCopied] = React.useState(false)
+  const [from, to] = rangeOf(period, today)
+  const r = report(raw, from, to, now)
+  const solo = isSolo(raw)
+  const payName = (id: string) => (id ? payOf(raw, id)?.name ?? w.payGone : w.payNone)
+  const table = () => [
+    w.csvHead as string[],
+    ...r.entries.map((e) => {
+      const counts = e.state === 'confirmed' && !e.noShow
+      return [e.date, clock(e.start), e.name, e.phone, e.names.join(' + '), memberName(raw, e.member), e.noShow ? w.noShowBadge : w.states[e.state], e.pay ? payName(e.pay) : '', e.coupon, counts ? Math.round(e.total / 100) : '']
+    }),
+  ]
+  const file = () => csv(table(), locale.startsWith('es') ? ';' : ',')
+  const download = () => {
+    const url = URL.createObjectURL(new Blob([file()], { type: 'text/csv;charset=utf-8' }))
+    const a = document.createElement('a')
+    a.href = url
+    a.download = `turnos-${from}-${to}.csv`
+    document.body.appendChild(a)
+    a.click()
+    a.remove()
+    setTimeout(() => URL.revokeObjectURL(url), 2000)
+  }
+  return (
+    <>
+      <div className="eb-panel-head">
+        <div className="eb-filter" role="tablist" aria-label={w.periodLabel}>
+          {PERIODS.map((p) => <button key={p} type="button" role="tab" aria-selected={period === p} onClick={() => setPeriod(p)}>{w.periods[p]}</button>)}
+        </div>
+        <p className="eb-muted">{dateLabel(from, locale, 'short')} — {dateLabel(to, locale, 'short')}</p>
+      </div>
+      <div className="eb-stats is-five">
+        <div><span>{w.statRevenue}</span><strong>{money(r.revenue, locale)}</strong></div>
+        <div><span>{w.statAverage}</span><strong>{money(r.average, locale)}</strong></div>
+        <div><span>{w.statConfirmed}</span><strong>{r.confirmed}</strong></div>
+        <div><span>{w.statCancelled}</span><strong>{r.cancelled + r.declined}</strong></div>
+        <div><span>{w.statNoShows}</span><strong>{r.noShows}</strong></div>
+      </div>
+      <p className="eb-ribbon">{w.reportLine}</p>
+      <div className="eb-report">
+        <Bars title={w.byService} list={r.byService} label={(k) => k} w={w} locale={locale} />
+        {!solo && <Bars title={w.byPerson} list={r.byPerson} label={(k) => memberName(raw, k) || w.unassigned} w={w} locale={locale} />}
+        <Bars title={w.byPay} list={r.byPay} label={payName} w={w} locale={locale} />
+        <Bars title={w.topClients} list={r.top} label={(k) => r.top.find((c) => c.key === k)?.name || w.someone} w={w} locale={locale} />
+      </div>
+      <section className="eb-panel">
+        <h2>{w.exportTitle}</h2>
+        <p>{w.exportLine}</p>
+        <div className="eb-row">
+          <button type="button" className="eb-btn" disabled={!r.entries.length} onClick={download}>{w.exportCsv}</button>
+          <button type="button" className="eb-btn is-outline" disabled={!r.entries.length} onClick={async () => setCopied(await copyText(file()))}>{copied ? w.copied : w.copyCsv}</button>
+        </div>
+      </section>
+    </>
   )
 }
 
