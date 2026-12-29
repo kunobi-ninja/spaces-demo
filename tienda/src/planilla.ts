@@ -69,14 +69,23 @@ export function precioDeTexto(x: string): number | null {
   return Number.isFinite(n) && n >= 0 && n <= 100_000_000 ? Math.round(n * 100) / 100 : null
 }
 
-/** A cell for a CSV file: quoted when needed, and never read as a formula by a spreadsheet. */
-export function celdaCSV(x: string | number): string {
-  if (typeof x === 'number') return Number.isFinite(x) ? String(x) : ''
-  let s = x.replace(/\r?\n/g, ' ')
-  if (/^[=+\-@\t\r]/.test(s)) s = `'${s}`
-  return /[",;\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s
+/**
+ * A cell for a CSV file. Text is put on one line without control characters, always quoted, and
+ * starts with an apostrophe when a spreadsheet would read it as a formula (`=`, `+`, `-`, `@`, also
+ * after spaces). Numbers use the reader's decimal mark when cells are split by `;`.
+ */
+export function celdaCSV(x: string | number, sep = ','): string {
+  if (typeof x === 'number') return Number.isFinite(x) ? (sep === ';' ? String(x).replace('.', ',') : String(x)) : ''
+  let s = x.replace(/[\r\n\t\u0000-\u001f\u007f-\u009f\u2028\u2029]+/g, ' ')
+  if (/^\s*[=+\-@]/.test(s)) s = `'${s}`
+  return `"${s.replace(/"/g, '""')}"`
 }
-export const aCSV = (filas: (string | number)[][]) => `\uFEFF${filas.map((f) => f.map(celdaCSV).join(',')).join('\r\n')}\r\n`
+/**
+ * A CSV file as Excel opens it in the reader's language: where the decimal mark is a comma (es-AR),
+ * Excel splits cells by `;`, so the file does too.
+ */
+export const separadorPara = (locale: string) => ((1.5).toLocaleString(locale).includes(',') ? ';' : ',')
+export const aCSV = (filas: (string | number)[][], sep = ',') => `\uFEFF${filas.map((f) => f.map((x) => celdaCSV(x, sep)).join(sep)).join('\r\n')}\r\n`
 
 /** Downloads `texto` as a file; false where the page may not download (then the caller offers to copy). */
 export function descargar(nombre: string, texto: string, tipo = 'text/csv;charset=utf-8') {

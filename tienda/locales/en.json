@@ -188,6 +188,7 @@
   "words.panel.soundTap": { "text": "Tap the screen once so it can play.", "from": "982a3b78" },
   "words.panel.soundTry": { "text": "Try the sound", "from": "e2c1bc64" },
   "words.panel.paid": { "text": "Paid", "from": "a23a5078" },
+  "words.panel.paidAfterAccept": { "text": "Accept it first, so the order can no longer change.", "from": "ac87f193" },
   "words.panel.whenOpen": { "text": "Ordered while the shop was closed", "from": "418ce784" },
   "words.panel.toAgree": { "text": "Delivery to be agreed", "from": "cfbed435" },
   "words.panel.couponNotApplied": { "text": "Coupon {{code}} was not applied: {{why}}.", "from": "2aba3f43" },

@@ -1,6 +1,6 @@
 import * as React from 'react'
 import * as kunobi from 'kunobi'
-import { leerPedidos, usePedidos } from './datos'
+import { datosDeCliente, leerPedidos, usePedidos } from './datos'
 
 /*
  * A short chime when a new order arrives while the seller has the panel open. Browsers only play
@@ -76,7 +76,7 @@ export function useAvisoPedidos(activo: boolean): Aviso {
   }, [activo, despertar])
 
   // The orders there when the panel opens are known; one that appears later is new.
-  const ids = Object.entries(clientes).flatMap(([id, c]) => leerPedidos(c?.pedidos, id).map((o) => ({ id: o.id, numero: o.numero, nombre: typeof c?.nombre === 'string' ? c.nombre.slice(0, 40) : '' })))
+  const ids = Object.entries(clientes).flatMap(([id, c]) => leerPedidos(c?.pedidos, id).map((o) => ({ id: o.id, numero: o.numero, nombre: datosDeCliente(c).nombre.slice(0, 40) })))
   const firma = ids.map((o) => o.id).join('|')
   React.useEffect(() => {
     if (!activo) return

@@ -77,6 +77,9 @@
             "si",
             "no"
           ]
+        },
+        "cupon": {
+          "kind": "text"
         }
       }
     },

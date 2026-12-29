@@ -237,7 +237,7 @@ function Pedidos({ w, dinero, locale, tienda, productos, crudo, aviso }: Props) 
                   </div>
                 )}
                 <div className="td-pedido-acciones">
-                  <Interruptor label={p.paid} on={o.pagado} onChange={(on) => void cambiarEstado(o, o.estado, on)} />
+                  <Interruptor label={p.paid} ayuda={o.estado === 'nuevo' ? p.paidAfterAccept : undefined} on={o.pagado} disabled={o.estado === 'nuevo' || !estado.canEdit} onChange={(on) => void cambiarEstado(o, o.estado, on)} />
                   {wa ? (
                     <a className="td-btn td-btn-wa" href={`https://wa.me/${wa}?text=${encodeURIComponent(hola)}`} target="_blank" rel="noreferrer">
                       {p.reply}

@@ -2,7 +2,7 @@ import * as React from 'react'
 import { cents, lista, propio } from './datos'
 import type { Categoria, Producto } from './datos'
 import { cambiarCatalogo, idNuevo } from './controles'
-import { MAX_BYTES, MAX_FILAS, aCSV, clave, descargar, leerCSV, precioDeTexto } from './planilla'
+import { MAX_BYTES, MAX_FILAS, aCSV, clave, descargar, leerCSV, precioDeTexto, separadorPara } from './planilla'
 
 /*
  * A catalog from a spreadsheet: the seller pastes it or uploads it as CSV, sees each row with what
@@ -42,6 +42,7 @@ interface Fila {
 export function Importar({
   w,
   dinero,
+  locale,
   crudo,
   productos,
   categorias,
@@ -175,7 +176,7 @@ export function Importar({
   }
 
   const ejemplo = () => {
-    const txt = aCSV([p.importExampleHeader, p.importExampleRow1, p.importExampleRow2])
+    const txt = aCSV([p.importExampleHeader, p.importExampleRow1, p.importExampleRow2], separadorPara(locale))
     if (!descargar('catalogo-ejemplo.csv', txt)) {
       void navigator.clipboard?.writeText(txt)
       setAviso(p.csvCopied)

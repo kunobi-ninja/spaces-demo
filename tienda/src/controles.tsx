@@ -43,10 +43,10 @@ export function Campo({
   )
 }
 
-export function Interruptor({ label, on, onChange, ayuda }: { label: string; on: boolean; onChange: (on: boolean) => void; ayuda?: string }) {
+export function Interruptor({ label, on, onChange, ayuda, disabled }: { label: string; on: boolean; onChange: (on: boolean) => void; ayuda?: string; disabled?: boolean }) {
   return (
     <label className="td-interruptor">
-      <input type="checkbox" role="switch" checked={on} onChange={(e) => onChange(e.target.checked)} />
+      <input type="checkbox" role="switch" checked={on} disabled={disabled} onChange={(e) => onChange(e.target.checked)} />
       <span>
         <b>{label}</b>
         {ayuda && <small>{ayuda}</small>}

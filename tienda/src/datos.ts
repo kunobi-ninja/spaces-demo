@@ -1,7 +1,7 @@
 import * as React from 'react'
 import * as kunobi from 'kunobi'
 import { edit, useStore, useStoreStatus } from 'kunobi'
-import { ZONA_HORARIA, cuentaDe, esDia, linkSeguro, minutosDe, momentoEn, normalizarCupon, precioEn, sumarDias } from './reglas'
+import { ZONA_HORARIA, cuentaDe, enUnaLinea, esDia, linkSeguro, sinControles, minutosDe, momentoEn, normalizarCupon, precioEn, sumarDias } from './reglas'
 import type { Cuenta, Cupon, DiaCerrado, Horario, MotivoCupon, Promo, Zona } from './reglas'
 
 /*
@@ -370,9 +370,9 @@ export const leerPedidos = (txt: unknown, fila?: string): Pedido[] => {
       pago: PAGOS.includes(p.pago) ? p.pago : '',
       entrega: ENTREGAS.includes(p.entrega) ? p.entrega : '',
       zona: texto(p.zona).slice(0, 60),
-      direccion: texto(p.direccion).slice(0, 200),
+      direccion: enUnaLinea(p.direccion).slice(0, 200),
       cupon: normalizarCupon(p.cupon),
-      nota: texto(p.nota).slice(0, 500),
+      nota: sinControles(p.nota).slice(0, 500),
       abrir: p.abrir === true,
       subtotal: precioValido(p.subtotal),
       envio: p.envio === null ? null : precioValido(p.envio),
@@ -382,8 +382,8 @@ export const leerPedidos = (txt: unknown, fila?: string): Pedido[] => {
         .slice(0, MAX_LINEAS)
         .map((it: any) => ({
           id: texto(it.id),
-          nombre: texto(it.nombre).slice(0, 120),
-          opciones: texto(it.opciones).slice(0, 120),
+          nombre: enUnaLinea(it.nombre).slice(0, 120),
+          opciones: enUnaLinea(it.opciones).slice(0, 120),
           valores: (Array.isArray(it.valores) ? it.valores : []).slice(0, 2).map((v: unknown) => texto(v).slice(0, 60)),
           n: it.n,
           precio: precioValido(it.precio),
@@ -494,8 +494,8 @@ export function leerTomado(txt: unknown): Tomado | undefined {
     if (!l || typeof l !== 'object' || !Number.isInteger(l.n) || l.n <= 0 || centavos(l.precio) === null) return undefined
     lineas.push({
       id: texto(l.id),
-      nombre: texto(l.nombre),
-      opciones: texto(l.opciones),
+      nombre: enUnaLinea(l.nombre).slice(0, 120),
+      opciones: enUnaLinea(l.opciones).slice(0, 120),
       valores: Array.isArray(l.valores) ? l.valores.map(texto) : [],
       n: l.n,
       precio: pesos(l.precio),
@@ -509,8 +509,8 @@ export function leerTomado(txt: unknown): Tomado | undefined {
     enviado: t.enviado,
     numero: texto(t.numero).slice(0, 20),
     fecha: texto(t.fecha),
-    nombre: texto(t.nombre).slice(0, 80),
-    telefono: texto(t.telefono).slice(0, 40),
+    nombre: enUnaLinea(t.nombre).slice(0, 80),
+    telefono: enUnaLinea(t.telefono).slice(0, 40),
     lineas,
     // A snapshot from before totals were broken down: its lines are the subtotal.
     subtotal: subtotal === null ? lineas.reduce((s, l) => s + l.precio * l.n, 0) : pesos(subtotal),
@@ -576,10 +576,10 @@ export function tomarPedido(
 }
 
 /** A birthday as `MM-DD`, or empty. */
-export const leerCumple = (x: unknown) => {
-  const m = typeof x === 'string' ? x.match(/^(\d{2})-(\d{2})$/) : null
-  return m && Number(m[1]) >= 1 && Number(m[1]) <= 12 && Number(m[2]) >= 1 && Number(m[2]) <= 31 ? x as string : ''
-}
+export const leerCumple = (x: unknown) => (typeof x === 'string' && /^\d{2}-\d{2}$/.test(x) && esDia(`2024-${x}`) ? x : '')
+
+/** A customer's name and phone from their row: one line each, capped. */
+export const datosDeCliente = (c: any) => ({ nombre: enUnaLinea(c?.nombre).slice(0, 80), telefono: enUnaLinea(c?.telefono).slice(0, 40) })
 
 // ── Where each order is, for its customer ───────────────────────────────────
 

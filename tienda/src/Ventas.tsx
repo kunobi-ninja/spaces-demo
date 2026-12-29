@@ -1,10 +1,10 @@
 import * as React from 'react'
-import { leerCumple, propio, waDe } from './datos'
+import { datosDeCliente, leerCumple, propio, waDe } from './datos'
 import { Barras } from './controles'
 import { useLibro, vendido } from './libro'
 import type { Orden } from './libro'
 import type { PanelProps } from './Panel'
-import { aCSV, descargar } from './planilla'
+import { aCSV, descargar, separadorPara } from './planilla'
 import { momentoEn, sumarDias } from './reglas'
 
 /*
@@ -56,7 +56,8 @@ export function Ventas(props: PanelProps) {
   const clientes = [...porCliente].sort((a, b) => b[1].monto - a[1].monto).slice(0, 10)
 
   const csv = () =>
-    aCSV([
+    aCSV(
+      [
       p.csvHeader,
       ...ventas.flatMap((o) =>
         o.lineas.map((l) => [
@@ -80,7 +81,9 @@ export function Ventas(props: PanelProps) {
           o.pagado ? p.yes : p.no,
         ]),
       ),
-    ])
+      ],
+      separadorPara(locale),
+    )
   const exportar = () => {
     const txt = csv()
     if (!descargar(`ventas-${inicio}-${fin}.csv`, txt)) {
@@ -193,9 +196,9 @@ export function Clientes(props: PanelProps) {
   const [q, setQ] = React.useState('')
   const libro = new Map<string, Cliente>()
   for (const [id, c] of Object.entries(filas)) {
-    const nombre = typeof c?.nombre === 'string' ? c.nombre.slice(0, 80) : ''
+    const { nombre, telefono } = datosDeCliente(c)
     if (!nombre) continue
-    libro.set(id, { id, nombre, telefono: typeof c?.telefono === 'string' ? c.telefono.slice(0, 40) : '', cumple: leerCumple(c?.cumple), pedidos: 0, gastado: 0, ultimo: '' })
+    libro.set(id, { id, nombre, telefono, cumple: leerCumple(c?.cumple), pedidos: 0, gastado: 0, ultimo: '' })
   }
   for (const o of todos) {
     if (!vendido(o)) continue

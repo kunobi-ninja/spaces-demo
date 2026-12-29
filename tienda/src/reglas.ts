@@ -36,7 +36,17 @@ export function momentoEn(zona: string, fecha = new Date()): Momento {
 export const semanaDe = (dia: string) => new Date(`${dia}T12:00:00Z`).getUTCDay()
 /** `dia` plus `n` days. */
 export const sumarDias = (dia: string, n: number) => new Date(Date.parse(`${dia}T12:00:00Z`) + n * 86_400_000).toISOString().slice(0, 10)
-export const esDia = (x: unknown): x is string => typeof x === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(x)
+/** A real day written the one way (`2027-01-05`, never `2027-1-5` or `2026-02-30`), so days compare as text. */
+export const esDia = (x: unknown): x is string => {
+  if (typeof x !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(x)) return false
+  const t = Date.parse(`${x}T12:00:00Z`)
+  return Number.isFinite(t) && new Date(t).toISOString().slice(0, 10) === x
+}
+
+/** Text from someone else's row on one line: control characters (tabs, line breaks…) become a space. */
+export const enUnaLinea = (x: unknown) => (typeof x === 'string' ? x.replace(/[\u0000-\u001f\u007f-\u009f\u2028\u2029]+/g, ' ').trim() : '')
+/** The same, keeping line breaks (a note). */
+export const sinControles = (x: unknown) => (typeof x === 'string' ? x.replace(/\r\n?/g, '\n').replace(/[\u0000-\u0009\u000b-\u001f\u007f-\u009f\u2028\u2029]+/g, ' ') : '')
 
 /** `"09:30"` → 570; anything else → null. */
 export function minutosDe(hora: unknown): number | null {
@@ -158,7 +168,7 @@ const redondo = (n: number) => Math.round(n)
  * The order's total from the shop's own data: the subtotal of its lines, the coupon (from the
  * seller's coupons, `cupones`; undefined on the customer's side, which cannot read them), the
  * payment method's discount or surcharge on what is left, and the zone's delivery cost.
- * `usos` counts the coupon's uses in other taken orders.
+ * `usos` counts the coupon's uses in other taken orders (the seller's own record, never the customer's row).
  */
 export function cuentaDe(
   pedido: { subtotal: number; entrega: string; zona: string; pago: string; cupon: string },

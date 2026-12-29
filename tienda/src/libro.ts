@@ -1,6 +1,6 @@
 import { edit } from 'kunobi'
-import { CATALOGO, PASOS, PEDIDOS, clienteDelPedido, conSeguimiento, diaDelPedido, guardarStockValores, guardarTomado, leerCupones, leerPedidos, leerStockValores, leerTomado, propio, tomarPedido, usePedidos } from './datos'
-import { cuentaDe } from './reglas'
+import { CATALOGO, PASOS, PEDIDOS, clienteDelPedido, conSeguimiento, datosDeCliente, diaDelPedido, guardarStockValores, guardarTomado, leerCupones, leerPedidos, leerStockValores, leerTomado, propio, tomarPedido, usePedidos } from './datos'
+import { cuentaDe, normalizarCupon } from './reglas'
 import type { Paso, Producto, Tienda, Tomado } from './datos'
 
 /*
@@ -41,20 +41,26 @@ export function useLibro({ productos, tienda, crudo }: { productos: Producto[]; 
     const g = propio(estados, id)
     const paso: Paso = (PASOS as readonly string[]).includes(g?.estado) ? g.estado : 'nuevo'
     const tomado = paso !== 'nuevo' ? leerTomado(g?.pedido) : undefined
-    return { estado: tomado ? paso : ('nuevo' as Paso), tomado, pagado: g?.pagado === 'si', descontado: g?.stock === 'si' }
+    return { estado: tomado ? paso : ('nuevo' as Paso), tomado, pagado: !!tomado && g?.pagado === 'si', descontado: g?.stock === 'si' }
   }
-  // A coupon's uses: the taken orders (not cancelled) where it took something off.
-  const usosPorCupon = new Map<string, number>()
-  for (const id of Object.keys(estados)) {
-    const t = tomadoDe(id)
-    if (t.tomado && t.estado !== 'cancelado' && t.tomado.cupon && t.tomado.descuentoCupon > 0) usosPorCupon.set(t.tomado.cupon, (usosPorCupon.get(t.tomado.cupon) ?? 0) + 1)
+  // A coupon's uses, from the seller's own rows only: each order the seller took with it (`cupon`,
+  // kept when the order goes back to new, freed only when it is cancelled). A customer editing or
+  // deleting their row frees nothing; an order counts once, and never against itself.
+  const usadoPor = new Map<string, Set<string>>()
+  for (const [id, g] of Object.entries(estados)) {
+    const c = normalizarCupon(g?.cupon)
+    if (!c || g?.estado === 'cancelado') continue
+    usadoPor.set(c, (usadoPor.get(c) ?? new Set()).add(id))
   }
-  const usos = (codigo: string) => usosPorCupon.get(codigo) ?? 0
+  const usos = (codigo: string, sin = '') => {
+    const s = usadoPor.get(codigo)
+    return s ? s.size - (s.has(sin) ? 1 : 0) : 0
+  }
 
   const leidos = Object.entries(clientes).flatMap(([id, c]) => {
-    const cliente = { nombre: typeof c?.nombre === 'string' ? c.nombre.slice(0, 80) : '', telefono: typeof c?.telefono === 'string' ? c.telefono.slice(0, 40) : '' }
+    const cliente = datosDeCliente(c)
     return leerPedidos(c?.pedidos, id).map((o) => {
-      const hoy = tomarPedido(o, cliente, porId, tienda, cupones, usos)
+      const hoy = tomarPedido(o, cliente, porId, tienda, cupones, (codigo) => usos(codigo, o.id))
       // The customer's page cannot apply a coupon, so its total is compared with this one without it.
       const sinCupon = cuentaDe({ subtotal: hoy.subtotal, entrega: o.entrega, zona: o.zona, pago: o.pago, cupon: o.cupon }, tienda, undefined, { dia: diaDelPedido(o.fecha, tienda.zonaHoraria) })
       const distinto = o.total !== sinCupon.total || hoy.lineas.some((it, i) => it.deCliente || it.precio !== o.items[i].precio)
@@ -117,7 +123,10 @@ function moverStock(d: any, lineas: Tomado['lineas'], signo: 1 | -1) {
  * is taken and come back when it is cancelled or back to new. Its customer's `seguimiento` row says
  * where it is, which only that customer reads.
  */
-export async function cambiarEstado(o: Orden, e: Paso, pagado = o.pagado) {
+export async function cambiarEstado(o: Orden, e: Paso, cobrado = o.pagado) {
+  // Paid only once taken: a new order can still change, so it cannot be marked paid (and going back
+  // to new un-marks it).
+  const pagado = e !== 'nuevo' && cobrado
   const tomar = o.tomado ?? o.hoy
   if (!tomar || (e === 'nuevo' && o.borrado)) return
   const cuenta = e !== 'nuevo' && e !== 'cancelado'
@@ -129,11 +138,14 @@ export async function cambiarEstado(o: Orden, e: Paso, pagado = o.pagado) {
   }
   const descontado = mover ? mover === -1 : o.descontado
   await edit(PEDIDOS, (d: any) => {
-    d.estados[o.id] = { ...propio(d.estados, o.id), estado: e, pedido: e === 'nuevo' ? null : guardarTomado(tomar), pagado: pagado ? 'si' : 'no', stock: descontado ? 'si' : 'no' }
+    const antes = propio(d.estados, o.id)
+    // The coupon this order used stays its own until the order is cancelled.
+    const cupon = e === 'nuevo' ? (antes?.cupon ?? '') : e !== 'cancelado' && tomar.cupon && tomar.descuentoCupon > 0 ? tomar.cupon : ''
+    d.estados[o.id] = { ...antes, estado: e, pedido: e === 'nuevo' ? null : guardarTomado(tomar), pagado: pagado ? 'si' : 'no', stock: descontado ? 'si' : 'no', cupon }
     if (!o.cliente || o.cliente === '__proto__') return
-    const antes = propio(d.seguimiento, o.cliente)?.pedidos
+    const lista = propio(d.seguimiento, o.cliente)?.pedidos
     d.seguimiento[o.cliente] = {
-      pedidos: conSeguimiento(antes, { id: o.id, numero: tomar.numero, fecha: tomar.fecha, estado: e, total: tomar.total, pagado, entrega: tomar.entrega, actualizado: new Date().toISOString() }),
+      pedidos: conSeguimiento(lista, { id: o.id, numero: tomar.numero, fecha: tomar.fecha, estado: e, total: tomar.total, pagado, entrega: tomar.entrega, actualizado: new Date().toISOString() }),
     }
   })
 }
