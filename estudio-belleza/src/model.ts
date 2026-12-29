@@ -302,8 +302,13 @@ export interface Turn extends Booking {
 const MAX_TEXT = 300
 const MAX_SERVICES = 8
 const text = (v: unknown, max = MAX_TEXT) => (typeof v === 'string' ? v.slice(0, max) : '')
-/** A name or phone a client wrote, without control characters (tabs, returns) that could break a file. */
-const plain = (v: unknown, max: number) => text(v, max).replace(/[\u0000-\u001f\u007f-\u009f]+/g, ' ')
+/**
+ * Marks that turn text around or hide (right-to-left overrides, zero-width spaces): «+54 11 \u202e4321»
+ * would show the owner another number than the one WhatsApp opens. Emoji joiners stay.
+ */
+const HIDDEN = /[\u200b\u200e\u200f\u202a-\u202e\u2066-\u2069\ufeff]/g
+/** A name or phone a client wrote, without control characters (tabs, returns) that could break a file, nor hidden marks. */
+const plain = (v: unknown, max: number) => text(v, max).replace(HIDDEN, '').replace(/[\u0000-\u001f\u007f-\u009f]+/g, ' ')
 const personOf = (v: unknown) => (typeof v === 'string' && (v === ANY || ID.test(v)) ? v : ANY)
 
 /** A request as the client wrote it, kept only where every field has the expected shape. */
@@ -326,7 +331,7 @@ function readBooking(x: unknown): Booking | null {
     duration: s.duration as number,
     services,
     member: personOf(s.member),
-    ...(s.note ? { note: text(s.note) } : {}),
+    ...(s.note ? { note: text(s.note).replace(HIDDEN, '') } : {}),
     ...(typeof s.at === 'string' ? { at: s.at.slice(0, 40) } : {}),
     ...(typeof s.pay === 'string' && ID.test(s.pay) ? { pay: s.pay } : {}),
     ...(CODE.test(coupon) ? { coupon } : {}),
@@ -1192,7 +1197,7 @@ export function csv(table: (string | number)[][], sep = ',') {
 }
 /** One cell's text: on one line, without control characters, and never read as a formula. */
 export function safeCell(v: string | number) {
-  const s = String(v).replace(/[\t\r\n]+/g, ' ').replace(/[\u0000-\u001f\u007f-\u009f]/g, '').trim()
+  const s = String(v).replace(/[\t\r\n]+/g, ' ').replace(HIDDEN, '').replace(/[\u0000-\u001f\u007f-\u009f]/g, '').trim()
   return /^[=+\-@]/.test(s) ? `'${s}` : s
 }
 /** The same table as tab-separated text, for pasting into a spreadsheet. */

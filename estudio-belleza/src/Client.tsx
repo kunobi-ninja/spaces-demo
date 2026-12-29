@@ -158,6 +158,10 @@ export function Client({ data, raw, status, w, locale, onUnlock }: { data: Studi
   const [busy, setBusy] = React.useState(false)
   const [notice, setNotice] = React.useState('')
   const [sent, setSent] = React.useState<(Booking & { kept: boolean }) | null>(null)
+  // The long form gives way to a short answer: bring it (and its WhatsApp button) into view, on the phone too.
+  React.useEffect(() => {
+    if (sent) document.getElementById('eb-sent')?.scrollIntoView({ block: 'center' })
+  }, [sent])
 
   const { item, setItem, linkTo } = useLinkItem()
   const open = item ? byId.get(item) : undefined
@@ -403,7 +407,7 @@ export function Client({ data, raw, status, w, locale, onUnlock }: { data: Studi
           <p>{w.bookLine}</p>
         </div>
         {sent ? (
-          <div className="eb-panel eb-sent" role="status">
+          <div className="eb-panel eb-sent" id="eb-sent" role="status">
             <span className="eb-big" aria-hidden="true">♡</span>
             <h3>{sent.kept ? w.sentTitle : w.sendTitle}</h3>
             <p>{sent.kept ? w.sentLine({ studio }) : w.sendLine}</p>
