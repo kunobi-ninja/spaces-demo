@@ -42,6 +42,7 @@ import {
   orphans,
   payLinkOf,
   payOf,
+  pesosOf,
   personOfTurn,
   photoOf,
   plus,
@@ -59,6 +60,7 @@ import {
   turns,
   turnsInside,
   turnsOf,
+  useEscape,
   useNow,
   useSaved,
   weekday,
@@ -75,6 +77,12 @@ export const TABS: Tab[] = ['agenda', 'clientas', 'numeros', 'servicios', 'cobro
 const ICONS: Record<Tab, string> = { agenda: '◷', clientas: '♡', numeros: '▤', servicios: '✧', cobros: '$', horarios: '◴', estudio: '✿', compartir: '↗' }
 const keyOf = (t: { owner: string; id: string }) => `${t.owner}|${t.id}`
 const SAMPLE = /^ejemplo-/
+
+/** The panel's line inside an open sheet, which covers the one at the top. */
+function SheetNotice({ saver, w }: { saver: Saver; w: W }) {
+  if (!saver.notice) return null
+  return <p className="eb-notice" role="alert">{saver.notice}<button type="button" className="eb-x" onClick={() => saver.setNotice('')} aria-label={w.close}>×</button></p>
+}
 
 /** Turns the save answer into the line the panel shows. */
 function useSaver(w: W) {
@@ -487,7 +495,14 @@ interface ServiceForm {
 }
 
 function Services({ data, raw, w, locale, saver, writable }: { data: Studio; raw: Studio; w: W; locale: string; saver: Saver; writable: boolean }) {
-  const [form, setForm] = React.useState<ServiceForm | null>(null)
+  const [form, setFormState] = React.useState<ServiceForm | null>(null)
+  // Opening a sheet clears an old line, so the one inside it is about this service.
+  const setForm = (f: ServiceForm | null) => {
+    if (!form && f) saver.setNotice('')
+    setFormState(f)
+  }
+  const closeForm = React.useCallback(() => setFormState(null), [])
+  useEscape(!!form, closeForm)
   const list = rows(data.services)
   const team = teamOf(raw)
   const edit = (id: string) => {
@@ -499,7 +514,7 @@ function Services({ data, raw, w, locale, saver, writable }: { data: Studio; raw
     e.preventDefault()
     if (!form) return
     if (form.active && Number(form.duration) < 15) return saver.setNotice(w.errDuration)
-    const pesos = (v: string) => Math.max(0, Math.round(Number(v.replace(/\D/g, '')) || 0)) * 100
+    const pesos = pesosOf
     const sale = pesos(form.sale)
     if (sale && sale >= pesos(form.price)) return saver.setNotice(w.errSale)
     if (sale && !form.saleUntil) return saver.setNotice(w.errSaleUntil)
@@ -600,6 +615,7 @@ function Services({ data, raw, w, locale, saver, writable }: { data: Studio; raw
             </fieldset>
             <label className="eb-check"><input type="checkbox" checked={form.active} onChange={(e) => setForm({ ...form, active: e.target.checked })} />{w.fActive}</label>
             <label className="eb-check"><input type="checkbox" checked={form.popular} onChange={(e) => setForm({ ...form, popular: e.target.checked })} />{w.fPopular}</label>
+            <SheetNotice saver={saver} w={w} />
             <button className="eb-btn is-wide" disabled={saver.busy || !writable}>{w.saveService}</button>
             {raw.services[form.id] && <button type="button" className="eb-link is-danger" disabled={saver.busy || !writable} onClick={remove}>{w.removeService}</button>}
           </form>
@@ -847,10 +863,16 @@ interface ListSpec {
   /** The line under a row's title. */
   summary?: (row: Record<string, unknown> & { id: string }) => string
   /** Why these values cannot be saved (checked again inside the edit), or null. */
-  invalid?: (values: Record<string, unknown>, x: Studio, id: string) => string | null
+  invalid?: (values: Record<string, unknown>, x: Studio, id: string, w: W) => string | null
 }
 const STUDIO_LISTS: ListSpec[] = [
-  { field: 'promos', title: 'title', fields: [{ key: 'title', kind: 'text' }, { key: 'text', kind: 'long' }, { key: 'from', kind: 'date' }, { key: 'until', kind: 'date' }, { key: 'service', kind: 'service' }] },
+  {
+    field: 'promos',
+    title: 'title',
+    fields: [{ key: 'title', kind: 'text' }, { key: 'text', kind: 'long' }, { key: 'from', kind: 'date' }, { key: 'until', kind: 'date' }, { key: 'service', kind: 'service' }],
+    // A promo that ends before it starts would never show.
+    invalid: (v, _x, _id, w) => (!String(v.title ?? '') ? w.errPromoTitle : v.from && v.until && String(v.until) < String(v.from) ? w.errPromoDates : null),
+  },
   { field: 'packages', title: 'name', fields: [{ key: 'name', kind: 'text' }, { key: 'kind', kind: 'kind' }, { key: 'description', kind: 'long' }, { key: 'price', kind: 'money' }] },
   { field: 'team', title: 'name', fields: [{ key: 'name', kind: 'text' }, { key: 'role', kind: 'text' }, { key: 'bio', kind: 'long' }, { key: 'categories', kind: 'cats' }] },
   { field: 'reviews', title: 'name', fields: [{ key: 'name', kind: 'text' }, { key: 'service', kind: 'text' }, { key: 'text', kind: 'long' }, { key: 'stars', kind: 'stars' }] },
@@ -876,7 +898,7 @@ const clampNumber = (v: string, max: number) => Math.max(0, Math.min(max, Math.r
 function fromValue(f: Field, v: string, raw: Studio): unknown {
   switch (f.kind) {
     case 'money':
-      return Math.max(0, Math.round(Number(v.replace(/\D/g, '')) || 0)) * 100
+      return pesosOf(v)
     case 'stars':
       return Math.max(1, Math.min(5, Number(v) || 5))
     case 'kind':
@@ -953,7 +975,13 @@ function Inputs({ fields, values, set, w, group, raw }: { fields: Field[]; value
 
 /** The studio's lists (promos, packs, codes...): a row per item, each edited in a sheet. */
 function Lists({ specs, raw, w, locale, saver, writable, onRemove, extra }: { specs: ListSpec[]; raw: Studio; w: W; locale: string; saver: Saver; writable: boolean; onRemove?: (field: keyof Studio, id: string) => void; extra?: (field: keyof Studio) => React.ReactNode }) {
-  const [editing, setEditing] = React.useState<{ field: keyof Studio; id: string; values: Values } | null>(null)
+  const [editing, setEditingState] = React.useState<{ field: keyof Studio; id: string; values: Values } | null>(null)
+  const setEditing = (e: typeof editing) => {
+    if (!editing && e) saver.setNotice('')
+    setEditingState(e)
+  }
+  const close = React.useCallback(() => setEditingState(null), [])
+  useEscape(!!editing, close)
   const remove = onRemove ?? ((field: keyof Studio, id: string) => void saver.run((x) => void delete (x[field] as Record<string, unknown>)[id], w.rowRemoved))
   const spec = editing && specs.find((l) => l.field === editing.field)
   return (
@@ -989,10 +1017,10 @@ function Lists({ specs, raw, w, locale, saver, writable, onRemove, extra }: { sp
           <form className="eb-sheet eb-form" role="dialog" aria-modal="true" aria-label={w.lists[editing.field].title} onClick={(e) => e.stopPropagation()} onSubmit={async (e) => {
             e.preventDefault()
             const values = fromValues(editing.values, spec.fields, raw)
-            const why = spec.invalid?.(values, raw, editing.id)
+            const why = spec.invalid?.(values, raw, editing.id, w)
             if (why) return saver.setNotice(why)
             const ok = await saver.run((x) => {
-              const again = spec.invalid?.(values, x, editing.id)
+              const again = spec.invalid?.(values, x, editing.id, w)
               if (again) throw new Error(again)
               ;(x[editing.field] as Record<string, unknown>)[editing.id] = values
             }, w.rowSaved)
@@ -1000,6 +1028,7 @@ function Lists({ specs, raw, w, locale, saver, writable, onRemove, extra }: { sp
           }}>
             <div className="eb-panel-head"><h2>{w.lists[editing.field].title}</h2><button type="button" className="eb-x" onClick={() => setEditing(null)} aria-label={w.close}>×</button></div>
             <Inputs fields={spec.fields} values={editing.values} set={(values) => setEditing({ ...editing, values })} w={w} group={String(editing.field)} raw={raw} />
+            <SheetNotice saver={saver} w={w} />
             <button className="eb-btn is-wide" disabled={saver.busy || !writable}>{w.saveRow}</button>
           </form>
         </div>

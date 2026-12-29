@@ -96,6 +96,16 @@ export const weekday = (s: string) => fromKey(s).getDay()
 export const mins = (t: string | null | undefined) => (t && /^\d{1,2}:\d{2}$/.test(t) ? Number(t.split(':')[0]) * 60 + Number(t.split(':')[1]) : NaN)
 export const clock = (n: number) => `${pad(Math.floor(n / 60))}:${pad(n % 60)}`
 
+/** Closes a sheet with the Escape key while it is open. */
+export function useEscape(open: boolean, close: () => void) {
+  React.useEffect(() => {
+    if (!open) return
+    const key = (e: KeyboardEvent) => e.key === 'Escape' && close()
+    document.addEventListener('keydown', key)
+    return () => document.removeEventListener('keydown', key)
+  }, [open, close])
+}
+
 export function useNow(ms = 30000) {
   const [now, setNow] = React.useState(() => new Date())
   React.useEffect(() => {
@@ -120,6 +130,12 @@ export const weekdayName = (day: number, locale: string, style: 'long' | 'short'
 /* ------------------------------------------------------------------------------------------------
  * Money: a `money` field holds centavos
  * --------------------------------------------------------------------------------------------- */
+
+/**
+ * Whole pesos as the owner types them («15000», «15.000», «$ 15.000,50»), in centavos: cents after
+ * a comma or a point at the end are dropped, never read as more digits.
+ */
+export const pesosOf = (v: string) => Math.min(MAX_MONEY, Math.max(0, Number(v.replace(/[.,]\d{1,2}\s*$/, '').replace(/\D/g, '')) || 0) * 100)
 
 export function money(cents: number | null | undefined, locale: string) {
   const n = Math.round((cents ?? 0) / 100)

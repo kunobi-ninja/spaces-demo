@@ -25,6 +25,7 @@ import {
   hoursOn,
   instagram,
   isAhead,
+  isDay,
   isLive,
   isOpen,
   keepNewest,
@@ -52,6 +53,7 @@ import {
   staffFor,
   turns,
   useLinkItem,
+  useEscape,
   useNow,
   useSaved,
   weekday,
@@ -159,6 +161,8 @@ export function Client({ data, raw, status, w, locale, onUnlock }: { data: Studi
 
   const { item, setItem, linkTo } = useLinkItem()
   const open = item ? byId.get(item) : undefined
+  const closeSheet = React.useCallback(() => setItem(null), [setItem])
+  useEscape(!!open, closeSheet)
   React.useEffect(() => {
     if (item && byId.has(item)) document.getElementById(`s-${item}`)?.scrollIntoView({ block: 'center' })
   }, [item])
@@ -359,7 +363,7 @@ export function Client({ data, raw, status, w, locale, onUnlock }: { data: Studi
               <div key={p.id} className="eb-promo">
                 <strong>{p.title}</strong>
                 <span>{p.text}</span>
-                {p.until && <small>{w.until({ date: dateLabel(p.until, locale, 'short') })}</small>}
+                {isDay(p.until) && <small>{w.until({ date: dateLabel(p.until, locale, 'short') })}</small>}
                 {target && (
                   <button type="button" className="eb-btn is-small is-light" onClick={() => { if (!cart.includes(target.id)) toggle(target.id); scrollTo('reservar') }}>
                     {w.promoBook({ service: target.name })}

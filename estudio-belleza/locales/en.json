@@ -477,6 +477,8 @@
   "words.couponFixed": { "text": "Fixed amount (gift card)", "from": "8194bba8" },
   "words.noService": { "text": "None", "from": "cfc3e199" },
   "words.errPayName": { "text": "Write the name of the payment method.", "from": "f105df04" },
+  "words.errPromoTitle": { "text": "Give the promo a title.", "from": "f34133ff" },
+  "words.errPromoDates": { "text": "The promo has to end after it starts.", "from": "ae425148" },
   "words.validUntil": { "text": "valid until {{date}}", "from": "62ca95e7" },
   "words.noEnd": { "text": "no end date", "from": "d566913a" },
   "words.usesOf": { "text": "{{used}} of {{max}} uses", "from": "1392d4c8" },
