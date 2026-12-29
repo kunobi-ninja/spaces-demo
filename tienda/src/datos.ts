@@ -272,21 +272,93 @@ export const leerPedidos = (txt: unknown, fila?: string): Pedido[] => {
   return pedidos
 }
 
-const FNV64_BASE = 0xcbf29ce484222325n
-const FNV64_PRIMO = 0x100000001b3n
-const FNV64_MASCARA = 0xffffffffffffffffn
+/**
+ * An order line as the seller reads it. `nombre` and `opciones` come from the catalog when it can
+ * vouch for them; otherwise they are the customer's text, and the line says so: `deCliente` (the
+ * product is not in the catalog), `sinVerificar` (an order without the chosen values, from before
+ * they were recorded), `sinOpcion` (the chosen option or the product is sold out or gone).
+ */
+export interface LineaVista {
+  id: string
+  nombre: string
+  opciones: string
+  valores: string[]
+  n: number
+  precio: number
+  deCliente: boolean
+  sinVerificar: boolean
+  sinOpcion: boolean
+}
+
+/** A customer's order line checked against today's catalog (`x`: its product, if still there). */
+export function lineaDelCatalogo(it: ItemPedido, x: Producto | undefined): LineaVista {
+  const base = { id: it.id, valores: it.valores, n: it.n, deCliente: false, sinVerificar: false, sinOpcion: false }
+  if (!x) return { ...base, nombre: it.nombre || it.id, opciones: it.opciones, precio: 0, deCliente: true }
+  const linea = { ...base, nombre: x.nombre, precio: x.precio, opciones: '', sinOpcion: x.estado === 'agotado' }
+  if (!x.opciones.length) return linea
+  const k = x.opciones.map((o, i) => o.crudos.indexOf(it.valores[i]))
+  if (it.valores.length !== x.opciones.length || k.some((j) => j < 0)) {
+    // The customer's own words, marked: never shown as if the catalog said them.
+    return { ...linea, opciones: it.opciones, sinVerificar: !it.valores.length, sinOpcion: linea.sinOpcion || it.valores.length > 0 }
+  }
+  return {
+    ...linea,
+    opciones: x.opciones.map((o, i) => `${o.nombre} ${o.valores[k[i]]}`).join(' · '),
+    sinOpcion: linea.sinOpcion || x.opciones.some((o, i) => o.agotadas.includes(o.valores[k[i]])),
+  }
+}
 
 /**
- * A fingerprint of what an order asks for: products, options, quantities, total, delivery and
- * payment (64-bit FNV-1a). The seller's state of an order keeps it, so an order its customer
- * changes afterwards shows as new again instead of keeping a "paid" it was never given. A state
- * saved with an older, shorter fingerprint never matches: that order shows as new again.
+ * What the seller took: the order as the customer had sent it (`enviado`, to notice a later change)
+ * and the lines, total, delivery, payment, address and note the seller saw then. It is kept in the
+ * seller's own row (`estados`, which customers cannot read or write), and a taken order is shown from
+ * it, whatever the catalog or the customer's row say afterwards. Prices in pesos here, cents stored.
  */
-export function huella(p: Pedido) {
-  const txt = JSON.stringify([p.items.map((it) => [it.id, it.opciones, it.valores, it.n, it.precio]), p.total, p.entrega, p.direccion, p.pago])
-  let h = FNV64_BASE
-  for (let i = 0; i < txt.length; i++) h = ((h ^ BigInt(txt.charCodeAt(i))) * FNV64_PRIMO) & FNV64_MASCARA
-  return h.toString(36)
+export interface Tomado {
+  enviado: string
+  lineas: LineaVista[]
+  total: number
+  entrega: string
+  pago: string
+  direccion: string
+  nota: string
+}
+
+/** The customer's order exactly as sent, to compare with what the seller took. */
+export const comoLoMando = (o: Pedido) => JSON.stringify([o.items.map((it) => [it.id, it.nombre, it.opciones, it.valores, it.n, it.precio]), o.total, o.entrega, o.pago, o.direccion, o.nota])
+
+const centavos = (x: unknown) => (Number.isInteger(x) && (x as number) >= 0 ? (x as number) : null)
+
+export const guardarTomado = (t: Tomado) => JSON.stringify({ ...t, total: cents(t.total), lineas: t.lineas.map((l) => ({ ...l, precio: cents(l.precio) })) })
+
+/** What the seller took, or undefined when the row holds none (or something broken). */
+export function leerTomado(txt: unknown): Tomado | undefined {
+  const t = json(txt)
+  if (!t || typeof t !== 'object' || typeof t.enviado !== 'string' || !Array.isArray(t.lineas) || centavos(t.total) === null) return undefined
+  const lineas: LineaVista[] = []
+  for (const l of t.lineas.slice(0, MAX_LINEAS)) {
+    if (!l || typeof l !== 'object' || !Number.isInteger(l.n) || l.n <= 0 || centavos(l.precio) === null) return undefined
+    lineas.push({
+      id: texto(l.id),
+      nombre: texto(l.nombre),
+      opciones: texto(l.opciones),
+      valores: Array.isArray(l.valores) ? l.valores.map(texto) : [],
+      n: l.n,
+      precio: pesos(l.precio),
+      deCliente: l.deCliente === true,
+      sinVerificar: l.sinVerificar === true,
+      sinOpcion: l.sinOpcion === true,
+    })
+  }
+  return {
+    enviado: t.enviado,
+    lineas,
+    total: pesos(t.total),
+    entrega: ENTREGAS.includes(t.entrega) ? t.entrega : '',
+    pago: PAGOS.includes(t.pago) ? t.pago : '',
+    direccion: texto(t.direccion),
+    nota: texto(t.nota),
+  }
 }
 
 /**

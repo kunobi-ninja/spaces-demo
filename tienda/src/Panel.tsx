@@ -1,8 +1,8 @@
 import * as React from 'react'
 import { edit, useStore, useStoreStatus } from 'kunobi'
 import { Foto } from './art'
-import { CATALOGO, PEDIDOS, VISITAS, cents, huella, leerCarrito, leerPedidos, lista, opcionesVigentes, pesos, precioSugerido, propio, usePedidos, waDe } from './datos'
-import type { Categoria, Producto, Tienda } from './datos'
+import { CATALOGO, PEDIDOS, VISITAS, cents, comoLoMando, guardarTomado, leerCarrito, leerPedidos, leerTomado, lineaDelCatalogo, lista, precioSugerido, propio, usePedidos, waDe } from './datos'
+import type { Categoria, LineaVista, Producto, Tienda, Tomado } from './datos'
 import { dia, resumirVisitas } from './visitas'
 
 /*
@@ -84,16 +84,6 @@ function Interruptor({ label, on, onChange, ayuda }: { label: string; on: boolea
 const cambiarCatalogo = (f: (d: any) => void) => void edit(CATALOGO, f)
 /** A number box's value in whole units, whatever was typed ("$15.000" is 15000); an empty one is 0. */
 const numeroDe = (v: string) => Number(v.replace(/\D/g, '')) || 0
-/** The unit prices (in pesos) the seller took an order at, one per line, or undefined when there are none. */
-const preciosFijos = (txt: unknown, lineas: number) => {
-  try {
-    const l = typeof txt === 'string' ? JSON.parse(txt) : undefined
-    return Array.isArray(l) && l.length === lineas && l.every((x) => Number.isFinite(x) && x >= 0) ? (l as number[]).map(pesos) : undefined
-  } catch {
-    return undefined
-  }
-}
-
 export function Panel(props: Props) {
   const { seccion } = props
   return (
@@ -110,48 +100,68 @@ export function Panel(props: Props) {
 
 // ── Orders ──────────────────────────────────────────────────────────────────
 
+/** An order's lines, delivery, payment, note and total, as `t` has them. */
+function Lineas({ w, dinero, t }: { w: W; dinero: (pesos: number) => string; t: Tomado }) {
+  const p = w.panel
+  return (
+    <>
+      <ul>
+        {t.lineas.map((it: LineaVista, i) => (
+          <li key={i}>
+            <span>
+              {it.n} × {it.nombre}
+              {it.opciones && <small> ({it.opciones})</small>}
+              {it.deCliente && <small className="td-alerta"> · {p.notInCatalog}</small>}
+              {it.sinOpcion && <small className="td-alerta"> · {p.optionGone}</small>}
+              {it.sinVerificar && <small className="td-alerta"> · {p.optionsUnchecked}</small>}
+            </span>
+            <span>{dinero(it.precio * it.n)}</span>
+          </li>
+        ))}
+      </ul>
+      <footer>
+        <span>
+          {t.entrega === 'envio' ? p.shipTo({ address: t.direccion }) : t.entrega === 'retiro' ? p.pickup : p.noDelivery} · {propio(w.pay, t.pago) ?? p.noPayment}
+          {t.nota && <em> · “{t.nota}”</em>}
+        </span>
+        <b>{dinero(t.total)}</b>
+      </footer>
+    </>
+  )
+}
+
 function Pedidos({ w, dinero, locale, tienda, productos }: Props) {
   const p = w.panel
   const { clientes, estados, estado } = usePedidos()
   const [filtro, setFiltro] = React.useState('activos')
   const delCatalogo = new Map(productos.map((x) => [x.id, x]))
-  // Each order as the seller should read it. Its customer wrote it, so while it is new its prices are
-  // worked out again from today's catalog (by product id), and lines with a product, option or stock
-  // that is gone are marked. Once the seller takes it (any other state), the prices they saw then are
-  // kept with the state, so a later price change or a deleted product never rewrites it. The
-  // seller's state counts only while the order is still the one it was given to.
+  // Each order as the seller should read it. Its customer wrote it, so a new order is read against
+  // today's catalog: its prices, names and options come from the catalog (by product id and the
+  // chosen values), and whatever only the customer says is marked. Once the seller takes it (any
+  // other state), it is shown as they took it (`Tomado`, kept in the seller's own row), whatever the
+  // catalog or the customer's row say afterwards; a later change by the customer shows beside it.
   const todos = Object.entries(clientes)
     .flatMap(([id, c]) =>
       leerPedidos(c?.pedidos, id).map((o) => {
-        const h = huella(o)
+        const lineasHoy = o.items.map((it) => lineaDelCatalogo(it, delCatalogo.get(it.id)))
+        const totalHoy = lineasHoy.reduce((s, it) => s + it.precio * it.n, 0)
         const guardado = propio(estados, o.id)
-        const vigente = Boolean(guardado) && guardado.huella === h && (ESTADOS as readonly string[]).includes(guardado.estado)
-        const estadoActual: string = vigente ? guardado.estado : 'nuevo'
-        const fijos = estadoActual !== 'nuevo' && Number.isFinite(guardado?.total) ? preciosFijos(guardado.precios, o.items.length) : undefined
-        const lineas = o.items.map((it, i) => {
-          const x = delCatalogo.get(it.id)
-          return {
-            ...it,
-            nombre: x?.nombre ?? (it.nombre || it.id),
-            cobrar: fijos ? fijos[i] : (x?.precio ?? 0),
-            falta: !fijos && !x,
-            sinOpcion: !fijos && Boolean(x) && (x!.estado === 'agotado' || (it.valores.length > 0 && !opcionesVigentes(x!, it.valores, true))),
-          }
-        })
-        const total = fijos ? pesos(guardado.total) : lineas.reduce((s, it) => s + it.cobrar * it.n, 0)
-        const distinto = !fijos && (o.total !== total || lineas.some((it) => it.falta || it.cobrar !== it.precio))
+        const elegido = (ESTADOS as readonly string[]).includes(guardado?.estado) ? (guardado.estado as string) : 'nuevo'
+        const tomado = elegido !== 'nuevo' ? leerTomado(guardado?.pedido) : undefined
+        const hoy: Tomado = { enviado: comoLoMando(o), lineas: lineasHoy, total: totalHoy, entrega: o.entrega, pago: o.pago, direccion: o.direccion, nota: o.nota }
+        const visto = tomado ?? hoy
         return {
           ...o,
-          lineas,
-          huella: h,
-          enviado: o.total,
-          total,
-          distinto,
-          cambiado: Boolean(guardado?.estado) && !vigente,
+          ...visto,
+          hoy,
+          tomado,
+          totalEnviado: o.total,
+          distinto: !tomado && (o.total !== totalHoy || lineasHoy.some((it, i) => it.deCliente || it.precio !== o.items[i].precio)),
+          cambiado: Boolean(tomado) && tomado!.enviado !== hoy.enviado,
           cliente: id,
           nombre: typeof c?.nombre === 'string' ? c.nombre.slice(0, 80) : '',
           telefono: typeof c?.telefono === 'string' ? c.telefono : '',
-          estado: estadoActual,
+          estado: tomado ? elegido : 'nuevo',
         }
       }),
     )
@@ -164,18 +174,11 @@ function Pedidos({ w, dinero, locale, tienda, productos }: Props) {
   const ejemplos = Object.keys(clientes).filter((id) => id.startsWith('muestra-'))
   const mostrados = todos.filter((o) => (filtro === 'todos' ? true : filtro === 'activos' ? !['entregado', 'cancelado'].includes(o.estado) : o.estado === filtro))
 
-  // Taking an order keeps the prices shown now (a new order: today's catalog; one taken already: the
-  // ones kept then). Back to new, it is checked against the catalog again.
+  // Taking an order keeps it as shown now; one taken already keeps what was taken then. Back to new,
+  // it is read against the catalog again.
   const cambiarEstado = (o: (typeof todos)[number], e: string) =>
     void edit(PEDIDOS, (d: any) => {
-      const fijar = e !== 'nuevo'
-      d.estados[o.id] = {
-        ...propio(d.estados, o.id),
-        estado: e,
-        huella: o.huella,
-        total: fijar ? cents(o.total) : null,
-        precios: fijar ? JSON.stringify(o.lineas.map((it) => cents(it.cobrar))) : null,
-      }
+      d.estados[o.id] = { ...propio(d.estados, o.id), estado: e, pedido: e === 'nuevo' ? null : guardarTomado(o.tomado ?? o.hoy) }
     })
   const borrarEjemplos = () =>
     void edit(PEDIDOS, (d: any) => {
@@ -253,32 +256,19 @@ function Pedidos({ w, dinero, locale, tienda, productos }: Props) {
                     ))}
                   </select>
                 </header>
-                <ul>
-                  {o.lineas.map((it, i) => (
-                    <li key={i}>
-                      <span>
-                        {it.n} × {it.nombre}
-                        {it.opciones && <small> ({it.opciones})</small>}
-                        {it.falta && <small className="td-alerta"> · {p.notInCatalog}</small>}
-                        {it.sinOpcion && <small className="td-alerta"> · {p.optionGone}</small>}
-                      </span>
-                      <span>{dinero(it.cobrar * it.n)}</span>
-                    </li>
-                  ))}
-                </ul>
+                <Lineas w={w} dinero={dinero} t={o} />
                 {o.distinto && (
                   <p className="td-alerta" role="alert">
-                    {p.priceMismatch({ sent: dinero(o.enviado) })}
+                    {p.priceMismatch({ sent: dinero(o.totalEnviado) })}
                   </p>
                 )}
-                {o.cambiado && <p className="td-alerta">{p.orderChanged}</p>}
-                <footer>
-                  <span>
-                    {o.entrega === 'envio' ? p.shipTo({ address: o.direccion }) : o.entrega === 'retiro' ? p.pickup : p.noDelivery} · {propio(w.pay, o.pago) ?? p.noPayment}
-                    {o.nota && <em> · “{o.nota}”</em>}
-                  </span>
-                  <b>{dinero(o.total)}</b>
-                </footer>
+                {o.cambiado && (
+                  <div className="td-cambio" role="alert">
+                    <p className="td-alerta">{p.orderChanged}</p>
+                    <small>{p.orderChangedNow}</small>
+                    <Lineas w={w} dinero={dinero} t={o.hoy} />
+                  </div>
+                )}
                 {wa ? (
                   <a className="td-btn td-btn-wa" href={`https://wa.me/${wa}?text=${encodeURIComponent(hola)}`} target="_blank" rel="noreferrer">
                     {p.reply}

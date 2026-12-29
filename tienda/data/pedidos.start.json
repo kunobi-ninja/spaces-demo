@@ -8,7 +8,7 @@
       "pago": "transferencia",
       "carrito": "{}",
       "actualizado": "2026-12-20T14:10:00.000Z",
-      "pedidos": "[{\"id\": \"muestra-1:a\", \"numero\": \"T-0001\", \"fecha\": \"2026-12-20T14:10:00.000Z\", \"items\": [{\"id\": \"remera\", \"nombre\": \"Remera de algodón\", \"opciones\": \"Talle M · Color Negro\", \"n\": 2, \"precio\": 18000}, {\"id\": \"taza\", \"nombre\": \"Taza de cerámica\", \"opciones\": \"Color Verde\", \"n\": 1, \"precio\": 9500}], \"total\": 45500, \"pago\": \"transferencia\", \"entrega\": \"envio\", \"direccion\": \"Rosario, Santa Fe\", \"nota\": \"Es para regalar\"}]"
+      "pedidos": "[{\"id\":\"muestra-1:a\",\"numero\":\"T-0001\",\"fecha\":\"2026-12-20T14:10:00.000Z\",\"items\":[{\"id\":\"remera\",\"nombre\":\"Remera de algodón\",\"opciones\":\"Talle M · Color Negro\",\"n\":2,\"precio\":18000,\"valores\":[\"M\",\"Negro\"]},{\"id\":\"taza\",\"nombre\":\"Taza de cerámica\",\"opciones\":\"Color Verde\",\"n\":1,\"precio\":9500,\"valores\":[\"Verde\"]}],\"total\":45500,\"pago\":\"transferencia\",\"entrega\":\"envio\",\"direccion\":\"Rosario, Santa Fe\",\"nota\":\"Es para regalar\"}]"
     },
     "muestra-2": {
       "nombre": "Martín (ejemplo)",
@@ -18,16 +18,14 @@
       "pago": "efectivo",
       "carrito": "{}",
       "actualizado": "2026-12-22T18:30:00.000Z",
-      "pedidos": "[{\"id\": \"muestra-2:a\", \"numero\": \"T-0002\", \"fecha\": \"2026-12-22T18:30:00.000Z\", \"items\": [{\"id\": \"caja\", \"nombre\": \"Caja de regalo\", \"opciones\": \"\", \"n\": 1, \"precio\": 16500}], \"total\": 16500, \"pago\": \"efectivo\", \"entrega\": \"retiro\", \"direccion\": \"\", \"nota\": \"\"}]"
+      "pedidos": "[{\"id\":\"muestra-2:a\",\"numero\":\"T-0002\",\"fecha\":\"2026-12-22T18:30:00.000Z\",\"items\":[{\"id\":\"caja\",\"nombre\":\"Caja de regalo\",\"opciones\":\"\",\"n\":1,\"precio\":16500,\"valores\":[]}],\"total\":16500,\"pago\":\"efectivo\",\"entrega\":\"retiro\",\"direccion\":\"\",\"nota\":\"\"}]"
     }
   },
   "estados": {
     "muestra-1:a": {
       "estado": "pagado",
       "nota": "",
-      "huella": "1ffnrw08fnzer",
-      "total": 4550000,
-      "precios": "[1800000, 950000]"
+      "pedido": "{\"enviado\":\"[[[\\\"remera\\\",\\\"Remera de algodón\\\",\\\"Talle M · Color Negro\\\",[\\\"M\\\",\\\"Negro\\\"],2,18000],[\\\"taza\\\",\\\"Taza de cerámica\\\",\\\"Color Verde\\\",[\\\"Verde\\\"],1,9500]],45500,\\\"envio\\\",\\\"transferencia\\\",\\\"Rosario, Santa Fe\\\",\\\"Es para regalar\\\"]\",\"lineas\":[{\"id\":\"remera\",\"valores\":[\"M\",\"Negro\"],\"n\":2,\"deCliente\":false,\"sinVerificar\":false,\"sinOpcion\":false,\"nombre\":\"Remera de algodón\",\"precio\":1800000,\"opciones\":\"Talle M · Color Negro\"},{\"id\":\"taza\",\"valores\":[\"Verde\"],\"n\":1,\"deCliente\":false,\"sinVerificar\":false,\"sinOpcion\":false,\"nombre\":\"Taza de cerámica\",\"precio\":950000,\"opciones\":\"Color Verde\"}],\"total\":4550000,\"entrega\":\"envio\",\"pago\":\"transferencia\",\"direccion\":\"Rosario, Santa Fe\",\"nota\":\"Es para regalar\"}"
     }
   }
 }

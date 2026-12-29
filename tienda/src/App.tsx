@@ -269,6 +269,10 @@ const CSS = `
 .td-pedido ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; font-size: 14px; }
 .td-pedido li { display: flex; justify-content: space-between; gap: 10px; }
 .td-pedido li small { color: var(--td-tenue); }
+.td-pedido li small.td-alerta { color: hsl(var(--destructive)); }
+.td-cambio { display: grid; gap: 8px; padding: 10px 12px; border-radius: 12px; border: 1px dashed hsl(var(--destructive)); }
+.td-cambio p { margin: 0; }
+.td-cambio > small { color: var(--td-tenue); font-size: 12px; }
 .td-pedido footer { display: flex; justify-content: space-between; gap: 10px; font-size: 13px; color: var(--td-tenue); border-top: 1px solid var(--td-borde); padding-top: 10px; }
 .td-pedido footer b { font-size: 18px; color: hsl(var(--foreground)); }
 .td-e-nuevo { border-left-color: var(--td-acento); }
