@@ -1,0 +1,52 @@
+{
+  "clientes": {
+    "muestra-1": {
+      "nombre": "Ana (ejemplo)",
+      "telefono": "",
+      "entrega": "envio",
+      "direccion": "Rosario, Santa Fe",
+      "pago": "efectivo",
+      "carrito": "{}",
+      "actualizado": "2026-12-28T11:45:00.000Z",
+      "cumple": "12-30",
+      "pedidos": "[{\"id\":\"muestra-1:a\",\"numero\":\"T-0001\",\"fecha\":\"2026-12-20T14:10:00.000Z\",\"items\":[{\"id\":\"remera\",\"nombre\":\"Remera de algodón\",\"opciones\":\"Talle M · Color Negro\",\"valores\":[\"M\",\"Negro\"],\"n\":2,\"precio\":18000},{\"id\":\"taza\",\"nombre\":\"Taza de cerámica\",\"opciones\":\"Color Verde\",\"valores\":[\"Verde\"],\"n\":1,\"precio\":9500}],\"subtotal\":45500,\"envio\":8000,\"total\":48950,\"pago\":\"transferencia\",\"entrega\":\"envio\",\"zona\":\"interior\",\"direccion\":\"Rosario, Santa Fe\",\"cupon\":\"BIENVENIDA10\",\"nota\":\"Es para regalar\",\"abrir\":false},{\"id\":\"muestra-1:b\",\"numero\":\"T-0003\",\"fecha\":\"2026-12-28T11:45:00.000Z\",\"items\":[{\"id\":\"remera\",\"nombre\":\"Remera de algodón\",\"opciones\":\"Talle L · Color Blanco\",\"valores\":[\"L\",\"Blanco\"],\"n\":1,\"precio\":18000}],\"subtotal\":18000,\"envio\":8000,\"total\":24200,\"pago\":\"efectivo\",\"entrega\":\"envio\",\"zona\":\"interior\",\"direccion\":\"Rosario, Santa Fe\",\"cupon\":\"\",\"nota\":\"\",\"abrir\":false}]"
+    },
+    "muestra-2": {
+      "nombre": "Martín (ejemplo)",
+      "telefono": "",
+      "entrega": "retiro",
+      "direccion": "",
+      "pago": "efectivo",
+      "carrito": "{}",
+      "actualizado": "2026-12-22T18:30:00.000Z",
+      "cumple": "04-12",
+      "pedidos": "[{\"id\":\"muestra-2:a\",\"numero\":\"T-0002\",\"fecha\":\"2026-12-22T18:30:00.000Z\",\"items\":[{\"id\":\"caja\",\"nombre\":\"Caja de regalo\",\"opciones\":\"\",\"valores\":[],\"n\":1,\"precio\":12900}],\"subtotal\":12900,\"envio\":0,\"total\":11610,\"pago\":\"efectivo\",\"entrega\":\"retiro\",\"zona\":\"\",\"direccion\":\"\",\"cupon\":\"\",\"nota\":\"\",\"abrir\":false}]"
+    }
+  },
+  "estados": {
+    "muestra-1:a": {
+      "estado": "enviado",
+      "nota": "",
+      "pedido": "{\"subtotal\":4550000,\"envio\":800000,\"zona\":\"Resto del país (por correo)\",\"ajustePago\":-409500,\"porcentajePago\":-10,\"cupon\":\"BIENVENIDA10\",\"descuentoCupon\":455000,\"cuponMotivo\":\"\",\"total\":4485500,\"enviado\":\"[\\\"T-0001\\\",\\\"2026-12-20T14:10:00.000Z\\\",[[\\\"remera\\\",\\\"Remera de algodón\\\",\\\"Talle M · Color Negro\\\",[\\\"M\\\",\\\"Negro\\\"],2,18000],[\\\"taza\\\",\\\"Taza de cerámica\\\",\\\"Color Verde\\\",[\\\"Verde\\\"],1,9500]],48950,\\\"envio\\\",\\\"interior\\\",\\\"transferencia\\\",\\\"BIENVENIDA10\\\",\\\"Rosario, Santa Fe\\\",\\\"Es para regalar\\\"]\",\"numero\":\"T-0001\",\"fecha\":\"2026-12-20T14:10:00.000Z\",\"nombre\":\"Ana (ejemplo)\",\"telefono\":\"\",\"lineas\":[{\"id\":\"remera\",\"valores\":[\"M\",\"Negro\"],\"n\":2,\"deCliente\":false,\"sinVerificar\":false,\"sinOpcion\":false,\"nombre\":\"Remera de algodón\",\"precio\":1800000,\"opciones\":\"Talle M · Color Negro\"},{\"id\":\"taza\",\"valores\":[\"Verde\"],\"n\":1,\"deCliente\":false,\"sinVerificar\":false,\"sinOpcion\":false,\"nombre\":\"Taza de cerámica\",\"precio\":950000,\"opciones\":\"Color Verde\"}],\"entrega\":\"envio\",\"pago\":\"transferencia\",\"direccion\":\"Rosario, Santa Fe\",\"nota\":\"Es para regalar\",\"abrir\":false}",
+      "pagado": "si",
+      "stock": "si",
+      "cupon": "BIENVENIDA10"
+    },
+    "muestra-2:a": {
+      "estado": "retirar",
+      "nota": "",
+      "pedido": "{\"subtotal\":1290000,\"envio\":0,\"zona\":\"\",\"ajustePago\":-129000,\"porcentajePago\":-10,\"cupon\":\"\",\"descuentoCupon\":0,\"cuponMotivo\":\"\",\"total\":1161000,\"enviado\":\"[\\\"T-0002\\\",\\\"2026-12-22T18:30:00.000Z\\\",[[\\\"caja\\\",\\\"Caja de regalo\\\",\\\"\\\",[],1,12900]],11610,\\\"retiro\\\",\\\"\\\",\\\"efectivo\\\",\\\"\\\",\\\"\\\",\\\"\\\"]\",\"numero\":\"T-0002\",\"fecha\":\"2026-12-22T18:30:00.000Z\",\"nombre\":\"Martín (ejemplo)\",\"telefono\":\"\",\"lineas\":[{\"id\":\"caja\",\"valores\":[],\"n\":1,\"deCliente\":false,\"sinVerificar\":false,\"sinOpcion\":false,\"nombre\":\"Caja de regalo\",\"precio\":1290000,\"opciones\":\"\"}],\"entrega\":\"retiro\",\"pago\":\"efectivo\",\"direccion\":\"\",\"nota\":\"\",\"abrir\":false}",
+      "pagado": "no",
+      "stock": "si",
+      "cupon": ""
+    }
+  },
+  "seguimiento": {
+    "muestra-1": {
+      "pedidos": "[{\"id\":\"muestra-1:a\",\"numero\":\"T-0001\",\"fecha\":\"2026-12-20T14:10:00.000Z\",\"estado\":\"enviado\",\"total\":4485500,\"pagado\":true,\"entrega\":\"envio\",\"actualizado\":\"2026-12-20T14:10:00.000Z\"}]"
+    },
+    "muestra-2": {
+      "pedidos": "[{\"id\":\"muestra-2:a\",\"numero\":\"T-0002\",\"fecha\":\"2026-12-22T18:30:00.000Z\",\"estado\":\"retirar\",\"total\":1161000,\"pagado\":false,\"entrega\":\"retiro\",\"actualizado\":\"2026-12-22T18:30:00.000Z\"}]"
+    }
+  }
+}

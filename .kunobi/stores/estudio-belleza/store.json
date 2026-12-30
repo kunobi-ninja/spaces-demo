@@ -1,0 +1,426 @@
+{
+  "data": "estudio-belleza/data/studio.start.json",
+  "fields": {
+    "about": {
+      "kind": "text"
+    },
+    "absences": {
+      "fields": {
+        "end": {
+          "kind": "text"
+        },
+        "from": {
+          "kind": "text"
+        },
+        "member": {
+          "kind": "text"
+        },
+        "reason": {
+          "kind": "text"
+        },
+        "start": {
+          "kind": "text"
+        },
+        "to": {
+          "kind": "text"
+        }
+      },
+      "kind": "rows"
+    },
+    "address": {
+      "kind": "text"
+    },
+    "agenda": {
+      "fields": {
+        "date": {
+          "kind": "text"
+        },
+        "duration": {
+          "kind": "int",
+          "max": 720,
+          "min": 1
+        },
+        "member": {
+          "kind": "text"
+        },
+        "start": {
+          "kind": "int",
+          "max": 1439,
+          "min": 0
+        }
+      },
+      "kind": "rows"
+    },
+    "area": {
+      "kind": "text"
+    },
+    "buffer": {
+      "kind": "int",
+      "max": 120,
+      "min": 0
+    },
+    "clientUrl": {
+      "kind": "text"
+    },
+    "closures": {
+      "fields": {
+        "date": {
+          "kind": "text"
+        },
+        "note": {
+          "kind": "text"
+        }
+      },
+      "kind": "rows"
+    },
+    "coupons": {
+      "fields": {
+        "active": {
+          "kind": "enum",
+          "values": [
+            "yes",
+            "no"
+          ]
+        },
+        "amount": {
+          "currency": "ARS",
+          "kind": "money"
+        },
+        "code": {
+          "kind": "text"
+        },
+        "kind": {
+          "kind": "enum",
+          "values": [
+            "percent",
+            "fixed"
+          ]
+        },
+        "maxUses": {
+          "kind": "int",
+          "max": 10000,
+          "min": 0
+        },
+        "note": {
+          "kind": "text"
+        },
+        "percent": {
+          "kind": "int",
+          "max": 100,
+          "min": 0
+        },
+        "services": {
+          "kind": "text"
+        },
+        "until": {
+          "kind": "text"
+        }
+      },
+      "kind": "rows"
+    },
+    "decisions": {
+      "fields": {
+        "items": {
+          "kind": "text"
+        }
+      },
+      "kind": "rows"
+    },
+    "deposit": {
+      "kind": "text"
+    },
+    "directions": {
+      "kind": "text"
+    },
+    "faqs": {
+      "fields": {
+        "a": {
+          "kind": "text"
+        },
+        "q": {
+          "kind": "text"
+        }
+      },
+      "kind": "rows"
+    },
+    "giftLeftover": {
+      "kind": "enum",
+      "values": [
+        "keep",
+        "once"
+      ]
+    },
+    "holidays": {
+      "fields": {
+        "name": {
+          "kind": "text"
+        },
+        "open": {
+          "kind": "enum",
+          "values": [
+            "yes",
+            "no"
+          ]
+        },
+        "removed": {
+          "kind": "enum",
+          "values": [
+            "yes",
+            "no"
+          ]
+        }
+      },
+      "kind": "rows"
+    },
+    "hours": {
+      "fields": {
+        "end": {
+          "kind": "text"
+        },
+        "member": {
+          "kind": "text"
+        },
+        "start": {
+          "kind": "text"
+        },
+        "weekday": {
+          "kind": "int",
+          "max": 6,
+          "min": 0
+        }
+      },
+      "kind": "rows"
+    },
+    "instagram": {
+      "kind": "text"
+    },
+    "maxPerDay": {
+      "kind": "int",
+      "max": 50,
+      "min": 0
+    },
+    "name": {
+      "kind": "text"
+    },
+    "notice": {
+      "kind": "int",
+      "max": 10080,
+      "min": 0
+    },
+    "packages": {
+      "fields": {
+        "description": {
+          "kind": "text"
+        },
+        "kind": {
+          "kind": "enum",
+          "values": [
+            "pack",
+            "gift"
+          ]
+        },
+        "name": {
+          "kind": "text"
+        },
+        "price": {
+          "currency": "ARS",
+          "kind": "money"
+        }
+      },
+      "kind": "rows"
+    },
+    "payLink": {
+      "kind": "text"
+    },
+    "payments": {
+      "fields": {
+        "name": {
+          "kind": "text"
+        },
+        "percent": {
+          "kind": "int",
+          "max": 50,
+          "min": 0
+        }
+      },
+      "kind": "rows"
+    },
+    "policies": {
+      "fields": {
+        "text": {
+          "kind": "text"
+        },
+        "title": {
+          "kind": "text"
+        }
+      },
+      "kind": "rows"
+    },
+    "promos": {
+      "fields": {
+        "from": {
+          "kind": "text"
+        },
+        "service": {
+          "kind": "text"
+        },
+        "text": {
+          "kind": "text"
+        },
+        "title": {
+          "kind": "text"
+        },
+        "until": {
+          "kind": "text"
+        }
+      },
+      "kind": "rows"
+    },
+    "requests": {
+      "fields": {
+        "birthday": {
+          "kind": "text"
+        },
+        "busy": {
+          "kind": "text"
+        },
+        "list": {
+          "kind": "text"
+        },
+        "name": {
+          "kind": "text"
+        },
+        "phone": {
+          "kind": "text"
+        }
+      },
+      "kind": "rows"
+    },
+    "reviews": {
+      "fields": {
+        "name": {
+          "kind": "text"
+        },
+        "service": {
+          "kind": "text"
+        },
+        "stars": {
+          "kind": "int",
+          "max": 5,
+          "min": 1
+        },
+        "text": {
+          "kind": "text"
+        }
+      },
+      "kind": "rows"
+    },
+    "services": {
+      "fields": {
+        "active": {
+          "kind": "enum",
+          "values": [
+            "yes",
+            "no"
+          ]
+        },
+        "category": {
+          "kind": "enum",
+          "values": [
+            "masajes",
+            "unas",
+            "faciales",
+            "depilacion",
+            "pestanas"
+          ]
+        },
+        "description": {
+          "kind": "text"
+        },
+        "duration": {
+          "kind": "int",
+          "max": 480,
+          "min": 0
+        },
+        "from": {
+          "kind": "enum",
+          "values": [
+            "yes",
+            "no"
+          ]
+        },
+        "name": {
+          "kind": "text"
+        },
+        "photo": {
+          "kind": "text"
+        },
+        "popular": {
+          "kind": "enum",
+          "values": [
+            "yes",
+            "no"
+          ]
+        },
+        "price": {
+          "currency": "ARS",
+          "kind": "money"
+        },
+        "sale": {
+          "currency": "ARS",
+          "kind": "money"
+        },
+        "saleUntil": {
+          "kind": "text"
+        },
+        "staff": {
+          "kind": "text"
+        }
+      },
+      "kind": "rows"
+    },
+    "tagline": {
+      "kind": "text"
+    },
+    "team": {
+      "fields": {
+        "bio": {
+          "kind": "text"
+        },
+        "categories": {
+          "kind": "text"
+        },
+        "name": {
+          "kind": "text"
+        },
+        "role": {
+          "kind": "text"
+        }
+      },
+      "kind": "rows"
+    },
+    "whatsapp": {
+      "kind": "text"
+    }
+  },
+  "rules": {
+    "own": [
+      "requests"
+    ],
+    "read": {
+      "coupons": {},
+      "decisions": {},
+      "requests": {
+        "others": [
+          "busy"
+        ]
+      }
+    },
+    "roles": {
+      "editor": true
+    }
+  },
+  "types": "estudio-belleza/types/estudio-belleza.store.d.ts",
+  "version": 1,
+  "view": "estudio-belleza/data/studio.json"
+}

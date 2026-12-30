@@ -1,0 +1,111 @@
+{
+  "data": "tienda/data/pedidos.start.json",
+  "fields": {
+    "clientes": {
+      "kind": "rows",
+      "fields": {
+        "nombre": {
+          "kind": "text"
+        },
+        "telefono": {
+          "kind": "text"
+        },
+        "entrega": {
+          "kind": "enum",
+          "values": [
+            "envio",
+            "retiro",
+            "coordinar"
+          ]
+        },
+        "direccion": {
+          "kind": "text"
+        },
+        "pago": {
+          "kind": "enum",
+          "values": [
+            "transferencia",
+            "efectivo",
+            "link"
+          ]
+        },
+        "carrito": {
+          "kind": "text"
+        },
+        "pedidos": {
+          "kind": "text"
+        },
+        "actualizado": {
+          "kind": "text"
+        },
+        "cumple": {
+          "kind": "text"
+        }
+      }
+    },
+    "estados": {
+      "kind": "rows",
+      "fields": {
+        "estado": {
+          "kind": "enum",
+          "values": [
+            "nuevo",
+            "aceptado",
+            "listo",
+            "enviado",
+            "retirar",
+            "entregado",
+            "cancelado"
+          ]
+        },
+        "nota": {
+          "kind": "text"
+        },
+        "pedido": {
+          "kind": "text"
+        },
+        "pagado": {
+          "kind": "enum",
+          "values": [
+            "si",
+            "no"
+          ]
+        },
+        "stock": {
+          "kind": "enum",
+          "values": [
+            "si",
+            "no"
+          ]
+        },
+        "cupon": {
+          "kind": "text"
+        }
+      }
+    },
+    "seguimiento": {
+      "kind": "rows",
+      "fields": {
+        "pedidos": {
+          "kind": "text"
+        }
+      }
+    }
+  },
+  "rules": {
+    "own": [
+      "clientes"
+    ],
+    "read": {
+      "clientes": {},
+      "estados": {},
+      "seguimiento": {}
+    },
+    "roles": {
+      "editor": true
+    }
+  },
+  "types": "tienda/types/tienda-pedidos.store.d.ts",
+  "version": 1,
+  "view": "tienda/data/pedidos.json"
+}

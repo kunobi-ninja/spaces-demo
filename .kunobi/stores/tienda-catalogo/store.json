@@ -1,0 +1,335 @@
+{
+  "data": "tienda/data/catalogo.start.json",
+  "fields": {
+    "nombre": {
+      "kind": "text"
+    },
+    "lema": {
+      "kind": "text"
+    },
+    "color": {
+      "kind": "text"
+    },
+    "whatsapp": {
+      "kind": "text"
+    },
+    "instagram": {
+      "kind": "text"
+    },
+    "alias": {
+      "kind": "text"
+    },
+    "titular": {
+      "kind": "text"
+    },
+    "acepta_transferencia": {
+      "kind": "enum",
+      "values": [
+        "si",
+        "no"
+      ]
+    },
+    "acepta_efectivo": {
+      "kind": "enum",
+      "values": [
+        "si",
+        "no"
+      ]
+    },
+    "acepta_link": {
+      "kind": "enum",
+      "values": [
+        "si",
+        "no"
+      ]
+    },
+    "link_pago": {
+      "kind": "text"
+    },
+    "ajuste_transferencia": {
+      "kind": "int",
+      "min": -50,
+      "max": 50
+    },
+    "ajuste_efectivo": {
+      "kind": "int",
+      "min": -50,
+      "max": 50
+    },
+    "ajuste_link": {
+      "kind": "int",
+      "min": -50,
+      "max": 50
+    },
+    "hace_envios": {
+      "kind": "enum",
+      "values": [
+        "si",
+        "no"
+      ]
+    },
+    "envio_nota": {
+      "kind": "text"
+    },
+    "hace_retiro": {
+      "kind": "enum",
+      "values": [
+        "si",
+        "no"
+      ]
+    },
+    "retiro_nota": {
+      "kind": "text"
+    },
+    "retiro_direccion": {
+      "kind": "text"
+    },
+    "hace_coordinar": {
+      "kind": "enum",
+      "values": [
+        "si",
+        "no"
+      ]
+    },
+    "zonas": {
+      "kind": "rows",
+      "fields": {
+        "nombre": {
+          "kind": "text"
+        },
+        "costo": {
+          "kind": "money",
+          "currency": "ARS"
+        },
+        "orden": {
+          "kind": "int",
+          "min": 0
+        }
+      }
+    },
+    "zona_horaria": {
+      "kind": "text"
+    },
+    "horarios": {
+      "kind": "rows",
+      "fields": {
+        "dia": {
+          "kind": "int",
+          "min": 0,
+          "max": 6
+        },
+        "desde": {
+          "kind": "text"
+        },
+        "hasta": {
+          "kind": "text"
+        }
+      }
+    },
+    "cerrados": {
+      "kind": "rows",
+      "fields": {
+        "fecha": {
+          "kind": "text"
+        },
+        "nota": {
+          "kind": "text"
+        }
+      }
+    },
+    "acepta_cerrado": {
+      "kind": "enum",
+      "values": [
+        "si",
+        "no"
+      ]
+    },
+    "promos": {
+      "kind": "rows",
+      "fields": {
+        "titulo": {
+          "kind": "text"
+        },
+        "texto": {
+          "kind": "text"
+        },
+        "producto": {
+          "kind": "text"
+        },
+        "desde": {
+          "kind": "text"
+        },
+        "hasta": {
+          "kind": "text"
+        },
+        "activa": {
+          "kind": "enum",
+          "values": [
+            "si",
+            "no"
+          ]
+        }
+      }
+    },
+    "categorias": {
+      "kind": "rows",
+      "fields": {
+        "nombre": {
+          "kind": "text"
+        },
+        "orden": {
+          "kind": "int",
+          "min": 0
+        }
+      }
+    },
+    "productos": {
+      "kind": "rows",
+      "fields": {
+        "nombre": {
+          "kind": "text"
+        },
+        "desc": {
+          "kind": "text"
+        },
+        "precio": {
+          "kind": "money",
+          "currency": "ARS"
+        },
+        "oferta": {
+          "kind": "money",
+          "currency": "ARS"
+        },
+        "oferta_hasta": {
+          "kind": "text"
+        },
+        "categoria": {
+          "kind": "text"
+        },
+        "foto": {
+          "kind": "text"
+        },
+        "estado": {
+          "kind": "enum",
+          "values": [
+            "disponible",
+            "nuevo",
+            "pocas",
+            "agotado"
+          ]
+        },
+        "visible": {
+          "kind": "enum",
+          "values": [
+            "si",
+            "no"
+          ]
+        },
+        "opcion": {
+          "kind": "text"
+        },
+        "valores": {
+          "kind": "text"
+        },
+        "opcion2": {
+          "kind": "text"
+        },
+        "valores2": {
+          "kind": "text"
+        },
+        "agotadas": {
+          "kind": "text"
+        },
+        "stock": {
+          "kind": "int",
+          "min": 0
+        },
+        "stock_opciones": {
+          "kind": "text"
+        },
+        "orden": {
+          "kind": "int",
+          "min": 0
+        }
+      }
+    },
+    "costos": {
+      "kind": "rows",
+      "fields": {
+        "costo": {
+          "kind": "money",
+          "currency": "ARS"
+        }
+      }
+    },
+    "ajustes": {
+      "kind": "rows",
+      "fields": {
+        "margen": {
+          "kind": "int",
+          "min": 0,
+          "max": 500
+        },
+        "redondeo": {
+          "kind": "int",
+          "min": 1
+        }
+      }
+    },
+    "cupones": {
+      "kind": "rows",
+      "fields": {
+        "codigo": {
+          "kind": "text"
+        },
+        "tipo": {
+          "kind": "enum",
+          "values": [
+            "porcentaje",
+            "fijo"
+          ]
+        },
+        "porcentaje": {
+          "kind": "int",
+          "min": 0,
+          "max": 100
+        },
+        "monto": {
+          "kind": "money",
+          "currency": "ARS"
+        },
+        "minimo": {
+          "kind": "money",
+          "currency": "ARS"
+        },
+        "vence": {
+          "kind": "text"
+        },
+        "max_usos": {
+          "kind": "int",
+          "min": 0
+        },
+        "activo": {
+          "kind": "enum",
+          "values": [
+            "si",
+            "no"
+          ]
+        }
+      }
+    }
+  },
+  "rules": {
+    "read": {
+      "costos": {},
+      "ajustes": {},
+      "cupones": {}
+    },
+    "roles": {
+      "editor": true
+    }
+  },
+  "types": "tienda/types/tienda-catalogo.store.d.ts",
+  "version": 1,
+  "view": "tienda/data/catalogo.json"
+}
