@@ -32,6 +32,8 @@ export interface Player {
   /** The team picked in the lobby. */
   team: string | null
   spot: string
+  /** The round `spot` was picked in: a spot from an earlier round is not where the student stands now. */
+  round?: number
   emote?: { e: string; at: number }
   /** The log of what was tried, at most MAX_TRIES. */
   tries: Attempt[]
@@ -160,9 +162,17 @@ export function playersIn(state: Record<string, unknown>, present?: readonly str
       tries: Array.isArray(v.tries) ? v.tries.filter((t) => record(t) !== null).slice(-MAX_TRIES) : [],
       joined: Number(v.joined) || 0,
       miss: missIn(v.miss),
+      emote: emoteIn(v.emote),
+      round: Number.isInteger(v.round) ? v.round : undefined,
     })
   }
   return out.sort(byJoined)
+}
+
+/** Another student's emote, kept only when it is one this page wrote: a code and a finite time. */
+function emoteIn(v: unknown): Player['emote'] {
+  const emote = record(v)
+  return emote && typeof emote.e === 'string' && Number.isFinite(emote.at) ? { e: emote.e, at: emote.at as number } : undefined
 }
 
 function missIn(v: unknown): Player['miss'] {

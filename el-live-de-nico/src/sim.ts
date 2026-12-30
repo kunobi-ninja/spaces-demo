@@ -200,7 +200,7 @@ export function nearMiss(word: string): string {
 
 /* ---------- The ops of one event ---------- */
 
-type Raw = c.Player & { round?: number }
+type Raw = c.Player
 
 /** The member who does an event: the team's members who try (all of them when every one is quiet). */
 export function actorOf(stage: c.Stage, ev: SimEvent, bots: readonly SimBot[]): string | null {
@@ -227,7 +227,7 @@ export function simOps(state: Record<string, unknown>, stage: c.Stage, ev: SimEv
   if (done || left <= 0) return []
   const set = (value: unknown, key = c.playerKey(id)): SimOp => ({ type: 'set', key, value })
   const player: c.Player = { ...raw, id, tries: Array.isArray(raw.tries) ? raw.tries : [] }
-  const strip = ({ id: _id, ...v }: c.Player & { round?: number }) => v
+  const strip = ({ id: _id, ...v }: c.Player) => v
   const locks = ctx.locks[ev.team] ?? []
 
   if (ev.kind === 'walk') return raw.spot === ev.spot && raw.round === stage.n ? [] : [set({ ...strip(player), spot: ev.spot, round: stage.n })]

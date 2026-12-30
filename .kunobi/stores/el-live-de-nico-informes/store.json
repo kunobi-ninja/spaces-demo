@@ -22,9 +22,6 @@
     }
   },
   "rules": {
-    "own": [
-      "reports"
-    ],
     "read": {
       "reports": {}
     },

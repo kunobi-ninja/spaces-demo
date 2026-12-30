@@ -107,7 +107,7 @@ export function teamWatch(
     const mine = p.tries.filter((t) => t.n === stage.n)
     if (roster.includes(p.id)) triesBy[p.id] = mine.length
     for (const t of mine) if (!t.ok && teamAt(stage, p.id, t.at) === team) fails[t.lock] = (fails[t.lock] ?? 0) + 1
-    const spot = (p as Player & { round?: number }).round === stage.n ? spotLock[p.spot] : undefined
+    const spot = p.round === stage.n ? spotLock[p.spot] : undefined
     if (spot && roster.includes(p.id) && here(p.id)) at[spot] = (at[spot] ?? 0) + 1
   }
   const weight = (l: LockId) => (fails[l] ?? 0) + (at[l] && since[l] !== undefined ? Math.floor(Math.max(0, now - since[l]!) / STUCK_DWELL_MS) : 0)

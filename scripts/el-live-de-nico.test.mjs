@@ -307,6 +307,12 @@ test('classroom: readers ignore junk and keep a stable order', () => {
   assert.deepEqual(c.playersIn(state)[0].tries, [])
   assert.equal(c.playersIn(state)[0].team, null)
   assert.deepEqual(c.playersIn(state, ['u02']).map((p) => p.id), ['u02'])
+  // Another student's value is written by them: an emote or round this page never writes is left out.
+  const odd = (v) => c.playersIn({ 'p.a': { name: 'Ana', ...v } })[0]
+  for (const emote of [5, 'e1', { e: 5, at: 1 }, { e: 'e1' }, { e: 'e1', at: Infinity }]) assert.equal(odd({ emote }).emote, undefined)
+  assert.deepEqual(odd({ emote: { e: 'e1', at: 7, x: 1 } }).emote, { e: 'e1', at: 7 })
+  assert.equal(odd({ round: '2' }).round, undefined)
+  assert.equal(odd({ round: 2 }).round, 2)
   assert.equal(c.stageIn(state), null)
   assert.equal(c.configIn(state), null)
   assert.deepEqual(c.movesIn(state), {})
@@ -844,6 +850,7 @@ test('report: a stored value that is not a report unpacks to null', () => {
   const changes = {
     version: (p) => (p.v = 2),
     level: (p) => (p.level = 'facil'),
+    'a time no Date holds': (p) => (p.at = 1e300),
     'no students': (p) => delete p.students,
     'five topics': (p) => p.topics.pop(),
     'team index': (p) => (p.students[0][2] = p.teams.length),

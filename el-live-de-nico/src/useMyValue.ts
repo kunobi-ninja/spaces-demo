@@ -13,7 +13,7 @@ import { mergeMine, overlaySettled, retryableWrite } from './round.ts'
  */
 
 /** What this window writes to p.<me>: a Player, and the round its `spot` was walked to in. */
-export type MyValue = Partial<Player> & { round?: number }
+export type MyValue = Partial<Player>
 
 interface Writer {
   apply?: (op: unknown) => Promise<{ status: string }>

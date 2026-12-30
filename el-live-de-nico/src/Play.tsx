@@ -51,7 +51,7 @@ interface Props {
 
 /** What an emote code says, or null for an unknown one. */
 export function emoteOf(code: string | undefined, phrases: readonly string[]): { text: string; emoji: boolean } | null {
-  if (!code) return null
+  if (typeof code !== 'string' || !code) return null
   const k = Number(code.slice(1))
   if (code[0] === 'e' && EMOTES[k]) return { text: EMOTES[k], emoji: true }
   if (code[0] === 's' && phrases[k]) return { text: phrases[k], emoji: false }
@@ -127,7 +127,7 @@ export function Play(props: Props) {
   const here = view.roster.filter((pl) => view.present.includes(pl.id) || pl.id === me)
   // A spot counts in the round it was walked to (see Game.tsx), so a new round starts in the middle.
   const spotOf = (pl: Player) => {
-    const s = pl.id === me ? mySpot : (pl as Player & { round?: number }).round === view.n ? pl.spot : START
+    const s = pl.id === me ? mySpot : pl.round === view.n ? pl.spot : START
     return s && SPOTS[s] ? s : START
   }
   const studioPlayers = placePlayers(here, me, w.you, spotOf, bubble)

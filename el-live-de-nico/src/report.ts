@@ -288,6 +288,8 @@ function unpack(packed: PackedReport): Report {
 }
 
 const isCount = (v: unknown) => typeof v === 'number' && Number.isFinite(v) && v >= 0
+/** A time `new Date` can show: up to 8.64e15 ms, the largest a Date holds. */
+const isDate = (v: unknown) => isCount(v) && (v as number) <= 8.64e15
 const isText = (v: unknown) => typeof v === 'string'
 const isTimeOrNull = (v: unknown) => v === null || isCount(v)
 const isIndex = (length: number) => (v: unknown) => Number.isInteger(v) && (v as number) >= 0 && (v as number) < length
@@ -300,7 +302,7 @@ const isTuple = (v: unknown, shape: ((x: unknown) => boolean)[]) =>
 function isPacked(value: unknown): value is PackedReport {
   if (!value || typeof value !== 'object') return false
   const { v, at, level, minutes, topics, students, teams } = value as Record<string, unknown>
-  if (v !== 1 || !isCount(at) || !LEVELS.includes(level as Level) || !isCount(minutes)) return false
+  if (v !== 1 || !isDate(at) || !LEVELS.includes(level as Level) || !isCount(minutes)) return false
   if (!Array.isArray(topics) || !Array.isArray(students) || !Array.isArray(teams)) return false
   return (
     topics.length === LOCKS.length &&
