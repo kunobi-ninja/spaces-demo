@@ -772,7 +772,8 @@ export function RsvpForm({ c, w, locale, className = '', onSent }: { c: Celebrat
       menu: yes && ask.menu ? form.menu : '',
       plusOne: plus,
       plusMenu: plus && ask.menu ? form.plusMenu : '',
-      extra: yes && ask.extra ? form.extra || 'no' : '',
+      // A choice left blank is null: the store takes only yes or no.
+      extra: yes && ask.extra ? form.extra || 'no' : null,
       allergy: yes ? form.allergy.trim() : '',
       song: yes ? form.song.trim() : '',
       message: form.message.trim(),
