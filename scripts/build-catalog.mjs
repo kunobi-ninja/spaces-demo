@@ -307,7 +307,8 @@ function roomRulesGrant(rules) {
 /** A store's rules as a LiveStore reads them (`own`, `read`, `totals`, `roles`), letting visitors write their rows. */
 function storeRulesGrant(rules) {
   if (!plain(rules) || Object.keys(rules).some((k) => !['own', 'read', 'totals', 'roles'].includes(k))) return false
-  return nonEmpty(rules.own)
+  // A store only the page's editor writes (a teacher's reports) leaves `own` out: guests write nothing there.
+  return nonEmpty(rules.own) || (plain(rules.roles) && rules.roles.editor === true)
 }
 
 /**
@@ -329,7 +330,7 @@ async function checkHosted(repo, id, meta, contents) {
   if (!writes && !['try', 'write'].includes(kunobi.webEdits)) fail('needs kunobi.webEdits: try (or write)')
   for (const [name, room] of rooms) if (!roomRulesGrant(room?.rules)) fail(`has room ${name} without rules that let anyone write (own, host, once or turns)`)
   for (const store of stores) {
-    if (!storeRulesGrant(JSON.parse(contents.get(`.kunobi/stores/${store}/store.json`).toString('utf8')).rules)) fail(`has store ${store} without rules that let a visitor write (own)`)
+    if (!storeRulesGrant(JSON.parse(contents.get(`.kunobi/stores/${store}/store.json`).toString('utf8')).rules)) fail(`has store ${store} without rules that let a visitor write (own, or roles.editor)`)
   }
   await checkPageCode(repo, contents, fail, DESKTOP_ONLY)
 }
