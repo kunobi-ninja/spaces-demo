@@ -1,0 +1,376 @@
+---
+title: "Sala de escape: el live de Nico"
+description: "Una sala de escape de matemática para 3er año, para todo el curso en equipos: abren el estudio de un streamer con números reales, Tales, función lineal, sistemas, probabilidad y estadística, mientras el docente sigue la carrera en tiempo real y se lleva un informe."
+category: play
+players: { min: 3, max: 30 }
+prompts:
+  - "Convertila en una sala de historia sobre la Revolución de Mayo, con 6 preguntas y sus respuestas."
+  - "Que dure 25 minutos, que arranque en nivel Desafío y que cada error cueste 20 segundos."
+  - "Cambiá los equipos por los de mi curso: Los Cóndores, Las Panteras, Fénix y Team Mate."
+  - "Adaptala para 2º año: proporcionalidad, porcentajes, ecuaciones, ángulos, áreas y promedio, con números más chicos."
+lang: es
+i18n:
+  data:
+    live: [title, tagline, story, brag, sign, doorWord, doorHint, "characters[*].tag", "teams[*].name", "colors.*", "spots.*.name", "spots.*.short", "spots.*.help", "locks.*.topic", "locks.*.parts", "locks.*.values.*.*", "locks.*.question", "locks.*.unit", "locks.*.hint", "locks.*.labels.*", "locks.*.byLevel.*.question", "locks.*.byLevel.*.unit", phrases, chat.waiting, chat.solved, chat.wrong, chat.hint, chat.lowTime, chat.live]
+kunobi:
+  page-layout: wide
+  stores: [el-live-de-nico-informes]
+  rooms:
+    el-live-de-nico-room:
+      model: map
+      limits: { participants: 48 }
+      rules:
+        host: [stage, config, moves, grant, lead]
+        own: [p]
+        once: [solved, hint, done]
+        roles: { editor: host }
+  webEdits: write
+---
+
+import '@fontsource/bricolage-grotesque/700.css'
+import '@fontsource/bricolage-grotesque/800.css'
+import '@fontsource/figtree/400.css'
+import '@fontsource/figtree/600.css'
+import '@fontsource/figtree/700.css'
+import '@fontsource/figtree/800.css'
+import '@fontsource/space-mono/400.css'
+import '@fontsource/space-mono/700.css'
+import live from './data/live.json'
+import { Game } from './src/Game'
+import { i18n, useI18n } from '../lib/i18n'
+import translations from './locales/index'
+
+{/*
+  Para adaptar la sala, casi todo está en data/live.json:
+  - La historia (`title`, `tagline`, `story`), el cartel del estudio (`sign`) y la palabra de la puerta
+    (`doorWord`, de 6 letras o más: cada cerradura da un pedazo) con su pista (`doorHint`). El cartel
+    queda apagado hasta que un equipo abre la puerta, así nadie lee la palabra antes.
+  - Los números del juego: nivel con el que arranca (`level`: inicial, medio o desafio; el docente lo cambia
+    antes de empezar), minutos (`minutes`), pistas por equipo (`hints`) y segundos que cuesta cada error
+    (`penaltySeconds`).
+  - Los 8 personajes, los 8 equipos (`teams`: `id` corto sin puntos, nombre y color: rojo, naranja, amarillo,
+    verde, celeste, azul, violeta o rosa; `colors` tiene cómo se dice cada uno), los nombres de los bots, los objetos del estudio (`spots`) y el chat del stream (`chat`).
+  - Los textos de cada cerradura (`locks`): uno por parte de los datos (`parts`; cada alumno del equipo ve
+    una), la pregunta, cómo se escribe la respuesta, la pista que enseña y lo que cambia por nivel (`byLevel`).
+    Los números salen de src/math.ts con una semilla por equipo, así que cada equipo tiene otras respuestas;
+    un texto los nombra como {{dato}} (por ejemplo {{ringShadowCm}}). Los rangos de cada nivel están en
+    `RANGES`, en src/math.ts.
+  - Una cerradura puede ser una pregunta escrita a mano en lugar de una cuenta: en su entrada de `locks`,
+    `"kind": "pregunta"`, sus textos en `parts` (cada alumno ve uno), la pregunta en `question` y las
+    respuestas que valen en `answers` (sin importar mayúsculas, tildes ni un artículo al principio; un número
+    vale escrito con coma o punto). Esa pregunta es la misma para todos los equipos, así que ahí una
+    respuesta pasada de un equipo a otro sí sirve. Así se arma una sala de otra materia sin tocar código.
+  La partida va en la sala el-live-de-nico-room. Cada alumno escribe solo su propia clave (p.<id>: nombre,
+  personaje, equipo, lugar e intentos). Solo el organizador (el dueño del Space, o quien abre el link con la
+  contraseña de organizador) escribe la etapa (`stage`), la configuración (`config`), los cambios de equipo
+  (`moves`) y las pistas regaladas (`grant`). Cada cerradura abierta (solved.<n>.<equipo>.<cerradura>.<quién>),
+  cada pista (hint.<n>.<equipo>.<k>) y la salida de cada equipo (done.<n>.<equipo>.<quién>) se escriben una
+  sola vez. Las reglas no pueden atar esas claves a un equipo: alguien con herramientas de programador podría
+  escribir una de otro equipo, así que cada pantalla ignora las que firma alguien de afuera del equipo.
+  El informe se guarda solo si el organizador aprieta «Guardar informe», en el almacén el-live-de-nico-informes,
+  que solo puede leer la gente del Space y el organizador: un alumno con el link no lo ve.
+  Abajo están las palabras de la página, en español; sus traducciones están en locales/<idioma>.json.
+  Para cambiar un texto para quien lo lee en otro idioma: cambiá el original acá (o en data/) y, en
+  locales/<idioma>.json, dale a la misma clave el texto nuevo sin `from`, para que se muestre en lugar de la
+  traducción anterior.
+*/}
+
+export const WORDS = {
+  scene: 'El estudio: tocá un objeto para ir hasta ahí',
+  waiting_one: '{{n}} persona esperando',
+  waiting_other: '{{n}} personas esperando',
+  you: 'Vos',
+  someone: 'Alguien',
+  bot: 'bot',
+  connecting: 'Conectando…',
+  reconnecting: 'Reconectando…',
+  offlineNote: 'Sin conexión con la sala. Revisá el wifi y volvé a abrir el link.',
+  roomFull: 'La sala está llena: avisale al docente.',
+  joinTitle: 'Tu lugar en el estudio',
+  yourName: 'Tu nombre',
+  namePlaceholder: 'Como te dicen en clase',
+  saveName: 'Guardar',
+  pickCharacter: 'Elegí tu personaje',
+  pickTeam: 'Elegí tu equipo',
+  inYourTeam: 'ya está en tu equipo',
+  members_one: '{{count}} adentro',
+  members_other: '{{count}} adentro',
+  movedBy: 'El docente te pasó a {{team}}.',
+  join: 'Entrar al estudio',
+  joined: 'Adentro como {{name}}. Podés cambiar todo hasta que arranque.',
+  saveRetrying: 'Guardando tu cambio…',
+  waitingTeacher: 'Esperando al docente…',
+  joiningTeam: 'La partida ya arrancó: te estamos sumando a un equipo…',
+  nextRound: 'Terminó la partida. Esperá la próxima.',
+  teacherSet: 'Nivel {{level}} · {{minutes}} min',
+  levels: { inicial: 'Inicial', medio: 'Medio', desafio: 'Desafío' },
+  nobodyYet: 'Todavía nadie',
+  noTeam: 'Sin equipo',
+  howTitle: 'Cómo se juega:',
+  howBody: 'cada uno ve una parte distinta de los datos, así que hablen y júntenlas. Cada error le resta {{penalty}} segundos al equipo y tienen {{hints}} pistas.',
+  practiceChip: 'Práctica con bots',
+  practiceNote: 'No hay sala compartida: jugás con bots de compañeros y ves sus datos como notas.',
+  practiceStart: 'Jugar con bots',
+  practiceBanner: 'Práctica · tus compañeros son bots',
+  hudLabel: 'Tu equipo',
+  timeLeft: 'Tiempo que queda',
+  penalty: '−{{penalty}} s',
+  progress_one: '{{count}} de {{total}} abierta',
+  progress_other: '{{count}} de {{total}} abiertas',
+  statusOpen: 'Abierta',
+  statusShut: 'Cerrada',
+  hint: 'Pista',
+  hintFor: 'Pedir pista para {{spot}}',
+  hintAsk: '¿Usan 1 de sus {{left}} pistas en «{{spot}}»? La ve todo el equipo.',
+  hintYes: 'Sí, pedirla',
+  hintNo: 'Mejor no',
+  hintGoTo: 'Andá a una cerradura y pedí la pista desde ahí.',
+  hintSolved: 'Esta ya está abierta: guardá la pista para otra.',
+  hintShown: 'La pista de esta cerradura ya está abajo de la pregunta.',
+  hintNone: 'No les quedan pistas. ¡Ustedes pueden!',
+  hintFailed: 'No se pudo pedir la pista. Probá de nuevo.',
+  hintBy: 'La pidió {{name}}',
+  hintByMe: 'La pediste vos',
+  hintsTitle: 'Pistas del equipo',
+  chatTitle: 'Chat',
+  talk: 'Reacciones',
+  emote: 'Reaccionar con {{emoji}}',
+  mute: 'Silenciar',
+  unmute: 'Activar sonido',
+  yourData: 'Tus datos',
+  dataOf: 'Dato de {{name}}',
+  readingMate: 'Estás viendo los datos de {{name}}.',
+  noDataHere: 'No tenés datos de esta cerradura.',
+  askMates_one: '{{names}} tiene datos de acá: ¡hablen!',
+  askMates_other: '{{names}} tienen datos de acá: ¡hablen!',
+  yourAnswer: 'Tu respuesta',
+  try: 'Probar',
+  undo: 'Borrar',
+  clear: 'De nuevo',
+  right: '¡Abierta! Ganaron letras para la puerta.',
+  wrong: 'No es esa. −{{penalty}} s para el equipo.',
+  repeat: 'Esa ya la probaron y no era. No cuenta.',
+  unsaved: 'No se pudo guardar, probá de nuevo.',
+  back: 'Mapa',
+  backLabel: 'Volver al mapa',
+  openedBy: 'La abrió {{name}}',
+  openedByMe: '¡La abriste vos!',
+  pieceLabel: 'Letras',
+  piecesTitle: 'Las letras de las cerraduras',
+  doorReady: '¡Tienen todas las letras! ¿Qué palabra forman?',
+  doorWord: 'La palabra',
+  openDoor: 'Abrir',
+  doorMissing_one: 'Falta abrir {{count}} cerradura:',
+  doorMissing_other: 'Falta abrir {{count}} cerraduras:',
+  overviewTitle: '¿A dónde vas?',
+  overviewTip: 'Tocá un objeto del estudio para ir hasta ahí y abrir su cerradura.',
+  myDataTitle: 'Tenés datos de',
+  noDataYet: 'Todavía no tenés datos: acercate a tus compañeros.',
+  goThere: 'Ir',
+  teamTitle: 'Tu equipo',
+  away: 'se desconectó',
+  getReady: '¡Prepárense!',
+  pausedTitle: 'Pausa del docente',
+  pausedBody: 'El reloj está frenado. Esperen la señal para seguir.',
+  days: ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'],
+  endLive: '¡Están en vivo!',
+  endTimeUp: 'Se cortó la transmisión',
+  endTimeUpTitle: 'Se les acabó el tiempo, pero no la racha',
+  endOverTitle: 'El docente cerró la partida',
+  endOverKicker: 'Fin de la partida',
+  endPlace: 'Puesto',
+  placeShort: '{{place}}°',
+  ofTeams_one: 'de {{count}} equipo',
+  ofTeams_other: 'de {{count}} equipos',
+  endTime: 'Tiempo',
+  endLocks: 'Cerraduras',
+  endHints: 'Pistas usadas',
+  crewTitle: 'El equipo',
+  recDoor: 'abrió la puerta del set',
+  recOpened: 'abrió «{{spot}}»',
+  recOpenedMany_one: 'abrió {{count}} cerradura',
+  recOpenedMany_other: 'abrió {{count}} cerraduras',
+  recFirst: 'se animó a probar primero',
+  recHint: 'pidió la pista justa',
+  recData: 'sus datos abrieron «{{spot}}»',
+  recTried: 'puso cabeza en las cuentas',
+  recCrew: 'bancó al equipo de principio a fin',
+  waitOthers: 'Los otros equipos siguen jugando…',
+  raceFinal: 'Así terminó la carrera',
+  again: 'Jugar otra vez',
+  locksOpen_one: '{{count}}/{{total}}',
+  locksOpen_other: '{{count}}/{{total}}',
+  teacherLink: 'Soy el docente',
+  orgBadge: 'Modo docente',
+  orgRound: 'Partida {{n}}',
+  orgPhase: { lobby: 'Sala de espera', countdown: 'Arrancando', play: 'En juego', paused: 'En pausa', end: 'Terminada' },
+  viewRace: 'Carrera',
+  viewPrivate: 'Vista privada',
+  viewReport: 'Informe',
+  viewsLabel: 'Qué mostrar',
+  projectorTitle: 'Esto se ve en el proyector',
+  projectorBody: 'Muestra nombres e intentos de cada alumno. ¿Abrir igual?',
+  projectorYes: 'Abrir igual',
+  projectorNo: 'Cancelar',
+  projectorTip: 'Tip: abrí este mismo link en tu celular y mirá el detalle desde ahí.',
+  setupTitle: 'Preparen el estudio',
+  setupBody: 'Los chicos entran con el link, ponen su nombre y eligen equipo. Vos elegís cómo se juega y arrancás.',
+  studentsHere_one: 'alumno adentro',
+  studentsHere_other: 'alumnos adentro',
+  noStudents: 'Todavía no entró nadie. Compartí el link con el curso.',
+  simTry: 'Probar con una clase simulada',
+  simTryNote: '16 alumnos bot en 4 equipos juegan una partida entera: ves la carrera, la vista privada y el informe. No se guarda nada.',
+  simBanner: 'Clase simulada · no se guarda nada',
+  simSpeed: 'Velocidad',
+  simNormal: 'Normal',
+  simFast: 'Rápido (x10)',
+  simExit: 'Salir de la simulación',
+  simRealStudents_one: 'Entró {{count}} alumno de verdad',
+  simRealStudents_other: 'Entraron {{count}} alumnos de verdad',
+  settingsTitle: 'Cómo se juega',
+  levelLabel: 'Nivel',
+  levelHelp: { inicial: 'Números redondos, sin negativos', medio: 'Negativos, promedio y sistemas completos', desafio: 'Probabilidad, números finos y datos que despistan' },
+  minutesLabel: 'Minutos',
+  teamsLabel: 'Equipos',
+  teamsHelp: 'De 3 a 6 alumnos cada uno. Para {{count}} alumnos sugerimos {{n}}.',
+  less: 'Menos',
+  more: 'Más',
+  start: 'Empezar',
+  startHint: 'Arranca una cuenta regresiva de 3 segundos en todas las pantallas.',
+  startNeedsStudents: 'Esperá a que entre al menos un alumno.',
+  noTeamCol: 'Sin equipo',
+  moveTip: 'Para cambiar a alguien de equipo, tocá su nombre y después el equipo nuevo.',
+  movePick: '¿A qué equipo pasa {{name}}?',
+  moveHere: 'Pasar acá',
+  moveCancel: 'Cancelar',
+  movedMark: 'lo pasaste vos',
+  emptyTeam: 'Nadie todavía',
+  savedReports: 'Informes guardados',
+  proposalTitle: 'Antes de empezar, un ajuste',
+  proposalMoves_one: 'Para que cada equipo tenga de 3 a 6, cambia {{count}} alumno:',
+  proposalMoves_other: 'Para que cada equipo tenga de 3 a 6, cambian {{count}} alumnos:',
+  proposalMove: '{{name}} pasa a {{team}}',
+  proposalJoin: '{{name}} entra a {{team}}',
+  proposalReason: {
+    sizeLimits_one: 'Con {{students}} alumnos y equipos de 3 a 6, se juega en un solo equipo (pediste {{asked}}).',
+    sizeLimits_other: 'Con {{students}} alumnos y equipos de 3 a 6, se juega con {{count}} equipos (pediste {{asked}}).',
+    keptChoices_one: 'Se juega en un solo equipo (pediste {{asked}}), así nadie deja el equipo que eligió.',
+    keptChoices_other: 'Se juega con {{count}} equipos (pediste {{asked}}), así casi nadie deja el equipo que eligió.',
+  },
+  proposalStart: 'Repartir y empezar',
+  proposalAdjust: 'Ajustar a mano',
+  legendOpen: 'Abierta',
+  legendTrying: 'Intentando',
+  legendShut: 'Cerrada',
+  raceTime: 'Tiempo',
+  teamSize_one: '{{count}} integrante',
+  teamSize_other: '{{count}} integrantes',
+  teamOut: '¡En vivo!',
+  teamOutIn: 'Salieron en {{time}}',
+  teamTimeUp: 'Sin tiempo',
+  teamLocks: '{{count}} de {{total}}',
+  doorShut: 'Puerta cerrada',
+  doorReadyRace: 'Frente a la puerta',
+  pause: 'Pausar',
+  resume: 'Seguir',
+  end: 'Terminar',
+  endAsk: '¿Terminar la partida para todos?',
+  endAskBody: 'Los relojes se frenan y cada equipo ve su resultado.',
+  endYes: 'Sí, terminar',
+  endNo: 'Seguir jugando',
+  pausedBanner: 'Pausa: los relojes de todos están frenados',
+  countdownBanner: '¡Arranca en {{count}}!',
+  newRound: 'Nueva partida',
+  newRoundHint: 'Con los mismos equipos y la misma configuración; antes podés cambiar algo.',
+  seeReport: 'Ver informe',
+  raceOver: 'Así terminó la carrera',
+  raceChip: 'Stream sin empezar',
+  privateNote: 'Solo para vos: no lo proyectes.',
+  classFails: 'Errores por tema, en toda la clase',
+  stuckOn: 'Trabados en {{spot}}',
+  stuckNone: 'Sin trabas por ahora',
+  outNote: 'Ya salieron',
+  failsNone: 'Ningún error todavía',
+  hintsUsed: 'Pistas: usaron {{used}} de {{total}}',
+  grantHint: '+1 pista',
+  grantLabel: 'Regalar una pista a {{team}}',
+  granted_one: 'Le regalaste {{count}}',
+  granted_other: 'Le regalaste {{count}}',
+  membersTitle: 'Integrantes',
+  quietMark: 'sin intentos',
+  awayMark: 'se desconectó',
+  lateMark: 'se sumó después',
+  movedInMark: 'vino de {{team}}',
+  movedOutMark: 'pasó a {{team}}',
+  tries_one: '{{count}} intento',
+  tries_other: '{{count}} intentos',
+  moveTo: 'Cambiar a {{name}} de equipo',
+  moveStay: 'Dejar acá',
+  reportTitle: 'Informe de la partida {{n}}',
+  reportSavedTitle: 'Informe del {{date}}',
+  reportMeta: '{{teams}} · nivel {{level}} · {{minutes}} min',
+  reportTeams_one: '{{count}} equipo',
+  reportTeams_other: '{{count}} equipos',
+  noGrade: 'No es una nota: muestra qué temas costaron y cómo trabajó cada equipo.',
+  headStruggle: 'Lo que más costó: {{topic}}.',
+  headStruggleDetail_one: '{{count}} de {{of}} equipos necesitó pista.',
+  headStruggleDetail_other: '{{count}} de {{of}} equipos necesitaron pista.',
+  headNone: 'Ningún equipo necesitó pista y todos abrieron los seis temas: el curso anduvo firme.',
+  headUnopened_one: 'Lo abrió {{count}} de {{of}} equipos, sin pedir pista.',
+  headUnopened_other: 'Lo abrieron {{count}} de {{of}} equipos, sin pedir pista.',
+  headMissing: 'Quedaron temas sin abrir: {{topics}}.',
+  moreTopics: '{{count}} más',
+  headMissingDetail_one: 'A {{count}} equipo le faltó abrirlos, sin pedir pista.',
+  headMissingDetail_other: 'A {{count}} equipos les faltó abrirlos, sin pedir pista.',
+  headNext: 'Para la próxima clase, conviene repasar {{topics}}.',
+  headOut: '{{out}} de {{of}} equipos abrieron la puerta.',
+  topicsTitle: 'Por tema',
+  colTopic: 'Tema',
+  colOpened: 'Lo abrieron',
+  colTries: 'Intentos (mediana)',
+  colTime: 'Tiempo hasta abrirla (mediana)',
+  colHints: 'Pistas',
+  openedOf: '{{count}} de {{of}}',
+  studentsTitle: 'Por alumno',
+  colStudent: 'Alumno',
+  colTeam: 'Equipo',
+  colRight: 'Acertó en',
+  colTriesBy: 'Intentos',
+  colParts: 'Datos que aportó',
+  partsUsed: '{{used}} de {{held}} usados',
+  topicsOpenedOnly: 'Intentos y tiempo cuentan solo los equipos que abrieron cada tema: un tema que pocos abrieron no es un tema fácil.',
+  none: '—',
+  teamsTitle: 'Por equipo: trabajo en equipo',
+  colMembers: 'Integrantes',
+  colLocks: 'Cerraduras',
+  colOut: 'Salió en',
+  colSpread: 'Cómo se repartieron los intentos',
+  colQuiet: 'Sin intentos',
+  spread: { low: 'Casi todo uno solo', mid: 'Repartido a medias', high: 'Bien repartido' },
+  notOut: 'No salió',
+  save: 'Guardar informe',
+  saving: 'Guardando…',
+  saved: 'Guardado en el Space',
+  saveFailed: 'No se pudo guardar. Probá de nuevo.',
+  saveOffWeb: 'En una prueba en la web no se guarda nada: el informe queda en esta pantalla.',
+  saveOffSim: 'Es una clase simulada: el informe no se guarda.',
+  saveLoading: 'Buscando dónde guardarlo…',
+  saveUnavailable: 'Ahora no se puede guardar en este Space.',
+  saveNoRights: 'Para guardarlo, abrí la sala desde Kunobi o con la contraseña de docente.',
+  saveNote: 'Queda guardado en este Space: los alumnos no lo ven.',
+  savedTitle: 'Informes guardados',
+  savedNone: 'Todavía no guardaste ningún informe.',
+  savedRow: '{{teams}} · nivel {{level}}',
+  openSaved: 'Abrir',
+  reportBack: 'Volver',
+  orgFailed: 'No llegó a la sala. Probá de nuevo.',
+}
+
+export const DOOR_WORDS = [translations.source, ...Object.keys(translations.locales)].map((lang) => i18n(WORDS, translations, lang).data('live', live).doorWord)
+
+export const Page = () => {
+  const t = useI18n(WORDS, translations)
+  return <Game data={t.data('live', live)} w={t.w} locale={t.locale} doorWords={DOOR_WORDS} />
+}
+
+<Page />

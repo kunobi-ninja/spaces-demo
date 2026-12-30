@@ -32,7 +32,7 @@ test('catalog lists the gallery picks first, then every other page in the index 
       'home-hunt', 'team', 'expenses', 'meals', 'flat-tour', 'this-week', 'monthly-report', 'hiring', 'content-calendar',
       'projects', 'tienda', 'estudio-belleza', 'launch-room', 'quarter-goals', 'team-pulse', 'cluster-dashboard', 'runbook', 'incident', 'blast-radius', 'on-call-handover',
       'quiz-night', 'music-jam', 'scan-viewer', 'study-group', 'castillos', 'kunobitos', 'juego-de-la-oca', 'live-quiz', 'pasalacabra',
-      'close-enough', 'make-believe', 'where-in-the-world', 'relay-team', 'timeline-shuffle', 'harbor-builders',
+      'close-enough', 'make-believe', 'where-in-the-world', 'relay-team', 'timeline-shuffle', 'harbor-builders', 'el-live-de-nico',
       'advent-calendar', 'christmas-card', 'santa-letter', 'family-quiz', 'catch-the-presents', 'daisy-birthday',
       'superhero-birthday', 'cat-dollhouse-birthday', 'dino-birthday', 'football-birthday',
       'wedding-booklet', 'wedding-quiz', 'boda-jardin', 'boda-arco', 'boda-disco', 'xv-mariposas', 'xv-pase-vip', 'xv-revista',
@@ -202,7 +202,7 @@ test('translations come from the locale files, prompts included', () => {
   const spanish = [
     'castillos', 'kunobitos', 'juego-de-la-oca', 'pasalacabra', 'boda-jardin', 'boda-arco', 'boda-disco',
     'xv-mariposas', 'xv-pase-vip', 'xv-revista', 'comunion-acuarela', 'comunion-cuento', 'comunion-azul',
-    'tienda', 'estudio-belleza',
+    'tienda', 'estudio-belleza', 'el-live-de-nico',
   ]
   for (const d of catalog.demos) assert.equal(d.lang, spanish.includes(d.id) ? 'es' : undefined, d.id)
 })
@@ -331,6 +331,7 @@ test('only demos made for several people at once carry players', () => {
     'team-pulse': { min: 2 },
     'harbor-builders': { min: 2 },
     'family-quiz': { min: 2 },
+    'el-live-de-nico': { min: 3, max: 30 },
   })
 })
 
@@ -373,6 +374,7 @@ const HOSTED = [
   'timeline-shuffle',
   'family-quiz',
   'harbor-builders',
+  'el-live-de-nico',
 ]
 
 test('hosted demos carry hosted: true and the others leave it out', () => {

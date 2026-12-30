@@ -1,0 +1,38 @@
+{
+  "data": "el-live-de-nico/data/informes.start.json",
+  "fields": {
+    "reports": {
+      "fields": {
+        "at": {
+          "kind": "text"
+        },
+        "level": {
+          "kind": "enum",
+          "values": [
+            "inicial",
+            "medio",
+            "desafio"
+          ]
+        },
+        "packed": {
+          "kind": "text"
+        }
+      },
+      "kind": "rows"
+    }
+  },
+  "rules": {
+    "own": [
+      "reports"
+    ],
+    "read": {
+      "reports": {}
+    },
+    "roles": {
+      "editor": true
+    }
+  },
+  "types": "el-live-de-nico/types/el-live-de-nico-informes.store.d.ts",
+  "version": 1,
+  "view": "el-live-de-nico/data/informes.json"
+}

@@ -1,0 +1,356 @@
+{
+  "title": "El live de Nico",
+  "tagline": "Faltan 15 minutos para la transmisión y Nico no aparece.",
+  "story": "Nico, el streamer más visto del país, desapareció 15 minutos antes del vivo más grande de su vida: uno para un millón de personas, que ya se están conectando. Ustedes son su equipo y el estudio quedó bloqueado. Abran las seis cerraduras, junten las letras y prendan el cartel antes de que arranque la transmisión.",
+  "brag": "¡Abrimos el estudio de Nico en {{time}}! ¿Ustedes pueden?",
+  "sign": "EN VIVO",
+  "doorWord": "ENVIVO",
+  "doorHint": "Juntá las letras de las seis cerraduras, en orden: es lo que va a decir el cartel cuando arranque la transmisión.",
+  "level": "medio",
+  "minutes": 15,
+  "hints": 3,
+  "penaltySeconds": 10,
+  "viewersStart": 180000,
+  "viewersGoal": 1000000,
+  "characters": [
+    {
+      "id": "mili",
+      "name": "Mili",
+      "tag": "edita los clips"
+    },
+    {
+      "id": "toto",
+      "name": "Toto",
+      "tag": "modera el chat"
+    },
+    {
+      "id": "juli",
+      "name": "Juli",
+      "tag": "diseña las miniaturas"
+    },
+    {
+      "id": "bauti",
+      "name": "Bauti",
+      "tag": "speedrunner"
+    },
+    {
+      "id": "cami",
+      "name": "Cami",
+      "tag": "maneja las redes"
+    },
+    {
+      "id": "lean",
+      "name": "Lean",
+      "tag": "pone la música"
+    },
+    {
+      "id": "sofi",
+      "name": "Sofi",
+      "tag": "está en cámara"
+    },
+    {
+      "id": "facu",
+      "name": "Facu",
+      "tag": "arma las PC"
+    }
+  ],
+  "teams": [
+    {
+      "id": "turbo",
+      "name": "Team Turbo",
+      "color": "naranja"
+    },
+    {
+      "id": "pixel",
+      "name": "Los Pixel",
+      "color": "celeste"
+    },
+    {
+      "id": "lag",
+      "name": "Cero Lag",
+      "color": "verde"
+    },
+    {
+      "id": "glitch",
+      "name": "Glitch FC",
+      "color": "violeta"
+    },
+    {
+      "id": "combo",
+      "name": "Combo x3",
+      "color": "amarillo"
+    },
+    {
+      "id": "leyenda",
+      "name": "Modo Leyenda",
+      "color": "azul"
+    },
+    {
+      "id": "squad",
+      "name": "Stream Squad",
+      "color": "rosa"
+    },
+    {
+      "id": "emote",
+      "name": "Los Emotes",
+      "color": "rojo"
+    }
+  ],
+  "colors": {
+    "rojo": "rojo",
+    "naranja": "naranja",
+    "amarillo": "amarillo",
+    "verde": "verde",
+    "celeste": "celeste",
+    "azul": "azul",
+    "violeta": "violeta",
+    "rosa": "rosa"
+  },
+  "bots": [
+    "Agus",
+    "Valen",
+    "Martu",
+    "Thiago",
+    "Lola",
+    "Benja",
+    "Delfi",
+    "Santi",
+    "Pili",
+    "Joaco",
+    "Abril",
+    "Tomi",
+    "Ema",
+    "Uma",
+    "Nacho",
+    "Jaz"
+  ],
+  "spots": {
+    "router": {
+      "name": "Router del wifi",
+      "short": "Router",
+      "help": "Sin wifi no hay transmisión. La clave son cinco símbolos en orden, y cada símbolo esconde un número."
+    },
+    "aro": {
+      "name": "Aro de luz",
+      "short": "Aro",
+      "help": "El candado del aro pide su altura con el trípode. Nadie tiene un metro: solo sombras."
+    },
+    "monitor": {
+      "name": "Monitor",
+      "short": "Monitor",
+      "help": "El monitor muestra cómo crecen los suscriptores. Se desbloquea con el día en que el canal llega a la meta."
+    },
+    "merch": {
+      "name": "Estante de merch",
+      "short": "Estante",
+      "help": "La caja de la tienda está trabada. Con los tickets de dos combos se averigua cuánto sale cada cosa."
+    },
+    "celular": {
+      "name": "Celular del sorteo",
+      "short": "Celular",
+      "help": "El celular de Nico tiene el sorteo de la transmisión. Para abrirlo hay que contar códigos o calcular la chance de ganar."
+    },
+    "camara": {
+      "name": "Cámara",
+      "short": "Cámara",
+      "help": "La cámara no graba sin el dato que pide su panel de estadísticas: las vistas de la última semana."
+    },
+    "puerta": {
+      "name": "Puerta al set",
+      "short": "Puerta",
+      "help": "Cada cerradura abierta da letras. Juntas forman la palabra que prende el cartel y abre el set."
+    },
+    "centro": {
+      "name": "Centro del estudio",
+      "help": "Tocá un objeto del estudio para caminar hasta él."
+    }
+  },
+  "locks": {
+    "wifi": {
+      "topic": "Números reales",
+      "parts": [
+        "Sticker pegado atrás del router: cada símbolo esconde un número.",
+        "La pantalla del router pide la clave: {{order}}"
+      ],
+      "values": {
+        "order": {
+          "asc": "los cinco símbolos, del número más chico al más grande."
+        },
+        "symbols": {
+          "rayo": "rayo",
+          "estrella": "estrella",
+          "luna": "luna",
+          "sol": "sol",
+          "corazon": "corazón",
+          "fuego": "fuego",
+          "gota": "gota",
+          "hoja": "hoja"
+        }
+      },
+      "question": "¿Cuál es la clave del wifi?",
+      "unit": "Tocá los cinco símbolos en orden, del menor al mayor.",
+      "hint": "Pasá cada número a decimal aproximado: por ejemplo, √5 está entre 2 y 3, porque 2² = 4 y 3² = 9. Después ubicalos en la recta numérica. Con negativos, ¿cuál queda más a la izquierda?"
+    },
+    "aro": {
+      "topic": "Teorema de Tales y semejanza",
+      "parts": [
+        "Entra el sol por el ventanal: el aro de luz, con su trípode, hace una sombra de {{ringShadowCm}} cm en el piso.",
+        "A la misma hora, la botella de agua de Nico, que mide {{bottleCm}} cm, hace una sombra de {{bottleShadowCm}} cm."
+      ],
+      "question": "¿Cuánto mide el aro de luz con su trípode?",
+      "unit": "En centímetros o metros (por ejemplo, 180 cm o 1,8 m).",
+      "hint": "Dos triángulos con el mismo ángulo del sol, ¿qué tienen en común? Fijate cuántas veces entra la sombra en la altura de la botella."
+    },
+    "monitor": {
+      "topic": "Función lineal",
+      "parts": [
+        "El gráfico de suscriptores sube siempre al mismo ritmo. Suscriptores, en miles: el día {{d1}} el canal tenía {{s1}} y el día {{d2}}, {{s2}}.",
+        "Post-it pegado en el monitor: «¡Fiesta en el canal cuando lleguemos a {{target}} suscriptores (en miles)!»."
+      ],
+      "question": "¿Qué día el canal llega a la meta del post-it?",
+      "labels": {
+        "day": "día",
+        "subs": "suscriptores (miles)"
+      },
+      "unit": "El número de día (por ejemplo, 12).",
+      "hint": "Si sube siempre lo mismo, ¿cuántos suscriptores gana por día? Con ese ritmo y un punto del gráfico podés armar la fórmula de la recta."
+    },
+    "merch": {
+      "topic": "Sistemas de ecuaciones",
+      "parts": [
+        "Ticket del combo 1 → remeras: {{shirts}} · gorras: {{caps}} · total: $ {{total}}",
+        "Ticket del combo 2 → remeras: {{shirts}} · gorras: {{caps}} · total: $ {{total}}",
+        "Mensaje de la tienda: {{ask}}"
+      ],
+      "values": {
+        "ask": {
+          "remera": "«Pasame el precio de UNA remera para cargarlo en la web».",
+          "gorra": "«Pasame el precio de UNA gorra para cargarlo en la web»."
+        }
+      },
+      "question": "¿Cuánto sale lo que pide la tienda?",
+      "byLevel": {
+        "inicial": {
+          "question": "¿Cuánto sale una remera?"
+        }
+      },
+      "unit": "En pesos (por ejemplo, 4500).",
+      "hint": "Llamá r al precio de una remera y g al de una gorra: cada ticket es una ecuación. ¿Podés despejar una letra en un ticket y reemplazarla en el otro?"
+    },
+    "sorteo": {
+      "topic": "Combinatoria y probabilidad",
+      "parts": [
+        "Reglas del sorteo: cada código se arma con {{symbols}} símbolos posibles. {{repeat}}",
+        "El celular dice: cada código tiene {{length}} símbolos. {{ask}}"
+      ],
+      "values": {
+        "repeat": {
+          "1": "Un mismo símbolo puede aparecer más de una vez en un código.",
+          "0": "Ningún símbolo aparece dos veces en el mismo código."
+        },
+        "ask": {
+          "count": "¿Cuántos códigos distintos se pueden armar?",
+          "chance": "Nico compró {{codes}} códigos distintos y el ganador se sortea entre todos los códigos posibles. ¿Qué probabilidad tiene de ganar, en %?"
+        }
+      },
+      "question": "¿Cuántos códigos distintos hay?",
+      "byLevel": {
+        "desafio": {
+          "question": "¿Qué probabilidad tiene Nico de ganar el sorteo?",
+          "unit": "En %, con un decimal si hace falta (por ejemplo, 12,5)."
+        }
+      },
+      "unit": "Un número entero.",
+      "hint": "Pensá el código como casilleros: ¿cuántas opciones tiene el primero? ¿Y el segundo, si no se puede repetir? Para una probabilidad: casos favorables sobre casos posibles."
+    },
+    "stats": {
+      "topic": "Estadística",
+      "parts": [
+        "Panel de la cámara. Vistas de los clips (en miles), de lunes a jueves: {{views}}. Nico pide {{ask}}.",
+        "Panel de la cámara. Vistas de los clips (en miles), de viernes a domingo: {{views}}. Nico pide {{ask}}."
+      ],
+      "values": {
+        "ask": {
+          "median": "la mediana de las vistas de los siete días",
+          "mean": "el promedio de las vistas de los siete días"
+        }
+      },
+      "question": "¿Cuál es la mediana de las vistas de la semana, en miles?",
+      "byLevel": {
+        "medio": {
+          "question": "¿Cuál es el promedio de las vistas de la semana, en miles?"
+        }
+      },
+      "unit": "Un número entero, en miles (por ejemplo, 250).",
+      "hint": "Juntá los siete días. Mediana: ordenalos y buscá el del medio. Promedio: sumá todo y dividí por 7. ¿Cuál de los dos cambia mucho por el día del pico?"
+    }
+  },
+  "phrases": [
+    "¡Tengo un dato!",
+    "¿Quién tiene el otro dato?",
+    "¡Vengan acá!",
+    "Esperen, estoy calculando…",
+    "¡Lo tengo!",
+    "Ni idea…",
+    "¡Bien ahí!",
+    "¡Ojo con el tiempo!"
+  ],
+  "chat": {
+    "users": [
+      "pixel_mati",
+      "la_vale_gg",
+      "tomi.exe",
+      "nubeloca22",
+      "chispa_09",
+      "rulo_speed",
+      "luna.clips",
+      "kevin_sin_lag",
+      "lagarto3000",
+      "mate_y_wifi",
+      "abril.zip",
+      "elpibe_404"
+    ],
+    "waiting": [
+      "¿Y Nico? ¿Ya empieza?",
+      "Llegué temprano, guardé lugar 🪑",
+      "Que alguien le avise que el wifi no anda",
+      "Nico seguro se quedó dormido jaja",
+      "Primera vez que llego antes que el streamer 😂",
+      "Vine corriendo del colegio para esto",
+      "F en el chat por el estudio cerrado",
+      "¿Esto es parte del show?",
+      "Saludos a todos los que esperan 👋",
+      "Si arranca tarde, que haya sorteo doble"
+    ],
+    "solved": [
+      "¡VAMOOOS! Una menos 🔓",
+      "Ese equipo es otra cosa",
+      "Clip de eso YA",
+      "Cerebro galaxia 🧠",
+      "No entendí nada, pero aplaudo 👏",
+      "Eso fue rapidísimo"
+    ],
+    "wrong": [
+      "Uh, casi…",
+      "Respiren y cuenten de nuevo",
+      "Nooo, ese no era 😅",
+      "Tranqui, todavía hay tiempo",
+      "Les pasa hasta a los mejores"
+    ],
+    "hint": [
+      "Pidieron ayuda: bien ahí",
+      "Usar una pista también es estrategia"
+    ],
+    "lowTime": [
+      "¡Se viene, se viene! ⏰",
+      "Menos de un minuto, ¡dale!",
+      "No miren el reloj, miren los números"
+    ],
+    "live": [
+      "¡¡ESTAMOS EN VIVO!! 🔴",
+      "LEYENDAS",
+      "Esto merece un clip",
+      "Abrieron el estudio, ¿quién más llega?"
+    ]
+  }
+}
